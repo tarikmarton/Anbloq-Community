@@ -1,0 +1,500 @@
+## reading-vertices-and-edges
+
+### Keep isolated vertices in the model
+
+A cable diagram can declare terminals A, B, C and D and draw only connections A–B and B–C. D still represents a terminal with no connection. Inferring vertices solely from edge endpoints loses D and changes component counts. See [edge lists and matrices](edge-list-versus-matrix).
+
+```text
+V = {A,B,C,D}
+E = {{A,B},{B,C}}
+Incident edges at D: 0
+Connected components: {A,B,C}, {D}
+```
+
+### Decide what vertices and edges each represent
+
+Edges could instead represent ability to send messages one way. A diagram without arrowheads would then obscure the graph's semantics. Before applying an algorithm, verify the declared vertex set, edge direction and whether weights or repeated edges exist.
+
+## directed-and-undirected-links
+
+### Read one arrow as one permission to move
+
+A network with directed edges A to B and B to C lets A reach C in two steps. C has no outgoing edge and cannot reach A. Replacing each edge by an undirected connection adds a route in the reverse direction. See [reachable vertices](reachable-vertices-by-example).
+
+```text
+Directed from A: A → B → C
+Directed from C: stop at C
+Undirected from C: C – B – A
+```
+
+### Verify the conversion with a reverse-only query
+
+A matrix stores a directed edge at row source and column destination. An undirected representation commonly mirrors it. Test queries for the forward edge, reverse edge and a disconnected pair. Choose the direction from source data, such as the direction a prerequisite must come before a task.
+
+## parallel-edges-and-self-loops
+
+### Preserve identities when endpoints repeat
+
+Two different bus lines can connect stops U and V. A multigraph can model both with separate IDs. A loop from U to U may describe a local circuit and changes some degree and cycle calculations. Reducing edges to a set of endpoint pairs makes the parallel lines collapse. See [counting degree](vertex-degree-by-counting).
+
+```text
+e1 = U–V, line one
+e2 = U–V, line two
+e3 = U–U, loop
+Undirected degree at U: 1 + 1 + 2 = 4
+```
+
+### Pick algorithms with matching assumptions
+
+A simple graph convention removes loops and parallel edges entirely. In a multigraph, a pair of parallel edges can form a cycle of length two under a common convention. Record edge IDs when traversal needs to distinguish those cases.
+
+## vertex-degree-by-counting
+
+### Compute incoming and outgoing counts separately
+
+Consider arrows A to B, C to B, and a self-loop at B. Vertex B has indegree three and outdegree one. Its loop contributes one to each count. In an undirected interpretation a loop similarly contributes twice to degree. See [loops and parallel edges](parallel-edges-and-self-loops).
+
+```text
+Vertex   incoming   outgoing
+A               0          1
+B               3          1
+C               0          1
+Totals          3          3
+```
+
+### Use conservation totals as a small input check
+
+For a directed graph the sum of outdegrees and sum of indegrees both equal the edge count. For an undirected graph total degree is twice the edge count. A failure suggests dropped, duplicated or misclassified endpoints.
+
+## walks-and-simple-paths
+
+### Track repeated vertices independently from repeated edges
+
+On a triangle A, B, C with an extra edge C–D, the walk A, B, C, A, C, D repeats vertices. Even if repeated edges were forbidden, a traversal could still revisit A through a cycle. A simple path from A to D can use A, C, D. See [cycle witnesses](cycle-witness-in-an-undirected-graph).
+
+```text
+Walk lengths: A–B–C–A–C–D has 5 edges
+Simple path A–C–D has 2 edges
+A–B–C–A is a closed walk and a simple cycle
+```
+
+### Start by choosing exactly which repetition is allowed
+
+Reachability can usually be witnessed by a simple path because repeated portions can be removed from a walk. Counting walks of a fixed length is a different question and can include repeated vertices.
+
+## reachable-vertices-by-example
+
+### Close the reachable set under available moves
+
+Let A point to B and D, B point to C, and C point back to B. Starting at A reaches A, B, D and C. The cycle between B and C should not lead to indefinite exploration. Mark discovered states before expanding them. See [using a visited set](set-of-visited-states).
+
+```text
+Start {A}, inspect A → add B,D
+Inspect B → add C
+Inspect C → B already seen
+Inspect D → no additions
+Final reachable set {A,B,C,D}
+```
+
+### Include or exclude the starting vertex explicitly
+
+Ordinary reachability permits a length-zero path, so A reaches itself. A query about a return journey may require a positive length instead. Test an isolated start and one that can return via a cycle.
+
+## connected-components-by-hand
+
+### Restart search at each unseen vertex
+
+In undirected graph with A–B and B–C, D–E, and isolated F, starting at B discovers A, B and C. Restarting at D finds D and E. Restarting at F yields a singleton. A single search from B cannot report the remaining two components. See [reachability](reachable-vertices-by-example).
+
+```text
+First search:  {A,B,C}
+Second search: {D,E}
+Third search:  {F}
+Total = 3 components and 6 vertices
+```
+
+### Validate the partition using edges and reachability
+
+Every vertex should belong to exactly one set. An edge between two claimed components disproves the split. Each reported subset must also be internally connected. Directed edges require a choice between undirected connectivity and mutual reachability.
+
+## directed-strong-connectivity
+
+### Exhibit both directions of reachability within a group
+
+Suppose A, B and C form the cycle A to B to C to A. An additional edge C to D allows their vertices to reach D. If D has no path back, it belongs to a separate strongly connected component. See [reversing a graph](reverse-graph-from-edges).
+
+```text
+A reaches D via B,C
+D reaches only itself
+Components: {A,B,C}, {D}
+Between components there is one direction of travel
+```
+
+### Compare with ignoring arrows
+
+Forgetting directions makes all four vertices connected in this example. That is weak connectivity. If the strongly connected groups are contracted into nodes, a cycle among distinct groups would imply mutual reachability and require merging them.
+
+## graph-bfs-worked-example
+
+### Mark vertices as soon as they enter the queue
+
+In undirected edges A–B, A–C, B–D and C–D, start at A and process alphabetical neighbors. B enqueues D at distance two. C sees D already discovered and need not enqueue it again. See [a first-in, first-out queue](fifo-queue-example).
+
+```text
+Queue after A: [B,C], both at distance 1
+Process B: [C,D], D at distance 2 with parent B
+Process C: [D], D already known
+Process D: []
+```
+
+### Explain what discovery order guarantees
+
+A FIFO queue exhausts depth \(k\) before processing depth \(k+1\). Each wave extends paths by one edge, which proves the first distance discovered is minimum in the unweighted graph. Changing neighbor order can change parents while preserving distances.
+
+## graph-dfs-worked-example
+
+### Inspect enter and leave events on a branch
+
+With directed edges A→B, A→C, B→D and D→C, choose B before C at A. The search walks down B and D to C before leaving any ancestor. Its depth-first tree includes parent of C equal to D. See [preorder and postorder traces](preorder-and-postorder-traces).
+
+```text
+Enter: A, B, D, C
+Leave: C, D, B, A
+Edge A→C sees an already visited C when considered later
+```
+
+### Preserve what the recursive procedure does if translating it
+
+Pushing every neighbor onto a stack all at once can change when vertices are marked and which edges become tree edges. To reproduce recursive entry and exit precisely, carry a neighbor cursor per frame. Test a graph where two branches can reach the same vertex.
+
+## unweighted-shortest-route-length
+
+### Count steps instead of deciding by drawing length
+
+Roads A–B, A–C, C–D, B–E and E–D provide routes from A to D with two and three edges. The route through C is shortest in the unweighted model regardless of the geometric length of each road on a drawing. See [breadth-first search](graph-bfs-worked-example).
+
+```text
+Distance 0: A
+Distance 1: B,C
+Distance 2: D,E
+Route A–C–D uses two edges
+```
+
+### Distinguish distance from a route witness
+
+Several shortest routes can share the same distance. If a caller wants the actual path, retain predecessors. Distances are defined only for reachable targets unless the interface uses a documented infinity sentinel.
+
+## edge-weights-and-route-cost
+
+### Compare a longer path whose total is lower
+
+Suppose direct connection A to C costs nine, while A to B costs two and B to C costs three. The direct route has one edge. The other has total cost five and wins if costs add. See [unweighted shortest routes](unweighted-shortest-route-length).
+
+```text
+Route     edges  cost
+A→C           1     9
+A→B→C         2     5
+```
+
+### Verify the algebra matches the quantity
+
+Elapsed travel plus a transfer fee can be additive if both terms use compatible units. A reliability probability for independent links combines by multiplication instead. Negative edge costs also change which shortest-path algorithms apply. State what the weight means before computing.
+
+## graph-predecessor-path-recovery
+
+### Read predecessor links backward and reverse the result
+
+A search reaches E through C and reaches C from A. The stored predecessor links point from E to C to A. Starting at E follows those links until the source and then reverses the collected order. See [breadth-first search](graph-bfs-worked-example) for where a predecessor can first be recorded.
+
+```text
+predecessor[E] = C
+predecessor[C] = A
+Walk backward: E,C,A
+Route forward: A,C,E
+```
+
+### Check source identity and unreachable targets separately
+
+A route from the source to itself can consist of one vertex and no edges. An unreachable target has no predecessor chain to the source. When checking stored output, assert that each restored consecutive pair is an actual edge in the original direction.
+
+## reading-a-tree-as-a-graph
+
+### Use edge deletion to test why paths are unique
+
+In the graph A–B, B–C and B–D there is one simple path from A to D, through B. Removing B–D leaves D disconnected. If a second simple path from A to D existed, two alternative paths would create a cycle somewhere. See [tree edge counts](forest-and-tree-edge-count).
+
+```text
+Vertices: A,B,C,D
+Edges: A–B,B–C,B–D
+Connected, 4 vertices and 3 edges
+Add C–D → cycle B–C–D–B
+```
+
+### Check connectivity together with cycle absence
+
+Four vertices and three edges alone do not prove a tree for arbitrary graphs. A triangle plus an isolated vertex has those counts too. Provide a reachability test or an acyclicity argument along with the edge count.
+
+## parent-child-depth
+
+### Choose a root and recompute affected relationships
+
+In path A–B–C–D rooted at A, depths are zero, one, two and three. Rooting at C makes C depth zero, B and D depth one, and A depth two. The undirected graph stayed the same. See [height of a tree](height-of-a-tree).
+
+```text
+Root A: A→B→C→D
+Root C: C→B→A and C→D
+Depths with root C: C0, B1, D1, A2
+```
+
+### Use the right reference point for an answer
+
+Depth counts edges from the root. Height of a node commonly counts edges to its deepest descendant. These can differ even at a leaf or at the root. Test a leaf and the same internal vertex after changing the root.
+
+## finding-a-common-ancestor-by-hand
+
+### Bring both vertices to the same depth first
+
+In a tree rooted at R, let A and B be children of R, with C below A and D below C. To find the lowest common ancestor of D and A, raise D two steps to A. The first aligned pair is already equal. See [parent, child and depth](parent-child-depth).
+
+```text
+Depths: R0, A1, B1, C2, D3
+LCA(D,A): D→C→A, result A
+LCA(D,B): lift D to A, then A and B both lift to R
+```
+
+### Check that a vertex may be an ancestor of itself
+
+The LCA of C and C is C. A pair in distinct trees has no common ancestor unless the model augments the forest with a synthetic root. Test those cases and a pair in opposite branches.
+
+## a-spanning-tree-from-exploration
+
+### Record exactly one discovery edge per new vertex
+
+In the square A–B–C–D–A with extra diagonal A–C, breadth-first search from A discovers all other vertices directly. Retain A–B, A–C and A–D. Adding any remaining original edge then creates a cycle in that retained tree. See [breadth-first search by hand](graph-bfs-worked-example).
+
+```text
+Root A uses no parent
+Discovered B from A
+Discovered C from A
+Discovered D from A
+Tree edges: {A–B,A–C,A–D}
+```
+
+### Distinguish spanning a component from optimizing edge cost
+
+A traversal discovers only vertices reachable from its source. Disconnected inputs produce a forest after restarting. If edges have weights, a discovery tree need not minimize total edge weight. Verify coverage, edge membership and acyclicity separately.
+
+## forest-and-tree-edge-count
+
+### Derive total edges from sizes of the components
+
+If a forest has components with four, three and one vertices, the components contribute three, two and zero edges. On eight vertices and three components, the total is five. The formula follows by summing the tree identity within each component. See [induction on tree shapes](induction-on-tree-shapes).
+
+```text
+Vertices per component: 4,3,1
+Edges per component:    3,2,0
+Totals: n=8, c=3, m=5
+m = n - c
+```
+
+### Use component changes to check incremental updates
+
+Adding an edge between disconnected components decreases the component count by one and increases the edge count by one. Adding an edge inside a component creates a cycle and leaves the forest model. Test isolated vertices as components of one.
+
+## cycle-witness-in-an-undirected-graph
+
+### Produce the edges that close a path
+
+If search discovers B from A and C from B, then examines C–A in the same active branch, the path A–B–C plus C–A forms a triangle. The reverse incidence of C's parent edge C–B is expected and should be ignored. See [depth-first search](graph-dfs-worked-example).
+
+```text
+Tree path: A–B–C
+Nonparent edge: C–A
+Cycle witness: A–B–C–A
+```
+
+### Keep edge identity when the graph has repeated endpoints
+
+Ignoring every edge to the parent vertex can skip a second parallel edge. If multigraph cycles are recognized, distinguish the actual parent edge by ID. Validate the returned witness against original edges and the chosen graph convention.
+
+## dependency-graph-cycle-example
+
+### Trace a waiting chain back to its first task
+
+Suppose review depends on draft, draft depends on a figure, and the figure cannot be produced until review finishes. Each of those tasks waits on another along a cycle. A printable cycle gives someone concrete requirements to revise. See [dependency ordering](dependency-ordering).
+
+```text
+Figure → Draft → Review → Figure under prerequisite-first arrows
+At start, each task in the cycle has internal indegree one
+No task in this cycle can be first
+```
+
+### Separate cyclic tasks from blocked downstream tasks
+
+A publication task depending on review may also remain unfinished even though it lies on no cycle itself. Inspect strongly connected groups or report an actual cycle path instead of labeling every unresolved task cyclic.
+
+## topological-order-by-hand
+
+### Remove a task only when its incoming count becomes zero
+
+Let A and B both precede C, and let B precede D. A and B initially have count zero. Removing A reduces C's count to one. Removing B then releases C and D. See [keeping multiple queues](per-key-work-queues) for a separate scheduling concern.
+
+```text
+Initial counts: A0,B0,C2,D1
+Remove A → C1
+Remove B → C0,D0
+Example order: A,B,C,D
+```
+
+### Detect a cycle when no ready task remains
+
+If unprocessed tasks remain and all have positive incoming counts within that remainder, following predecessors must eventually repeat a vertex. Different choices from the ready set can yield different valid outputs. Check every requirement against the returned order.
+
+## bipartite-coloring-by-hand
+
+### Propagate alternating colors and inspect contradictions
+
+In square A–B–C–D–A, color A blue. Its neighbors B and D must be gold, which forces C to be blue. Adding diagonal A–C makes two adjacent vertices share blue under the forced assignments. See [connected components](connected-components-by-hand).
+
+```text
+A blue → B gold → C blue
+D gold meets both C and A
+A–C check with added diagonal: blue versus blue → conflict
+```
+
+### Start again in each uncolored component
+
+An isolated vertex can receive either color. An odd cycle cannot be colored because alternating along it forces opposite colors for the start on return. An undirected self-loop also gives an immediate conflict. Test both valid and conflicting components together.
+
+## grid-as-a-graph-example
+
+### Define moves and obstacles before calculating distances
+
+In a two-by-three grid, start at \((0,0)\) and target \((0,2)\). Block \((0,1)\) and use horizontal or vertical moves. The direct two-step path is gone, but a four-step path goes along the lower row. See [unweighted shortest route length](unweighted-shortest-route-length).
+
+```text
+(0,0) → (1,0) → (1,1) → (1,2) → (0,2)
+Intermediate cells all in bounds and open
+Allowing diagonals can change the shortest path
+```
+
+### Generate neighbors with the right boundary conditions
+
+A move from the last column should not accidentally wrap to the next row when using flattened coordinates. Test both corners, a blocked start and a board with one open row. If diagonal movement requires clear neighboring corners, include those checks.
+
+## building-a-graph-from-records
+
+### Validate IDs before linking endpoints
+
+Suppose the vertex records declare A and C, while an edge row connects A to B. B has no declared record. Depending on the format, the input either creates B implicitly or causes a dangling-reference error. Decide before running reachability. See [two-pass index construction](two-pass-index-building).
+
+```text
+Declared IDs: A,C
+Edge row: (A,B)
+Strict schema: unknown endpoint B
+Implicit schema: add vertex B and retain isolated C
+```
+
+### Maintain edge attributes and duplicate policy during conversion
+
+Several lines may report one edge repeated, or distinct edges with the same endpoints. A simple graph can merge them if the data model allows it. A weighted or labeled edge list may need to retain both. Test duplicate vertex IDs and repeated endpoints separately.
+
+## reverse-graph-from-edges
+
+### Use reversed edges to answer a predecessor reachability question
+
+With A→B, B→D and C→D, reversing every arrow lets a traversal from D find B and C, then A. These are exactly the vertices that could reach D in the original graph. Reversing changes edge direction while preserving vertex IDs. See [inverting a relation](inverting-a-relation).
+
+```text
+Original paths to D: A→B→D, B→D, C→D
+Reversed outgoing from D: B,C
+Reversed outgoing from B: A
+Reachable in reverse from D: D,B,C,A
+```
+
+### Include isolated vertices and self-loops
+
+An isolated vertex retains an empty row. Reversing a self-loop yields the same loop. As a structural test, reversing twice should restore all original logical edges including multiplicities and attributes your graph preserves.
+
+## complete-graph-edge-count
+
+### Count each unordered pair once
+
+For a simple complete undirected graph on four vertices, every distinct pair contributes an edge. Four vertices each have degree three, giving twelve incidences. Each edge appears at two endpoints, so the count is six. See [unordered choices](choose-k-unordered).
+
+```text
+Vertices A,B,C,D
+Edges AB,AC,AD,BC,BD,CD
+Undirected count: 6
+With both directed arrows for each pair: 12
+```
+
+### State conventions before applying the formula
+
+The formula \(n(n-1)/2\) assumes an undirected simple graph with no loops. If loops are included, add their count. Test zero and one vertices to catch formulas that assume at least one edge.
+
+## sparse-and-dense-graphs
+
+### Compare storage counts on a fixed-size vertex set
+
+For one thousand vertices, a chain has nine hundred ninety-nine undirected edges, while a complete graph has four hundred ninety-nine thousand five hundred. A dense adjacency matrix allocates space for one million entries in both cases before exploiting symmetry or bit packing. See [edge lists versus matrices](edge-list-versus-matrix).
+
+```text
+Chain: m=999, average degree about 2
+Complete simple graph: m=499500, degree 999
+Adjacency lists store 2m incidences for undirected edges
+```
+
+### Choose the representation from access patterns as well as size
+
+Enumerating neighbors of a low-degree vertex is cheap in an adjacency list. Checking one arbitrary pair is natural in a matrix. Memory budgets depend on actual bytes per cell and edge. Compare the chosen operations on graphs at both densities.
+
+## multi-source-distance-by-hand
+
+### Initialize all source distances at zero
+
+On a line of vertices A through F, let B and F be sources. A and C sit one step from B, E one step from F, and D two from either. Adding all sources to the initial queue makes both waves advance together. See [breadth-first search](graph-bfs-worked-example).
+
+```text
+Distance 0: B,F
+Distance 1: A,C,E
+Distance 2: D
+Ties: D can retain either source under a documented rule
+```
+
+### Preserve source identity only if the result needs it
+
+Nearest-source distance is well defined even where no single nearest source is unique. If a caller needs deterministic attribution, choose a tie rule and check it when waves meet. With weighted edges, use an algorithm compatible with those weights.
+
+## induced-subgraph-by-example
+
+### Keep every original edge whose endpoints survive
+
+Start with edges A–B, B–C, C–D and A–C. Select vertices A, B and C. The induced subgraph keeps all three edges among them, including the diagonal A–C. Deleting A–C gives a subgraph but changes the induced subgraph on the same vertex set. See [reading graph vertices and edges](reading-vertices-and-edges).
+
+```text
+Selected: {A,B,C}
+Retained: A–B,B–C,A–C
+Dropped: C–D because D is outside
+Result is a triangle
+```
+
+### Test an included vertex without included neighbors
+
+A chosen vertex may be isolated in the resulting graph even if it had edges originally. Keep it in the vertex set. For directed multigraphs, retain directions and all included edge records under the model.
+
+## graph-as-model-for-scheduling
+
+### Distinguish legal order from earliest start times
+
+Suppose tasks A and B take two and five hours and both precede C, which takes one hour. With enough workers, A and B can run together. C starts after B at hour five and finishes at six. A topological sequence alone would also permit running them serially. See [topological ordering](topological-order-by-hand).
+
+```text
+Start A=0, finish A=2
+Start B=0, finish B=5
+Start C=max(2,5)=5, finish C=6
+```
+
+### Add resource limits only after checking prerequisites
+
+With one worker, these three tasks take eight hours under the same durations. Additional shared resources can require more than a dependency graph. State how much parallel work is allowed before claiming a schedule is optimal.

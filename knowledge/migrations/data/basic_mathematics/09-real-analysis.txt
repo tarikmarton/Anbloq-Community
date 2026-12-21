@@ -1,0 +1,284 @@
+# Real and Multivariable Analysis|undergrad|real
+
+## completeness-reals|Completeness and the Least Upper Bound
+The least-upper-bound property gives a real limit to every bounded increasing sequence. It separates the real line from the rational line.
+
+If \(a_n\) increases and is bounded above, let \(s=\sup_n a_n\). For every \(\varepsilon>0\), \(s-\varepsilon\) fails to be an upper bound, so some \(a_N>s-\varepsilon\). All later terms remain between \(s-\varepsilon\) and \(s\).
+
+\[a_n\uparrow s\qquad\text{when }s=\sup_n a_n<\infty.\]
+
+### What fails over the rationals
+
+The rationals whose squares are less than two and which are nonnegative have no rational supremum. A proposed bound below \(\sqrt2\) can be improved by a larger rational below it, while a proposed least bound above \(\sqrt2\) has a smaller rational upper bound. The [metric completion](metric-completion) fills precisely the rational Cauchy gaps.
+
+## uniform-continuity|Uniform Continuity and Compact Domains
+Uniform continuity uses a single distance tolerance throughout a domain. On a compact metric space, continuity guarantees this stronger property.
+
+If a continuous function on a compact metric space were not uniformly continuous, some \(\varepsilon>0\) would give pairs \(x_n,y_n\) with \(d(x_n,y_n)<1/n\) and with outputs at least \(\varepsilon\) apart. A subsequence of \(x_n\) converges by [metric compactness](metric-compactness), and the corresponding \(y_n\) converge to the same point. Continuity contradicts the output separation.
+
+\[\forall\varepsilon>0\ \exists\delta>0\ \forall x,y,\quad d(x,y)<\delta\Rightarrow |f(x)-f(y)|<\varepsilon.\]
+
+### An unbounded domain can break the argument
+
+For \(f(x)=x^2\) on \(\mathbb R\), \(x_n=n\) and \(y_n=n+1/n\) approach each other while their outputs differ by \(2+1/n^2\). Bounded derivative gives a Lipschitz bound and repairs the problem on bounded intervals.
+
+## uniform-convergence|Uniform Convergence and Continuity of Limits
+Uniform convergence controls the error simultaneously at every point of a domain. It preserves continuity even on noncompact domains.
+
+A sequence \(f_n\) converges uniformly to \(f\) when \(\sup_x|f_n(x)-f(x)|\to0\). To prove continuity of \(f\) at \(x\), choose one \(n\) so that both endpoint errors are small everywhere. Use continuity of that \(f_n\) to control the middle difference.
+
+\[|f(y)-f(x)|\le 2\|f-f_n\|_\infty+|f_n(y)-f_n(x)|.\]
+
+### A steepening sequence at an endpoint
+
+On \([0,1]\), \(x^n\) tends to zero for \(x<1\) and to one at \(1\). The limit is discontinuous, so convergence is not uniform. On \([0,r]\) for \(r<1\), the same sequence is uniformly bounded by \(r^n\), giving uniform convergence on each interior compact subinterval. This distinction reappears in [power series](power-series).
+
+## uniform-series|The Weierstrass Test for a Series of Functions
+A summable numerical majorant makes the tails of a function series uniformly small.
+
+If \(|f_n(x)|\le M_n\) for all \(x\) and \(\sum M_n<\infty\), then for \(m>N\) the norm of the tail from \(N+1\) through \(m\) is bounded by the corresponding numerical tail. Completeness gives a pointwise limit, and the uniform tail estimate gives [uniform convergence](uniform-convergence).
+
+\[\left\|\sum_{n>N}f_n\right\|_\infty\le\sum_{n>N}M_n.\]
+
+### Termwise integration
+
+The series \(\sum_{n\ge1}\sin(nx)/n^2\) converges uniformly on the real line because \(M_n=1/n^2\) works. On any finite interval, the integral error is at most its length times the uniform error, so termwise integration is valid. Differentiating would leave a denominator \(n\), so a separate [derivative argument](differentiating-limits) is needed.
+
+## differentiating-limits|When Uniform Limits Can Be Differentiated
+On a compact interval, uniform convergence of continuous derivatives plus convergence at one point controls the limit of functions and derivatives.
+
+Let \(f_n\in C^1([a,b])\), assume \(f_n(a)\to c\), and suppose \(f_n'\to g\) uniformly. The fundamental theorem of calculus expresses each \(f_n\) as an integral of its derivative with its starting value. Passing to the uniform limit gives a continuously differentiable function with derivative \(g\).
+
+\[f(x)=c+\int_a^x g(t)\,dt.\]
+
+### Why uniform convergence of values is insufficient
+
+The functions \(f_n(x)=\sin(nx)/n\) converge uniformly to zero on any real interval. Their derivatives are \(\cos(nx)\), which equal one at \(x=0\) for every \(n\), unlike the derivative of the limit. Uniform estimates on the [series of derivatives](uniform-series) are what allow the differentiation argument.
+
+## riemann-integrability|Riemann Integrability and Oscillation
+A bounded function is Riemann integrable when the difference between upper and lower sums can be made arbitrarily small.
+
+For a partition \(P\), let \(\omega_i\) be the oscillation of \(f\) on subinterval \(I_i\). The gap between the Darboux sums is the sum of the products of oscillation and length. Refinement can only reduce the gap. The integrability criterion asks for partitions with gaps tending to zero.
+
+\[U(f,P)-L(f,P)=\sum_i\omega_i\,|I_i|.\]
+
+### Dense jumps and small jumps
+
+The indicator of the rationals has oscillation one in every nonempty interval, so its gap on \([0,1]\) is always one. Its Lebesgue integral is zero because the rationals are countable. Continuous functions on a compact interval have small oscillation on small intervals by [uniform continuity](uniform-continuity).
+
+## riemann-stieltjes|The Riemann–Stieltjes Integral
+The Stieltjes integral replaces interval length by increments of an increasing function. Jumps of the integrator can give positive weight to single points.
+
+For continuous \(f\) and nondecreasing \(\alpha\) on \([a,b]\), the tagged sums \(\sum_i f(t_i)(\alpha(x_i)-\alpha(x_{i-1}))\) converge as the mesh tends to zero. Uniform continuity bounds the change caused by replacing tags, using total weight \(\alpha(b)-\alpha(a)\).
+
+\[\int_a^b f(x)\,d\alpha(x)
+ =\lim_{\|P\|\to0}\sum_i f(t_i)\big(\alpha(x_i)-\alpha(x_{i-1})\big).\]
+
+### A jump samples the integrand
+
+If \(\alpha(x)=\mathbf1_{x\ge c}\) with \(a<c<b\), all weight falls in intervals containing \(c\). The integral is \(f(c)\) by continuity. When \(\alpha(x)=x\), the definition is the [ordinary Riemann integral](riemann-integrability). More general positive integrators lead to [distribution measures](distributions-probability).
+
+## improper-integrals|Improper Integrals, Absolute and Conditional
+An improper integral is a prescribed limit of proper integrals. Conditional convergence is possible even when the integral of the absolute value diverges.
+
+For \(\int_1^\infty f(x)\,dx\), convergence means \(\lim_{R\to\infty}\int_1^R f\) exists. If \(f(x)=\sin x/x\), integration by parts gives a vanishing boundary term and an absolutely convergent tail involving \(x^{-2}\cos x\).
+
+\[\int_1^R\frac{\sin x}{x}\,dx
+ =\left[-\frac{\cos x}{x}\right]_1^R-\int_1^R\frac{\cos x}{x^2}\,dx.\]
+
+### Why the absolute integral diverges
+
+Each sufficiently large period contains a fixed-length subinterval with \(|\sin x|\ge1/2\). The integrals of \(|\sin x|/x\) over those pieces have a divergent harmonic lower bound. An improper value also differs from a symmetric [principal value](principal-value) when singular ends cancel each other.
+
+## taylor-theorem|Taylor’s Theorem and Its Remainder
+Taylor’s theorem gives a local polynomial and a quantified remainder. The remainder decides whether an infinite Taylor series recovers the function.
+
+If \(f\in C^{n+1}\) near the segment from \(a\) to \(x\), repeated integration by parts gives the integral remainder. Bounding the last derivative makes the error inequality explicit.
+
+\[f(x)=\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(x-a)^k+
+ \frac1{n!}\int_a^x (x-t)^n f^{(n+1)}(t)\,dt.\]
+
+### Smoothness can hide every coefficient
+
+The extension of \(e^{-1/x^2}\) by zero at \(x=0\) is smooth, with all derivatives zero there, because exponential decay beats every power of \(x^{-1}\). Its Taylor series is identically zero but the function is positive off the origin. In [complex analysis](cauchy-integral-formula), a holomorphic function does agree locally with its convergent Taylor series.
+
+## limsup-liminf|Limit Superior and Limit Inferior
+Tail suprema and infima describe eventual bounds and the extremes of subsequential limits.
+
+For a bounded real sequence set \(s_N=\sup_{n\ge N}a_n\), \(i_N=\inf_{n\ge N}a_n\). These sequences move monotonically inward and their limits define the limsup and liminf. To attain the limsup by a subsequence, choose a term arbitrarily close to the supremum of a tail beginning after the previously chosen index.
+
+\[\limsup a_n=\inf_N s_N,\qquad \liminf a_n=\sup_N i_N.\]
+
+### A limit can fail while the bounds settle
+
+For \(a_n=(-1)^n+1/n\), the tail bounds converge to \(1\) and \(-1\). Both are subsequential limits. An ordinary limit exists exactly when the two values coincide. Related tail operations for events characterize occurrence infinitely often in [Borel–Cantelli](borel-cantelli).
+
+## cauchy-condensation|The Cauchy Condensation Test
+For decreasing nonnegative terms, dyadic blocks reduce an infinite series to one term per scale.
+
+If \(a_n\downarrow0\), the block from \(2^k\) to \(2^{k+1}-1\) contains \(2^k\) terms, each between \(a_{2^{k+1}}\) and \(a_{2^k}\). Summing the two block comparisons shows that \(\sum a_n\) and \(\sum 2^k a_{2^k}\) converge or diverge together.
+
+\[2^k a_{2^{k+1}}\le\sum_{n=2^k}^{2^{k+1}-1}a_n\le 2^k a_{2^k}.\]
+
+### Locating a logarithmic threshold
+
+For \(a_n=1/(n(\log n)^r)\), \(n\ge2\), the condensed series is a constant times \(\sum k^{-r}\). Hence the original converges precisely for \(r>1\). Monotonicity eventually holds for every fixed real \(r\). The same dyadic grouping helps estimate [arithmetic sums](partial-summation).
+
+## absolute-convergence|Absolute Convergence and Reordering
+Absolute convergence makes sums independent of enumeration. The proof controls all terms outside one finite set.
+
+If \(\sum |a_n|<\infty\), choose \(N\) so that the absolute tail beyond \(N\) is small. Every permutation eventually includes all the first \(N\) terms. From then onward, differences of partial sums, and also differences from the original infinite sum, involve only that small absolute tail.
+
+\[\left|\sum_{n\in F}a_n\right|\le\sum_{n>N}|a_n|
+  \qquad(F\subseteq\{N+1,N+2,\ldots\}\text{ finite}).\]
+
+### Multiplying two series
+
+For absolutely summable \(a_n,b_n\), the array \(a_m b_n\) has total absolute sum \((\sum |a_m|)(\sum|b_n|)\). Grouping by \(m+n\) gives a Cauchy product, and grouping by \(mn\) gives a [Dirichlet product](dirichlet-series). Conditional sums need separate arguments.
+
+## rearrangement|The Rearrangement Theorem for Real Series
+The terms of a conditionally convergent real series can be reordered to converge to any prescribed real value.
+
+Let \(u_n\) list the positive terms and \(v_n\) the magnitudes of the negative terms. Both sums diverge. Otherwise the original convergence would force both to be finite and imply absolute convergence. Add unused positive terms until the partial sum exceeds the target \(c\), then unused negatives until it falls below \(c\). Repeat.
+
+\[\text{overshoot}\le \text{last positive term},\qquad
+ \text{undershoot}\le \text{last negative magnitude}.\]
+
+### Why this defines a permutation
+
+Each block consumes at least one term in its respective enumeration. Both subsequences of used terms therefore exhaust their lists. Zero terms may be inserted anywhere. Since the original terms tend to zero, the overshoots and undershoots shrink, and all intervening partial sums stay between them. Absolute sums obey the opposite stability property in [absolute convergence](absolute-convergence).
+
+## arzela-ascoli|Arzelà–Ascoli and Compact Families of Functions
+On a compact metric domain, a uniformly bounded equicontinuous sequence of real functions has a uniformly convergent subsequence.
+
+Compactness gives finite \(1/k\)-nets, whose union is countable and dense. A diagonal choice makes a subsequence converge on this union, using boundedness at each point. Given \(\varepsilon>0\), equicontinuity supplies a distance tolerance that is valid for every function. A finite net at that scale then controls the whole domain.
+
+\[\sup_x|f_j(x)-f_\ell(x)|\longrightarrow0\]
+
+along the selected subsequence as \(j,\ell\to\infty\).
+
+### Moving peaks violate equicontinuity
+
+The functions \(x^n\) on \([0,1]\) are bounded but not equicontinuous at one. Their pointwise limit is discontinuous, ruling out a uniformly convergent subsequence. The result is a compactness criterion in the [supremum norm](normed-spaces).
+
+## banach-fixed-point|The Contraction Mapping Theorem
+A strict contraction on a complete metric space has a unique fixed point. Iteration converges with a geometric error estimate.
+
+If \(d(Tx,Ty)\le c\,d(x,y)\) with \(0\le c<1\), the successive distances of \(x_{n+1}=Tx_n\) satisfy \(d(x_n,x_{n+1})\le c^n d(x_0,x_1)\). Summing the remaining geometric tail proves the sequence is Cauchy. Completeness yields \(x_*\), and continuity gives \(Tx_*=x_*\).
+
+\[d(x_n,x_*)\le\frac{c^n}{1-c}\,d(x_0,x_1).\]
+
+### Why completeness belongs in the theorem
+
+The map \(x\mapsto x/2\) sends \((0,1)\) to itself and contracts, but its iterates approach the missing endpoint zero. Uniqueness in a complete space follows because two fixed points would have distance at most \(c\) times that distance. The method proves [local existence of ODE solutions](picard-lindelof).
+
+## inverse-function|The Inverse Function Theorem
+An invertible derivative makes a continuously differentiable map locally invertible. The derivative of the inverse is the inverse derivative.
+
+Let \(F:U\subset\mathbb R^n\to\mathbb R^n\) be \(C^1\) and let \(A=DF(a)\) be invertible. On a small ball, the map \(x\mapsto x-A^{-1}(F(x)-y)\) has derivative norm less than a constant \(c<1\). For \(y\) sufficiently close to \(F(a)\), it maps the closed ball to itself. A [fixed point](banach-fixed-point) solves \(F(x)=y\).
+
+\[D(F^{-1})(y)=\big(DF(F^{-1}(y))\big)^{-1}.\]
+
+### Local invertibility has a scale
+
+The polar map \((r,\theta)\mapsto (r\cos\theta,r\sin\theta)\) has determinant \(r\), hence is locally invertible for \(r>0\). Because of angle periodicity, a single global inverse does not exist on the full cylinder of angle representatives.
+
+## implicit-function|The Implicit Function Theorem
+An equation determines some variables locally as functions of the others when the partial derivative in the variables being solved for is invertible.
+
+Consider the map \((x,y)\mapsto(x,F(x,y))\). Its derivative is block triangular, with identity in the first diagonal block and \(D_yF\) in the second. If \(D_yF\) is invertible, the [inverse function theorem](inverse-function) gives a local inverse. Setting the second output to zero produces the desired graph.
+
+\[Dg(x)=-(D_yF(x,g(x)))^{-1}D_xF(x,g(x)).\]
+
+### Choosing the right coordinate on a circle
+
+For \(F(x,y)=x^2+y^2-1\), one may solve for \(y\) near points with \(y\ne0\). At \((1,0)\) this derivative vanishes, while \(D_xF=2\) is nonzero, so locally the circle is a graph of \(x\) over \(y\). This choice is the basis for [regular level sets](regular-value).
+
+## lagrange-multipliers|Lagrange Multipliers and Constraint Rank
+At a regular constrained extremum, the objective differential is a linear combination of the constraint differentials.
+
+Let \(F:\mathbb R^n\to\mathbb R^m\) and suppose \(DF(x)\) is surjective at a local extremum of \(f\) on \(F^{-1}(0)\). Its tangent space is \(\ker DF(x)\) by the [implicit function theorem](implicit-function). The differential of \(f\) vanishes there, so it belongs to the span of the constraint rows.
+
+\[\nabla f(x)=DF(x)^{\mathsf T}\lambda.\]
+
+### Finding candidates on a sphere
+
+For \(f(x,y)=x+2y\) on \(x^2+y^2=1\), the gradient \((1,2)\) must be proportional to \((x,y)\). The two candidates are \(\pm(1,2)/\sqrt5\), with values \(\pm\sqrt5\). If the same circle is presented by \((x^2+y^2-1)^2=0\), the constraint gradient vanishes there and the regularity hypothesis fails.
+
+## multivariable-taylor|Multivariable Taylor Expansion and the Hessian
+A Hessian appears by differentiating along a line. At a critical point its quadratic form determines the leading change in the function.
+
+For \(C^2\) real \(f\), set \(g(t)=f(a+th)\). Then \(g'(0)=Df(a)h\) and \(g''(0)=h^{\mathsf T}D^2f(a)h\). Continuity of the Hessian controls the remainder uniformly for small directions.
+
+\[f(a+h)=f(a)+Df(a)h+\tfrac12 h^{\mathsf T}D^2 f(a)h+o(\|h\|^2).\]
+
+### A degeneracy test
+
+At a critical point a positive definite Hessian gives a strict local minimum, since its quadratic form is uniformly positive on the unit sphere. An indefinite Hessian gives changes of both signs. A zero Hessian leaves the test inconclusive. For example, \(x^4+y^4\) has a strict minimum at zero, while \(x^4-y^4\) has both signs. See [signature of quadratic forms](quadratic-forms).
+
+## change-of-variables|Change of Variables and the Jacobian
+A differentiable change of coordinates scales infinitesimal volume by the absolute determinant of its derivative.
+
+Let \(F:U\to V\) be a \(C^1\) diffeomorphism between open subsets of \(\mathbb R^n\). The derivative is the best local linear approximation. Its [determinant](determinants) measures volume scaling, and absolute value removes orientation when integrating a scalar against volume measure.
+
+\[\int_V f(y)\,dy=\int_U f(F(x))\,|\det DF(x)|\,dx.\]
+
+### The polar factor
+
+For \(F(r,\theta)=(r\cos\theta,r\sin\theta)\), the determinant is \(r\). On a disk, ignoring the origin and one ray of area zero permits a single polar chart. Thus a radial function gives \(\int_0^R 2\pi r f(r)\,dr\). Integrating [differential forms](differential-forms) instead keeps track of orientation.
+
+## interchange-double-series|Interchanging Infinite Sums
+Absolute summability or nonnegativity justifies changing summation order. Separate convergence of rows and columns is insufficient.
+
+For a nonnegative array, every iterated sum equals the supremum of sums over finite rectangles, because each finite set of indices lies in a rectangle. For an absolutely summable signed array, apply that conclusion to the absolute values and use their tails to interchange limits.
+
+\[\sum_m\sum_n a_{m,n}=\sum_n\sum_m a_{m,n}
+ \quad\text{if }\sum_{m,n}|a_{m,n}|<\infty.\]
+
+### A failure with only two nonzeros per row
+
+Let \(a_{m,n}=1\) when \(n=m\), \(-1\) when \(n=m+1\), and zero otherwise, for indices starting at one. Every row sums to zero, while the first column sums to one and all others to zero. Thus the two iterated sums differ. The measure-theoretic extension is [Tonelli and Fubini](fubini-tonelli).
+
+## bounded-variation|Bounded Variation and Jordan Decomposition
+Total variation measures accumulated absolute increments. A real function of bounded variation is a difference of two increasing functions.
+
+For \(f:[a,b]\to\mathbb R\), let \(V(x)\) be the supremum of sums of absolute increments over partitions of \([a,x]\). Concatenating a near-maximizing partition with an interval gives \(V(y)-V(x)\ge|f(y)-f(x)|\). Hence both \(V+f\) and \(V-f\) are increasing.
+
+\[f=\tfrac12(V+f)-\tfrac12(V-f).\]
+
+### Oscillations can dominate size
+
+A small-amplitude oscillation can contribute repeatedly to variation, so bounded values alone do not give bounded variation. For an absolutely continuous function, variation equals the integral of \(|f'|\). Jumps contribute their amplitudes as point masses in a [Stieltjes integral](riemann-stieltjes).
+
+## darbouxs-theorem|Darboux’s Theorem for Derivatives
+Every derivative has the intermediate value property, even if the derivative is discontinuous.
+
+Suppose \(f'(a)<\lambda<f'(b)\) on an interval where \(f\) is differentiable. Then \(g(x)=f(x)-\lambda x\) decreases immediately to the right of \(a\) and has values to the left of \(b\) below \(g(b)\). A minimum of \(g\) on \([a,b]\) occurs in the interior.
+
+\[g'(c)=0\quad\Longrightarrow\quad f'(c)=\lambda.\]
+
+### A jump is ruled out
+
+A function taking only the values \(-1\) on one side of zero and \(1\) on the other cannot be a derivative across zero. In contrast, the differentiable function \(x^2\sin(1/x)\), defined as zero at zero, has an oscillating derivative with no limit there. The theorem constrains the shape of oscillations beyond mere continuity assumptions in [Taylor’s theorem](taylor-theorem).
+
+## picard-lindelof|Local Existence and Uniqueness for ODEs
+A local Lipschitz condition in the state variable makes the integral equation for an initial-value problem a contraction on a short time interval.
+
+For \(y'=F(t,y)\), \(y(t_0)=y_0\), consider continuous curves in a small closed sup-norm ball about \(y_0\). If \(F\) is locally bounded, integrating on a short interval keeps the curve in the ball. If it is Lipschitz in \(y\) with uniform constant \(L\), integration makes the difference of two outputs at most \(Lh\) times their sup distance.
+
+\[Ty(t)=y_0+\int_{t_0}^t F(s,y(s))\,ds.\]
+
+### What continuity alone can leave undecided
+
+For \(y'=\sqrt{|y|}\) with \(y(0)=0\), both \(y\equiv0\) and \(y(t)=t^2/4\) for \(t\ge0\) solve the equation there. The Lipschitz hypothesis fails at zero. Under the stronger condition, the [contraction theorem](banach-fixed-point) yields a unique integral solution, which is differentiable by continuity of \(F\).
+
+## implicit-differentiation-constraints|Constrained Differentiation and Tangent Directions
+The kernel of a full-rank constraint derivative gives the tangent directions along its level set.
+
+If \(F(x(t))=c\) for a differentiable curve starting at \(a\), the chain rule gives \(DF(a)x'(0)=0\). Conversely if \(DF(a)\) is surjective, the [implicit function theorem](implicit-function) gives a graph chart. Every kernel vector is the derivative of a straight coordinate line lifted through that chart.
+
+\[T_a F^{-1}(c)=\ker DF(a).\]
+
+### The sphere’s tangent plane
+
+For \(F(x)=\|x\|^2\), \(DF(a)v=2a\cdot v\). On the unit sphere, the tangent vectors are precisely those perpendicular to the radius. For the singular set \(xy=0\) at the origin, the derivative is zero while directions of differentiable curves through the crossing lie on the axes. Rank matters for the converse.

@@ -1,0 +1,88 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Premium library" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="premium-library">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Premium" %}</p>
+    <h1>{% trans "Premium library" %}</h1>
+    <p>{% trans "Keep private notes and files close to the discussions you are building over time." %}</p>
+  </header>
+
+  <div class="premium-library__layout">
+    <section class="settings-panel">
+      <header class="settings-panel__header">
+        <p class="eyebrow">{% trans "Notes" %}</p>
+        <h2>{% trans "Add note" %}</h2>
+      </header>
+      <form class="settings-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="note">
+        {% include "discussions/components/form_fields.html" with form=note_form %}
+        <button class="button button--primary" type="submit">{% icon "bookmark" %}<span>{% trans "Save note" %}</span></button>
+      </form>
+    </section>
+
+    <section class="settings-panel">
+      <header class="settings-panel__header">
+        <p class="eyebrow">{% trans "Files" %}</p>
+        <h2>{% trans "Upload file" %}</h2>
+      </header>
+      <form class="settings-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+        {% include "discussions/components/form_fields.html" with form=upload_form %}
+        <button class="button button--primary" type="submit">{% icon "arrow-up-right" %}<span>{% trans "Upload file" %}</span></button>
+      </form>
+    </section>
+  </div>
+
+  <section class="premium-library__section">
+    <div class="section-actions">
+      <h2>{% icon "book-open" %}<span>{% trans "Saved notes" %}</span></h2>
+    </div>
+    <div class="premium-library__grid">
+      {% for note in notes %}
+        <article class="premium-library-card">
+          <header>
+            <h3>{{ note.title }}</h3>
+            <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"DATE_FORMAT" }}</time>
+          </header>
+          <p>{{ note.body|linebreaksbr }}</p>
+          <form method="post" action="{% url 'delete_premium_note' note.pk %}">
+            {% csrf_token %}
+            <button class="button button--secondary" type="submit">{% icon "filter" %}<span>{% trans "Delete" %}</span></button>
+          </form>
+        </article>
+      {% empty %}
+        <section class="empty-state"><h2>{% trans "No notes yet" %}</h2></section>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="premium-library__section">
+    <div class="section-actions">
+      <h2>{% icon "library" %}<span>{% trans "Uploaded files" %}</span></h2>
+    </div>
+    <div class="premium-library__grid">
+      {% for upload in uploads %}
+        <article class="premium-library-card">
+          <header>
+            <h3><a href="{% url 'download_premium_upload' upload.pk %}">{{ upload.original_name }}</a></h3>
+            <time datetime="{{ upload.created_at|date:'c' }}">{{ upload.created_at|date:"DATE_FORMAT" }}</time>
+          </header>
+          <p>{{ upload.content_type }} · {{ upload.size|filesizeformat }}</p>
+          <form method="post" action="{% url 'delete_premium_upload' upload.pk %}">
+            {% csrf_token %}
+            <button class="button button--secondary" type="submit">{% icon "filter" %}<span>{% trans "Delete" %}</span></button>
+          </form>
+        </article>
+      {% empty %}
+        <section class="empty-state"><h2>{% trans "No files yet" %}</h2></section>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

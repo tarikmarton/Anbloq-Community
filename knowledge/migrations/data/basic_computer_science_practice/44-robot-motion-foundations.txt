@@ -1,0 +1,331 @@
+# Robot Motion and Control Foundations|undergrad|modern-robotics
+
+## robot-position-and-heading-in-a-plane|Position and Heading in a Plane
+A planar pose combines position with a heading relative to a declared coordinate frame. Two poses can share a location and face different directions.
+
+### Trace two poses
+
+At \((2,3)\), a heading along positive x leads a unit forward step to \((3,3)\). At the same location facing positive y, it leads to \((2,4)\). See [points and vectors](graphics-points-vectors-and-positions).
+
+### Choose angles and units
+
+State whether angles use degrees or radians and which direction is positive. [Values with units](values-with-units) provide a contract for movement commands and observations.
+
+## robot-local-forward-motion-in-world-axes|Expressing a Local Step in World Coordinates
+A local forward displacement must be interpreted using the platform's current heading before it is added to world position.
+
+### Trace an aligned turn
+
+At a ninety-degree counterclockwise heading in x-right, y-up coordinates, a local x displacement two becomes world displacement \((0,2)\). The rotation uses the same rule as [rotating points](graphics-rotating-a-point-by-ninety-degrees).
+
+### Check the start position
+
+Add the displacement to the existing world position once. A direction vector and a position serve different roles. See [local and world coordinates](graphics-using-local-and-world-coordinates).
+
+## robot-frame-origin-and-measured-position|A Measurement Relative to a Sensor Frame
+A sensor report can describe a point relative to the sensor's origin and axes. Spatial interpretation requires the sensor's placement.
+
+### Trace an aligned sensor
+
+A sensor at world \((1,3)\) reports local \((2,0)\). With aligned axes the world position is \((3,3)\). See [point translations](image-adding-a-displacement-to-a-point).
+
+### Check for a rotated mount
+
+If the sensor's x axis points along world y, the same reading instead contributes \((0,2)\). Make each frame explicit before composing transforms. See [order of graphics transformations](graphics-composing-moves-and-scales).
+
+## robot-composing-two-frame-transforms|Transforming Between Frames Through an Intermediate Frame
+A point can move from a sensor frame into a body frame and then into a world frame using the corresponding transforms in order.
+
+### Trace simple translations
+
+A sensor origin at body offset \((1,0)\) and aligned body origin at world \((4,5)\) map sensor point \((2,3)\) to world \((7,8)\). See [local and world coordinates](graphics-using-local-and-world-coordinates).
+
+### Check one rotated case
+
+Pure translations can hide an order mistake. Use a test with a rotated body and a nonzero offset. [Composition order](function-composition-order) describes the dependency between the two steps.
+
+## robot-inverse-transform-to-a-local-frame|Expressing a Known Point in a Local Frame
+Transforming a world point into local coordinates reverses the transform used to place local positions in the world.
+
+### Trace an aligned frame
+
+With local origin at world \((6,2)\), world point \((9,4)\) has local coordinates \((3,2)\). Subtracting the offset reverses the forward translation. See [inverse mappings](inverse-of-a-bijection).
+
+### Check a rotation too
+
+For a rotated frame, reverse both actions in their inverse order. Test mapping to local and back to a known world position. [Round-trip tests](round-trip-tests) allow an additional independent reference.
+
+## robot-angle-wrap-and-shortest-difference|Wrapping Angles and Comparing Headings
+Angles separated by a full turn can describe the same heading. Computing a short signed difference needs a chosen wrap interval.
+
+### Trace across zero
+
+Going from 350 degrees to 10 degrees can take a positive 20-degree rotation. The raw subtraction gives minus 340. [Quotient and remainder](quotient-and-remainder) provide the modular part of normalization.
+
+### Document the tie
+
+At a half turn, positive and negative rotations are equally short. Choose an interval that includes exactly one endpoint under [boundary conventions](inclusive-and-exclusive-tests).
+
+## robot-relative-bearing-from-vector|A Displacement Vector and Its Bearing
+A planar bearing can be computed from a nonzero displacement using an angle function that preserves quadrant information.
+
+### Trace a relative target in a simulator
+
+From \((1,1)\) to \((1,4)\), displacement is \((0,3)\), which points along positive y. In x-right, y-up axes its angle is ninety degrees from positive x. See [position and heading](robot-position-and-heading-in-a-plane).
+
+### Check the zero displacement
+
+At an identical position there is no unique direction. Use a documented absent outcome and compare headings with the [angle wrap rule](robot-angle-wrap-and-shortest-difference).
+
+## robot-reading-wheel-odometry-by-counts|Estimating Travel from Wheel Rotation
+Wheel odometry converts measured rotation into distance using a geometric scale and assumptions about wheel contact.
+
+### Trace a simple wheel
+
+A wheel of circumference 0.5 meters making three full revolutions corresponds to 1.5 meters under a no-slip model. An encoder reporting fixed counts per revolution can supply the same estimate. See [unit-aware quantities](values-with-units).
+
+### Assess the assumptions
+
+Slip and imperfect scale can change the match between rotation and travel. Test against an independently measured distance. [Approximation errors](numerics-absolute-and-relative-error) describe the observed discrepancy.
+
+## robot-straight-and-turning-motion|Straight Motion and Turning in a Two-Wheel Model
+Differences in left and right wheel travel can turn a planar differential-drive platform under its idealized kinematic model.
+
+### Trace two configurations
+
+Equal forward travel gives a straight advance in the model. Equal and opposite travels can turn in place about the midpoint. See [wheel travel estimation](robot-reading-wheel-odometry-by-counts).
+
+### State the model's geometry
+
+The separation between the wheels affects the resulting heading change. Real measurements can differ if wheels slip. [Coordinate frame choices](robot-local-forward-motion-in-world-axes) control how the modeled motion is represented.
+
+## robot-velocity-and-one-step-position|Updating Position from Velocity Over a Short Step
+A simple motion approximation adds velocity times elapsed step duration to the current position, using consistent units.
+
+### Trace a steady motion
+
+Moving at two meters per second for a quarter second produces half a meter of displacement. Add it along the prescribed direction. See [values and time units](values-with-units).
+
+### Check changing velocity
+
+If velocity changes within the step, using the current value is an approximation. Smaller steps can change accuracy and cost. [Euler integration](numerics-euler-step-on-a-trace) gives the continuous-state analogue.
+
+## robot-displacement-versus-total-distance|Displacement and Total Distance Along a Route
+Displacement describes the vector from beginning to end. Total distance sums the lengths of all traveled segments.
+
+### Trace a round trip
+
+Moving three meters east and then three west produces zero displacement and six meters traveled. See [vector positions](graphics-points-vectors-and-positions).
+
+### Choose the correct report
+
+Battery or time estimates may depend on total travel even when the final position returns. Add segment lengths with an [accumulator](loop-accumulators) when the route is recorded step by step.
+
+## robot-timestamped-sensor-observations|Time Stamps for Sensor Observations
+Sensor observations should preserve the time they describe. A received time can differ due to sampling, communication, or processing delay.
+
+### Trace one late record
+
+A range value observed at 10:00:00 can reach the application half a second later. Pairing it with pose at reception may describe another position. [Timestamp and duration roles](relative-and-absolute-timestamps-in-data) distinguish the values.
+
+### Choose an alignment rule
+
+Match observations by the needed time tolerance or interpolate under a defensible model. See [aligning samples by timestamp](data-aligning-series-by-timestamp).
+
+## robot-state-estimate-and-true-state|A State Estimate and the State It Describes
+An estimate summarizes available measurements and model assumptions. The actual physical state may differ, especially when information is limited or noisy.
+
+### Trace a distance reading
+
+An estimated travel of 1.5 meters may be accompanied by uncertainty because wheel slip was not observed directly. See [wheel odometry](robot-reading-wheel-odometry-by-counts).
+
+### Keep provenance useful
+
+Record which sensor inputs and time window supported the estimate. [Approximation reporting](numerics-reading-results-with-error-and-budget) gives a general way to state confidence evidence.
+
+## robot-averaging-noisy-readings|Averaging Repeated Readings at a Fixed Location
+A mean can reduce the influence of some fluctuations when consecutive readings describe the same stable quantity.
+
+### Trace a small sample
+
+Measurements 9, 11, and 10 average to ten. This statistic does not prove the true value is ten if the sensor has a systematic offset. See [weighted and unweighted means](data-unweighted-means-and-weighted-means).
+
+### Check whether the world changed
+
+A moving platform may sample different locations. Averaging then produces a mixture rather than repeated measurements of one position. [Time stamps](robot-timestamped-sensor-observations) help track that behavior.
+
+## robot-calibrating-a-simple-offset|Calibrating a Constant Measurement Offset
+A calibration can estimate a systematic offset by comparing measurements with a known reference under a stated setup.
+
+### Trace one scale
+
+If a fixed reference of ten repeatedly reads 10.3 on average, subtracting 0.3 compensates a modeled additive offset. [Accuracy and precision](numerics-precision-and-accuracy) distinguish this bias from random spread.
+
+### Verify at another point
+
+An offset correction checked at only one value can hide a scale error. Test several known references and report residuals. See [plotting residual patterns](learning-residual-plot-and-systematic-errors).
+
+## robot-relative-weight-of-two-estimates|Combining Two Position Estimates by Weighted Average
+When estimates describe the same scalar position in a compatible frame and time, a weighted average can produce a deliberately simple combined value.
+
+### Trace two inputs
+
+Estimates four and six with weights three and one give \((3\cdot4+6)/4=4.5\). Larger weight moves the result toward the first reading. See [weighted means](data-unweighted-means-and-weighted-means).
+
+### State why the weights exist
+
+A weight can reflect a recorded noise assumption. Correlated measurements need additional care. The [Kalman filter article](kalman-filter) develops a model-based treatment.
+
+## robot-measurement-and-model-prediction|Comparing a Motion Prediction with a New Measurement
+A prediction estimates what the next observation or state should be under a model. A measurement supplies new evidence and can disagree.
+
+### Trace an update
+
+A motion model predicts position three and a sensor reports 2.8. The measurement-minus-prediction difference is minus 0.2 under that convention. See [residual computations](numerics-residual-for-a-linear-system).
+
+### Interpret disagreement in context
+
+A mismatch can come from measurement noise, time alignment, or a model error. Keep the two values and their units visible before updating the [state estimate](robot-state-estimate-and-true-state).
+
+## robot-setpoint-and-measured-error|A Setpoint and the Feedback Error
+A setpoint is the requested value for a controlled quantity. Feedback can compare it with the current observation under a declared sign rule.
+
+### Trace a bench test
+
+If a slider is at position four and the setpoint is six, desired minus measured is positive two. A controller can use that sign to choose direction. See [signed offsets](negative-numbers-and-absolute-value).
+
+### Keep measurement scope clear
+
+If the sensor reports a position in another unit or frame, convert first. [Sensor frame transforms](robot-frame-origin-and-measured-position) describe the coordinate boundary.
+
+## robot-proportional-control-by-example|A Proportional Feedback Calculation
+A proportional controller sets its correction proportional to the measured error, subject to the design's sign and output bounds.
+
+### Trace a small correction
+
+If error is two units and gain 0.5 command units per error unit, the proposed correction is one command unit. At error minus two its sign reverses. See [setpoint error](robot-setpoint-and-measured-error).
+
+### Check the response under the actual model
+
+The same gain can behave differently with delay, inertia, or changing sampling intervals. Verify in an appropriate model or controlled setup. [Unit-aware derivatives and steps](robot-velocity-and-one-step-position) connect time to movement.
+
+## robot-bounded-output-and-saturation|Saturation in a Feedback Command
+A controller may request a value larger than an actuator's allowed range. Saturation implements the stated bound on the output.
+
+### Trace one limit
+
+If a positive correction of seven reaches a system bounded at five, the applied correction is five. The difference matters for state estimates. See [saturating arithmetic](saturating-integer-arithmetic) for a related numeric rule.
+
+### Record desired and applied values
+
+A test can check both just below and above the cap. [Boundary cases](boundary-test-cases) ensure the chosen sign and equality rule are observable.
+
+## robot-feedback-sample-interval|Sample Interval in a Feedback Loop
+A sampled feedback loop observes and updates at particular times. Its step interval affects how much motion or change occurs between decisions.
+
+### Trace a simple simulation
+
+At a fixed speed of one meter per second, a 0.1-second period gives 0.1 meter between observations. A 0.5-second period yields 0.5 meter. See [one-step position](robot-velocity-and-one-step-position).
+
+### Check variable timing
+
+A simulation using real elapsed times can behave differently when steps vary. Supply a fixed test clock to check ordinary assumptions. [Time-controlled tests](test-double-for-a-clock) provide that interface.
+
+## robot-waypoint-and-reach-tolerance|When a Waypoint Counts as Reached
+A waypoint is a desired location. A reaching rule needs a distance tolerance and sometimes a separate heading requirement.
+
+### Trace a near position
+
+A goal one unit east and two north of the current position is \(\sqrt{5}\) units away in Euclidean distance. A tolerance of two would not yet count it. See [Euclidean distance](numerics-max-and-euclidean-distance).
+
+### Include the measurement context
+
+Some interfaces need consecutive valid observations before declaring completion. Keep that rule distinct from the raw distance. [State transition tables](state-transition-table) can record both conditions.
+
+## robot-path-versus-timed-trajectory|A Geometric Path and a Timed Trajectory
+A path specifies positions or shapes. A trajectory also identifies how those positions evolve through time.
+
+### Trace two uses of one route
+
+Traveling from A through B to C slowly or quickly can follow the same path. The time stamps and speed profile make the trajectories different. See [timed observations](robot-timestamped-sensor-observations).
+
+### Check what a planner promises
+
+A route may satisfy geometry but need a separate timing policy. Use [total distance and displacement](robot-displacement-versus-total-distance) to record one geometric quantity independently of timing.
+
+## robot-occupancy-grid-cell-and-unknown-state|Free, Occupied, and Unknown Grid Cells
+An occupancy grid can associate cell positions with evidence of free or occupied space. Unknown records insufficient information under its map policy.
+
+### Trace a classroom grid
+
+A sensed corridor can mark observed free cells. A cell beyond all observations can remain unknown. Treating it as free assumes more than the map established. See [grid as a graph](grid-as-a-graph-example).
+
+### Choose which cells are traversable
+
+A planner can use a declared rule about unknown cells appropriate to the environment and task. [Missing-versus-empty values](unset-empty-zero) describe why unknown deserves a distinct representation.
+
+## robot-path-cost-with-workshop-grid|Comparing Two Paths in a Workshop Grid
+A grid planner can choose routes according to movement and terrain costs. The best route depends on which edge weights represent the task.
+
+### Trace a small indoor example
+
+A direct path through two slow cells can cost more than four easy steps around them. [Adding route costs](edge-weights-and-route-cost) distinguishes number of steps from weights.
+
+### Choose a matching search rule
+
+When every move costs the same, a shortest unweighted route suffices. If costs vary without negative edges, use a suitable weighted graph method. See [Dijkstra's invariant](dijkstra-invariants).
+
+## robot-waypoints-and-corner-cutting|Checking Which Grid Moves Are Allowed at Corners
+A grid path may allow diagonal steps, and the validity of those steps can depend on adjacent occupied cells or the modeled footprint.
+
+### Trace a diagonal
+
+Moving from \((0,0)\) to \((1,1)\) passes near the cells at \((1,0)\) and \((0,1)\). A planner blocking corner cutting can refuse that move when relevant neighbors are occupied. See [grid adjacency](image-neighborhoods-four-or-eight).
+
+### Check the map assumption
+
+A point representation and a physical platform width can need different clearance. [Occupancy states](robot-occupancy-grid-cell-and-unknown-state) describe the underlying cells.
+
+## robot-testing-a-simulator-with-known-motions|Testing a Motion Simulator with Known Cases
+A simulator can be checked against small motions whose ideal results are known independently, before evaluating more complicated runs.
+
+### Trace two moves
+
+A unit step east followed by a unit step north ends at \((1,1)\) from the origin. A pure turn at one position changes heading but keeps that position. See [planar pose](robot-position-and-heading-in-a-plane).
+
+### Keep basic invariants visible
+
+Check heading wrap and the coordinate convention using distinct fixture values. [Transformation tests](image-checking-coordinate-transform-by-corners) illustrate this approach for spatial behavior.
+
+## robot-separating-simulator-step-from-real-observation|Simulation Steps and Physical Observations
+A simulated model advances according to its configured steps. Physical observations arrive at measured times and with their own units and uncertainty.
+
+### Trace different timings
+
+A simulation can advance ten milliseconds per update regardless of how long the computer spends. A sensor may deliver updates irregularly. See [feedback sample intervals](robot-feedback-sample-interval).
+
+### Compare on the same boundary
+
+When checking against a known experiment, align both outputs by time and frame. [Sensor observation time stamps](robot-timestamped-sensor-observations) describe the needed metadata.
+
+## robot-failing-safely-when-a-reading-is-missing|Handling a Missing Reading in a Classroom Controller
+A controller needs a deliberate behavior when required measurements are absent or stale. An invented numeric value can imply evidence it lacks.
+
+### Trace a small simulation
+
+A platform waiting for a valid position can pause its route logic when that reading is missing. A fake position of zero could incorrectly indicate arrival. See [zero versus missing](unset-empty-zero).
+
+### Verify recovery explicitly
+
+Test one unavailable reading and a later valid observation. State if control resumes, remains paused, or asks for another check. [Signaled degradation](fallbacks-with-signaled-degradation) gives analogous behavior for services.
+
+## robot-reporting-a-measured-path-precisely|Reporting a Measured Motion Path
+A useful measured path records positions, frame, units, time, and which placements were estimated rather than observed directly.
+
+### Trace two points
+
+A three-centimeter offset between readings differs from three meters. A rotated frame can change axis coordinates without changing traveled geometry. See [local and world coordinates](graphics-using-local-and-world-coordinates).
+
+### Keep missing evidence visible
+
+A lost sample can appear as a gap or a separately marked estimate under a documented policy. [Missing observations in plots](data-null-plot-marking) show how to retain that distinction.

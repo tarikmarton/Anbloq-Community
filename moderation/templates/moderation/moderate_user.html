@@ -1,0 +1,33 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Moderate user" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Staff" %}</p>
+    <h1>{% icon "scale" %}<span>{% trans "Moderate user" %}</span></h1>
+    <p>{% blocktrans with username=target_user.username %}Review account safety status for @{{ username }}.{% endblocktrans %}</p>
+  </header>
+
+  <section class="safety-summary">
+    <dl class="thread-metadata">
+      <div>
+        <dt>{% trans "NSFW visible" %}</dt>
+        <dd>{% if safety_status.show_nsfw %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</dd>
+      </div>
+      <div>
+        <dt>{% trans "Current ban" %}</dt>
+        <dd>{% if safety_status.is_currently_banned %}{% trans "Active" %}{% else %}{% trans "None" %}{% endif %}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <button class="button button--danger" type="submit">{% icon "scale" %}<span>{% trans "Save safety status" %}</span></button>
+  </form>
+</div>
+{% endblock %}

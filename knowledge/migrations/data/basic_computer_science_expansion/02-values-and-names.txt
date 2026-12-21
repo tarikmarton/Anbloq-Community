@@ -1,0 +1,331 @@
+# Values, Names, and Conversions|undergrad|py-types,py-expr
+
+## value-types-and-operations|Values, Types, and Supported Operations
+A type describes which operations a value supports and how those operations behave when applied.
+
+### Predict the operation
+
+In Python, `7 + 4` adds numbers and `"7" + "4"` joins text. Both use the same written operator. A type helps determine what evaluation will do after the operands arrive. Check [expressions and statements](expressions-and-statements) when studying when the operation runs.
+
+### Find the boundary
+
+An inventory parser receiving `"7"` should decide whether the field is a stored label or a quantity. Parsing it once gives later calculations numerical behavior. Use [parsing and formatting](parse-versus-format) to place conversion at the interface and account for malformed text.
+
+## integer-float-division|Integer Division and Fractional Quotients
+Choose a division operation from the intended quotient semantics and check its behavior at negative inputs.
+
+### Compute both quotients
+
+Python `7 / 2` gives 3.5 and `7 // 2` gives 3. Floor division rounds down, so `-7 // 2` gives minus four. Some other languages truncate integer division toward zero. [Types and operations](value-types-and-operations) and the language rule determine the result together.
+
+### Bundle complete groups
+
+Packing seven apples into boxes of size three fills two boxes and leaves one apple. The quotient is two. The [remainder paired with floor division](quotient-and-remainder) counts those loose apples. If negative inventory is invalid, test and reject it before interpreting the signed quotient as a box count.
+
+## quotient-and-remainder|Quotient and Remainder Together
+A quotient counts complete groups and a remainder counts the leftover part under a particular division rule.
+
+### Apply the identity
+
+For an integer \(x\) and positive divisor \(d\), Python's floor quotient \(q\) and remainder \(r\) satisfy \(x=qd+r\) with \(0\le r<d\). Thus dividing minus one by four gives quotient minus one and remainder three. The same convention governs [floor division](integer-float-division).
+
+### Wrap a position
+
+Starting at index zero in a four-entry ring, stepping backward one position should reach index three. Taking the remainder of minus one by four gives three in Python. In a language with a remainder that may be negative, check the documented contract before using the result as a [sequence index](zero-based-indexing).
+
+## parse-versus-format|Parsing Text and Formatting Values
+Parsing recovers a value from a representation. Formatting creates text for a particular reader or external interface.
+
+### Map many inputs to one value
+
+Python can parse `"007"` and `"7"` as the integer seven. The original spelling is then unavailable from the number alone. Keep the text if padding represents a badge ID or another [domain meaning](naming-units-and-meanings).
+
+### Choose the requested output
+
+Given the number seven, a formatter can produce `"7"` for a human and `"007"` for a fixed-width field. Numeric sorting uses the numeric values and display applies afterward. Check [lexicographic ordering](lexicographic-and-numeric-order) when a table orders `"10"` ahead of `"2"`, since it may be comparing formatted strings.
+
+## lexicographic-and-numeric-order|Lexicographic and Numeric Order
+Text order compares sequence elements from the start. Numeric order compares magnitudes after the values have been parsed.
+
+### Read the first difference
+
+The string `"100"` precedes `"23"` in Python's ordinary string order because the first character 1 precedes 2. Parsing yields numbers 100 and 23 in the opposite order. Their [types](value-types-and-operations) decide which comparison the program performs.
+
+### Check a date format
+
+Consistently zero-padded year-month-day strings such as `2026-02-09` and `2026-11-01` order by calendar date for this fixed year representation. Text spelled February 9 orders alphabetically. A [parsing and formatting boundary](parse-versus-format) lets the program store dates as dates and render them in a chosen locale.
+
+## unset-empty-zero|Unset, Empty, and Zero Values
+A missing input, an explicit zero, and an empty collection can carry different meanings even when a Boolean check treats them alike.
+
+### Record presence explicitly
+
+In a settings editor, `None` can represent an absent volume while zero is a user's explicit choice to mute audio. An empty label can mean the user requested no visible text. The [truth conversion rule](truth-values) makes all three false in an ordinary Python condition.
+
+### Apply the default at the right boundary
+
+If a missing volume defaults to 40, the inputs absent, zero, and 20 should yield 40, zero, and 20. A fallback chosen with `volume or 40` erases the mute choice. Select the default with an explicit check for the absent value and add a [boundary test](boundary-test-cases) for zero.
+
+## truth-values|Boolean Values and Truth Testing
+A conditional converts its test to a truth value. Be precise about which values the condition treats as meaningful.
+
+### Learn the cases
+
+An empty string and a numeric zero are false in Python. The string `"0"` is true because its length is one. [Parsing input text](parse-versus-format) before testing can therefore change which branch runs.
+
+### Pick the intended question
+
+A function receives a queue of pending jobs. Testing the queue itself can answer whether any jobs remain. When a missing queue means that data loading failed, preserve that distinct outcome explicitly. Test the missing case and the valid empty queue, following the rules for [unset and empty values](unset-empty-zero).
+
+## object-identity-versus-equality|Object Identity and Value Equality
+Identity asks whether two references denote the same object. Equality asks whether the objects compare equal under their type's rule.
+
+### Make a pair of lists
+
+Separate Python list literals `[4]` and `[4]` produce two lists. Their equality is true and their identity comparison is false. If the second name is bound to the first list, the two names refer to the same object. See [names, objects, and bindings](names-and-values) for how reassignment changes that relation.
+
+### Choose the test by intent
+
+Use equality to match a user-supplied label with a known label. Use identity to detect a unique sentinel object or the singleton `None`. An [execution trace](tracing-program-state) of a mutation can expose the difference by showing which object grows and which names observe that growth.
+
+## mutable-values|Mutable and Immutable Values
+A mutation changes an existing object. Rebinding associates a name with another object and can leave older references intact.
+
+### Observe a shared list
+
+Take `cart = ["tea"]` and give a second name `preview` to the same list. Appending bread through `cart` makes both names show the second item. Rebinding `cart` to an empty list leaves `preview` on the original. The [identity check](object-identity-versus-equality) explains why the two observations diverge.
+
+### Reason about strings
+
+A Python string is immutable. Repeatedly binding `s` to a concatenated result leaves other references to the earlier string unchanged. A mutable object contained in an immutable outer container is a separate case. [Shallow copying](shallow-container-copies) uses this distinction when a nested list may still be shared.
+
+## shallow-container-copies|Shallow Copies of Containers
+A shallow copy duplicates the outer container and preserves the references held in its positions or entries.
+
+### Track two layers
+
+Copy `[[1], [2]]` with Python's list copy method. Both outer lists contain references to the same two inner lists. Replacing the first entry in the copy leaves the original outer list untouched, following the [binding and mutation distinction](mutable-values).
+
+### Predict a nested update
+
+Start again from that pair of outer lists. Appending 9 through the first inner list in the copy makes the original first entry appear as `[1, 9]` too. If a function promises isolation at both levels, copy the relevant inner lists as well and test which [objects share identity](object-identity-versus-equality).
+
+## negative-numbers-and-absolute-value|Sign and Absolute Value in Integer Calculations
+Absolute value measures distance from zero. Keeping the original sign can be essential for position, direction, or accounting.
+
+### Choose a signed representation
+
+If a sensor reports offsets of minus two and plus four from a reference, the sum is two. Summing the distances gives six. These answer different questions. Use [names carrying meaning](naming-units-and-meanings) such as `signed_offset` and `distance` to show which rule applies.
+
+### Prove a boundary case
+
+In a signed eight-bit representation ranging from minus 128 to 127, 128 is beyond the positive range. An absolute-value operation on the minimum needs a wider type or a documented overflow outcome. [Integer widening](bounded-and-unbounded-integers) matters any time a count crosses between representations.
+
+## bounded-and-unbounded-integers|Fixed-Width and Arbitrary-Precision Integers
+Integer operations have different representable ranges across runtimes, formats, and hardware interfaces.
+
+### Compute the width
+
+An unsigned eight-bit field represents 0 through 255. Python can compute `255 + 1` as 256 with its arbitrary-precision integer semantics, subject to available memory. The resulting number still exceeds the field's range. A [type boundary](value-types-and-operations) can therefore exist even when the calculation succeeds.
+
+### Choose a conversion rule
+
+A protocol writing an unsigned field can validate the range before serialization. A ring counter may deliberately wrap from 255 to zero by reducing modulo 256. Keep the two uses explicit. The [quotient and remainder identity](quotient-and-remainder) justifies the wrap for both positive and negative offsets under its stated convention.
+
+## decimal-input-and-money|Representing Decimal Amounts
+Store currency amounts in a representation whose scale and rounding rules match the operations the application promises.
+
+### Preserve the decimal input
+
+Three values written as `"0.10"` can be converted into integer cents and added to 30 cents. For currencies with multiple scales, record the currency and its unit. Python's [parsing and formatting boundary](parse-versus-format) separates those stored cents from a label displaying `0.30`.
+
+### Specify when rounding occurs
+
+Splitting one cent equally among three recipients cannot give three equal integer-cent payments that total one cent. Assign the leftover cent by a documented ordering rule. A [function contract](function-contracts) should state both the rounding unit and who receives any remainder.
+
+## binary-fraction-rounding|Binary Floating-Point Rounding|py-float
+A floating-point value stores a finite binary approximation to many familiar decimal fractions.
+
+### Find the finite forms
+
+One half and one eighth have finite binary expansions. One tenth has a factor of five in its reduced denominator, so its binary expansion repeats. Binary floating-point rounds it to a nearby representable value. [Displaying a value as text](values-printed-as-text) may hide that small difference.
+
+### Inspect one simple sum
+
+On typical Python systems using binary64, adding 0.1 and 0.2 gives an approximation displayed as `0.30000000000000004`, distinct from the one stored for 0.3. Use [tolerance-based comparisons](float-tolerance-tests) for measured quantities or an explicit decimal representation for decimal arithmetic.
+
+## float-tolerance-tests|Comparing Floating-Point Values with Tolerances|py-float
+A tolerance expresses how much difference a calculation or measurement can permit at the scale of the problem.
+
+### Use two scales
+
+A common closeness rule tests \(|a-b|\le\max(t_{\rm rel}\max(|a|,|b|),t_{\rm abs})\). The absolute term helps near zero. The relative term grows with the magnitude of the operands. Review [binary rounding](binary-fraction-rounding) before setting tolerances close to the resolution of the representation.
+
+### Check two plausible results
+
+With relative tolerance \(10^{-3}\), 1000 and 1000.5 are close. With absolute tolerance 0.001, zero and 0.0005 are close even though their relative difference is large. Choose the absolute value in the same unit as the quantity, following [unit-aware naming](naming-units-and-meanings).
+
+## truncation-floor-and-rounding|Truncation, Floor, Ceiling, and Rounding|py-builtins,py-types
+Different ways of turning a fractional value into an integer behave differently at negative numbers and halfway cases.
+
+### Think through a signed example
+
+For minus 2.7, truncation toward zero yields minus two, floor yields minus three, and ceiling yields minus two. Python's `int` applied to that float truncates. Its [floor division](integer-float-division) follows the floor rule for integer operands.
+
+### Bill by started unit
+
+For 2.1 positive hours, billing by each started hour requires a ceiling of three hours. Billing completed hours requires a floor of two. A nearest-integer rule needs a documented tie convention. Python's `round` uses ties to even for exact halfway values of built-in numbers. Verify both sides of a [rounding boundary](boundary-test-cases).
+
+## coercion-and-explicit-conversion|Implicit and Explicit Type Conversion
+An implicit conversion happens while evaluating an operation. Explicit conversion can make the intended representation and failure mode easier to see.
+
+### Analyze mixed operands
+
+In Python, adding the integer 2 to the float 0.5 produces a float of 2.5. Adding the string `"2"` to a float instead raises a type error. A [parsed value](parse-versus-format) can enter the calculation once the program has made a deliberate choice about its meaning.
+
+### Protect significant digits
+
+If a large integer identifier crosses an interface that represents all numbers in binary64, nearby integer IDs may become indistinguishable beyond the exact consecutive range. Validate the conversion or store the identifier as text according to the consumer's contract. [Bounded representations](bounded-and-unbounded-integers) deserve explicit tests at their limits.
+
+## strings-bytes-and-text|Strings, Bytes, and Text Encoding
+A string holds text according to the language's character model. Encoding produces bytes that files and networks can carry.
+
+### Measure both views
+
+Python's `"é"` is one code point. In UTF-8 it occupies two bytes. Encoding a string gives a byte sequence, and decoding that valid byte sequence with the same encoding returns the original string. This boundary can be described as [a representation change](code-as-transformations).
+
+### Use a limit in the right unit
+
+A message can fit a limit of ten code points and exceed ten bytes. If a protocol imposes a byte limit, encode first and check the actual byte length. Truncating at an arbitrary byte offset can split the encoded character, so make cut points explicit in the [function contract](function-contracts).
+
+## missing-values-and-sentinels|Sentinel Values for Missing Data
+A sentinel marks an exceptional condition in a value channel such as the absence of an optional argument.
+
+### Keep valid values available
+
+A function that clears a stored nickname when given `None` needs another way to express omission. In Python it can use one unique object as the default sentinel. An [identity test](object-identity-versus-equality) detects that exact object even when inputs have their own equality methods.
+
+### Follow three calls
+
+Calling the function without a nickname keeps the current one. Passing `None` clears it. Passing `""` stores an empty nickname if the domain allows it. Use the [unset, empty, and zero distinction](unset-empty-zero) to define and test all three outcomes.
+
+## multiple-assignment-in-python|Unpacking Values and Simultaneous Assignment
+Unpacking binds multiple targets from one iterable. Computing the right side first lets a pair of bindings be swapped without a temporary name.
+
+### Trace the swap
+
+With `left = 2` and `right = 7`, Python `left, right = right, left` evaluates the objects on the right and then binds left to seven and right to two. Two ordinary [assignments](names-and-values) that reuse the updated left value would lose the original two.
+
+### Check the structure you expect
+
+A configuration record may supply a pair of strings for a name and a port. Unpacking exposes malformed lengths immediately for normal fixed-length assignment. The port still requires [explicit parsing](parse-versus-format). Tests should exercise missing fields and invalid field contents separately.
+
+## operator-overloading-basics|Operators on Different Types
+Operator overloading gives one spelling several meanings determined by the participating types and their agreed operations.
+
+### Read the operands first
+
+In Python, `[1] + [2]` yields a new list with both items. Addition on integers yields their numeric sum. A user-defined class can provide special methods for suitable operators. Follow the [types of the values](value-types-and-operations) to explain which rule applies before choosing an operator for an API.
+
+### Design a meaningful example
+
+Adding two durations can reasonably produce an accumulated duration. Adding two calendar dates usually needs a domain-specific meaning that ordinary addition cannot convey. Test what happens with a supported pair and an unsuitable pair. Document result type and units in the [function contract](function-contracts).
+
+## hashable-value-basics|Hashable Values and Collection Keys
+Hash tables use a hash to locate candidate keys and equality to decide which key is present.
+
+### Preserve the key rule
+
+An object suitable as a Python hash key must keep its hash stable over its lifetime. Equal objects must have equal hashes. A coordinate tuple of integers usually meets both rules. A list can change its content and is unhashable. Review [mutability](mutable-values) before choosing a key representation.
+
+### Test a composite key
+
+A dictionary lookup by `(2, 5)` finds an entry stored under an equal tuple, even if the tuple was constructed later. A tuple containing a list remains unhashable because the tuple's hash depends on its elements. The distinction between [identity and equality](object-identity-versus-equality) determines why equal tuples can retrieve the same entry.
+
+## validating-parsed-values|Parsing and Domain Validation
+A parser can accept the spelling of a value while the surrounding application still rejects its meaning.
+
+### Test both stages
+
+Given `"-4"` in a seat count field, Python can parse an integer. A positive count rule then rejects it. The input `"four"` fails earlier because it has no accepted integer representation in that parser. The [parsing boundary](parse-versus-format) gives each failure an actionable description.
+
+### Retain the domain invariant
+
+A valid seat count satisfying \(1\le n\le 12\) can be passed to the pricing routine. Tests for 0, 1, 12, and 13 verify both sides of both limits. This is more informative than checking only a typical value. See [boundary test cases](boundary-test-cases) for building that set.
+
+## typed-input-records|Converting Input Records to Typed Values
+Translate incoming fields into domain values at one clear boundary so downstream code can use a consistent representation.
+
+### Keep distinct fields distinct
+
+A row with account ID `"007"` and purchase count `"007"` can preserve the account as text and parse the count as integer seven. Representing both fields with the same type because their spellings agree can erase leading zeros from the account. [Types and supported operations](value-types-and-operations) guide what each caller should expect.
+
+### Report the field that failed
+
+If the count is `"n/a"`, describe the failing row and field and state the expected value. Report invalid counts separately from missing rows. [Parsing and domain validation](validating-parsed-values) distinguishes accepted spellings from business rules such as a maximum purchase size.
+
+## tuple-immutable-shell|Tuples and Mutable Contents
+A tuple's element positions stay fixed. The objects in those positions can still change when they support mutation.
+
+### Predict an inner update
+
+Start with `record = ("draft", [3])`. Appending four to the list yields a tuple displaying `("draft", [3, 4])` because the second position still refers to that list. Assigning a replacement into `record[1]` raises a type error. See [mutable values](mutable-values) for the role of that shared reference.
+
+### Check a key design
+
+Using the record as a dictionary key fails because the list inside is unhashable. Converting the inner list to a tuple of integers gives a hashable snapshot. A [hashable key](hashable-value-basics) needs stable equality for its entire use as a key.
+
+## values-with-units|Representing Values with Units
+Keep the scale attached to a value so conversions happen once, at a documented interface.
+
+### Convert before comparing
+
+A 1500-millisecond delay and a two-second cap occupy different scales. Convert to 1.5 and 2 seconds before testing the cap. [Unit-aware names](naming-units-and-meanings) make this explicit when passing raw numeric values.
+
+### Check operation boundaries
+
+For 1500 milliseconds, integer truncation to seconds returns one and discards half a second. A whole-second timeout that must cover the full requested duration can round up to two. The [rounding rule](truncation-floor-and-rounding) is part of the interface and deserves tests for both exact and fractional values.
+
+## canonicalizing-labels|Canonicalizing Text Labels
+A canonicalization rule maps equivalent labels to one representation so records can be compared and grouped consistently.
+
+### Choose the equivalence
+
+A tag editor may decide that leading whitespace and capitalization carry no meaning. The display label `"  History"` can map to a comparison key `"history"`. Preserve the display form if people expect capitalization to be visible. [Parsing and formatting](parse-versus-format) separates these two purposes.
+
+### Avoid accidental collisions
+
+Case folding can cause two input labels to share a key. Plan how insertion, merging, and lookup behave when that happens. An identifier whose punctuation or case is significant needs a different rule. [Typed input records](typed-input-records) can preserve an exact identifier beside a normalized search field.
+
+## missing-data-propagation|Propagating a Missing Value Through a Calculation
+A calculation should make clear whether incomplete inputs cause an unknown result, a partial result, or a documented substitution.
+
+### Decide what the total means
+
+If a purchase record contains prices of seven, missing, and three, a sum of available values gives ten. The final total of the purchase is still unknown. Include an observed count of two and an expected count of three to preserve that distinction.
+
+### Make partial work typed
+
+A program can return both a running total and a completeness flag. Its [function contract](function-contracts) governs whether a caller may display a provisional result. Treat [zero and absence separately](unset-empty-zero), since replacing the missing price with zero would claim a free item.
+
+## ratio-and-percentage-input|Ratios, Percentages, and Fractional Rates
+Represent a percentage with an explicit scale so a calculation and its display cannot accidentally multiply or divide by one hundred twice.
+
+### Use one internal convention
+
+A rate of 12 percent can be represented as \(0.12\). Multiplying a price of 50 by that fraction gives a discount of 6. The formatter then displays the rate as 12 percent by applying the display scale. See [parsing and formatting](parse-versus-format) for where that translation belongs.
+
+### Check a second example
+
+A setting of 0.5 percent corresponds to the multiplier 0.005. A test with ten percent alone can miss rounding of small rates. Include small and exact cases and choose [units explicitly](values-with-units) in names and interfaces.
+
+## records-and-value-equality|Deciding What Makes Records Equal
+Record identity and attribute equality are domain choices. Two records can represent one entity while containing different versions of its fields.
+
+### Separate key and snapshot
+
+A contact with ID 42 can change its displayed name. Comparing the two IDs answers whether the snapshots refer to the same contact. Comparing all recorded fields answers whether the snapshots are equal as values. See [identity and equality](object-identity-versus-equality) for a related distinction at the object level.
+
+### Test deduplication rules
+
+If two incoming contacts share a display name and have IDs 42 and 78, deduplicating by name merges distinct entities. A map keyed by the stable ID preserves each entry. A [hashable key](hashable-value-basics) should encode exactly the fields that define identity for this operation.

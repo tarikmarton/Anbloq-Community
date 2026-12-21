@@ -1,0 +1,40 @@
+{% extends "library/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% if note %}{{ note.name }}{% else %}{% trans "New note" %}{% endif %} · {% trans "Library" %}{% endblock %}
+
+{% block content %}
+<div class="library-preview-page library-note-page">
+  <header class="library-preview-header">
+    <div>
+      <a href="{{ back_url }}">{% icon "arrow-left" %}<span>{% trans "Back to files" %}</span></a>
+      {% if note %}<p class="eyebrow">{% trans "Note" %}</p>{% endif %}
+      <h1>{% if note %}{{ note.name }}{% else %}{% trans "New note" %}{% endif %}</h1>
+      <span>{% trans "Folder" %}: {% if folder %}{{ folder.name }}{% else %}{% trans "My files" %}{% endif %}</span>
+    </div>
+    {% if note %}
+      <a class="button button--secondary" href="{% url 'library:download' note.pk %}">{% icon "download" %}<span>{% trans "Download" %}</span></a>
+    {% endif %}
+  </header>
+
+  <form class="form-card library-note-form" method="post">
+    {% csrf_token %}
+    {{ form.revision }}
+    {% if form.non_field_errors or form.revision.errors %}
+      <div class="form-errors" role="alert">
+        {{ form.non_field_errors }}
+        {{ form.revision.errors }}
+        {% if conflict %}
+          <a href="{% url 'library:edit_note' note.pk %}" target="_blank" rel="noopener">{% trans "Open saved note in a new tab" %}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% for field in form.visible_fields %}
+      <div class="form-field">{{ field.as_field_group }}</div>
+    {% endfor %}
+    <div class="library-note-form__actions">
+      <button class="button button--primary" type="submit">{% trans "Save note" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% load i18n lucide %}
+<form class="settings-form" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="section" value="categories">
+  {{ category_form.non_field_errors }}
+  {{ category_form.hidden_category_slugs.errors }}
+  <div class="category-preferences" id="category-preferences">
+    {% for group in category_form.category_groups %}
+      <details class="category-preferences__group"{% if request.GET.category == group.parent.slug %} open{% endif %}>
+        <summary>{{ group.parent.localized_name }}{% if group.hidden_count %}<small>{% trans "Hidden" %}: {{ group.hidden_count }}</small>{% endif %}</summary>
+        <label class="category-preferences__parent" for="hide-category-{{ group.parent.pk }}">
+          <input type="checkbox" id="hide-category-{{ group.parent.pk }}" name="hidden_category_slugs" value="{{ group.parent.slug }}"{% if group.hidden %} checked{% endif %}>
+          <span>{% trans "Hide entire forum" %}<span class="sr-only">: {{ group.parent.localized_name }}</span></span>
+        </label>
+        <div class="category-preferences__children">
+          {% for child in group.children %}
+            <label for="hide-category-{{ child.category.pk }}">
+              <input type="checkbox" id="hide-category-{{ child.category.pk }}" name="hidden_category_slugs" value="{{ child.category.slug }}"{% if child.hidden %} checked{% endif %}>
+              <span>{{ child.category.localized_name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+  <div class="settings-form__actions">
+    <button class="button button--primary" type="submit">{% icon "filter" %}<span>{% trans "Save category filters" %}</span></button>
+  </div>
+</form>

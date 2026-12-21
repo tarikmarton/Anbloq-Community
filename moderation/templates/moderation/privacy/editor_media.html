@@ -1,0 +1,8 @@
+{% load i18n %}
+<li>{% trans "For link previews, our server may fetch the URL while you write. Your browser may load preview images directly from third parties, revealing your IP address and technical request data before you open the link." %}</li>
+<li>
+  <strong>{% trans "GIFs and emotes:" %}</strong>
+  {% trans "Opening the GIF or emote picker connects your browser to GIPHY or 7TV. GIPHY receives GIF search terms; emote names are searched locally after loading the 7TV set. Embedded media load directly from these providers, which receive your IP address and technical request data. We do not send them your post text or Anbloq account details." %}
+  <a href="https://support.giphy.com/hc/en-us/articles/360032872931-GIPHY-Privacy-Policy" rel="noopener noreferrer">GIPHY</a>
+  · <a href="https://7tv.app/privacy" rel="noopener noreferrer">7TV</a>
+</li>

@@ -1,0 +1,355 @@
+## if-else-branches
+
+### Run an empty, a full, and an ordinary case
+
+A workshop can accept another attendee if occupied seats are strictly less than capacity. For capacity five and occupied four, the true branch admits the attendee and updates the count to five. For occupied five, the false branch keeps the count there and records a waiting entry. These are two separate traces starting from known counts. If capacity is genuinely zero, both the before and after count stay zero. If zero capacity is invalid in the application, validation should reject it earlier. See [inclusive and exclusive comparisons](inclusive-and-exclusive-tests).
+
+### Separate the decision from the work it controls
+
+You can first compute an eligibility flag and then handle the branch that uses it. This is useful when the predicate names a domain question and can be checked separately. A routine that reads the old count determines eligibility, and the update must preserve the expectation that occupied seats cannot exceed capacity. In an application where several requests can act concurrently, use an atomic reservation mechanism at the storage boundary. A useful test observes the selected result and the new count after both branches. [Function postconditions](postconditions-in-functions) explain why output text alone would be insufficient.
+
+## inclusive-and-exclusive-tests
+
+### Model a range by the boundaries a reader sees
+
+A series of numbered slots starts at 0 and uses ten possible positions. The valid indices are exactly \(0\le i<10\). A label displayed to a customer can instead read seat 1 through seat 10. Validate the label using inclusive endpoints and subtract one when converting it into an array offset. Applying the array rule directly to the ticket label would allow zero and exclude ten. [Zero-based indexing](zero-based-indexing) explains where the two conventions meet.
+
+### Choose adjacent tests to distinguish the inequalities
+
+For a delivery fee waived at fifty credits, test 49, 50, and 51 under the actual numeric unit. A “greater than” check and an “at least” check agree at 49 and 51, so the exact threshold is essential. For time intervals a half-open rule can put midnight into one day without including it in the day before. Use the correct date and time zone before comparing. See [date conditions](weekday-and-date-conditions). If fractional quantities are allowed, choose an adjacent representable or meaningful increment for the domain. Record that unit and scale rather than assuming every comparison changes at the nearest integer.
+
+## exclusive-conditional-chains
+
+### Check the case where two conditions are true
+
+A parcel can be both heavy and fragile. If both labels are required, two independent conditions can emit both. In a chain using an exclusive alternative, the first true branch can emit only one of those labels. Construct the four input combinations and verify each emitted set. Testing only heavy or only fragile would make both implementations look compatible. A [truth table](boolean-truth-tables) makes the overlapping row explicit.
+
+### Use precedence when the outcome really is exclusive
+
+Suppose a passenger can qualify for a staff discount or a youth discount, and the policy permits just one discount. If staff takes priority, a chain can test staff first. Check somebody eligible for both and confirm the staff result appears only once. An unrelated required fee can be applied separately regardless of which discount was chosen.
+
+Keep the returned decision and the associated state change distinguishable in tests. A branch may calculate a correct amount and still emit a duplicate discount record if separate code also runs. Define which effects constitute one result in the [function contract](function-contracts).
+
+## guard-clauses
+
+### Use an early branch to establish a usable precondition
+
+A mean routine can return an explicit absence when the input is an empty collection. Once that guard has run, the remaining code can divide by the known positive length. If the input can also be absent because loading failed, decide how that case is represented separately. A guard such as a generic false-value test may collapse data absence and a valid empty list. Review [unset, empty, and zero](unset-empty-zero) before choosing the expression.
+
+### Maintain the contract through every early exit
+
+A reservation routine can handle a missing record, a request larger than capacity, and a valid request. Each early result should say which prerequisite was not met. Place updates only on paths where the required conditions have been established. Otherwise a rejection could still modify count or send a notification.
+
+Test an absent record, a record that fails the capacity check, and one that succeeds. Check the final record and any returned reason for each. A [structured decision](result-records-for-decisions) can carry the reason without making the caller parse message text. If two guards compete, decide which failure a caller should learn about first and test the case where both conditions could apply.
+
+## short-circuit-boolean-tests
+
+### Put a necessary check before work that depends on it
+
+The condition `records > 0 and minutes / records > 4` evaluates the division only if Python first discovers a positive count. For zero, the first operand is false and the whole expression fails. At count five and minutes twenty-five, the division succeeds and the second comparison is true. Reversing the tests can evaluate an invalid operation before learning that it was unnecessary. Trace those two inputs in an [evaluation order example](execution-order-and-arguments).
+
+### Choose whether later work should be skipped
+
+Consider a lookup that records every attempt as an effect. Placing it after a guard means that rejected inputs may never reach the lookup. That can be a useful performance choice when rejected work needs no record. If every input is meant to create an event, record the event at a deliberate boundary before checking any optional action. See [return values and effects](observing-side-effects).
+
+For a test, use a harmless function supplying a known result and counting its calls. Verify zero calls for a branch that must short-circuit, and one call for a branch that needs the result. This distinguishes equivalent final truth values with different operational behavior.
+
+## and-or-operand-results
+
+### Trace the returned value through a fallback
+
+In Python, `preferred or fallback` returns the first operand if it passes truth testing. Otherwise it evaluates and returns the second. If preferred equals the empty string and fallback equals `"Untitled"`, the result is the latter string. If the preferred label is a nonempty string, the result is that string itself. This matters when the caller expects text or another specific type instead of a Boolean. See [truth testing](truth-values) for which values trigger the choice.
+
+### Choose a representation that preserves deliberate settings
+
+Suppose a user can set refresh seconds to zero to disable automatic updates and can omit the setting to use thirty seconds. An expression using `refresh or 30` treats both values as a request for thirty. An explicit missing-value check can select thirty only for omission.
+
+Try a test where the fallback expression increments a counter or raises a harmless exception. It should not run when the first operand supplies a satisfactory value. With `and`, a falsy first operand is returned and the later operand is skipped. See [short-circuit evaluation](short-circuit-boolean-tests) for the execution rule behind both cases.
+
+## de-morgan-in-code
+
+### Derive the failure rule from a successful case
+
+Suppose an item is accepted when the label is supported and its quantity is positive. Successful cases satisfy both conditions. A failure occurs whenever the label is unsupported or the quantity is zero or below the permitted range under the stated input type. If you wrote the rejection using conjunction, an item failing only one check could pass. Test a supported label with zero and an unsupported label with a positive value. Using the [truth table](boolean-truth-tables) confirms both rows have the intended answer.
+
+### Preserve the prerequisite order when using the identity
+
+Boolean identities describe truth values. Code can also raise exceptions or produce effects while evaluating operands. If a numerical comparison requires parsing to have succeeded, keep the parsing success check before the numerical one. A transformed expression should still skip any computation that lacks its prerequisite. [Short-circuit behavior](short-circuit-boolean-tests) lets you check that order.
+
+You can simplify a complex rule by naming its positive questions, such as `known_label` and `in_quantity_range`. Then write and test an explicit rejection rule. Include both failed and both successful as separate cases, and use independent examples so rewriting the expression cannot also change the test's expectation.
+
+## boolean-truth-tables
+
+### Build one row for each combination
+
+Suppose an edit requires an open review window and either ownership of a record or a delegated editor role. With three Boolean conditions there are eight combinations. Write each outcome under \(\text{open}\land(\text{owner}\lor\text{delegate})\). A closed window with an owner should still be rejected. An open window with only a delegated editor should be accepted. These two rows can distinguish common wrong groupings. [Operator precedence](reading-operator-precedence) explains how missing parentheses can change the expression.
+
+### Check the inputs and effects surrounding the Boolean result
+
+Some facts can be guaranteed by earlier validation. For example, a malformed record might never enter the edit check. Mark such combinations separately so the truth table does not imply the program supports arbitrary inputs. A table of eight Boolean rows can verify the pure predicate, then a [component integration test](unit-test-versus-integration) can observe that rejected and accepted actions change the correct records.
+
+When adding a new criterion, first decide whether it can override the others or requires their agreement. Record the actual policy as expected outcomes before translating it to Boolean operators. This keeps the design review grounded in examples.
+
+## conditional-expression-results
+
+### Read both possible types at the call site
+
+Suppose a display wants the label `"overdue"` when a supplied deadline precedes today and `"upcoming"` otherwise. A conditional expression can choose one of the two strings at the point of display. Python evaluates its condition and the chosen branch. If one alternative produces a number and the other produces text, a later caller needs a contract accepting both types or a common representation. See [values and supported operations](value-types-and-operations).
+
+### Keep calculation and presentation at separate boundaries
+
+A count may be unavailable. A display routine can choose a number's formatted spelling or the word unknown after it receives that optional count. The earlier function can still expose a numeric value or absence, which lets another consumer add valid counts without first parsing a display label. [Parsing and formatting](parse-versus-format) separates these tasks.
+
+Test with a positive count, zero, and absence. A generic truth test would choose the absence form for zero. When a conditional expression starts hiding important effects or domain rules, an ordinary branch and an intermediate result can make the reasoning easier to follow. Verify that only the intended side runs under the language's evaluation model.
+
+## overlapping-conditions
+
+### Sketch the actual intersections before choosing order
+
+A grading policy can mark scores from 50 through 75 as review and scores above 70 as eligible for the next course. Scores 71 through 75 then satisfy both descriptions. That overlap could be meaningful if a learner can receive both labels. If only one status is allowed, decide which one wins or change the intervals so they form a partition. Write a row with score 73 and another with score 76. They distinguish those interpretations. See [exclusive chains](exclusive-conditional-chains).
+
+### Check gaps as well as overlaps
+
+Two adjacent half-open intervals can share a boundary without assigning any legal point twice under their convention. With an integer cutoff of seventy, the rules below seventy and at least seventy cover every integer. Using both below and above seventy would leave seventy unclassified. [Set partitions](set-partitions-and-buckets) express the general coverage rule.
+
+Test the exact endpoints and a value belonging to each interior. If two independent labels are intended, verify the combination appears only once in the overall report. When output must be unique, justifying one branch as an explicit higher-priority exception can be clearer than relying on accidental order.
+
+## exhaustive-conditions
+
+### Separate legal cases from unexpected input
+
+A reservation state can be pending, confirmed, or canceled. A display predicate that renders everything except confirmed and canceled as pending also paints a malformed state that way. If outside values can arise from older storage or a new client, give them their own contract. Test an actual pending value and an unknown spelling. Identical outcomes may be desired for a specific view, but that should be a deliberate choice. [Domain validation](validating-parsed-values) describes where to reject inputs outside the allowed set.
+
+### Cover each case promised by the type and caller
+
+A table can document one view for each legal state. When adding a status such as expired, check all consumers of the status and the transition rules. Some type systems help detect an unhandled variant. A catch-all branch can be appropriate for forward compatibility, provided its behavior gives useful information and does not perform an unrelated state change. See [exhaustive matching after a new case](proof-exhaustive-pattern-and-new-case).
+
+Include every small legal variant in tests. Verify the case that returns a result and the case that merely displays a diagnostic when both are allowed by the interface.
+
+## comparison-chains-in-python
+
+### Use the same observed value for both boundary checks
+
+A data import permits a score from zero through below 100. In Python, `0 <= read_score() < 100` obtains one score and tests it against the lower and upper boundaries, stopping after a false comparison. Writing two calls to the reader can compare two different scores if it draws from a sequence. On input readings 95 and 105, a repeated read would combine a lower-bound success for 95 with an upper-bound failure for 105. Neither decision alone verifies both properties of 95. See [execution order for arguments](execution-order-and-arguments).
+
+### Test boundaries and compare operand types explicitly
+
+Test a fixed reading at zero, 99, and 100, and another below zero. Add a test reader that counts calls or returns a new value each time. That demonstrates the one-read guarantee independently of the comparison result. [Inclusive endpoints](inclusive-and-exclusive-tests) identifies the exact expected cases.
+
+A long chain like `a < b == c` tests the neighboring comparisons under Python's rule. For a decision involving several complex values, reading the shared value into a local name can make its use clear and retain it for a diagnostic.
+
+## predicate-functions
+
+### Name a domain question whose answer remains readable
+
+A function can answer whether a workshop can accept a reservation using requested and available seat counts. With requested two and available three, the predicate is true. With requested four and available three, it is false. With requested zero, it should be false if a positive request is required. Writing that example in the [function contract](function-contracts) prevents a reader from guessing whether “can reserve” checks only capacity or valid quantity as well.
+
+### Keep the reported answer and any reservation separate
+
+A predicate is easier to reuse when evaluating it does not itself reserve seats or consume a job. A page can ask it to display eligibility, and a submission can use a separate operation to attempt the write under up-to-date rules. If system state can change between those steps, the write needs its own check. [Observable side effects](observing-side-effects) explain why a true flag alone does not establish a later change.
+
+Use a table of distinct valid, invalid, and boundary values for the pure check. If a caller needs to explain a false answer, choose a richer decision result with a stable reason instead of giving different meanings to false.
+
+## decision-tables-for-rules
+
+### Design outcomes for conflicting attributes as well as normal ones
+
+A delivery service can list three weight classes for local and regional delivery. The table has six ordinary rows. It can show four credits for a light local parcel, seven for a light regional parcel, and an unavailable result for a heavy regional parcel. Treat unavailable as an explicit result rather than assigning a fake price. Draw both dimensions and mark which pairs are legal under the [function contract](function-contracts). This makes the rule reviewable even before it has been implemented.
+
+### Use rows as tests for the resulting implementation
+
+For each allowed row, check the result and any work the selection permits. Then test an unknown zone and a weight at a classification boundary. If several rows share an amount, consider eliminating repeated calculation without deleting their test cases. Two cases may give the same price now while retaining independent policy meanings. See [classifying by thresholds](classification-thresholds).
+
+When a new zone is introduced, add its rows first. A default branch written before the new cases can accidentally send it through the old local fee. The table can test this evolution by showing which unknown values are rejected and which are now recognized.
+
+## membership-predicates
+
+### Choose membership at the correct level of structure
+
+The text `"paid,open"` contains the substring `"aid"`. A collection containing the two complete labels paid and open has no member named aid. To check for a whole status code, parse a delimited list into elements, or keep a set of codes from the start. If whitespace and case matter, define the exact canonicalization before insertion and lookup. See [normalized labels](canonicalizing-labels).
+
+### Retain the identity the question depends on
+
+A dictionary membership test answers whether a key is present, even if the associated value is zero or null. Testing its retrieved value for truth asks something else. For a table of permitted resources, an empty description may still belong to a valid key. Review [dictionary lookups](dictionary-lookups) and use an explicit absence marker if necessary.
+
+Design tests for one exact member, one incomplete substring, one absent key, and a present key holding a false value. If the user asked for “appears in any text field,” write that as a separate search rule. It can have different boundary and punctuation behavior from membership in a collection.
+
+## branching-with-lookups
+
+### Work with a small table whose keys are unambiguous
+
+A display can map exact status codes to colors. A dictionary might give active the color green and paused amber. Looking up a valid key chooses its value without executing a separate branch for every known status. That makes the mapping easy to review as data. A status with no color can be legitimate for a hidden entry, so use an explicit absent-key outcome if the table can also store null. See [dictionary lookups](dictionary-lookups).
+
+### Decide which decisions still need logic
+
+A table is suitable when the same key always selects the same output under its contract. If the outcome also depends on a date or another condition, you could use a documented compound key when the domain is finite. Otherwise a predicate can express the rule more directly. For example, color may depend on active status and whether today is past a deadline.
+
+Test a known typical key, a known key with an intentionally empty value, and an unrecognized key. If the table is built from configuration, detect repeats before deciding whether they replace an earlier entry. [Stable comparison keys](composite-dictionary-keys) helps avoid collapsing distinct inputs.
+
+## exception-as-control-result
+
+### Translate only the failure the caller can fix
+
+Suppose a reader expects an integer count and receives `"none"`. The conversion can raise a known exception and the surrounding routine can report “enter a whole number” for the count. If a large protected block also formats a receipt and the formatter raises the same general exception type, reporting the count as invalid misidentifies the failed step. Make the protected operation sufficiently narrow to identify its responsibility. See [catching an exception near its source](catching-a-small-error-boundary).
+
+### Check the effect of conversion before later work starts
+
+Given `"0"`, conversion yields zero. A policy requiring one through ten rejects it at a later check. Given `"7"`, both checks succeed. Include these three cases as independent tests and verify no reservation or record creation occurs when an input is invalid.
+
+If the input may be optional, decide whether an absent field gets a default before conversion. An empty but present field can have another policy. [Parsing and domain validation](validating-parsed-values) and [optional record fields](records-with-optional-fields) help construct an error interface callers can use without decoding a traceback.
+
+## state-transition-table
+
+### Trace the current state and the attempted event
+
+A simple request can begin in draft. Submitting moves it to pending review. Approving while pending moves it to published. In the table, the key is the pair of current state and event. Approving from draft can preserve draft and report that submission is needed. Put both the resulting state and the reported outcome in each row. Then try approve, submit, and approve from a fresh draft. The first attempt fails, and the following two transition coherently. See [input, state, and output](input-state-and-output).
+
+### Check repeated events and changes made around them
+
+A second submit on a pending request can return the existing state without adding another review request. If the interface instead rejects duplicates, record that response while keeping the same persisted state. If notifications or audit records are part of the workflow, include their expected behavior separately from the main transition. [Idempotent transitions](idempotent-state-transitions) explains when a repeat is meant to leave the system in its already-established state.
+
+Build tests for one ordinary path and one sequence entering an unrecognized or invalid event. Verify the state after every step, not merely the last row reached.
+
+## sentinel-branching
+
+### Choose a marker outside the ordinary data domain
+
+A text reader can accept empty lines as valid records. A dedicated end marker lets the loop stop after consuming all records without treating the first blank line as the end. For input A, blank, B, then an end marker, the caller should receive three records. With just the marker, it should receive none. [End-of-file detection](detecting-end-of-file) shows how a text file interface distinguishes a returned newline from end of input.
+
+### Keep termination separate from a malformed record
+
+An empty field in a record can be invalid even when the stream itself is still open. A structured result can communicate an item, completion, or a known read failure under separate forms. Which failures permit continuing belongs to the reader's contract. [Structured errors](error-results-and-exceptions) shows why one unqualified empty result can hide those paths.
+
+Test completion immediately after a final record lacking a line terminator. Some readers still return that last content before reporting exhaustion. If a format uses an explicit sentinel token among serialized records, define how its literal appearance in data is encoded so that input and control remain distinguishable.
+
+## boolean-flag-names
+
+### Choose a name that reads as a complete question
+
+In a room booking service, `is_closed` is a fact about the room. `can_reserve` can include whether the room is open, the request is valid, and enough seats are free. A variable named `status` gives no clue about which of these facts a true value would mean. Give Boolean results names that let a reader verify the conditions at a glance. See [predicate functions](predicate-functions) for making the question reusable.
+
+### Trace a negation in a case with a clear outcome
+
+Suppose editing is allowed when review is pending and the writer has permission. Double negatives can obscure whether a guard rejects unauthorised actions or allows eligible ones. List the expected answers for pending and not pending, then check both permissions. Keep the accepted case visible in the [truth table](boolean-truth-tables).
+
+Consider the lifetime of a flag as well. A flag computed from an earlier state can become stale after a change. If the name implies current permission, the operation may need a fresh check. A test modifying the underlying state before use can reveal unintended caching.
+
+## nested-branches-and-guards
+
+### Draw the facts available at each inner decision
+
+A cancellation flow can first locate a reservation, then compare its scheduled date with a cutoff, then decide how to refund it. The date comparison assumes a real reservation. The refund calculation additionally relies on the cancellation being on time. Put those facts alongside each branch in a trace. A path beginning with a missing reservation should never attempt a date comparison. See [guard clauses](guard-clauses) for moving that prerequisite to an early return.
+
+### Check outcome balance when rearranging branches
+
+A nested structure can group logic requiring one shared prerequisite, such as calculations that all depend on the same loaded record. A guard sequence can make the successful path easier to read when several failures simply return. Both structures should produce the same decisions and effects under the intended behavior.
+
+Test an absent record, an expired record, and one permitting a refund. For the failure cases, assert that no refund-related state changed. Include old timestamps on the exact cutoff. [Postconditions](postconditions-in-functions) help keep the unchanged records and returned reasons explicit when reviewing a refactor.
+
+## classification-thresholds
+
+### Build each band from its lower and upper bounds
+
+For a running score on integers from zero to one hundred, suppose scores of at least eighty earn gold and at least sixty earn silver if they do not qualify for gold. A descending sequence of lower-bound checks yields gold at eighty, silver at sixty, and bronze below sixty. Checking silver first would also accept scores of eighty and ninety. Use [overlapping condition ranges](overlapping-conditions) to see why the test order matters when conditions share values.
+
+### Test the domain and the transitions independently
+
+Try scores of 59, 60, 79, and 80. The pairs isolate the two boundary changes. Then test a negative score and one above one hundred if the caller may pass invalid data. Validate these before classifying, because a high invalid score could look gold otherwise.
+
+For fractional input, decide how rounding belongs in the policy. Classifying the precise score 79.8 might differ from displaying it rounded to 80 and classifying the label. Preserve the intended raw or rounded value and document which is used. See [comparison boundaries](inclusive-and-exclusive-tests) and [rounding conventions](truncation-floor-and-rounding).
+
+## weekday-and-date-conditions
+
+### Write the rule in the calendar it belongs to
+
+A pickup can be booked until 17:00 on a working day in the store's time zone. A UTC instant must be converted to the shop's local date and wall-clock time before applying the comparison. The weekday can differ across time zones near midnight. For a close at 17:00 exclusive, verify 16:59 is open and 17:00 is closed on the same working day. Then use a weekend at the same local hour. Those independent tests show both boundaries. [Absolute timestamps and local dates](sql-instant-versus-local-date) explain the representations.
+
+### Make testing independent of today's clock
+
+Pass a chosen instant and store policy into the rule. A fixture can then exercise a different date, zone, or opening schedule without waiting. If the operation spans a clock change, compare actual instants for elapsed durations and local calendar values for opening hours. Always specify how ambiguous or absent local times are handled when accepting them as input.
+
+Avoid repeatedly reading the current time for one decision if it could cross the boundary between reads. Capture one observation, name it, and compare each relevant rule against it. See [clock dependencies](test-double-for-a-clock) for supplying a deterministic observation.
+
+## pattern-matching-for-records
+
+### Trace a shape test through a real input
+
+An import can receive events containing an operation and a document identifier. A delete event with a document number can match a branch expecting those fields. The same operation with its document field absent cannot bind a number there. A shape match can still accept a document field whose value needs type or range validation. See [structural and domain validation](structural-versus-domain-validation) for where to check the additional rule.
+
+### Test extra, repeated, and missing information at the right level
+
+Python's ordinary mapping patterns can match when the expected fields are present alongside other fields. If an API requires exactly a declared set, the shape branch needs another validation step or a schema doing that work. Add an example with a timestamp and a second example with an extra field the contract forbids.
+
+Choose distinct operations and deliberately different field values to catch a pattern binding the wrong role. A pattern collecting remaining fields has a different intended output from one ignoring them. [Fixed named records](record-fixed-fields) helps specify what each successful branch can expect. Verify that cases failing their shape rule can still reach a useful outcome.
+
+## default-branches
+
+### Choose whether remaining cases are supported
+
+In a label catalogue, known codes can request several named colors and an omitted code can use grayscale. A misspelled code from an external file could also fall into a broad default. Before sharing that branch, decide whether both situations should be treated the same. Start a test with an absent code and another with one invalid spelling. Make their outcomes explicit in a [decision table](decision-tables-for-rules).
+
+### Keep a fallback useful when the domain evolves
+
+If a future edition introduces a new code, an earlier view can show an appropriate “unknown” state without claiming it is an existing color. A service applying a mutation may need to reject the unknown code so it can preserve its invariants. These are different boundaries even when both receive the same value. See [exhaustive conditions](exhaustive-conditions).
+
+Select an example where the response text alone hides an unintended change. Verify that a fallback display does not silently store a replacement value unless that side effect is part of its contract. This lets the view remain usable while leaving invalid data available for diagnosis.
+
+## comparing-case-folded-text
+
+### Trace equal comparison keys and distinct display forms
+
+A directory editor may choose case-insensitive searches for titles, while preserving their original capitalization when displayed. The index can compare a case-folded key derived from a title against a key derived the same way from the query. For plain ASCII, “Workshop” and “workshop” map alike. Unicode case folding handles additional cases and can change the length of the resulting string. Treat the folded key as a comparison representation. Keep matching offsets and the source spelling separate when presenting excerpts. See [canonicalizing labels](canonicalizing-labels).
+
+### Test identity rules independently of search convenience
+
+A resource code may have case-sensitive identity while its descriptive label can be found without regard to case. Build a sample with differently cased descriptions and codes so the two operations can be tested separately. If a domain also normalizes canonically equivalent Unicode sequences, apply the agreed transforms consistently at both index and query time. [Unicode normalization](normalization-and-text-equality) covers the separate structure of those equivalences.
+
+Before merging two records with the same key, decide whether the key was intended to mean identity or only similarity for retrieval. Store original values when readers still need them.
+
+## idempotent-state-transitions
+
+### Trace what survives a repeated action
+
+A setting operation can assign a reminder's enabled field to false. Starting at true, the first call makes it false. Another identical call leaves it false. A toggle from true goes to false and a second toggle returns to true, so a retry would behave differently. In a transition table, write the result of the same event from the already updated state. See [state transitions](state-transition-table) for modeling the complete before and after.
+
+### Include notification and audit effects in the guarantee
+
+The setting can stay false while the operation sends a second notification. If the feature promises one notification per actual change, only emit that effect for a qualifying transition or coordinate deliveries using a documented request identity. An ambiguous timeout can leave the original caller unsure whether the action finished. [Retried operations](retrying-a-function-safely) explains why that case matters.
+
+Test two identical requests after starting in three states: enabled, already disabled, and absent. Check both the stored field and any emitted records. A repeated delivery of one intent and a distinct new action can require different outcomes under the interface.
+
+## intentional-fall-through
+
+### Work through the order in a C-style switch
+
+Imagine a switch with case one appending a detail label and case two appending a common label. If case one does not leave the switch before case two's body, selecting one can append detail followed by common. Selecting two appends common alone. Write the observed operations in order before adapting the code. A reader accustomed to [exclusive conditional chains](exclusive-conditional-chains) can otherwise assume only one case body executes.
+
+### Choose a structure that keeps the shared action visible
+
+Several labels can deliberately share one action using the language's documented syntax. If one case adds extra behavior and then performs a required common action, a helper used explicitly from both cases can make that relationship easier to inspect. The best choice depends on how much shared work there is and the compiler's diagnostics for fall-through.
+
+Test each supported selector, including a selector matching no case if that is possible. Use different labels so the sequence is observable. If adding a new case changes where a prior case falls through, compare the result under the [output and effects contract](observing-side-effects) before deciding whether to preserve the old path.
+
+## monotone-predicates
+
+### Prove that the test has at most one boundary
+
+Let `fits(capacity)` say whether a fixed job requiring 37 units fits in the offered capacity. If it is true at a particular number, every larger number is also true since the requirements are fixed and additional capacity cannot prevent fitting. Test 36, 37, and 38 to see one boundary. A predicate like “even capacity” has repeated changes from false to true and back. Binary boundary search requires the former structure. See [finding the first true value](monotone-boundary-search).
+
+### Make the proof match the actual condition
+
+A scheduling rule can lose monotonicity if a larger capacity also changes which jobs are loaded or introduces a separate penalty. Inspect the complete predicate, not just one inequality in it. One counterexample at two ordered inputs is enough to show the proposed monotonic direction fails. Conversely a passing test at two values does not prove it.
+
+Include all-false and all-true cases if the stated domain permits them. A boundary routine needs a documented result in either extreme. See [a worked binary search](binary-search-a-worked-trace) for the range convention used when no element meets a threshold.
+
+## keeping-conditions-pure
+
+### Trace a predicate that consumes its own input
+
+Imagine a function called `has_more` that removes a job from a queue while checking whether one exists. A loop may call it before retrieving a job and then retrieve the following job, skipping the value removed by the test. A separate operation can read once and hand the current job to a pure decision checking whether it is an end marker. Write the queue after each call to see where a value was consumed. See [observing side effects](observing-side-effects).
+
+### Test the right kind of stability
+
+Reusing a predicate result can be valid when the inputs and observed state stay fixed. A condition consulting a clock or shared queue can change between calls even if it writes nothing. If one observation should govern an operation, retain it explicitly rather than ask the source repeatedly. [Naming intermediates](local-intermediate-values) explains that timing.
+
+For an ordinary assertion, call a pure predicate twice on the same fixture and verify both equal results and unchanged inputs. Then test the separate retrieval operation's effects. This makes it clear which call owns the change and lets a later refactor move the check without altering the program.

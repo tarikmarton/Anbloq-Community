@@ -1,0 +1,227 @@
+# Cryptographic Foundations and Privacy|graduate|boneh-shoup
+
+## cryptographic-security-games|Security Games and Negligible Advantage
+Read a cryptographic claim as a precise experiment with a resource bound and an explicitly defined success event.
+
+### The experiment controls what information is available
+
+An indistinguishability game can sample a hidden fair bit \(b\), run one of two specified experiments, and ask a bounded algorithm for a bit \(\widehat b\). A common advantage convention is \(|\Pr[\widehat b=b]-1/2|\). The experiment must say what inputs can be chosen, what answers are given, and what randomness is hidden. Stronger and weaker properties can use the same output convention while exposing very different interfaces.
+
+### Security is quantified over a family of instance sizes
+
+A function of security parameter \(\lambda\) is negligible if for every constant \(c>0\) it is eventually smaller than \(\lambda^{-c}\). For example, \(2^{-\lambda}\) is negligible while \(\lambda^{-3}\) is not. Concrete security can instead bound advantage at a chosen time and query budget. [Pseudorandom functions](pseudorandom-functions-and-permutations) give one such game. [Signature verification](digital-signature-verification) uses a success event defined by producing a new valid message–signature pair.
+
+## modular-exponentiation|Modular Exponentiation by Repeated Squaring
+Compute a large power from the exponent’s binary expansion while keeping intermediate residues bounded.
+
+### Each squaring advances one binary place
+
+For modulus \(m>1\) and nonnegative exponent \(e\), successively square \(a\bmod m\) to obtain residues for \(a^{2^i}\). Multiply the residues corresponding to set bits of \(e\), reducing after every operation. For \(5^{13}\bmod23\), the powers for \(1,2,4,8\) give \(5,2,4,16\). The exponent \(13=8+4+1\) selects \(16\cdot4\cdot5\equiv21\bmod23\). Only logarithmically many modular multiplications are needed.
+
+### Correctness and protective implementation are separate claims
+
+Residue reduction respects multiplication, so keeping each intermediate small preserves the final class. An exponent-dependent execution pattern is appropriate for classroom arithmetic and must be avoided for secret exponents where the implementation model requires protection from observations. Cryptographic libraries implement the relevant arithmetic with side-channel contracts. [Bit complexity](bit-complexity) accounts for each multiplication’s size. [Diffie–Hellman](diffie-hellman-key-agreement) uses exponentiation in a suitable group to agree on a shared value.
+
+## modular-inverses|Modular Inverses and Bézout Coefficients
+Find an inverse by the extended Euclidean algorithm and identify exactly when a residue class permits division.
+
+### A unit has gcd one with the modulus
+
+An inverse of \(a\bmod m\) exists exactly when \(\gcd(a,m)=1\). If \(ax\equiv1\bmod m\), then \(ax+my=1\) for some integer \(y\), so every common divisor divides one. Conversely, a Bézout combination equaling one provides the inverse as its coefficient of \(a\). The calculation uses ordinary integer division to build a remainder sequence.
+
+### Substitute the remainders backward
+
+For \(a=12,m=35\), use \(35=2\cdot12+11\) and \(12=11+1\). Substitution gives \(1=3\cdot12-35\), hence \(3\) is the inverse of \(12\) modulo \(35\). A nonunit such as \(5\bmod35\) has no inverse because its multiples remain divisible by five. [Polynomial gcds](polynomial-euclidean-algorithm) use the same remainder invariant. [Secret sharing](shamir-secret-sharing) uses inverses of nonzero field differences in interpolation.
+
+## diffie-hellman-key-agreement|Diffie–Hellman and Authenticated Key Agreement
+Derive the common group element and explain why confirming a peer’s identity requires a separate protocol guarantee.
+
+### The two exponentiation orders agree
+
+In a suitable finite cyclic group with generator \(g\), let Alice publish \(g^a\) and Bob publish \(g^b\) for independently chosen secret exponents. Each can raise the other party’s share to its own exponent.
+
+\[
+(g^b)^a=g^{ab}=(g^a)^b.
+\]
+
+The equality is algebraic. Security depends on the group, parameter validation and assumptions about what can be computed from the public shares. A protocol normally derives keys from the agreed secret instead of using the group element’s raw representation as a key.
+
+### The keys need to belong to the intended session
+
+Unauthenticated key agreement alone does not assert who supplied a public share. An authenticated protocol binds identities and roles to the relevant transcript, with credentials and validation rules stated separately. A [key derivation function](key-derivation-functions) can bind purpose and context to output keys. [TLS transcript authentication](tls-transcript-authentication) uses these ideas with a specified handshake and record protection.
+
+## cryptographic-hash-properties|Preimages, Second Preimages, and Hash Collisions
+Distinguish three ways of quantifying search against a digest and choose the property required by a verification workflow.
+
+### The challenger supplies different information
+
+A preimage task starts from a digest and asks for an input yielding it. A second-preimage task gives an input and asks for a different one with its digest. A collision task allows both inputs to be chosen. The last problem is more flexible: among random \(b\)-bit digests, pairs grow roughly as the square of the number sampled. This motivates the birthday scale \(2^{b/2}\) in an ideal hash model, rather than \(2^b\) for matching a fixed independent target digest.
+
+### A digest needs a trusted origin
+
+Checking that a file matches a known digest detects unintended change under the relevant assumptions. If the digest itself arrives through an unauthenticated replacement, that check does not authenticate an author. [Message authentication](message-authentication-basics) binds data to a shared secret. [Merkle trees](merkle-tree-inclusion) use hash structure to authenticate one item relative to a trusted root.
+
+## pseudorandom-functions-and-permutations|Pseudorandom Functions and Permutations
+Distinguish random-function behavior from invertible block transformations and relate their collision patterns.
+
+### A function does not have to be invertible
+
+A pseudorandom function family uses a secret key to select a deterministic function. The required game compares access to that selection with access to a uniformly random function of the same domain and range, with repeated inputs returning repeated outputs. A pseudorandom permutation instead compares with a random bijection on a fixed set. A block cipher is commonly modeled through the permutation viewpoint, with exact game access specified by the construction.
+
+### The difference depends on how much output is observed
+
+On distinct inputs a permutation has no output collisions. For \(q\) outputs of an ideal random function on an \(n\)-bit range, a union bound gives collision probability at most \(\binom q2/2^n\). This explains a query-dependent cost when replacing one model with another in a proof. [Security games](cryptographic-security-games) make this cost part of the claim. [Message authentication](message-authentication-basics) uses pseudorandomness to protect tags under shared keys.
+
+## message-authentication-basics|Message Authentication and Context Binding
+Define what a message authentication code verifies and use structured encoding to prevent distinct records from receiving one interpretation.
+
+### A tag authenticates bytes under a shared secret
+
+A MAC has a tagging algorithm and a verification algorithm. In a standard unforgeability game, the protected event is production of a valid tag for a message not already authenticated by the tagging interface. The verifier needs the same protected key material or an intended verification key for the construction. A MAC does not encrypt the message. Parties holding the shared key can ordinarily both create tags, unlike the public verification model of a digital signature.
+
+### Define an unambiguous message to be authenticated
+
+Concatenating fields without lengths can make \((ab,c)\) and \((a,bc)\) both encode as “abc”. Use length-aware encoding and bind protocol role, message type and relevant session state. Checking a sequence or fresh challenge is a separate anti-replay property. [Authenticated encryption](authenticated-encryption) combines integrity with confidentiality. [Digital signatures](digital-signature-verification) give a different key-distribution arrangement.
+
+## authenticated-encryption|Authenticated Encryption and Associated Data|aead-interface,boneh-shoup
+Protect a payload while binding cleartext metadata to it and return plaintext only after successful authentication.
+
+### Put metadata in the authenticated context
+
+An AEAD seal operation takes a key, nonce, plaintext and associated data. The recipient supplies corresponding values to open. A record can leave a routing field visible while authenticating it as associated data. Changing that field makes opening fail for a correctly used construction. Examples of suitable metadata include a version and record sequence when their exact encoding is shared.
+
+### Authenticate before releasing the result
+
+A caller should treat unsuccessful verification as a failure to obtain authorized plaintext. Acting on unverified plaintext can apply state changes to data outside the contract. A valid record can still be an unwanted replay if the application accepts it twice. The protocol must check context and enforce nonce and replay rules that match the scheme. [Nonce management](nonce-management) explains uniqueness within a key’s scope. [Hybrid encryption](hybrid-encryption) describes how a public-key setup can supply the symmetric key.
+
+## nonce-management|Nonce Scope and Durable Uniqueness|aead-interface,boneh-shoup
+Design uniqueness across concurrent senders and restarts by specifying exactly which key and sender state define a nonce domain.
+
+### A nonce is usually public and narrowly scoped
+
+A nonce need not be secret. For a nonce-based AEAD that requires uniqueness, the same key must not seal two records with the same nonce. A counter can meet this goal within one stable sender allocation. If two workers share a key and each starts at zero, their apparent local uniqueness does not imply uniqueness of the key’s full history.
+
+### Plan for restart and key rotation
+
+Allocate disjoint nonce ranges or use appropriately separate keys through documented derivation. Record sufficient state durably before reusing a counter schedule across restarts. With independently random \(b\)-bit nonces, the probability of any duplicate among \(q\) draws is at most \(\binom q2/2^b\), so a protocol’s usage limits matter. A new key has a new domain under its construction. [Authenticated encryption](authenticated-encryption) specifies the interface. [Key derivation](key-derivation-functions) clarifies when two key purposes really have separate keys.
+
+## key-derivation-functions|Extract-and-Expand Key Derivation|hkdf-rfc,boneh-shoup
+Separate extraction from context-specific expansion and derive keys for distinct purposes from a shared secret.
+
+### Extraction accepts input keying material
+
+An extract-and-expand function such as HKDF uses an extraction step to produce a pseudorandom key under its assumptions about the input. A salt helps define this step and can be public. Extraction does not create entropy absent in the input and is not a substitute for a dedicated password hashing design. Inputs such as a group shared secret require the protocol to specify both representation and validation.
+
+### Expansion labels a key’s intended use
+
+Use distinct context strings for independent sending and receiving roles, protocol versions, or encryption purposes, following the chosen protocol’s format. Deriving each with a distinct label and correct output length separates the keys under the function’s security model. If one keying material is reused across sessions, bind the session context as required. [Diffie–Hellman](diffie-hellman-key-agreement) supplies a shared value, while [hybrid encryption](hybrid-encryption) packages key derivation together with authenticated encryption.
+
+## digital-signature-verification|Digital Signatures and Verification Context
+Distinguish mathematical signature validity from the surrounding decision about which key and message are authorized.
+
+### A signature covers a particular encoded message
+
+A private key creates a signature and a public key verifies it against the encoded message. The usual unforgeability definition asks whether a bounded algorithm can produce a valid signature on a new message given a specified signing interface. A verification result ties bytes to a key under that model. It does not identify the key holder unless the application has an independently trusted binding between the public key and its intended identity.
+
+### Stable encoding and purpose are part of verification
+
+A release manifest can sign the artifact digest, artifact name, version and expected purpose as one structured message. Verifying only the digest would leave those other meanings outside the signature. Use a trusted key and enforce freshness or version policy where needed. [Cryptographic hashes](cryptographic-hash-properties) explain digest assumptions. [Trust chains](certificate-chain-validation) describe one way to validate which public key represents a named subject.
+
+## merkle-tree-inclusion|Merkle Tree Inclusion Proofs|merkle-rfc,boneh-shoup
+Verify one leaf using a logarithmic path of sibling hashes and preserve the distinction between leaves and internal nodes.
+
+### An ordered parent binds both children
+
+Hash a leaf using a leaf-specific encoding. For an internal node, hash a separate node tag followed by the left and right child hashes. The root commits to the organized tree under the hash assumptions. In a four-leaf tree, proving inclusion of the third leaf needs the fourth leaf’s hash and the parent hash of the first two. Combine the third hash with the fourth, then place that result to the right of the first pair’s parent.
+
+### A proof is relative to a trusted version of the root
+
+Repeat the specified child ordering and compare the final result with an authenticated root for the intended tree size and version. Domain separation prevents a leaf encoding from being confused with an internal node encoding. An inclusion proof alone does not show that a later root is an append-only extension. [Hash collision resistance](cryptographic-hash-properties) underlies the binding argument. [Immutable log verification](append-only-audit-logs) explains why consistency between roots is a separate check.
+
+## commitment-schemes|Commitments, Hiding, and Binding
+Separate a sender’s ability to keep a value hidden from its later obligation to open a fixed commitment consistently.
+
+### Committing and opening have different jobs
+
+A commitment uses a message \(m\) and randomness \(r\) to produce a value that can be sent first. Later the sender reveals the information needed to check the opening. Hiding protects \(m\) before opening. Binding makes it infeasible, or impossible in some models, to open the same commitment consistently to two different messages. Neither property alone captures both parts of committing to a decision.
+
+### A group example separates the assumptions
+
+For generators \(g,h\) in a prime-order group, a Pedersen commitment has form \(g^m h^r\) with a uniform \(r\). Holding \(m\) fixed, the result is uniform because exponentiating \(h\) by uniform \(r\) ranges across the group. Binding relies on a discrete-log assumption and how the parameters were selected. [Security games](cryptographic-security-games) state what an algorithm may learn and do. [Polynomial commitments](adv-zero-knowledge-snarks) extend commitment and opening to evaluations of an entire polynomial.
+
+## shamir-secret-sharing|Shamir Secret Sharing and Threshold Interpolation|shamir-original,boneh-shoup
+Compute a threshold reconstruction over a small field and explain why a single share in the two-share case reveals nothing.
+
+### A random polynomial places the secret at zero
+
+For threshold \(t\), choose a polynomial of degree at most \(t-1\) over a finite field with constant term equal to the secret. Fill the other coefficients independently uniformly. Give each participant its evaluation at a distinct nonzero point. A set of \(t\) evaluations determines the polynomial by [interpolation](polynomial-interpolation), including the value at zero.
+
+### Fewer evaluations leave the constant free
+
+In \(\mathbb F_7\), choose \(f(x)=3+2x\). Shares at one and two are five and zero. The linear extrapolation \(2f(1)-f(2)\) returns \(3\) modulo seven. A single share at nonzero \(x\) can agree with any proposed constant by choosing the unique corresponding slope. The slope is uniform initially, so the share gives no information about that constant. [Threshold cryptography](adv-threshold-cryptography) distinguishes reconstruction from protocols that operate on shares without assembling the secret.
+
+## zero-knowledge-sigma-protocols|Three-Move Proofs and Zero-Knowledge Transcripts
+Follow commitment, challenge and response in a toy isomorphism proof and identify what completeness and simulation assert.
+
+### An unpredictable challenge determines what must be explained
+
+Suppose a prover knows an isomorphism between graphs \(G_0,G_1\). It sends a randomly relabeled copy \(H\) of \(G_0\). The verifier asks for a mapping from one randomly chosen \(G_b\) to \(H\). Knowing the original isomorphism lets the prover answer either challenge by composing maps. The verifier checks that the supplied mapping preserves adjacency.
+
+### A transcript can be generated without the witness
+
+For an honest verifier, choose the challenge bit first, then randomly relabel \(G_b\) to produce \(H\) and the response. For isomorphic input graphs this yields the appropriate transcript distribution without knowing a mapping between them. On nonisomorphic graphs, a fixed \(H\) cannot permit both answers, which bounds one-round soundness. This teaching example explains the role of [security experiments](cryptographic-security-games). [Interactive proofs](adv-interactive-proof-systems) formalize verification with messages and randomness more generally.
+
+## hybrid-encryption|Hybrid Public-Key Encryption|hpke-rfc,boneh-shoup
+Use a public-key setup to derive a shared encryption context, then apply authenticated encryption to the payload.
+
+### Encapsulation and payload sealing have distinct inputs
+
+A key encapsulation component produces an encapsulated value and a shared secret for an intended recipient key. The recipient decapsulates using its private key. A prescribed [key derivation step](key-derivation-functions) binds context and derives the symmetric key and related state. The payload is then sealed using [authenticated encryption](authenticated-encryption) with associated data supplied by the application. Large messages use symmetric protection after the public-key setup.
+
+### Choose a mode matching the authentication requirement
+
+A base mode can target a recipient key without certifying the sender’s identity. Other modes can incorporate additional authentication inputs under their own assumptions. Receiving endpoints must validate the recipient binding, context, acceptable algorithms and failure handling. Reusing an encryption context across several messages also has sequencing rules. These layers belong to the chosen protocol rather than to an improvised combination of independent primitives.
+
+## secure-randomness|Secure Randomness, Seeding, and State
+Distinguish statistical appearance from unpredictability and account for process duplication or recording of generator state.
+
+### A generator extends a secret seed
+
+A cryptographic generator uses state derived from entropy to produce outputs intended to be unpredictable to bounded observers. Producing additional bytes does not add independent entropy to that state. A stream can pass frequency tests and still be predictable if the seed is known or drawn from a very small set. Use the operating system’s documented generator for key material and follow the specified readiness and error contract.
+
+### Copies of state require their own handling
+
+If two processes continue from identical generator state, they can generate identical outputs until state is differentiated. This matters for cloned execution environments and protocols relying on fresh values. Reusing saved deterministic test seeds is useful for reproducibility, but those seeds serve a different purpose. [Security games](cryptographic-security-games) specify the unpredictability assumption, and [nonce uniqueness](nonce-management) can require coordination in addition to suitable randomness.
+
+## private-aggregation|Secure Sum and Mask Cancellation
+Compute why paired masks cancel in an aggregate and identify the trust and dropout assumptions needed to protect individual contributions.
+
+### The aggregate can be visible while contributions remain hidden
+
+For participants with values in a finite additive group, assign each pair a shared uniform mask. The lower-index participant adds it and the other subtracts it. Each participant submits a masked contribution. Adding all submissions cancels each mask once in each direction and yields the sum of the true values. The cancellation identity establishes correctness for a complete round.
+
+### A missing submission changes both cancellation and privacy
+
+If one participant drops out, masks involving it may remain unmatched. A real protocol must handle recovery under an explicit participation and collusion model. Information needed to remove unmatched masks must preserve protections for the remaining contributors. Even a correctly recovered sum can reveal much when a group is tiny or sums are released repeatedly. [Shamir sharing](shamir-secret-sharing) describes threshold recovery of hidden values. [Differential privacy](differential-privacy-basics) sets a separate bound on what a released statistic reveals.
+
+## differential-privacy-basics|Differential Privacy and Sensitivity|dp-foundations
+Compute the sensitivity of a count and derive a privacy bound by comparing the density of a noisy release on neighboring datasets.
+
+### Specify one change to the input
+
+Under add-or-remove-one adjacency, a count of rows satisfying a predicate changes by at most one. This is its global sensitivity under the specified model. Publishing a real-valued count plus independent Laplace noise of scale \(1/\varepsilon\) gives density proportional to \(e^{-\varepsilon|y-q(D)|}\) at output \(y\). The ratio of densities on neighbors is at most \(e^\varepsilon\) by the triangle inequality. Integrating gives the same ratio bound for each measurable event.
+
+### Different participation units require a different sensitivity calculation
+
+If one person contributes ten unrestricted rows, row adjacency makes one row rather than that participant the protected unit. Contribution bounds and user-level adjacency can change the required noise scale. [Privacy composition](privacy-composition) accounts for repeated disclosures. [Advanced differential privacy](adv-differential-privacy) develops sharper accounting and private model training.
+
+## privacy-composition|Privacy Composition and Post-Processing|dp-foundations
+Accumulate privacy loss over a transcript and decide when a subsequent calculation does or does not spend more budget.
+
+### Conditional releases multiply likelihood ratios
+
+For pure differential privacy, require each release to satisfy its own ratio bound even after fixing earlier outputs in its adaptive selection rule. The probability of a discrete transcript factors into a product of conditional probabilities. Comparing neighbors therefore multiplies the bounds \(e^{\varepsilon_i}\), giving total bound \(e^{\sum_i\varepsilon_i}\). Two releases costing \(0.3\) and \(0.4\) have a basic composition guarantee of \(0.7\) under the same adjacency.
+
+### Reusing an output differs from consulting the original data
+
+Rounding an already-private count or computing a chart only from private outputs preserves the guarantee by post-processing. Looking back at the raw data to choose the chart may involve another release requiring accounting. Track which inputs each step actually sees. [Sensitivity](differential-privacy-basics) sets the claim for one computation. [Advanced accounting](adv-differential-privacy) describes tighter conversions under Rényi divergence.

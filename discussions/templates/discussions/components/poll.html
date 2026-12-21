@@ -1,0 +1,44 @@
+{% load i18n lucide %}
+<section class="poll" id="poll" aria-labelledby="poll-title">
+  <header class="poll__header">
+    <h2 id="poll-title">{% icon "vote" %}<span>{% trans "Poll" %}</span></h2>
+    <p class="poll__meta">
+      <span>{% blocktrans count counter=poll_view.total %}{{ counter }} vote{% plural %}{{ counter }} votes{% endblocktrans %}</span>
+      <span>
+        {% if not poll_view.poll.is_open or post.locked %}
+          {% trans "Closed" %}
+        {% elif poll_view.poll.closes_at %}
+          {% blocktrans with date=poll_view.poll.closes_at|date:"DATETIME_FORMAT" %}Ends {{ date }}{% endblocktrans %}
+        {% else %}
+          {% trans "No end date" %}
+        {% endif %}
+      </span>
+    </p>
+  </header>
+
+  <form class="poll__form" method="post" action="{% url 'post_poll_vote' post.slug %}">
+    {% csrf_token %}
+    <fieldset class="poll__choices">
+      <legend class="sr-only">{% trans "Choose an option to vote." %}</legend>
+      <ul class="poll__options">
+      {% for option in poll_view.options %}
+        <li class="poll-option{% if option.pk == poll_view.user_choice %} poll-option--chosen{% endif %}">
+          <label class="poll-option__label" {% if poll_view.can_vote %}for="poll-option-{{ option.pk }}"{% endif %}>
+            {% if poll_view.can_vote %}
+              <input id="poll-option-{{ option.pk }}" type="radio" name="option" value="{{ option.pk }}" required {% if option.pk == poll_view.user_choice %}checked{% endif %}>
+            {% endif %}
+            <span class="poll-option__text">{{ option.text }}{% if option.pk == poll_view.user_choice %}<span class="poll-option__selected">{% trans "Your vote" %}</span>{% endif %}</span>
+            <span class="poll-option__count">{{ option.percent }}%<span class="sr-only"> · {% blocktrans count counter=option.vote_count %}{{ counter }} vote{% plural %}{{ counter }} votes{% endblocktrans %}</span></span>
+          </label>
+          <span class="poll-option__bar" style="--share: {{ option.percent }}%" aria-hidden="true"></span>
+        </li>
+      {% endfor %}
+      </ul>
+    </fieldset>
+    {% if poll_view.can_vote %}
+      <button class="button button--secondary" type="submit">{% icon "vote" %}<span>{% if poll_view.user_choice %}{% trans "Change vote" %}{% else %}{% trans "Vote" %}{% endif %}</span></button>
+    {% elif not user.is_authenticated and poll_view.poll.is_open and not post.locked %}
+      <a class="button button--secondary" href="{% url 'login' %}?next={{ post.get_absolute_url|urlencode }}">{% icon "log-in" %}<span>{% trans "Log in to vote" %}</span></a>
+    {% endif %}
+  </form>
+</section>

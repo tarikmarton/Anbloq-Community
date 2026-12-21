@@ -1,0 +1,331 @@
+# Functional Programming Patterns|undergrad|py-functional
+
+## functional-map-and-fusion|Applying Two Transformations in One Pass
+Two item-by-item transformations can be composed into one pass when they do not depend on separate passes or their observable effects.
+
+### Trace a small sequence
+
+Doubling 1, 4, and 7 gives 2, 8, and 14. Adding one gives 3, 9, and 15. Applying \(2x+1\) per item yields the same list. This follows [composition order](function-composition-order).
+
+### Check what gets eliminated
+
+A fused loop can avoid retaining the intermediate sequence. If the original transformations record diagnostic effects, a fused pass may change their order. [Pure functions](pure-functions-by-example) explain when the intermediate observations are absent.
+
+## functional-filter-composition|Combining Filters into One Predicate
+Two successive order-preserving filters can select the same values as a conjunction when the tests are independent of effects and traversal history.
+
+### Trace two tests
+
+On 2, 5, 6, 9, keep values over four to obtain 5, 6, 9. Keeping even values from that result yields 6. The combined filter checks both conditions for each candidate. [Filtering loops](filtering-with-loops) set the output order.
+
+### Check predicate order
+
+Short-circuit conjunction skips the second check for inputs failing the first. If the second test assumes a property verified by the first, preserve that order. See [short-circuit evaluation](short-circuit-boolean-tests).
+
+## fold-left-and-fold-right|Left and Right Folds
+A fold combines values using an operation and a seed. Left and right folds group those applications differently.
+
+### Use a nonassociative operation
+
+With subtraction, left fold starting at zero on 1, 2, 3 produces \(((0-1)-2)-3=-6\). Right fold produces \(1-(2-(3-0))=2\). [Loop accumulators](loop-accumulators) naturally represent the left sequence of intermediate states.
+
+### State when regrouping is allowed
+
+An associative operation with an appropriate identity can agree across these groupings when operand order is preserved. Floating-point addition may differ due to [binary rounding](binary-fraction-rounding), even though real addition is associative.
+
+## applying-a-function-with-a-fixed-argument|Fixing an Argument to Create a New Function
+Partial application creates a callable by fixing one or more inputs of an existing function while leaving other inputs for later.
+
+### Trace a conversion
+
+A general conversion multiplying an amount by a supplied rate can fix one particular rate for a report. The resulting function receives just the amount. See [parameters and arguments](parameters-and-arguments) for which input is resolved at each stage.
+
+### Decide what gets captured
+
+If another job changes rates, an already constructed callable may deliberately retain the earlier rate or consult shared state. A [function with captured data](returning-functions-and-state) can expose the chosen lifetime and snapshot behavior.
+
+## currying-functions-by-example|Currying a Function with Two Arguments
+Currying expresses an operation on several arguments as a chain of functions, each taking one argument.
+
+### Follow a two-step call
+
+A curried addition can take 3 and return a function that adds three to any later value. Calling that result at 5 gives eight. [Lexical closures](lexical-closures) explain how the first value remains available.
+
+### Distinguish the interface
+
+An ordinary two-argument addition can be partially applied to fix three. Its original interface stays two-argument. In a curried design the staged form is the interface itself. See [fixing a function argument](applying-a-function-with-a-fixed-argument) for that separate adaptation.
+
+## closures-in-a-loop|Closures Built in a Loop
+A closure can retain access to a binding whose value changes. Several closures created in a loop may therefore observe one later value.
+
+### Trace three callbacks
+
+In Python, three lambdas reading the same loop variable after a typical loop over 0, 1, 2 can all return 2. The name was read when each callback ran. [Lexical lookup](local-and-global-lookup) determines which binding is used.
+
+### Capture the intended observation
+
+A factory called once per iteration binds its own parameter, yielding callbacks returning 0, 1, and 2. Test them only after the loop to expose the difference. See [returning a closed-over function](returning-functions-and-state).
+
+## generator-function-suspension|Suspension in a Generator Function
+A generator produces values over successive advances, preserving local state between yields when the language supports this model.
+
+### Trace two resumptions
+
+A Python generator can start at three, yield it, increment to four, and yield again on the second advance. The increment after the first yield waits for that next request. [Program state traces](tracing-program-state) can mark each suspension.
+
+### Check when errors arrive
+
+A malformed source record may fail only as the consumer requests that item. The construction of the generator alone does not exercise it. [Iterator exhaustion](iterator-exhaustion) governs what happens after its work finishes.
+
+## lazy-versus-eager-transforms|Lazy and Eager Transformations
+An eager transform computes its results before returning them. A lazy transform can delay each computation until the result is requested.
+
+### Trace early termination
+
+Suppose an operation squares 1, 2, and 3 but the caller needs only the first result. A lazy stream can compute just one square. A list-building [mapping loop](map-transform-loop) constructs all three results.
+
+### Verify repeated consumption
+
+A lazy one-pass source may produce no data on a second pass or read a different external state when constructed again. Describe these expectations and when failures become observable. See [generator suspension](generator-function-suspension).
+
+## writing-a-generator-pipeline|Reading a Pipeline of Iterators
+A generator pipeline passes values through stages as consumers request them. Each stage supplies a documented transformation or filtering rule.
+
+### Trace which values reach a stage
+
+Given 2, minus 3, and 8, a nonnegative filter followed by doubling supplies 4 and 16. Requesting just the first result need not inspect minus 3 or 8. [Filtering](filtering-with-loops) and [lazy transforms](lazy-versus-eager-transforms) explain that demand-driven behavior.
+
+### Account for stateful steps
+
+A running sort cannot normally emit a global minimum without deciding when all input has been seen. Identify operations that buffer or need the end of their source before promising incremental output.
+
+## filter-map-order|The Order of Filtering and Mapping
+Filtering before a transformation asks about original values. Filtering afterward asks about transformed values.
+
+### Trace a sign example
+
+On minus 3, 1, and 2, filtering positive numbers before squaring gives 1 and 4. Squaring first and then keeping positives gives 9, 1, and 4. [Function composition order](function-composition-order) governs which value enters the predicate.
+
+### State which stage owns validity
+
+A syntactic check may need original text, while a range check needs its parsed numeric value. [Validation by stages](structural-versus-domain-validation) clarifies which ordering expresses the rule.
+
+## mapping-over-an-optional-value|Transforming an Optional Value
+An optional mapping applies an operation only when a value is present and carries absence through the result.
+
+### Trace three settings
+
+If a stored score is absent, a rescaling step can return absence. Scores zero and seven remain present and become zero and fourteen under doubling. An [absent value marker](missing-values-and-sentinels) keeps legitimate zero distinct.
+
+### Distinguish absence from a new error
+
+The operation can still fail while transforming a present value. Its contract should distinguish that error from an input with no value. See [structured errors and exceptions](error-results-and-exceptions).
+
+## composing-results-with-errors|Composing Operations with Success and Error Results
+A result carrying success or an error can determine whether the next computation should receive a value.
+
+### Trace parse and validation
+
+Parsing text "8" can produce the integer eight and then continue to a range test. The input "eight" has no parsed value, so the range stage should propagate the parse error rather than compare text. [Composition](composing-two-functions) identifies the intended intermediate type.
+
+### Decide how errors accumulate
+
+The same design can report the first failure or collect independent field failures before returning. A [set of validators](composition-of-validators) makes this choice explicit in the caller's needs.
+
+## functional-immutable-update|Creating an Updated Copy of a Value
+An immutable update creates a new value representing the change while older references retain the earlier state.
+
+### Trace a settings edit
+
+A report configuration with width 40 and mode draft can give a new value with width 60 and mode draft. Readers holding the old value still observe width 40. [Code that owns its inputs](input-ownership-in-functions) should announce such a promise.
+
+### Keep nested sharing safe
+
+If both values share a list and later callers mutate that list, neither is a stable snapshot. Store immutable nested values when promising that isolation. See [record snapshots](immutable-record-snapshots).
+
+## functional-structural-sharing-by-example|Structural Sharing Between Immutable Values
+Structural sharing lets new and old immutable values reference unchanged parts while allocating only what differs.
+
+### Trace a linked list
+
+Begin with a list containing A, B, C. A new value can add X at the front and point from X to the unchanged earlier list. Both versions share A through C without needing those nodes to change. See [linked node storage](linked-list-by-nodes).
+
+### Check what still depends on immutability
+
+If a shared node can change its successor, both versions can observe the edit. Use a representation that maintains the promised invariant. [Persistent data structures](persistent-data-structures) extend this technique to more operations.
+
+## immutability-and-referential-transparency|Referential Transparency by Substitution
+An expression is referentially transparent in a specified context when replacing it with its value preserves observable behavior.
+
+### Try substitution on a calculation
+
+Replacing a pure sum of 3 and 4 with seven preserves a result computed from that sum. Replacing a call obtaining the next item from a queue with its previous output changes consumption. Compare [pure functions](pure-functions-by-example).
+
+### Test what can be observed
+
+A logging expression might return a stable value and still emit a line each time it runs. [Observable effects](observing-side-effects) identify why reusing the value can change the full program.
+
+## functional-pipeline-and-intermediate-types|Types Between Functional Pipeline Stages
+The output of a pipeline stage must contain the representation and guarantees consumed by the next stage.
+
+### Trace a mixed example
+
+A reader emits lines. A parser emits typed measurements. A summarizer expects numbers, so passing the reader directly to it can cause string concatenation or conversion errors. [Typed records](typed-input-records) make that intermediate state explicit.
+
+### Find the earliest type breach
+
+Write an example input and expected output for each stage. A malformed field should be rejected by the component that owns that format. [Staged parsing](parse-a-text-record-with-checkpoints) illustrates the relevant boundaries.
+
+## functional-core-with-an-effectful-shell|A Pure Calculation Inside an Effectful Program
+A program can acquire data and publish results at its edges while a predictable core computes from explicit inputs.
+
+### Trace a report command
+
+Open a local settings file, parse its values, compute the report text, and write the completed result. The core function can receive typed settings and records. See [pure functions](pure-functions-by-example) for how this reduces test dependencies.
+
+### Retain checks at the real boundary
+
+A mock reader cannot prove the command used the declared encoding or closed its file correctly. Exercise the real components in an [integration test](unit-test-versus-integration).
+
+## event-reducer-as-a-function|Reducing a Sequence of Events to State
+A reducer computes a next state from a current state and one event. Replaying an ordered event sequence can reconstruct a result.
+
+### Trace two edits
+
+Starting with count zero, an add-two event gives two and a subtract-one event gives one. Adding a reset event changes which orderings agree. [State transitions](state-transition-table) describe how each event is interpreted.
+
+### Keep histories independent of time reads
+
+If applying one event consults today's time, replay later can differ. Put the relevant time into the event input or document the intended environment. [Reproducing a run](reproducible-program-runs) exposes such dependencies.
+
+## map-reduce-local-example|Local Map and Reduce with Counts
+A map can transform observations into intermediate contributions and a reduction can combine those contributions under a stated grouping rule.
+
+### Trace four readings
+
+Map labels A, B, A, C to contributions (A,1), (B,1), (A,1), and (C,1). Group by label and sum to obtain A=2, B=1, C=1. [Frequency maps](dictionary-count-frequencies) store the one-pass version of these results.
+
+### Choose an associative combine rule
+
+Sums can combine subgroup totals in different groupings when arithmetic is exact. A bare arithmetic mean of subgroup averages can be wrong when group sizes differ. See [running averages](loop-running-average).
+
+## associativity-for-combining-summaries|Associative Operations for Combining Summaries
+An associative operation lets adjacent inputs be regrouped without changing the result, so partitions can often be summarized separately.
+
+### Combine two chunks
+
+Counts for two groups of observations add. With three chunks, adding the first two before the third gives the same exact total as adding the last two first. See [left and right folds](fold-left-and-fold-right).
+
+### Preserve needed weights
+
+Average alone cannot represent a chunk for an unweighted combine. A pair holding sum and count can combine by componentwise addition and divide afterward. [Returning related values](returning-multiple-values) explains why both fields belong together.
+
+## identity-element-for-a-fold|Choosing an Identity for a Fold
+An identity leaves an operand unchanged when combined with it. It often supplies a useful meaning for folding an empty collection.
+
+### Compare addition and multiplication
+
+The additive identity is zero and the multiplicative identity is one. Starting a product with zero would erase every later input. This is a specific consequence of [accumulator initialization](loop-accumulators).
+
+### Check where no identity is available
+
+A maximum over a domain of all integers lacks a smallest integer identity in that domain. A missing state or required first element can express the needed rule. Compare [running minima](running-minimum) for the corresponding lower-bound case.
+
+## compose-small-formatters|Composing Small Text Formatters
+Separate value formatting, escaping, and record layout according to the target representation expected at each stage.
+
+### Trace an exact field
+
+The number twelve can become text "12". A field containing a comma needs the quoting rule of CSV before being placed in a record. [Writing a structured row](csv-records-and-embedded-commas) describes that grammar boundary.
+
+### Check effects of reordering
+
+Escaping a field and then wrapping it can be necessary under the format. Escaping an entire already assembled row may turn delimiters into data. See [escaping and encoding](escaping-versus-encoding) for why these transformations have separate roles.
+
+## enumerating-products-lazily|Lazily Enumerating Combinations of Two Inputs
+An iterator can produce ordered pairs on demand without materializing the full Cartesian product.
+
+### Trace a stop after two results
+
+With A and B on the left and 1, 2, 3 on the right, a left-first traversal can emit A1 and A2 and pause. The entire result contains six pairs, following the [product rule](multiplication-rule-for-choices).
+
+### Check source reiterability
+
+If the inner input is a one-pass stream, restarting it after A may not yield three values for B. Retain a bounded copy or use a different traversal when needed. [Iterator exhaustion](iterator-exhaustion) explains the constraint.
+
+## flat-map-for-variable-output|Mapping Each Input to Zero or More Results
+Flat mapping applies a function returning a sequence to each input and concatenates the resulting sequences in visitation order.
+
+### Trace two records
+
+A row may contain tags A and B, and the next row no tags. The output list contains A and B in order, with no placeholder for the second row. See [flattening one level](flattening-nested-sequences).
+
+### Keep parent information if needed
+
+If later work groups tags by original row, output pairs retaining each row identifier. A [composite record](record-fixed-fields) can keep origin even when one input produces several results.
+
+## draining-a-lazy-sequence-safely|Consuming a Lazy Sequence at an Expected Boundary
+An operation consuming a lazy sequence determines when its work, effects, and failures actually occur.
+
+### Trace a delayed failure
+
+A generator can successfully yield two results and fail converting its third. A consumer requesting only the first never observes that failure. [Generator execution](generator-function-suspension) distinguishes construction and advancement.
+
+### Decide whether partial results can be used
+
+A dashboard can show valid records obtained before an error if that is documented. A replacement export may need every record before publication. See [complete file replacement](atomic-file-replacement-example) for that publication boundary.
+
+## functional-comparator-versus-key|Comparing Items or Computing Sort Keys
+A comparator directly decides the order of a pair. A key function maps a single item to a value whose comparison determines that order.
+
+### Trace repeated use
+
+A comparator reading the date from two records may extract dates repeatedly. A key-based sort can compute each date key once in implementations that cache keys. See [sorting with a key](sorting-using-key-functions).
+
+### Preserve consistency
+
+Changing the key during a sort makes pair choices hard to reason about and can violate the relation the algorithm needs. Choose a stable observation and check [tie behavior](stable-ordering-in-practice).
+
+## reusing-a-pure-calculation-with-memoization|Reusing Pure Calculations by Memoization
+A pure computation with stable input representations can reuse a stored result for equivalent arguments.
+
+### Trace two repeated calls
+
+A multiplication helper called for 6 and 7 can store 42 for that pair and use it again. A call for 7 and 6 matches only if the chosen key normalizes the symmetric arguments. [Cache key design](using-a-map-for-caching) describes that choice.
+
+### Check mutable inputs and outputs
+
+A result list returned by reference can be mutated by its first consumer. A later cached result may then differ from a fresh result. See [immutable update and snapshots](functional-immutable-update).
+
+## reduction-under-order-sensitive-operations|Preserving Order in a Reduction
+Associativity permits regrouping, while commutativity permits reordering. A reduction can require the operand order even when it uses many partitions.
+
+### Trace concatenation
+
+Concatenating letters A, B, and C gives ABC in either left or right parenthesization without swapping terms. Reversing chunks can yield CAB instead. [Associative summaries](associativity-for-combining-summaries) explain which grouping changes are safe.
+
+### Decide what order the input gives
+
+A parallel file scan can finish chunks in another order than their source positions. Keep offsets when final assembly is ordered. [Sequence ordering](sequences-of-events) gives the properties to preserve.
+
+## mapping-records-with-shared-dependencies|Keeping One Input Snapshot for a Transformation
+A transformation applied across many records can use one captured configuration when all results are meant to be comparable.
+
+### Trace a changed threshold
+
+If a global cutoff changes from five to ten mid-report, identical values of seven might receive different labels. Reading the setting once and supplying it explicitly makes the interpretation consistent. See [module settings](separating-module-state-from-settings).
+
+### Test the boundary with two reports
+
+A second report can intentionally use the new threshold. Each report's results reflect its own input settings. [Pure calculations](pure-functions-by-example) clarify which data determine those outcomes.
+
+## testing-composition-with-an-independent-example|Testing a Composed Transformation End to End
+Individual tests establish what every stage promises. A composed test checks the actual representations handed from one stage to another.
+
+### Choose data that changes type
+
+A record containing numeric text "07" can become integer seven and then a percentage with its documented formatter. The case exposes accidental retention of leading zeros or skipped conversion. [Parsing and formatting](parse-versus-format) establish those separate results.
+
+### Check one effect separately
+
+If an outer routine emits the report to a stream, assert the output format without making every transform effectful. [Testing integration boundaries](unit-test-versus-integration) gives a place for that check.

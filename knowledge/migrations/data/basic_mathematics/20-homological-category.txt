@@ -1,0 +1,285 @@
+# Categories, Sheaves, and Homological Algebra|graduate|homology
+
+## categories|Categories, Composition, and Duality
+A category keeps objects, arrows, and composition. Reversing every arrow produces the opposite category.
+
+For objects \(A,B\), the morphisms \(A\to B\) compose associatively and every object has an identity. Objects are isomorphic when arrows in both directions compose to the appropriate identities. A category need not describe sets with functions. For instance, a poset is a category with one arrow \(a\to b\) exactly when \(a\le b\).
+
+\[\operatorname{Hom}_{\mathcal C^{\mathrm{op}}}(A,B)
+ =\operatorname{Hom}_{\mathcal C}(B,A).\]
+
+### A dual argument can have a different concrete model
+
+Reversing the arrows in the definition of a product gives a coproduct. For vector spaces a finite product and coproduct are isomorphic, but for sets they are Cartesian products and disjoint unions respectively. The [universal maps](products-coproducts) express the difference.
+
+## functors|Functors and Contravariant Constructions
+A functor sends objects and arrows to another category while preserving identities and composition. A contravariant functor reverses arrows.
+
+For a category \(\mathcal C\), a covariant functor sends \(g\circ f\) to \(F(g)\circ F(f)\). A contravariant functor is a covariant functor from \(\mathcal C^{\mathrm{op}}\). The [linear dual](dual-spaces) is contravariant since a functional on the target pulls back along a map.
+
+\[(g\circ f)^*=f^*\circ g^*.\]
+
+### Information a functor may discard
+
+The forgetful functor from groups to sets retains every distinct homomorphism as a distinct function, so it is faithful. It is not full, because a set function need not preserve multiplication. An [adjunction](adjunctions) can recover free groups from sets through a universal property.
+
+## natural-transformations|Natural Transformations and Commuting Squares
+A natural transformation assigns a morphism to each object in a way compatible with all arrows between objects.
+
+For functors \(F,G:\mathcal C\to\mathcal D\), maps \(\eta_X:F(X)\to G(X)\) are natural when applying \(F\) to an arrow then \(\eta\) agrees with applying \(\eta\) then \(G\). This condition rules out many constructions depending on an arbitrary basis.
+
+\[G(f)\eta_X=\eta_Y F(f)\qquad(f:X\to Y).\]
+
+### Evaluation gives a canonical map
+
+The map \(V\to V^{**}\) sends \(v\) to the functional \(\lambda\mapsto\lambda(v)\). It is natural because \((f^*\mu)(v)=\mu(fv)\). It is an isomorphism in finite dimension. A natural choice of an isomorphism is stronger than merely finding equal dimensions. See [the Yoneda lemma](yoneda-lemma) for a universal use of naturality.
+
+## yoneda-lemma|The Yoneda Lemma by Evaluation at the Identity
+A natural map from a representable functor is determined by the image of one identity morphism.
+
+Let \(F:\mathcal C^{\mathrm{op}}\to\mathrm{Set}\). A natural transformation \(\eta:\operatorname{Hom}(-,A)\to F\) gives \(x=\eta_A(1_A)\in F(A)\). For \(f:X\to A\), naturality forces \(\eta_X(f)=F(f)(x)\). Conversely this prescription defines a natural transformation by functoriality.
+
+\[\operatorname{Nat}(\operatorname{Hom}(-,A),F)\simeq F(A).\]
+
+### Why representing objects are unique
+
+If two objects represent naturally isomorphic functors, evaluate the transformations and their inverses at identities. The resulting arrows compose to the two identities. Thus a [moduli functor](moduli-functors) has at most one representing object up to isomorphism compatible with its universal family.
+
+## products-coproducts|Products and Coproducts by Universal Properties
+A product receives one map for each compatible tuple of maps to its factors. A coproduct sends one map for each tuple of maps out of its factors.
+
+The projections \(P\to A,B\) define a product when every pair \(X\to A,B\) comes from a unique \(X\to P\). Reverse the arrows to define the coproduct. The uniqueness makes products or coproducts determined up to canonical isomorphism.
+
+\[\operatorname{Hom}(X,A\times B)\simeq
+  \operatorname{Hom}(X,A)\times\operatorname{Hom}(X,B).\]
+
+### Why infinite sums and products differ
+
+A direct sum of infinitely many modules allows finitely supported tuples and is the coproduct. The product allows arbitrary tuples. In a finite family these agree. The same idea of additional compatibility among projections gives the [fiber product](fiber-products).
+
+## fiber-products|Fiber Products and Base Change
+A fiber product pairs points that have the same image over a base. Its universal property makes it independent of the coordinate model.
+
+For maps \(X\to S\leftarrow Y\), the fiber product receives maps from \(T\) exactly when the two maps from \(T\) to \(X,Y\) have the same composite to \(S\). For affine schemes, reverse the arrows on rings. The universal ring with two maps agreeing on the base is their tensor product.
+
+\[\operatorname{Spec}B\times_{\operatorname{Spec}A}\operatorname{Spec}C
+   \simeq\operatorname{Spec}(B\otimes_A C).\]
+
+### A fiber can retain multiplicity
+
+For \(t=x^2\), base-changing to \(t=0\) gives \(k[x]\otimes_{k[t]} k\simeq k[x]/(x^2)\). It has one point with a nilpotent, rather than the reduced one-point space. This is a basic benefit of [scheme-theoretic morphisms](affine-morphisms).
+
+## limits-colimits|Limits and Colimits of Diagrams
+Limits are universal compatible families of maps into a diagram. Colimits are the reversed construction for maps out.
+
+A cone to a diagram \(D\) from \(T\) consists of maps \(T\to D(i)\) compatible with every diagram arrow. The limit represents the functor assigning such cones to each \(T\). In sets, build it as the subset of the product cut out by the compatibility conditions.
+
+\[\varprojlim D=\{(x_i)\in\prod_i D(i):D(f)(x_i)=x_j\text{ for each }f:i\to j\}.\]
+
+### Reading a simple inverse limit
+
+For residues modulo \(p^n\), compatibility means each higher residue reduces to the lower one. The limit is the ring of [\(p\)-adic integers](p-adic-integers). Direct unions, by contrast, naturally give colimits when transition maps are inclusions.
+
+## adjunctions|Adjunctions and the Free Construction
+An adjunction converts maps out of a constructed object into maps out of the original data. The bijection must be natural in both objects.
+
+A functor \(F:\mathcal C\to\mathcal D\) is left adjoint to \(U:\mathcal D\to\mathcal C\) if maps \(F(X)\to Y\) correspond naturally to maps \(X\to U(Y)\). Choosing \(Y=F(X)\) and the identity gives the unit \(X\to UF(X)\). The counit is obtained dually.
+
+\[\operatorname{Hom}_{\mathcal D}(F(X),Y)
+  \simeq\operatorname{Hom}_{\mathcal C}(X,U(Y)).\]
+
+### Freely assigning generators
+
+A function from \(X\) into a group \(Y\) extends uniquely to a homomorphism from the [free group](free-groups) on \(X\). Thus the free group functor is left adjoint to the underlying-set functor. Left adjoints preserve colimits by this universal map property.
+
+## equivalences-categories|Equivalence of Categories
+An equivalence preserves morphism sets and reaches every object up to isomorphism. It permits different choices of concrete representatives.
+
+A functor that is full, faithful, and essentially surjective gives an equivalence. Choose for each target object \(Y\) a source object \(X\) and an isomorphism \(F(X)\to Y\). Transport each target arrow through these isomorphisms and lift it uniquely by fullness and faithfulness.
+
+\[GF\simeq 1_{\mathcal C},\qquad FG\simeq 1_{\mathcal D}.\]
+
+### Matrices and finite vector spaces
+
+Fix a field. The category whose objects are dimensions and whose maps are matrices is equivalent to finite-dimensional vector spaces. Send \(n\) to \(F^n\), and matrices to their linear maps. Every finite-dimensional space has some [basis](bases), without a natural choice of basis for all spaces.
+
+## abelian-categories|Abelian Categories and Exactness
+Abelian categories provide kernels, cokernels, and images with the algebraic behavior of module categories.
+
+An abelian category is additive, has kernels and cokernels for all morphisms, and every monomorphism and epimorphism occurs as a kernel or cokernel respectively. As a consequence the canonical morphism from coimage to image is an isomorphism. This allows exactness to be expressed without elements.
+
+\[\operatorname{coker}(\ker f)\simeq\ker(\operatorname{coker}f).\]
+
+### Why the model matters
+
+Modules over a ring have this property because the ordinary quotient by a kernel is isomorphic to the image. Topological vector spaces with a continuity requirement can behave differently. A continuous bijection onto its image need not identify the two topologies. Abelian categories are the setting for [derived functors](derived-functors).
+
+## chain-complexes|Chain Complexes, Cycles, and Boundaries
+A chain complex is a sequence of maps where adjacent composites vanish. Homology measures the gap between cycles and boundaries.
+
+Let \(d_n:C_n\to C_{n-1}\) and require \(d_{n-1}d_n=0\). Then \(\operatorname{im}d_{n+1}\subseteq\ker d_n\), so taking their quotient makes sense. A chain map commutes with differentials and sends cycles and boundaries to their corresponding subgroups.
+
+\[H_n(C)=\ker d_n/\operatorname{im}d_{n+1}.\]
+
+### Torsion from a single differential
+
+Place \(\mathbb Z\) in degrees one and zero with map multiplication by three. The degree-one kernel vanishes, but degree-zero homology is \(\mathbb Z/3\mathbb Z\). It records a missing image subgroup, not a failure of adjacent composites. This same quotient appears in [cellular homology](cellular-homology).
+
+## chain-homotopy|Chain Homotopy and Equality on Homology
+Two maps of complexes induce the same homology maps if their difference is a differential followed by degree-raising maps plus the reverse composite.
+
+A chain homotopy between \(f\) and \(g\) assigns \(h_n:C_n\to D_{n+1}\) such that \(f-g=d_Dh+hd_C\). On a cycle \(z\), the second term vanishes and the difference is the boundary of \(h(z)\). Hence the maps agree on the resulting class.
+
+\[f_n-g_n=d_{D,n+1}h_n+h_{n-1}d_{C,n}.\]
+
+### Contractibility is stronger than zero homology
+
+A complex with identity chain-homotopic to zero has zero homology. The exact complex \(0\to\mathbb Z\xrightarrow{2}\mathbb Z\to\mathbb Z/2\to0\) is not contractible, since a contracting homotopy would split the surjection. This distinction matters in the passage to [derived categories](derived-categories).
+
+## long-exact-sequence|Connecting Homomorphisms in Homology
+A short exact sequence of complexes gives a long exact sequence in homology. The connecting map records the obstruction to lifting a cycle as a cycle.
+
+For a cycle \(c\in C_n\), lift to \(b\in B_n\). The boundary \(db\) maps to zero in \(C_{n-1}\), so it comes from some \(a\in A_{n-1}\). This \(a\) is a cycle since the map from \(A\) to \(B\) is injective and \(d^2b=0\).
+
+\[\delta:H_n(C)\to H_{n-1}(A),\qquad [c]\longmapsto[a].\]
+
+### Independence of the lift
+
+A different lift of \(c\) changes \(b\) by a vector from \(A_n\), whose differential changes \(a\) by a boundary. Changing \(c\) by a boundary can be achieved by adding a boundary to \(b\). Diagram chasing with this construction proves exactness. It is used in [Mayer–Vietoris](mayer-vietoris).
+
+## snake-lemma|The Snake Lemma and the Kernel–Cokernel Sequence
+The snake lemma connects kernels to cokernels for a commuting map between two short exact sequences.
+
+Given vertical maps \(f:A\to A'\), \(g:B\to B'\), \(h:C\to C'\) between exact rows, lift \(c\in\ker h\) to \(b\in B\). The element \(g(b)\) maps to zero in \(C'\), so lift it uniquely back to \(a'\in A'\). Take the class of \(a'\) in \(\operatorname{coker}f\).
+
+\[\ker f\to\ker g\to\ker h\xrightarrow{\delta}
+ \operatorname{coker}f\to\operatorname{coker}g\to\operatorname{coker}h.\]
+
+### Why the middle arrow is well defined
+
+Two choices of \(b\) differ by the image of some \(a\in A\). Their contributions to \(a'\) differ by \(f(a)\), which disappears in the cokernel. The proof echoes the [connecting map for complexes](long-exact-sequence).
+
+## projective-resolutions|Projective Resolutions by Successive Kernels
+A projective resolution replaces a module by an exact chain of projectives terminating at that module. Repeatedly choosing free surjections constructs one.
+
+Start with a free module \(P_0\) mapping onto \(M\). Choose a free module \(P_1\) mapping onto its kernel, and repeat with each newly obtained kernel. The composites vanish and every image is the preceding kernel.
+
+\[\cdots\to P_2\to P_1\to P_0\to M\to0.\]
+
+### Independence from the choice of free generators
+
+A map of modules lifts to a map of resolutions by projectivity, one degree at a time. Differences between lifts can be absorbed into a [chain homotopy](chain-homotopy). Thus applying a functor and taking homology can produce canonical invariants such as [Tor](tor).
+
+## injective-resolutions|Injective Modules and Resolutions
+An injective module extends maps across embeddings. Injective resolutions begin with an embedding and continue through successive cokernels.
+
+A module \(I\) is injective if a map \(A\to I\) extends to \(B\) whenever \(A\hookrightarrow B\). Module categories have enough injectives, so every \(M\) embeds into one. Embed the cokernel into a new injective and iterate.
+
+\[0\to M\to I^0\to I^1\to I^2\to\cdots.\]
+
+### A divisible abelian group
+
+Over \(\mathbb Z\), Baer’s criterion tests extension from the ideals \(n\mathbb Z\) into \(\mathbb Z\). Such extension requires solving \(nx=a\) for any proposed image \(a\) of \(n\). Thus divisible abelian groups, such as \(\mathbb Q/\mathbb Z\), are injective. This construction is dual to [projective resolutions](projective-resolutions).
+
+## derived-functors|Derived Functors and the Failure of Exactness
+Derived functors apply a left or right exact functor to a resolution, then take cohomology or homology. The higher groups measure the lost part of exactness.
+
+For a left exact additive functor \(F\) on a category with enough injectives, choose \(M\to I^\bullet\). The cohomology in degree zero of \(F(I^\bullet)\) recovers \(F(M)\), while the higher groups may be nonzero.
+
+\[R^iF(M)=H^i(F(I^\bullet)).\]
+
+### Why a short exact sequence grows
+
+Compatible resolutions give a long exact sequence of the derived groups. The first connecting arrow measures precisely why \(F\) need not carry a surjection to a surjection. The functor \(\operatorname{Hom}(A,-)\) gives [Ext](ext), and the right exact tensor functor yields [Tor](tor) from projectives.
+
+## ext|The First Ext Group and Module Extensions
+The first Ext group classifies short exact sequences of modules up to equivalence fixing the submodule and quotient.
+
+Use a [projective resolution](projective-resolutions) of \(A\) and apply \(\operatorname{Hom}_R(-,B)\). The first cohomology measures the obstruction to extending a map out of the first relation module. Under the extension interpretation, the zero class corresponds to a split sequence.
+
+\[\operatorname{Ext}^1_{\mathbb Z}(\mathbb Z/n,B)\simeq B/nB.\]
+
+### A nonsplit arithmetic example
+
+Resolve \(\mathbb Z/n\) by multiplication by \(n\) on \(\mathbb Z\). Applying Hom to the two free terms gives multiplication by \(n\) on \(B\), with cokernel \(B/nB\). For \(B=\mathbb Z/2,n=2\), the nonsplit sequence with middle group \(\mathbb Z/4\) represents the nonzero class.
+
+## tor|Tor and the Defect in Tensoring
+Tor measures how tensoring fails to preserve injective maps. Computing it resolves one module and tensors the resulting complex with the other.
+
+Use \(0\to\mathbb Z\xrightarrow{n}\mathbb Z\to\mathbb Z/n\to0\) as a resolution. Tensoring by \(M\) makes its differential multiplication by \(n\) on \(M\), so the first homology is the \(n\)-torsion subgroup. The zeroth homology is \(M/nM\).
+
+\[\operatorname{Tor}^{\mathbb Z}_1(\mathbb Z/n,M)
+  \simeq \{m\in M:nm=0\}.\]
+
+### A positive-order example
+
+For \(M=\mathbb Z/8,n=6\), the kernel consists of \(0,4\) and the quotient by the image also has order two. The two groups are computed by different operations on the same tensor complex. For a [flat module](flat-modules), positive Tor vanishes with every input.
+
+## koszul-complex|The Koszul Complex of a Sequence
+The Koszul complex uses exterior powers to assemble multiplication by several elements into a single differential.
+
+For \(f_1,\dots,f_r\in R\), let \(K_j=\bigwedge^j R^r\) and contract with the functional \(e_i\mapsto f_i\). Applying the contraction twice cancels pairwise terms. In degree zero the homology is \(R/(f_1,\dots,f_r)\).
+
+\[d(e_i\wedge e_j)=f_i e_j-f_j e_i.\]
+
+### When the complex is a resolution
+
+For a [regular sequence](regular-sequences), the Koszul complex is exact in positive degrees. Inductively adjoining one element makes a mapping cone of multiplication by it on the earlier complex. Regularity says this multiplication is injective on the earlier zeroth homology, giving the new vanishing.
+
+## group-cohomology|Group Cohomology from Invariants
+Group cohomology is derived invariants. Its first degree captures crossed homomorphisms modulo those coming from a choice of element.
+
+For a left \(G\)-module \(M\), \(H^0(G,M)=M^G\). In degree one, a cocycle \(c:G\to M\) satisfies \(c(gh)=c(g)+g c(h)\), while coboundaries are \(g\mapsto gm-m\). With action trivial the cocycles are ordinary homomorphisms into the additive group of \(M\).
+
+\[H^1(G,M)=Z^1(G,M)/B^1(G,M).\]
+
+### A finite cyclic check
+
+For \(G=C_n\) with trivial action, \(H^1(G,M)\simeq M[n]\) because the generator can map to any element killed by \(n\). For continuous actions of absolute Galois groups one instead uses [continuous cochains](continuous-galois-cohomology).
+
+## sheaves|Sheaves and Gluing of Local Data
+A sheaf assigns sections to open sets with compatible restriction maps. Sections agreeing on overlaps glue uniquely.
+
+For a cover \(U=\bigcup_i U_i\), suppose \(s_i\) is a section over \(U_i\) and the restrictions of \(s_i,s_j\) coincide on \(U_i\cap U_j\). The sheaf property says there is a unique section over \(U\) restricting to every \(s_i\).
+
+\[\mathcal F(U)\longrightarrow\prod_i\mathcal F(U_i)
+ \rightrightarrows\prod_{i,j}\mathcal F(U_i\cap U_j)\]
+
+is an equalizer.
+
+### A property requiring a global bound can fail to glue
+
+Locally bounded continuous functions glue as continuous functions, but globally bounded continuous functions on open sets need not glue to a bounded function. On intervals \((-n,n)\), the restrictions of \(x\) agree and are individually bounded. The family has no bounded section over \(\mathbb R\). [Stalks](sheaf-stalks) instead capture local behavior at a point.
+
+## sheaf-stalks|Sheaf Stalks and Germs
+The stalk is the direct limit of sections over neighborhoods of a point. Two representatives agree when they coincide on a smaller neighborhood.
+
+For a presheaf \(\mathcal F\), an element at \(x\) is represented by \((U,s)\) with \(x\in U\). Replacing \(U\) by a smaller neighborhood and restricting \(s\) gives the same germ. If two sections of a [sheaf](sheaves) have equal germs at every point, they agree on a cover and therefore everywhere.
+
+\[\mathcal F_x=\varinjlim_{U\ni x}\mathcal F(U).\]
+
+### Algebraic regular functions near a prime
+
+On an affine scheme with ring \(A\), the stalk at \(\mathfrak p\) is \(A_\mathfrak p\). Every denominator outside \(\mathfrak p\) is a unit in some distinguished neighborhood and hence in the stalk. This makes [local rings of varieties](algebraic-local-rings) part of the sheaf data.
+
+## cech-cohomology|Čech Cohomology from Overlaps
+Čech cochains collect sections over multiple intersections of a cover. Their differential is the alternating sum of restrictions.
+
+A degree-one cochain for a sheaf of abelian groups assigns \(g_{ij}\) on pairwise overlaps. The degree-two differential on triple overlap is \(g_{jk}-g_{ik}+g_{ij}\). A one-cocycle has this zero, while a coboundary comes from differences \(f_j-f_i\) of individual sections.
+
+\[(\delta g)_{ijk}=g_{jk}-g_{ik}+g_{ij}.\]
+
+### A cocycle can measure inconsistent local choices
+
+If a global object can be described by local choices that differ by allowed sections, the differences define a cocycle. Changing choices by a zero-cochain changes it by a coboundary. Multiplicatively the same idea glues [line bundles](line-bundles-divisors), where the condition becomes \(g_{ij}g_{jk}=g_{ik}\).
+
+## derived-categories|Derived Categories and Quasi-Isomorphisms|derived
+A derived category makes every map inducing isomorphisms on cohomology invertible. It keeps information about complexes beyond their individual cohomology groups.
+
+A quasi-isomorphism \(f:C^\bullet\to D^\bullet\) induces isomorphisms \(H^i(f)\) for all \(i\). Localize the homotopy category of complexes by formally inverting such arrows. An exact complex then becomes isomorphic to zero, even if it is not contractible.
+
+\[D(\mathcal A)=K(\mathcal A)[\{\text{quasi-isomorphisms}\}^{-1}].\]
+
+### Resolving before applying a functor
+
+A [projective resolution](projective-resolutions) is quasi-isomorphic to its module in degree zero. Tensoring the resolution instead of the module can give nonzero cohomology in other degrees, because plain tensor does not preserve every quasi-isomorphism. Derived tensor encodes that result in one complex. Derived categories also provide the natural language for equivalences in [geometric Langlands](adv-geometric-langlands).

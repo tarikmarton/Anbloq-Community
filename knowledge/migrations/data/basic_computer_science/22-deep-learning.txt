@@ -1,0 +1,221 @@
+# Deep Learning and Numerical Optimization|graduate|deep-learning-book
+
+## tensor-shapes-and-broadcasting|Tensor Shapes and Broadcasting Contracts
+Distinguish sample, position, and feature axes, and track what happens to a broadcast value during differentiation.
+
+### A compatible shape can still encode the wrong meaning
+
+For activations of shape \((B,T,D)\), a bias of shape \((D)\) can be shared across batch and positions. A mask over positions may need shape \((1,T,1)\) to align with the intended axis. If two axes happen to have equal length, broadcasting can succeed on a misplaced axis and silently compute another operation. Document what each axis denotes and test shapes with different sizes.
+
+### Shared values accumulate contributions from every use
+
+Adding one bias coordinate to several outputs means the derivative with respect to it is the sum of those outputs’ incoming derivatives. Broadcasting often avoids physically copying the value. The gradient still reflects every logical use. [Reverse-mode differentiation](reverse-mode-autodiff) explains accumulation along graph edges. [Attention](attention-mechanism) uses separate axes for queries, keys and features, making these conventions especially important.
+
+## reverse-mode-autodiff|Reverse-Mode Automatic Differentiation
+Propagate sensitivities backward through a graph and add contributions when a value reaches the loss through several paths.
+
+### Store the local information needed by the chain rule
+
+For \(u=x^2,v=u+x\), start with derivative of \(v\) with respect to itself equal to one. The addition sends one to \(u\) and directly to \(x\). Squaring sends \(2x\) times the incoming derivative from \(u\) to \(x\). Adding both contributions gives \(2x+1\). Reverse topological order processes all uses before propagating through their definition.
+
+### Work and saved state have separate costs
+
+A scalar loss can receive gradients for many parameters in one reverse sweep. The sweep may need forward intermediates, so retaining them can cost substantial memory. Recomputing selected values trades extra work for less saved state, provided repeated execution has the required semantics. [Topological order](topological-order) gives the dependency ordering. [Differentiable rendering](adv-differentiable-rendering) illustrates models where visibility changes need derivatives beyond ordinary smooth operations.
+
+## variance-preserving-initialization|Variance-Preserving Weight Initialization
+Track signal scale through a random linear layer and derive why a weight variance should depend on the number of incoming features.
+
+### Independent centered terms add their second moments
+
+For \(z=\sum_{i=1}^n w_i x_i\), assume independent centered weights with common variance \(\sigma_w^2\), independent of inputs with common second moment \(q\). Then \(\mathbb E[z^2]=n\sigma_w^2q\), because the cross terms vanish. Choosing \(\sigma_w^2\) on the order of \(1/n\) keeps the preactivation scale similar as the input width changes.
+
+### A nonlinearity changes the next layer’s input scale
+
+For a symmetric preactivation distribution, ReLU preserves half the second moment, since one side is replaced by zero. A variance choice around \(2/n\) compensates under that simplified forward model. Actual gradients, dependencies and different input and output widths can change the design. [Residual connections](residual-connections) provide a separate path across deep networks. [Gradient clipping](gradient-clipping) limits unusually large updates after gradients are computed.
+
+## mini-batch-gradient-descent|Mini-Batch Gradients and Sampling Noise
+Derive when a mini-batch average estimates the full training gradient and compare estimator variance with update cost.
+
+### An unbiased draw preserves the mean direction
+
+For a fixed parameter vector, draw a training index uniformly and take its example gradient. Its expectation is the full empirical mean gradient. An average of \(b\) independent such draws has the same expectation and variance in each coordinate divided by \(b\). Drawing without replacement changes the variance through dependence. Nonuniform sampling may change the expected direction unless the estimator accounts for selection.
+
+### Larger batches cost more work per update
+
+A larger batch can use hardware efficiently while reducing the number of parameter updates per pass through the data. Learning rate and sampling effects together govern training. Examples of different lengths can also change whether the objective weights examples or individual tokens. [Adaptive optimizers](adaptive-optimizers) transform noisy gradient sequences. [Federated learning](adv-federated-learning) adds client sampling and heterogeneity to the question of what gradient an update represents.
+
+## adaptive-optimizers|Momentum and Adaptive Gradient Moments|adam-original,deep-learning-book
+Compare a smoothed gradient direction with coordinatewise scaling and account for moment bias at early steps.
+
+### Exponential averages retain recent history
+
+A first-moment accumulator can update \(m_t=\beta m_{t-1}+(1-\beta)g_t\). It emphasizes recent gradients while smoothing immediate noise. Starting at zero with constant gradient \(g\), its value is \((1-\beta^t)g\). Dividing by that factor removes the initialization bias in this example. A larger \(\beta\) changes how quickly the accumulator reacts to a sign change.
+
+### A second moment scales each coordinate
+
+Adam also tracks exponentially averaged squared gradients and uses their square roots, plus a stabilizing term, to scale coordinates. Unlike a fixed global step size, the effective scale can differ across parameters. Applying an objective penalty through the gradient differs from separately scaling the weights. [Decoupled weight decay](weight-decay-and-regularization) explains that distinction. [Mini-batch sampling](mini-batch-gradient-descent) determines the noise these moments summarize.
+
+## weight-decay-and-regularization|Weight Decay and Quadratic Regularization|adamw-original,deep-learning-book
+Derive when an L2 penalty equals multiplicative shrinkage and see what changes when the optimizer rescales gradients.
+
+### Plain gradient descent makes the two updates align
+
+For objective \(L(w)+\tfrac{\lambda}{2}\|w\|^2\), a step with rate \(\eta\) gives \(w'=(1-\eta\lambda)w-\eta\nabla L(w)\). Applying the same factor to the old parameter and then subtracting the unpenalized gradient gives the same update. This is an algebraic equivalence for the stated rule, with a convention about which parameters are penalized.
+
+### Adaptive scaling acts on the penalty too
+
+If an optimizer scales the gradient differently across coordinates, passing \(\lambda w\) through that transformation can give unequal shrinkage. Decoupled decay applies a chosen shrinkage rule directly, apart from the optimizer’s moments. Coefficients still need evaluation under the training schedule. [Adaptive gradient moments](adaptive-optimizers) describe the rescaling, and [ridge regression](ridge-regression) provides a simpler model where the quadratic objective can be solved exactly.
+
+## normalization-layers|Batch and Layer Normalization Axes
+Compute a standardized feature along the intended axis and explain which statistics change between training and inference.
+
+### The reduction axis identifies the reference population
+
+Batch normalization commonly estimates moments for a channel over appropriate batch and spatial positions, then normalizes with a small stabilizing constant and learned affine parameters. Layer normalization can compute moments over features within one token or example. These operations answer different questions even when both subtract a mean and divide by a standard deviation. Shape documentation should identify the axes exactly.
+
+### Stored training moments change dependence on other examples
+
+In typical batch normalization inference, use running statistics rather than moments from one newly assembled batch. With layer normalization the per-example reduction is normally performed for each input at inference too. Small batches or a shifted inference population can change behavior. [Tensor shapes](tensor-shapes-and-broadcasting) explain where shared parameters apply. [Training and test boundaries](train-validation-test) ensure evaluation uses the intended fitted state.
+
+## residual-connections|Residual Connections and Gradient Paths|resnet-original,deep-learning-book
+Differentiate a residual block and see how its direct path preserves one contribution to the gradient.
+
+### The block adds a learned change to its input
+
+For compatible shapes, a residual block has \(y=x+F(x)\). Its Jacobian is \(I+J_F(x)\). Backpropagation therefore includes a direct contribution from the incoming gradient in addition to the transformed contribution. If the learned branch begins close to zero, the block can initially behave near identity. When shapes change, a projection or another documented alignment changes that direct path.
+
+### A shortcut does not settle every stability question
+
+Composing many blocks still multiplies their Jacobians. Their learned contributions can amplify, cancel or distort directions depending on the network. Normalization, initialization and training dynamics remain relevant. [Reverse-mode differentiation](reverse-mode-autodiff) derives the gradient contribution. [Variance-preserving initialization](variance-preserving-initialization) addresses the scale of signal flowing through the learned branch.
+
+## gradient-clipping|Gradient Norm Clipping and Update Bounds
+Scale a large gradient to a prescribed norm and distinguish whole-batch clipping from clipping individual examples.
+
+### Norm clipping keeps direction when it changes magnitude
+
+For gradient \(g\) and positive threshold \(C\), use \(g\min(1,C/\|g\|_2)\) when \(g\ne0\). A vector \((6,8)\) has norm ten. At threshold five it becomes \((3,4)\). This bounds the supplied gradient’s norm. The optimizer can still add momentum, decay or other transformations, so the final parameter displacement need not equal a simple scaled version of that norm.
+
+### Timing of the clipping changes the statistic
+
+Clipping individual gradients before averaging bounds each observation’s contribution. Clipping their average can hide large opposing terms that cancel. The choices give different training behavior and different sensitivity bounds. [Mini-batch gradients](mini-batch-gradient-descent) describe the ordinary averaging step. [Differential privacy](adv-differential-privacy) uses per-example clipping together with calibrated noise and accounting.
+
+## stable-softmax|Stable Softmax and Log-Sum-Exp
+Factor out the largest logit to retain the same probabilities while avoiding overflow in exponentiation.
+
+### Common shifts cancel after normalization
+
+For logits \(z_i\), subtract \(m=\max_i z_i\) before exponentiating. Multiplying all exponential terms by \(e^{-m}\) cancels in the ratio, and the largest adjusted exponential is one. For logits \(1000,1001\), evaluate exponential terms at \(-1,0\) and obtain probabilities about \(0.269,0.731\). The true probabilities do not require representing \(e^{1001}\).
+
+### Compute log probabilities before tiny values round away
+
+The logarithm of the denominator is \(m+\log\sum_i e^{z_i-m}\). Subtracting this expression from logits gives log probabilities without taking a logarithm of a rounded zero. If a mask removes all positions, the application needs an explicit result policy. [Log loss](proper-scoring-rules) uses this computation for reliable scoring. [Attention](attention-mechanism) normalizes each query row using the same operation.
+
+## convolution-and-equivariance|Convolution, Shared Weights, and Translation Equivariance
+Prove a shift identity by changing an index and identify what padding and stride can change about the result.
+
+### The same coefficients are used at every location
+
+For a one-dimensional discrete convolution \(y_i=\sum_j k_j x_{i-j}\), shift the input by \(s\) so its new value at \(i\) is \(x_{i-s}\). The new output at \(i\) is then the original output at \(i-s\). Sharing the same kernel coefficients makes this calculation possible. The result is equivariant, as the output shifts along with the input. It does not require the output at a fixed location to stay equal.
+
+### Boundary handling defines the domain of the identity
+
+On an infinite or suitably periodic grid, shifts preserve the domain. Finite cropping, padding and strided sampling can weaken the identity. A stride of two samples one parity of positions, so a unit shift can change which positions contribute. [Equivariant neural networks](adv-equivariant-neural-networks) extend the reasoning to other transformations. [Image sampling](image-sampling-and-aliasing) explains why downsampling also changes frequency content.
+
+## graph-message-passing|Message Passing on Graph Neighborhoods|message-passing,deep-learning-book
+Aggregate neighbors without relying on their order and compare how sum and mean retain different information.
+
+### A layer combines messages using a symmetric operation
+
+A graph layer can compute one message per neighbor, combine them by sum, and update the vertex using the summary and its old features. Reordering neighbors does not change the sum. This is useful because the graph’s adjacency data may list neighbors in any order. Directed edges or edge types may use different learned transformations before combining.
+
+### Aggregation determines which distinctions survive
+
+If every neighbor sends vector \(v\), a vertex of degree two sees sum \(2v\), while one of degree four sees \(4v\). Both means equal \(v\). Mean can stabilize scale but loses this count unless degree is supplied another way. A deeper layer receives summaries of larger neighborhoods without necessarily reconstructing their complete structure. [Graph neural network expressiveness](adv-gnn-expressiveness) formalizes limits. [Convolutional weight sharing](convolution-and-equivariance) illustrates symmetry on a regular grid.
+
+## tokens-and-embeddings|Subword Tokens and Embedding Lookups|transformer-original,deep-learning-book
+Map text into reusable units and distinguish a vocabulary identifier, learned embedding, and contextual output.
+
+### Token boundaries depend on a trained representation
+
+A byte- or character-based vocabulary can define merges used to form common longer units. A tokenization model supplies the vocabulary and the order or scoring rules deciding segmentation. Text processed under a different vocabulary can yield a different sequence length, even when decoded text is identical. Special tokens have documented meanings, so preprocessing and tokenization belong to the model’s reproducibility contract.
+
+### Lookup parameters are shared across token occurrences
+
+An identifier selects a row in an embedding matrix. Two occurrences of one token start with the same lookup vector, before any position or context computations. They can develop different states after attending to their neighbors. Position does not live in the token identifier itself. [Positional encodings](positional-encoding) show how sequence order enters representations. [Attention](attention-mechanism) explains how other tokens change the context.
+
+## attention-mechanism|Scaled Dot-Product Attention|transformer-original,deep-learning-book
+Trace a query from similarity scores to a weighted value and separate key width from the number of available positions.
+
+### A query compares with every permitted key
+
+For a query \(q\) and key \(k_j\), the score is \(q^\top k_j/\sqrt d\) for key width \(d\) in scaled dot-product attention. Normalize permitted scores with a row softmax and multiply the resulting weights by value vectors. If two allowed scores are equal, their values receive equal weights. A causal mask removes positions the query is not allowed to observe. The values need not equal their keys.
+
+### Scaling controls the raw score’s magnitude in a simple model
+
+For independent normalized-scale coordinates, the variance of an unscaled dot product grows on the order of \(d\). The scale makes the initial variance comparable across widths under those assumptions. Dense attention still creates one score per allowed query–key pair. [Stable softmax](stable-softmax) avoids overflow. [Efficient transformers](adv-efficient-transformers) reorganize computation and memory for large contexts.
+
+## positional-encoding|Positional Encodings and Relative Offsets|transformer-original
+Add sequence position to token states and derive how pairs of sinusoidal coordinates encode relative movement.
+
+### Token content alone has no fixed position representation
+
+A lookup gives the same embedding for repeated token identifiers. Position features can be added to those vectors or used directly in attention scores. In a sine–cosine pair of frequency \(\omega\), the feature at position \(i\) uses \((\cos\omega i,\sin\omega i)\). The dot product with position \(j\) is \(\cos(\omega(i-j))\) by the angle difference identity.
+
+### Different mechanisms expose different combinations
+
+A model can use several frequencies, learned absolute positions or explicitly relative terms. Evaluating beyond the training length may reach positions or separations rarely observed, even when formulas are defined there. The denominator and masking of attention also change what a long sequence presents. [Tokens and embeddings](tokens-and-embeddings) distinguish position from identity. [Attention](attention-mechanism) describes where these features affect score calculation.
+
+## autoregressive-decoding|Autoregressive Factorization and Decoding|transformer-original,deep-learning-book
+Factor a sequence probability into next-token distributions and distinguish a trained model from the rule selecting outputs.
+
+### Earlier choices become later inputs
+
+A left-to-right model represents the probability of tokens \(x_1,\ldots,x_n\) as the product of \(p(x_i\mid x_{<i})\). Log probabilities add. During teacher-forced training, the model can condition on actual earlier tokens. During generation, earlier selected outputs instead determine subsequent inputs. A locally most probable choice can lead to a less probable whole sequence than an initially weaker alternative.
+
+### Decoding defines how probabilities become a sequence
+
+Greedy selection, beam exploration and sampling make different decisions from the same distributions. Temperature can change the strength of preferences before sampling. A cache can retain past keys and values, since a causal model’s earlier token does not read appended future tokens. [Stable softmax](stable-softmax) handles normalization. [Efficient transformer architectures](adv-efficient-transformers) describe the memory cost of keeping that context.
+
+## contrastive-learning-basics|Contrastive Learning and Positive Pair Design|simclr,deep-learning-book
+Construct training pairs with a declared shared property and diagnose when augmentation teaches an unwanted invariance.
+
+### The pairing rule defines which views should agree
+
+A contrastive image pipeline can take two transformations of one input as a positive pair and compare it with other examples. Similarity can use normalized embeddings. A crop might preserve overall object identity while discarding the small label needed by a later downstream task. Treating all such views as positive teaches belief about which input differences should be ignored.
+
+### Candidates include ambiguous negatives
+
+Two different source images can depict the same object class or condition. Treating them as negatives can push apart features a downstream query would group. Evaluation should test both the retained information and how much depends on training pair design. [Cosine similarity](embedding-similarity) defines a common comparison. [Self-supervised representation learning](adv-self-supervised-learning) analyzes contrastive objectives, anti-collapse regularization and masking.
+
+## gaussian-noising|Gaussian Noising and Noise Prediction|ddpm-original,deep-learning-book
+Compute the conditional mean and variance of a noisy sample and distinguish a denoising target from an unconditional score.
+
+### A corruption schedule controls how much input remains
+
+Write \(x_t=\alpha_t x_0+\sigma_t\epsilon\) with standard normal \(\epsilon\). Given \(x_0\), the mean is \(\alpha_t x_0\) and the covariance is \(\sigma_t^2 I\). When the noise grows relative to signal, more distinct clean examples can lead to similar noisy observations. A denoiser receives time information so it can interpret how much noise the sample contains.
+
+### Least squares estimates a conditional average
+
+At fixed observed \(x_t\) and time, minimizing squared error in predicted noise learns the mean noise given that observation in the population limit. This need not coincide with any particular random noise sample. A generative reverse process uses learned information across times to sample instead of merely returning one average clean result. [Least-squares geometry](linear-regression-objective) gives the simpler conditional-mean objective. [Score-based generation](adv-score-based-generation) connects the denoising target to reverse-time dynamics.
+
+## bellman-equations|Bellman Evaluation and Discounted Returns|sutton-barto
+Derive the one-step value identity and calculate the return of a simple recurrent state under geometric discounting.
+
+### Split the first reward from future value
+
+For a fixed policy in a Markov state model, expected total discounted return satisfies \(V(s)=\mathbb E[R+\gamma V(S')\mid s]\). The expectation runs over the policy’s action and resulting transition. In one state with reward three each step and discount \(0.8\), the equation is \(V=3+0.8V\), giving \(15\). The same value follows from the geometric series.
+
+### A discount can control fixed-point iteration
+
+For bounded rewards and \(0\le\gamma<1\) in the standard finite model, fixed-policy evaluation is a contraction in maximum norm. Updating state values shrinks deviations by at most \(\gamma\) per simultaneous application. Optimizing changes the policy or uses a maximizing operator, and limited data complicate estimates for actions. [Off-policy evaluation](off-policy-evaluation) uses behavior data for a different policy. [Offline reinforcement learning](adv-offline-reinforcement-learning) describes the risk of selecting poorly supported action values.
+
+## off-policy-evaluation|Off-Policy Evaluation and Support|sutton-barto
+Reweight logged decisions by a target policy and explain why an action absent from the logs cannot be evaluated without further assumptions.
+
+### Importance ratios change the expectation under coverage
+
+For one state, suppose rewards follow a fixed law for each action. Behavior policy \(\mu\) collects observations and target policy \(\pi\) defines the desired action mixture. Weighting a logged reward by \(\pi(a)/\mu(a)\) changes the expectation to the target’s mean if every action with positive target probability has positive behavior probability. The behavior probability must refer to the actual sampling process.
+
+### A small denominator can dominate a sample estimate
+
+An action with behavior probability \(0.01\) and target probability \(0.5\) receives ratio fifty. Rare samples can then determine much of the estimate. Sequential ratios and distribution shift add further variance and support questions. [Conditional probability](conditional-probability) explains how observations depend on the sampling law. [Bellman evaluation](bellman-equations) estimates sequential values through a different model of future rewards.

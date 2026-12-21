@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<age-declaration>
+  <!-- 1. Block: basic information -->
+  <ageblock-basic>
+    <age-issuer>{{ host }}</age-issuer>
+    <last-change>{{ last_change|date:"Y-m-d" }}</last-change>
+    <country>de</country>
+    <label-version>1.0</label-version>
+    <revisit-after>1days</revisit-after>
+  </ageblock-basic>
+  <!-- 2. Block: label types, in the order they should be read -->
+  <ageblock-labeltype>
+    <httpheader>true</httpheader>
+    <htmlmeta>true</htmlmeta>
+    <xmlfile>true</xmlfile>
+    <label-z>false</label-z>
+    <default-age>{{ adult_age }}</default-age>
+  </ageblock-labeltype>
+  <!-- 3. Block: label definitions -->
+  <ageblock-labeltype-definition>
+    <labeltype-httpheader-definition>
+      <label class="default">
+        <min-age>{{ default_age }}</min-age>
+        <default-age>{{ adult_age }}</default-age>
+      </label>
+      <label class="site">
+        <unit>Anbloq</unit>
+        <scope>{{ host }}</scope>
+        <scope>*.{{ host }}</scope>
+        <min-age>{{ default_age }}</min-age>
+        <default-age>{{ adult_age }}</default-age>
+      </label>
+    </labeltype-httpheader-definition>
+    <labeltype-htmlmeta-definition>
+      <label class="default">
+        <min-age>{{ default_age }}</min-age>
+        <default-age>{{ adult_age }}</default-age>
+      </label>
+      <label class="site">
+        <unit>Anbloq</unit>
+        <scope>{{ host }}</scope>
+        <scope>*.{{ host }}</scope>
+        <min-age>{{ default_age }}</min-age>
+        <default-age>{{ adult_age }}</default-age>
+      </label>
+    </labeltype-htmlmeta-definition>
+    <labeltype-xmlfile>
+      <label class="default">
+        <min-age>{{ default_age }}</min-age>
+        <default-age>{{ adult_age }}</default-age>
+      </label>
+      <label class="adult">
+        <unit>+18 forum</unit>
+{% for path in adult_paths %}        <scope>*{{ path }}</scope>
+{% endfor %}        <protocol>all</protocol>
+        <age>{{ adult_age }}</age>
+      </label>
+      <label class="site">
+        <unit>Anbloq</unit>
+        <scope>{{ host }}</scope>
+        <scope>*.{{ host }}</scope>
+        <protocol>all</protocol>
+        <age>{{ default_age }}</age>
+      </label>
+    </labeltype-xmlfile>
+  </ageblock-labeltype-definition>
+</age-declaration>

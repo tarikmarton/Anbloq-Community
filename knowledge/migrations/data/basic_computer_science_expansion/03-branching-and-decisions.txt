@@ -1,0 +1,331 @@
+# Branching and Decisions|undergrad|py-flow,py-expr
+
+## if-else-branches|Reading If and Else Branches
+A conditional runs work for the input cases described by its test and can supply a separate action for the other cases.
+
+### Write the two cases
+
+For a capacity of eight seats, a queue can admit a guest whenever the occupied count is less than eight. At count seven it records an admission. At count eight the other branch leaves the count alone and puts the guest on a waiting list. [Comparison boundaries](inclusive-and-exclusive-tests) decide where that change occurs.
+
+### Follow the shared result
+
+If both branches assign an outcome, later code can report it once. Trace the assigned outcome and seat count independently for seven and eight. A [hand trace](tracing-program-state) makes it clear that the test runs before the update.
+
+## inclusive-and-exclusive-tests|Inclusive and Exclusive Comparison Boundaries
+Whether a comparison includes an endpoint can decide which quantities are admitted and whether two categories overlap.
+
+### State the half-open rule
+
+A venue can admit a ticket if its seat number is at least 1 and at most 120. Both endpoints are valid. For a zero-indexed row of 120 items, the upper bound is excluded because the final offset is 119. The [index convention](zero-based-indexing) determines which comparison matches.
+
+### Check three neighbors
+
+For “free shipping on 50 or more,” try 49, 50, and 51 in the same unit. Only the middle input distinguishes inclusive and exclusive tests while the neighbors verify which side is eligible. This forms a basic set of [boundary test cases](boundary-test-cases).
+
+## exclusive-conditional-chains|If Chains and Independent Conditions
+An if-elif chain chooses the first matching branch. Two independent checks can both run for one input.
+
+### Trace the overlapping case
+
+Suppose a parcel over ten kilograms gets a heavy label and a fragile parcel gets a fragile label. A heavy fragile parcel needs both labels, so use two independent tests. The same input triggers at most one label under an if-elif chain. [Reading branch structure](if-else-branches) reveals which outcomes are possible.
+
+### Choose deliberate precedence
+
+A calculator may award one delivery discount, prioritizing a staff discount over a student one. Place staff first and test a person eligible for both. The expected single result documents [overlapping predicates](overlapping-conditions) and their intended precedence.
+
+## guard-clauses|Guard Clauses and Early Returns
+A guard can handle inputs for which the remaining computation has no valid result or no work to perform.
+
+### Define what gets through
+
+A mean function may return an explicit missing result for an empty data set and then calculate the sum divided by the count. After the guard, the length is positive. The [function contract](function-contracts) should specify how the empty case is represented.
+
+### Keep useful distinctions
+
+A missing list caused by a failed load may warrant a different result from a successfully loaded empty list. A guard using Python truth testing handles them together. When they carry distinct meanings, use separate guards based on the [meaning of absent and empty inputs](unset-empty-zero).
+
+## short-circuit-boolean-tests|Short-Circuit Boolean Evaluation
+Some Boolean operations skip a later operand once the first result determines the answer.
+
+### Use a prerequisite first
+
+In Python, `denominator != 0 and total / denominator > 3` skips the division when the denominator is zero. Reversing the terms keeps the intended Boolean relation under ordinary algebra, but adds a failing execution path. [Evaluation order](execution-order-and-arguments) is part of the rule.
+
+### Check the effects you expect
+
+Combining a valid-file check and an operation that opens the file means only checked files are opened by that expression. If a caller needs to record every attempted path, use a separate auditing step. This exposes the [side effects](observing-side-effects) instead of tying them implicitly to truth evaluation.
+
+## and-or-operand-results|When And and Or Return Operands
+Python's Boolean operators and and or return a selected operand, so the result need not have Boolean type.
+
+### Predict two examples
+
+The result of `"blue" or "gray"` is the string `"blue"`. With an empty first string it is `"gray"`. That selection uses [truth testing](truth-values) on the first operand, then evaluates the second only if the first is false.
+
+### Preserve zero if it matters
+
+If a theme setting of zero means disable animation, `duration or 200` selects 200 and loses the explicit choice. An absent-only default needs a separate test for the absence sentinel. See [unset, empty, and zero values](unset-empty-zero) for designing that distinction.
+
+## de-morgan-in-code|De Morgan's Laws in Conditions
+Distributing a negation across a compound test exchanges conjunction and disjunction while negating each operand.
+
+### Use a delivery rule
+
+Suppose a package qualifies only if it is light and its contents are permitted. It fails if it is heavy or the contents are disallowed. For Boolean predicates, \(\neg(A\land B)=\neg A\lor\neg B\). The complementary expression can make a [guard clause](guard-clauses) easier to read.
+
+### Test asymmetric inputs
+
+Use cases with one valid criterion and one invalid one. Verifying only two valid and two invalid criteria may miss an accidental and in the failure condition. Observe whether expensive or effectful checks get skipped under [short-circuit evaluation](short-circuit-boolean-tests).
+
+## boolean-truth-tables|Truth Tables for Program Decisions
+A truth table assigns an expected outcome to each combination of independent Boolean inputs.
+
+### Model a small policy
+
+A member can open a workshop if payment is current or a waiver exists, and the session is open. With three Boolean inputs there are eight combinations. The two reasons for admission can be represented as an inner disjunction. [Operator precedence](reading-operator-precedence) governs how an unparenthesized expression groups.
+
+### Find a revealing row
+
+Test a closed session for a current member. A wrongly grouped expression may grant entry because it checks the session status only on the waiver side. Include both reasons as separate positive cases. See [De Morgan's laws](de-morgan-in-code) when writing the complementary denial predicate.
+
+## conditional-expression-results|Conditional Expressions That Choose a Value
+A conditional expression chooses one value for use inside a larger expression or as the result of a function.
+
+### Choose one displayed quantity
+
+Given a known number of seats, show the number when it is available and `"unknown"` when the count is `None`. In Python a conditional expression evaluates its condition and only the selected branch. This follows the same general decision behavior as [if and else statements](if-else-branches).
+
+### Check the result type
+
+If another routine multiplies the result by a price, mixing a string placeholder and an integer is error-prone. Keep the optional integer until the boundary that formats a label. [Parsing and formatting](parse-versus-format) gives that display step a precise role.
+
+## overlapping-conditions|Detecting Overlap in Condition Ranges
+A category rule should state whether its ranges overlap and which outcome to choose if several conditions apply.
+
+### Check the common interval
+
+Suppose “small” is below 10 and “medium” spans 8 through 20. Values 8 and 9 qualify for both. Using an [exclusive chain](exclusive-conditional-chains) picks one according to order. If every quantity should have a unique category, use boundaries that define a partition.
+
+### Test thresholds together
+
+For below 10, 10 through 20, and above 20, test 9, 10, 20, and 21. These values test both changes, including the potentially ambiguous endpoints. [Inclusive and exclusive comparisons](inclusive-and-exclusive-tests) make each boundary explicit in the code.
+
+## exhaustive-conditions|Covering Every Case in a Decision
+A decision is exhaustive when each allowed input reaches a defined outcome.
+
+### Enumerate a small input domain
+
+A booking has the statuses pending, confirmed, and canceled. A label function can return a literal for each status. The list of possible inputs belongs in its [function contract](function-contracts). An unexpected status deserves a deliberate error or fallback chosen at the boundary.
+
+### Try every allowed case
+
+A logic chain handling confirmed and canceled may treat any other value as pending. That handles pending and hides an invalid status such as paused. Test those two cases separately. A [domain validation step](validating-parsed-values) can prevent arbitrary text from reaching the decision.
+
+## comparison-chains-in-python|Chained Comparisons in Python
+Python permits a sequence of comparisons that shares the middle operand and can stop at the first false comparison.
+
+### Read the mathematical range
+
+The expression `0 <= score < 100` checks that score lies in a half-open interval. A score of zero passes and a score of one hundred fails. Review [inclusive and exclusive endpoints](inclusive-and-exclusive-tests) when selecting mixed comparison operators.
+
+### Observe the evaluated operands
+
+In `low <= get_value() <= high`, a normal evaluation calls `get_value()` once. Writing two explicit comparisons with two calls may read two different values. Assign to [a named intermediate](local-intermediate-values) when a team needs the reading for diagnostics or a second part of the calculation.
+
+## predicate-functions|Writing Predicates as Functions
+A predicate gives a name to a question that evaluates to true or false for a documented class of inputs.
+
+### Name the question
+
+A stock check can compute whether a requested count is positive and no greater than the available count. Call it `can_reserve`. This gives callers a [function contract](function-contracts) for interpreting a true answer and keeps the rule together in one place.
+
+### Exercise the zero case
+
+With availability five, requests of five, six, and zero yield true, false, and false. A poorly designed predicate may accept zero when it checks only the upper bound. Keep reserving stock as a separate operation so [observing side effects](observing-side-effects) remains predictable for callers.
+
+## decision-tables-for-rules|Decision Tables for Small Business Rules
+A decision table lists the relevant input cases and their expected outcomes before mapping them to implementation branches.
+
+### Choose independent dimensions
+
+A delivery fee may depend on destination zone and parcel weight class. For two zones and three classes, enumerate six rows. Record the fee for each and check for unintended gaps. Use [condition coverage](exhaustive-conditions) to handle requests outside those declared values.
+
+### Detect exceptions before coding
+
+Suppose heavy parcels are unavailable in the second zone. One row should record unavailability explicitly instead of using an arbitrary fee. Test that row independently. When several rows share a rate, compare the table against the [truth table for conditions](boolean-truth-tables) before simplifying the implementation.
+
+## membership-predicates|Testing Membership in a Collection
+Membership asks whether an accepted value exists in a collection under that collection's comparison or lookup rule.
+
+### Choose the element type
+
+In Python, `"tea" in ["tea", "rice"]` checks whether that string is one of the listed elements. A string on the right searches for a substring, so `"tea" in "steak"` is also true. [Types and supported operations](value-types-and-operations) explain why the same operator answers distinct questions.
+
+### Check the intended label rule
+
+When permitted status values are whole strings, a tuple, set, or a map of valid statuses expresses whole-value membership. Try `"pay"` against a collection containing only `"paid"`. A [canonicalization choice](canonicalizing-labels) also determines whether differently cased valid values match.
+
+## branching-with-lookups|Replacing Repeated Choices with a Lookup
+For a fixed key and one result per key, a data table can express a decision compactly.
+
+### Make the table explicit
+
+For label codes A, B, and C mapping to red, green, and blue, use a mapping of code to label. Lookup separates the list of cases from the procedure that retrieves the label. [Hashable collection keys](hashable-value-basics) support direct lookup in a dictionary.
+
+### Give unknown codes a policy
+
+An unrecognized D could produce an error or a documented fallback. A `None` value used legitimately for a hidden label makes a missing-key sentinel useful. See [sentinel values](missing-values-and-sentinels) for keeping explicit absence separate from a stored null value.
+
+## exception-as-control-result|Branching on a Failed Conversion
+A failed conversion provides an observable result that can guide how a program reports invalid data.
+
+### Keep the scoped operation small
+
+Python's `int("9")` succeeds and `int("nine")` raises `ValueError`. A handler near the conversion can report which field needs a numeric entry. Reading the [traceback structure](reading-python-tracebacks) can help identify when another operation in a broad protected block raised the same type.
+
+### Separate validity from representation
+
+With minimum value one, `"0"` parses successfully and then fails the domain check. Test all three cases to keep the reported cause accurate. The distinction between [parsing and validation](validating-parsed-values) gives the caller a stable set of outcomes.
+
+## state-transition-table|A State Transition Table for a Small Workflow
+Model a workflow by writing the next state for each allowed combination of current state and input event.
+
+### Track retained state
+
+An order in draft can receive a submit event and become submitted. A submitted order receiving a confirm event becomes confirmed. Write rejected event-state combinations explicitly, including repeat submissions. A [decision table](decision-tables-for-rules) helps you check the possible rows.
+
+### Run a short sequence
+
+Starting in draft, submit followed by confirm succeeds. Confirm followed by submit first attempts an invalid action. Record both the reported outcome and the retained state after rejection. A [trace of program state](tracing-program-state) reveals when an implementation accidentally updates before validating the event.
+
+## sentinel-branching|Branching on an End Marker
+An end marker represents completion of an input sequence and needs a representation distinguishable from any valid record.
+
+### Separate a final event from an empty item
+
+For a stream of optional notes, an empty line may be a valid note. If an API supplies a distinct end-of-stream object, compare using the appropriate [sentinel identity](missing-values-and-sentinels). The code can then stop on exhaustion and keep empty input rows.
+
+### Test the last data item
+
+Use notes A, empty, B, then the end marker. The program should retain three notes. Also test a stream ending immediately. Explain which [inputs and outputs](input-state-and-output) are observable and whether completion can happen without emitting any result.
+
+## boolean-flag-names|Naming Boolean Flags
+A Boolean name should allow a reader to interpret the true case as a complete statement about the domain.
+
+### Choose one meaning for true
+
+A flag named `is_closed` answers whether a venue is closed. A test named `can_enter` may also depend on a ticket and capacity. Keep these separate if both facts are useful. [Predicate functions](predicate-functions) can centralize the derived rule.
+
+### Make the boundary easy to read
+
+A conditional combining `is_closed` with a negation and an exception for staff can be checked from a few concrete rows. Test a closed venue for staff and for a guest. A [truth table](boolean-truth-tables) documents the policy before renaming or simplifying the expression.
+
+## nested-branches-and-guards|Reading Nested Branches and Guards
+Nested conditions are useful when a later decision assumes that an earlier requirement was met.
+
+### Trace the dependency
+
+A cancellation policy can first check that a booking exists and then compare its date against a deadline. The deadline comparison relies on a retrieved booking. The same dependency can be expressed with an earlier [guard](guard-clauses) returning a missing-booking result.
+
+### Try two failing examples
+
+An absent booking should identify the missing record. A booking found past its deadline should identify the deadline. If both give the same message, inspect whether the tests are combined into a single result. Use [input and output observations](input-state-and-output) to decide which difference the user needs to see.
+
+## classification-thresholds|Classification with Ordered Thresholds
+An ordered series of thresholds can classify a numeric value into nonoverlapping bands when its endpoint rules are explicit.
+
+### Start with the highest threshold
+
+For levels bronze below 60, silver from 60 through 79, and gold from 80 upward, checking the lower bounds in descending order ensures a score of 85 reaches gold. [Overlapping tests](overlapping-conditions) can otherwise let an earlier silver test capture that score.
+
+### Handle the valid domain first
+
+If scores must fall between 0 and 100 inclusive, decide what happens to a score of 105 before evaluating the band. Test 59, 60, 79, and 80 to cover the two threshold changes. [Domain validation](validating-parsed-values) defines the inputs available to classification.
+
+## weekday-and-date-conditions|Writing Conditions on Dates and Times
+A condition about a calendar deadline depends on the date, time zone, and interpretation of the endpoint.
+
+### Compare like units
+
+If shipping is available until 17:00 local time exclusive, 16:59 is eligible and 17:00 is outside the cutoff. An instant recorded in UTC must be interpreted in the store's zone before reading its local clock time. [Unit-aware calculations](values-with-units) keep the comparison coherent.
+
+### Build deterministic cases
+
+Pass a supplied time into the rule and test both adjacent cases as well as a different day when hours vary. Otherwise the result can change while a test runs. See [reproducing program runs](reproducible-program-runs) for identifying such external inputs.
+
+## pattern-matching-for-records|Pattern Matching on Record Shapes
+Structural matching tests the shape of a value and can bind the fields of an accepted case where the language supports it.
+
+### Specify the handled shapes
+
+An event might carry both a kind and a document identifier. A match on a delete event should recognize the required fields before using the identifier. Python mapping patterns can match even when extra keys are present. A stricter exact shape needs a separate check under the [input contract](function-contracts).
+
+### Inspect two event examples
+
+Try an event with the right kind and no identifier. Then try a full event with an extra timestamp. Each reveals a separate expectation about the shape. [Typed input records](typed-input-records) can define how field representations are validated after a pattern match.
+
+## default-branches|Designing a Default Branch
+A default branch can handle the remaining valid case or report a value outside a decision's supported domain.
+
+### Name the reason it runs
+
+For a card with red, green, and blue color codes, a default grayscale display for missing color may be desirable. A misspelled valid code from a data export may require a diagnostic. An [exhaustive decision](exhaustive-conditions) distinguishes known states from truly unexpected input.
+
+### Check whether a silent fallback hides errors
+
+Test a missing value and a mistyped code separately. When both produce gray, determine whether a caller needs to identify the faulty export. [Missing-value representation](unset-empty-zero) gives the code a way to preserve a legitimate absent choice.
+
+## comparing-case-folded-text|Case-Insensitive Decisions on Text
+A case-insensitive text comparison needs the same normalization on both operands and a rule suited to the kind of identifier.
+
+### Normalize the comparison key
+
+A search for `"north"` may match `"North"` after case folding. Keep the original text for display while storing or deriving its normalized search key. [Canonical label rules](canonicalizing-labels) determine whether to remove spaces and which possible collisions are accepted.
+
+### Check scoped behavior
+
+User-visible search labels and machine-readable identifiers often need distinct equality rules. A test can expect `"Done"` to match a search query while rejecting it as an exact protocol code if that code is lowercase. See [text membership](membership-predicates) for checking entire labels.
+
+## idempotent-state-transitions|When a State Transition Can Be Repeated
+An idempotent transition reaches the same intended state when the same operation is applied again.
+
+### Compare two commands
+
+Setting a reminder to disabled twice leaves it disabled. Toggling twice returns it to its starting state. The goal of each command belongs in the [transition table](state-transition-table), where the repeated input can be tested in the new state.
+
+### Include external observations
+
+A command may keep the reminder disabled and still emit a duplicate notification. Decide whether notifications are part of the command's observable behavior and test for them. [Return values and observable effects](observing-side-effects) help specify what repeat safety actually promises.
+
+## intentional-fall-through|Intentional Fall-Through in Switch Statements|c11
+Some languages can continue from a matching case into following case bodies unless control leaves the switch.
+
+### Trace fall-through in C
+
+Suppose case 1 records action A and case 2 records action B, with a break only at the end of case 2. A selector of 1 records A then B. A selector of 2 records B. This differs from an [exclusive conditional chain](exclusive-conditional-chains).
+
+### State when it is desired
+
+Several case labels can intentionally share one action by placing the labels together. If distinct bodies share later work, explicit common code can make the action sequence clearer. Preserve the observed behavior with [inputs designed to distinguish cases](testable-program-inputs).
+
+## monotone-predicates|Recognizing Monotone Predicates
+On an ordered domain, a monotone Boolean predicate changes truth value at most once in the relevant direction.
+
+### Check a capacity example
+
+Given papers requiring 37 pages, a capacity check is false at 36 and true at 37 and every larger capacity. That monotonicity follows because increasing permitted capacity cannot invalidate a fitting job. [Inclusive comparisons](inclusive-and-exclusive-tests) identify the first true position.
+
+### Find a counterexample to an assumption
+
+A predicate saying a capacity is an exact multiple of five goes from true at five to false at six and back to true at ten. A search for a single boundary would be invalid. Use [sample inputs](testable-program-inputs) from well-separated portions of the order to expose this issue.
+
+## keeping-conditions-pure|Keeping Conditions Free of Surprising Effects
+A condition is easier to move and combine when its evaluation reads stable input and has no surprising state changes.
+
+### Predict the repeated question
+
+A check called `has_next` normally reports whether another item can be read. If it actually removes the next item, testing it and then reading again skips one. [Predicate functions](predicate-functions) should expose that distinction through their documented behavior and names.
+
+### Move work out of the test
+
+Read one record into a local binding, then check explicitly for the end marker. Use that same record for processing. A [trace of evaluation order](execution-order-and-arguments) confirms that each loop step has one read and that diagnostics can inspect the consumed value.

@@ -1,0 +1,331 @@
+# Practical Data Structures|undergrad|erickson
+
+## stack-last-in-first-out|A Stack and Last-In, First-Out Order
+A stack exposes the newest retained element. Push adds to the top, and pop removes that element.
+
+### Trace an undo stack
+
+After inserting a heading and then changing its size, the first undo should address the size change. Pushing those actions in execution order makes it available first. [Sequence endpoints for stacks](queue-of-sequence-operations) show where a Python list can perform both operations.
+
+### Handle the empty case
+
+Undoing twice can leave the stack empty. The next command should report that there is no work or produce a specified empty result. Use [a clear sentinel](missing-values-and-sentinels) when an action may itself carry an empty value.
+
+## fifo-queue-example|A Queue and First-In, First-Out Order
+A FIFO queue exposes the oldest retained element. New items enter behind all pending items.
+
+### Trace a sequence of arrivals
+
+Append A and B, remove A, then append C. The remaining order is B, C. An arrival after processing begins should follow B unless another priority rule is part of the contract. [Work records](queue-of-records) can carry identifiers and inputs together.
+
+### Choose the endpoint operations
+
+A deque can append at one end and remove from the other. A stack using a single end would yield B before A on the first removal. [Last-in, first-out order](stack-last-in-first-out) explains the alternative.
+
+## deque-at-both-ends|Using Both Ends of a Deque
+A double-ended queue supports insertion and removal at the front and back. A useful interface can restrict that flexibility to express a policy.
+
+### Trace two arrival classes
+
+Suppose ordinary jobs enter at the back and an urgent job enters at the front. From ordinary A and B, inserting urgent C produces processing order C, A, B. This changes the normal [FIFO queue](fifo-queue-example) behavior.
+
+### Check fairness among urgent jobs
+
+Inserting D at the front next would place D before C. If urgent jobs must preserve arrival order among themselves, use distinct queues or another documented policy. [Function contracts](function-contracts) can name which order callers receive.
+
+## matching-delimiters-with-a-stack|Checking Matched Delimiters with a Stack
+A delimiter stack records which opener needs to be closed next, so it checks order as well as counts.
+
+### Trace valid nesting
+
+When reading `([])`, push the parenthesis, then the bracket. The closing bracket removes the current top and the closing parenthesis removes the earlier opener. A [stack's last-in order](stack-last-in-first-out) matches nested structure.
+
+### Locate two invalid paths
+
+The sequence `([)]` fails at the first mismatched closer despite equal counts of each symbol. A closer with an empty stack fails immediately, while a leftover opener fails at end of input. Use small [boundary tests](boundary-test-cases) for each completion rule.
+
+## priority-queue-by-example|A Priority Queue and Its Tie Rule
+A priority queue selects an item by its ordering key. Its interface should specify what to expect when keys tie.
+
+### Trace three tasks
+
+If lower numbers have higher priority, tasks A at two and B at one leave B next. Adding task C at one creates a tie with B. FIFO among ties can be guaranteed by including an arrival counter. [Ordered keys](sorting-using-key-functions) show how a compound key defines that rule.
+
+### Choose item identity separately
+
+Two tasks can have the same priority without being the same task. Distinct stable IDs enable updates and cancellation where the structure supports them. See [indexed priority queues](indexed-priority-queues) for these extra operations.
+
+## binary-heap-by-hand|Reading a Binary Heap by Hand
+A binary min-heap keeps each parent no greater than its children. This places a minimum at the root and permits disorder between siblings.
+
+### Check the local rule
+
+The level-order array 2, 5, 3, 9 can be a min-heap. The children 5 and 3 each exceed the root. The child 9 exceeds parent 5. With [zero-based indices](zero-based-indexing), index \(i\) has children \(2i+1\) and \(2i+2\) when present.
+
+### Trace an insertion
+
+Appending 1 gives it parent 5. Swap with 5 and then with 2. The root becomes 1. These local repairs implement a [priority queue](priority-queue-by-example) without sorting all entries.
+
+## linked-list-by-nodes|A Linked List as Linked Nodes
+A singly linked list represents order through references from one node to the next. Reading an offset generally requires following that many links.
+
+### Trace the links
+
+A head pointing to A, A pointing to B, and B pointing to C describes a three-item order. Inserting X after A changes A to point to X and X to point to B. [Reference binding](names-and-values) explains why edits to existing links reach traversals through the same nodes.
+
+### Count finding and editing separately
+
+Once the preceding node is known, changing those links takes a bounded number of operations. Finding that node can require a scan. Compare a [sequence index](zero-based-indexing) on a random-access representation.
+
+## doubly-linked-list-neighbors|Two Neighbor Links in a List
+A doubly linked list records a previous and next reference for each node. An edit should preserve their agreement.
+
+### Walk a deletion
+
+For A, B, C, removing B when it is already located requires setting A's next to C and C's previous to A. Updating only one link makes backward traversal disagree with forward traversal. [Traversing ordinary linked nodes](linked-list-by-nodes) explains the forward half.
+
+### Exercise both ends
+
+Removing the head or tail requires updates to any stored head or tail references. Removing the sole element updates both. Write [boundary tests](boundary-test-cases) for these cases because an interior deletion would never exercise either branch.
+
+## ring-buffer-layout|A Ring Buffer by Indices
+A ring buffer uses fixed storage and wraps logical positions back to the beginning of its physical array.
+
+### Trace a three-slot example
+
+With head at two and two stored elements, their physical positions are two and zero. The next free position is one. Taking the remainder of an advancing offset by positive capacity implements the wrap. See [quotient and remainder](quotient-and-remainder).
+
+### Disambiguate full and empty
+
+If head and tail may have equal indices for both states, track size, use a dedicated flag, or reserve one slot under the contract. [A FIFO queue](fifo-queue-example) defines the expected logical removal order even when physical indices wrap.
+
+## bounded-queue-overflow-policy|Choosing a Policy for a Full Queue
+A bounded queue needs a documented outcome when an insertion reaches capacity, including which entries are affected.
+
+### Compare two observations
+
+In capacity three with A, B, C waiting, an insertion of D may fail and keep all three entries. A recent-history buffer may discard A and retain B, C, D. [Ring storage](ring-buffer-layout) can implement either policy under the same storage constraint.
+
+### Check the next removal
+
+After handling the attempted insert, remove one and check whether it yields A or B according to the promise. The resulting retention policy belongs in the [queue contract](function-contracts).
+
+## binary-search-tree-order|The Ordering Rule of a Binary Search Tree
+A binary search tree places items on sides of a node according to a comparison rule. The rule must hold across the entire corresponding subtree.
+
+### Trace one lookup
+
+With root seven, left child four, and right child eleven, searching for five moves left and then right. An absent right child reports a missing value. Like [binary search by hand](binary-search-a-worked-trace), one comparison can eliminate a region when the ordering assumption holds.
+
+### Check a deep violation
+
+Placing eight as the right child of four still violates seven's left-subtree requirement. Check bounds inherited from ancestors. [Tree height](height-of-a-tree) also controls how many comparisons a lookup can need.
+
+## binary-tree-inorder|Inorder Traversal of a Binary Search Tree
+Inorder traversal visits the left subtree, then the node, then the right subtree. Under the search-tree rule, keys appear in sorted order.
+
+### Use one small arrangement
+
+With root five, left node two, and right node nine, the sequence is 2, 5, 9. [Search-tree ordering](binary-search-tree-order) establishes why the same ordering holds if each child is a full subtree.
+
+### Contrast the responsibilities of other visits
+
+A layout routine may need the parent before its children, even for this same tree. Traversal choice depends on which information is needed at emission time. See [preorder and postorder](preorder-and-postorder-traces) for parent-first and child-first conventions.
+
+## tree-maps-versus-dictionary-order|Ordered Maps and Insertion-Ordered Maps
+An ordered map can support queries by key order. A dictionary preserving insertion order can replay the history of insertions.
+
+### Ask for the next larger key
+
+Insert 20, 5, and 10. The smallest key larger than 7 is 10. An ordinary insertion-order traversal yields 20 first. [Dictionary insertion order](dictionary-insertion-order) explains why that traversal cannot serve as a sorted index directly.
+
+### Choose required operations first
+
+If a workload needs fast ranges and repeated nearest-key lookups, use an appropriate ordered structure. For exact-key lookups and source order, a hash-based dictionary may suffice. See [balanced search trees](balanced-search-trees) for the former operation family.
+
+## sorted-range-query|Selecting a Range from Ordered Records
+A range query uses ordered keys to find its start and then returns only the items before its stop boundary.
+
+### Trace the endpoints
+
+For keys 2, 5, 5, 7, 11, the range \([5,11)\) starts at the first 5. It emits 5, 5, and 7 and stops before 11. [Boundary search](binary-search-a-worked-trace) can find the first admissible position.
+
+### Account for duplicates
+
+Finding an arbitrary 5 may skip its earlier copy. Define the contract in terms of the earliest admissible index or ordered iterator. [Half-open slice boundaries](sequence-slice-boundaries) describe how adjacent ranges can meet without duplication.
+
+## trie-prefix-worked-example|Following Prefixes in a Trie
+A trie shares initial parts of keys. The presence of a path for a prefix and the presence of a complete key have separate flags.
+
+### Trace three strings
+
+Insert car, cart, and cat. All share the path for ca. At car, mark a stored key and keep the branch for t. Searching for ca finds a prefix without a complete key there. [Prefix tests](prefix-and-suffix-matches) supply the relation between the strings.
+
+### Return matching keys
+
+Starting at ca, visit its descendants and include each marked node. The output order depends on how child edges are traversed. See [prefix tries and path compression](trie-prefix-search) for more compact representations.
+
+## hash-bucket-collisions|Two Keys in One Hash Bucket
+A hash table can map distinct keys to the same bucket. Its collision-handling rule preserves the ability to distinguish them.
+
+### Trace a simple bucket function
+
+With index given by remainder modulo five, keys 2 and 7 both reach index two. A chained table can retain both in that bucket and compare keys during lookup. [Hashable key rules](hashable-value-basics) explain why equal keys must agree on their hash.
+
+### Check the missing key
+
+Searching for 12 reaches the same bucket but should find neither key. Verify the equality comparison before using a candidate's value. [Dictionary lookups](dictionary-lookups) can report absence distinctly.
+
+## load-factor-in-a-table|Load Factor of a Hash Table
+A load factor compares stored entries with table slots or buckets according to the table's design.
+
+### Estimate occupancy
+
+Six entries in eight slots give load factor \(6/8=0.75\). A chained table may also allow more entries than buckets. An open-addressed table needs its probing rule and available slots to store additional entries. [Bucket collisions](hash-bucket-collisions) explain why the ratio alone cannot guarantee low lookup cost.
+
+### Check resizing effects
+
+Growing to sixteen slots reduces that ratio to 0.375 if all six entries remain. Entries generally need placement according to the new indexing rule. See [dynamic array growth](dynamic-array-growth) for the general distinction between size and capacity.
+
+## open-addressing-by-hand|Tracing Linear Probing in a Hash Table
+Linear probing visits successive slots after a collision, wrapping according to the table's capacity.
+
+### Walk two inserts
+
+With five slots and initial index equal to the remainder by five, insert 1 into slot one and 6 into slot two after a collision. Looking up 6 starts at one and checks the next slot. [Remainder](quotient-and-remainder) implements wrap from slot four to zero.
+
+### Understand an early stop
+
+If deleting 1 made its slot look never used, lookup might stop before reaching 6. A tombstone distinguishes deletion from unused space. See [open-addressing deletions](open-addressing-deletions) for repair and rebuild strategies.
+
+## hash-table-growth-and-reinsertion|Why Growing a Hash Table Repositions Keys
+A common table indexing rule depends on capacity. Growing that capacity can change a key's home slot even when its hash stays constant.
+
+### Calculate one moved position
+
+A hash of 13 gives index one at capacity four and index five at capacity eight under a modulo rule. Copying a slot by its old index can break lookup. [Quotient and remainder](quotient-and-remainder) gives both positions.
+
+### Keep the operation atomic at its boundary
+
+Build the new placement before treating it as the active table when the implementation can fail midway. Test existing keys after growth, including old collisions. [Load factor](load-factor-in-a-table) illustrates the reason such a transfer can be useful.
+
+## parent-pointers-in-a-disjoint-set|Parent Pointers in Disjoint Sets
+A disjoint-set structure represents each group through parent pointers leading to a representative root.
+
+### Trace two unions
+
+Start with separate A, B, C. Join A and B by making one root point to the other, then join that group with C. All three finds should reach the same representative. [Disjoint-set union](disjoint-set-union) explains how weighting and path compression reduce path lengths.
+
+### Avoid relying on a chosen root
+
+A later merge may change which root represents earlier elements. If a display needs a stable group label, store that as separate data under a suitable merge rule. [Stable collection identifiers](stable-identifiers-for-collections) explain the separate requirement.
+
+## map-and-list-for-recency|Tracking Recency with a Map and a List
+A recency cache can combine a map for locating entries with an ordering structure for moving and evicting them.
+
+### Trace a small cache
+
+With capacity two, insert A and B, read A, and insert C. Least-recently-used eviction removes B because reading A made A newer. A lookup map finds the entry, while [neighbor links](doubly-linked-list-neighbors) can detach and move it when located.
+
+### Preserve both views
+
+After eviction, lookup by B should miss and the ordered sequence should have only A and C. [Dictionary caches](using-a-map-for-caching) explain the role of the key in the retrieved result.
+
+## intervals-as-pairs|Representing Intervals as Pairs
+An interval record holds endpoints and an agreed convention about whether each is included.
+
+### Reason about contact at a boundary
+
+Intervals \([2,5)\) and \([5,8)\) meet at five without sharing a position. They model neighboring time slots with exact handoff. [Inclusive and exclusive comparisons](inclusive-and-exclusive-tests) determine the intersection rule.
+
+### Check overlap generally
+
+For positive-length half-open intervals \([a,b)\) and \([c,d)\), there is overlap when \(\max(a,c)<\min(b,d)\). An empty interval should overlap none. The [record contract](function-contracts) can state allowed empty and reversed inputs and specify their behavior.
+
+## merging-ordered-intervals|Merging Ordered Intervals
+An interval union routine sorts by start and keeps the furthest active end while consecutive ranges overlap.
+
+### Trace a contained interval
+
+For \([2,8),[3,4),[7,10)\), the short second interval leaves the active end at eight. The third merges to extend it to ten. The update should take the maximum end each time. [Interval records](intervals-as-pairs) give the endpoints their meaning.
+
+### Decide whether to combine neighbors
+
+The half-open ranges \([1,3)\) and \([3,5)\) are disjoint but their union can be represented as \([1,5)\). Keep them separate if a visible reservation boundary matters. [Postconditions](postconditions-in-functions) should capture the chosen representation.
+
+## adjacency-list-records|Adjacency Lists as Neighbor Records
+An adjacency list stores each vertex with the edges or neighbors that can be reached in one step.
+
+### Represent a small directed graph
+
+If A points to B and C, A's list contains both. If C points to A, C's list contains A and B can have an empty list. Distinguish an empty neighbor list from a missing vertex using [dictionary lookup](dictionary-lookups).
+
+### Decide how undirected edges are recorded
+
+An undirected A–B edge usually appears in both neighbor lists. For a count of physical edges, account for that duplication. [Breadth-first search](breadth-first-search) can scan each adjacency entry once while tracking visited vertices.
+
+## edge-list-versus-matrix|Edge Lists and Adjacency Matrices
+An edge list represents actual connections as records. An adjacency matrix assigns a position to each possible ordered pair of vertices.
+
+### Check three vertices
+
+For directed vertices A, B, C with only A to B and B to C, a Boolean matrix has nine entries and two true values. An edge list has two pairs plus whatever representation keeps the full vertex set known. [Row and column indices](grouped-row-and-column-indices) can map labels to matrix positions.
+
+### Choose the cost to favor
+
+A matrix can test one pair directly. A sparse [neighbor list](adjacency-list-records) can avoid scanning an entire row to enumerate only actual outgoing edges.
+
+## storing-a-sparse-vector|Storing a Sparse Vector
+A sparse vector can store its dimension and only the positions whose values differ from the default zero.
+
+### Write a concrete representation
+
+A five-dimensional vector with entries \(0,7,0,0,2\) can store size five and pairs \((1,7)\) and \((4,2)\). Omitting the size makes it ambiguous when trailing zeros matter. [Zero-based indexing](zero-based-indexing) determines the position of each value.
+
+### Choose lookup and traversal rules
+
+A dictionary supports position lookup with default zero for valid absent positions. A sorted list of pairs supports traversal by position. A [function contract](function-contracts) should still reject positions beyond the declared dimension.
+
+## prefix-sum-range-lookups|Using Prefix Totals for Range Sums
+An array of accumulated totals can answer an unchanged sequence's range sums using two array reads and a subtraction.
+
+### Build the prefix values
+
+For 3, minus 1, and 5, store 0, 3, 2, 7. For offsets \([1,3)\), subtract prefix one from prefix three to get 4. [Prefix scans](prefix-total-scan) explain how to build this table in one traversal.
+
+### Recognize the update cost
+
+Changing the first value changes every later prefix. If arbitrary updates and range queries are both important, use a data structure designed for both. See [Fenwick trees](fenwick-trees) for supporting prefix queries with local updates.
+
+## sentinel-nodes-in-lists|A Sentinel Node at a List Boundary
+A sentinel node represents a structural boundary, so ordinary nodes can use a more uniform neighbor rule at the ends.
+
+### Trace an insertion at the front
+
+With a dummy head pointing to A, inserting B at the front updates the dummy's next to B and B's next to A. A later insertion after a real node uses the same pair of link edits. This extends [linked list mechanics](linked-list-by-nodes).
+
+### Keep the dummy out of data
+
+An empty list may have its head sentinel pointing to no ordinary node. Stop traversal according to that representation and protect the sentinel from removal. [Sentinel values](missing-values-and-sentinels) illustrate why boundary markers need a distinct identity.
+
+## sorted-insertion-versus-full-sort|Maintaining a Sorted Sequence under Insertion
+A sorted sequence can accept new items by locating their insertion position and then moving storage as needed.
+
+### Trace a repeated key
+
+Insert 5 into 2, 5, 9. Choosing the position after the existing 5 preserves arrival order among these equal values. [Stable ordering](stable-ordering-in-practice) explains the resulting tie behavior.
+
+### Separate search and movement
+
+A binary search can locate the insertion boundary quickly. In a contiguous array, moving later entries can still require time proportional to their count. [Append and insert behavior](append-insert-extend) describes the storage side of that tradeoff.
+
+## per-key-work-queues|Maintaining a Separate Queue for Each Key
+A map of queues preserves arrival order for each key while allowing the application to choose which key to service next.
+
+### Trace interleaved arrivals
+
+Jobs A1, B1, and A2 create a queue with A1 and A2 for key A and a queue with B1 for key B. Choosing B can serve B1 first globally while preserving the [FIFO rule](fifo-queue-example) within each key.
+
+### Define scheduling across keys
+
+A round-robin policy can rotate through nonempty queues. A priority rule may need fairness constraints when one key is never empty. [Grouping records](grouped-records-with-maps) handles storage separately from that selection policy.

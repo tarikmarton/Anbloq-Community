@@ -1,0 +1,229 @@
+# Mathematische Logik und Grundlagenforschung|extreme|godel
+
+
+## mathematische-logik|Mathematische Logik|godel,rosser,henkin
+Vollständigkeit setzt formale Beweisbarkeit mit Wahrheit in allen Modellen gleich. Der Kompaktheitssatz liefert ein Nichtstandardmodell der Peano-Arithmetik.
+
+### Formale Ableitung und semantische Folgerung
+
+Eine Theorie erster Stufe \(T\) ist eine Menge von Sätzen in einer festen Sprache. Die Schreibweise \(T\vdash\sigma\) bedeutet, dass es eine endliche formale Ableitung von \(\sigma\) aus Axiomen von \(T\) gibt. Die Schreibweise \(T\models\sigma\) bedeutet, dass \(\sigma\) in jedem Modell von \(T\) gilt. Gödels Vollständigkeitssatz ergibt
+
+\[
+T\vdash\sigma \quad\Longleftrightarrow\quad T\models\sigma .
+\]
+
+Die Richtung von links nach rechts ist die Korrektheit des Kalküls. Für die Umkehrung genügt es, ein Modell von \(T\cup\{\neg\sigma\}\) zu konstruieren, sobald diese erweiterte Theorie syntaktisch konsistent ist. In einer üblichen Konstruktion führt man Konstanten als Zeugen für Existenzaussagen ein und interpretiert geschlossene Terme modulo beweisbarer Gleichheit.
+
+### Eine natürliche Zahl oberhalb aller Numerale
+
+Erweitere die Sprache der Peano-Arithmetik um eine Konstante \(c\) und die Sätze \(c>\bar n\) für alle gewöhnlichen natürlichen Zahlen \(n\). Jeder endliche Teil hat ein Modell auf \(\mathbb N\), indem man \(c\) größer als alle endlich vielen vorgegebenen Schranken wählt. Nach dem Kompaktheitssatz besitzt die ganze Theorie ein Modell. Darin liegt \(c\) oberhalb jedes Numerals. So entsteht ein Nichtstandardmodell der Arithmetik.
+
+### Was eine effektive Theorie entscheiden kann
+
+Nach dem Satz von Gödel und Rosser besitzt jede konsistente, berechenbar axiomatisierte Erweiterung der Robinson-Arithmetik einen Satz, der in der Theorie unentscheidbar ist. Nach Vollständigkeit gibt es Modelle der Theorie, in denen er wahr ist, und Modelle, in denen seine Negation wahr ist. Der zweite Unvollständigkeitssatz betrifft die intern arithmetisierte Konsistenzaussage. Bei genügend Arithmetik und dem üblichen Beweisbarkeitsprädikat bleibt diese Aussage in der konsistenten Theorie unbeweisbar. Die [Beweistheorie](adv-proof-theory) untersucht die Stärke von Systemen, in denen sich solche Konsistenzaussagen begründen lassen. Die [Modelltheorie](adv-model-theory) untersucht die durch Axiome zugelassenen Strukturen. [Forcing](adv-forcing-and-independence-proofs) liefert konkrete Unabhängigkeitsbeweise in der Mengenlehre.
+
+## theorie-grosser-kardinalzahlen|Theorie großer Kardinalzahlen|kanamori
+Messbare Kardinalzahlen tragen hochgradig vollständige Ultrafilter. Superkompaktheit fordert elementare Einbettungen, deren Ziele unter langen Folgen abgeschlossen sind.
+
+### Vollständigkeit eines Ultrafilters
+
+Eine überabzählbare Kardinalzahl \(\kappa\) heißt messbar, wenn sie einen nichtprinzipalen \(\kappa\)-vollständigen Ultrafilter \(U\) trägt. Vollständigkeit bedeutet hier, dass der Schnitt von weniger als \(\kappa\) Elementen von \(U\) wieder in \(U\) liegt. Das Komplement jeder einelementigen Menge liegt in einem nichtprinzipalen Ultrafilter. Auf \(\omega\) ist der Schnitt all dieser Komplemente leer. Daher existiert auf \(\omega\) kein abzählbar vollständiger nichtprinzipaler Ultrafilter. Dasselbe Argument mit weniger als \(\kappa\) einelementigen Mengen zeigt, dass ein Ultrafilter zur Messbarkeit jede solche kleine Teilmenge als Nullmenge behandelt.
+
+### Vom Ultrafilter zur elementaren Einbettung
+
+Die Ultrapotenz identifiziert Funktionen \(f,g:\kappa\to V\), falls \(\{\alpha:f(\alpha)=g(\alpha)\}\in U\) gilt. Nach dem Satz von Łoś ist die durch konstante Funktionen gegebene Abbildung \(j:V\to\operatorname{Ult}(V,U)\) elementar. Abzählbare Vollständigkeit schließt eine unendliche absteigende Kette von Mitgliedschaftsklassen aus. Der Schnitt der abzählbar vielen Mengen, die die einzelnen Schritte bezeugen, enthielte sonst einen Index, an dem die Kette bereits in \(V\) absteigt. Nach dem Kollaps zur transitiven Klasse ist die kleinste von \(j\) bewegte Ordinalzahl \(\kappa\). Für jedes \(\beta<\kappa\) ist eine Funktion nach \(\beta\) auf einer Menge aus \(U\) konstant. Andernfalls ließen sich durch \(\kappa\)-Vollständigkeit die Komplemente aller ihrer Fasern schneiden. Die Identitätsfunktion liegt in der Ultrapotenz oberhalb aller Konstanten kleiner als \(\kappa\) und repräsentiert eine Ordinalzahl unter \(j(\kappa)\).
+
+### Superkompaktheit und Konsistenzstärke
+
+Für \(\lambda\ge\kappa\) hat eine Einbettung, die \(\lambda\)-Superkompaktheit bezeugt, den kritischen Punkt \(\kappa\) und erfüllt \(j(\kappa)>\lambda\). Ihr Ziel \(M\) ist unter \(\lambda\)-Folgen aus \(V\) abgeschlossen. Die Ultrafilterformulierung verwendet ein normales feines Maß auf der Menge
+
+\[
+P_\kappa(\lambda)=\{x\subseteq\lambda:|x|<\kappa\}.
+\]
+
+Feinheit bedeutet, dass fast jedes \(x\) ein jeweils festgelegtes \(\alpha<\lambda\) enthält. Superkompaktheit verlangt diese Eigenschaft für jedes \(\lambda\ge\kappa\). Die entstehende Hierarchie spielt in der [Theorie innerer Modelle](adv-inner-model-theory), bei Erhaltung unter [Forcing](adv-forcing-and-independence-proofs) und bei Determiniertheit in der [deskriptiven Mengenlehre](adv-descriptive-set-theory) eine Rolle.
+
+## forcing-und-unabhaengigkeitsbeweise|Forcing und Unabhängigkeitsbeweise|cohen,godelch
+Forcing erzeugt kontrollierte Erweiterungen von Modellen der Mengenlehre. Cohen-Forcing fügt eine reelle Zahl hinzu und kann in einer kardinalitätserhaltenden Variante die Kontinuumshypothese widerlegen.
+
+### Endliche Bedingungen und eine generische Folge
+
+Beim Cohen-Forcing ist eine Bedingung eine endliche partielle Funktion von \(\omega\) nach \(\{0,1\}\). Stärkere Bedingungen setzen die Funktion fort. Für die konkrete Konstruktion arbeite über einem abzählbaren transitiven Modell \(M\). Ein \(M\)-generischer Filter \(G\) trifft jede dichte Teilmenge des Forcings, die zu \(M\) gehört. Für jedes \(n\) ist die Anforderung, dass \(n\) im Definitionsbereich liegt, dicht. Also ist \(c=\bigcup G\) eine totale Binärfolge. Für jedes \(r\in 2^\omega\cap M\) bilden die Bedingungen, die an irgendeiner Stelle von \(r\) abweichen, eine dichte Menge. Man kann zu jeder endlichen Bedingung an einer freien Stelle das entgegengesetzte Bit von \(r\) eintragen. Folglich gehört die reelle Zahl \(c\) zu \(M[G]\) und liegt außerhalb von \(M\).
+
+### Zwei relative Konsistenzargumente
+
+Die Kontinuumshypothese behauptet \(2^{\aleph_0}=\aleph_1\). Gödels [konstruktibles Universum](adv-inner-model-theory) erfüllt die verallgemeinerte Kontinuumshypothese. Für die relative Konsistenz der Negation kann man über einem Modell von ZFC und der verallgemeinerten Kontinuumshypothese mit endlichen partiellen Funktionen von \(\omega_2\times\omega\) nach \(\{0,1\}\) arbeiten. Dichte Bedingungen stellen sicher, dass verschiedene Zeilen verschiedene reelle Zahlen liefern. Dieses Forcing erfüllt die abzählbare Kettenbedingung. Jede Antikette ist also abzählbar. Eine überabzählbare Familie endlicher Definitionsbereiche enthält eine überabzählbare Teilfamilie, deren paarweise Schnitte dieselbe endliche Menge sind. Zwei Bedingungen, die auf dieser Menge übereinstimmen, sind verträglich. Weil die Kardinalzahlen erhalten bleiben, bezeugt die neue Familie in der Erweiterung
+
+\[
+2^{\aleph_0}\ge \aleph_2>\aleph_1
+\]
+
+Damit scheitert dort die Kontinuumshypothese.
+
+### Iteration und Erhaltung
+
+Eine zweistufige Iteration \(P*\dot Q\) verwendet einen \(P\)-Namen \(\dot Q\) für ein Forcing, das von der ersten Erweiterung abhängen darf. An Limesstufen legt der Träger fest, wie viele Koordinaten eine Bedingung verwenden darf. Erhaltungsargumente verfolgen etwa Kardinalzahlen, stationäre Mengen oder [große Kardinalzahlen](adv-large-cardinal-theory). Der Forcingsatz verbindet die Konstruktion mit einer im Grundmodell definierbaren Forcingrelation. Die relativen Konsistenzresultate lassen sich formal ohne die zusätzliche Annahme eines abzählbaren transitiven ZFC-Modells gewinnen. Die [mathematische Logik](adv-mathematical-logic) erklärt den Unterschied zwischen einer Modellkonstruktion und einer Ableitung in einer Theorie.
+
+## theorie-innerer-modelle|Theorie innerer Modelle|godelch,jensen
+Die konstruktible Hierarchie wächst durch Definierbarkeit. Feinstruktur und iterierbare Extender-Modelle erweitern diese Methode auf stärkere mengentheoretische Axiome.
+
+### Das konstruktible Universum
+
+Setze \(L_0=\varnothing\) und \(L_{\alpha+1}=\operatorname{Def}(L_\alpha)\). Dabei besteht \(\operatorname{Def}(A)\) aus den Teilmengen von \(A\), die über \((A,\in)\) mit Parametern aus \(A\) definierbar sind. Für eine Limesordinalzahl \(\lambda\) setzt man \(L_\lambda=\bigcup_{\alpha<\lambda}L_\alpha\). Das konstruktible Universum ist
+
+\[
+L=\bigcup_{\alpha\in\operatorname{Ord}} L_\alpha .
+\]
+
+Diese transitive Klasse enthält alle Ordinalzahlen und erfüllt ZFC sowie die verallgemeinerte Kontinuumshypothese. Auf den ersten Stufen gilt \(L_1=\{\varnothing\}\) und \(L_2=\{\varnothing,\{\varnothing\}\}\). Beide Teilmengen von \(L_1\) sind über \(L_1\) durch Formeln definierbar. Über unendlichen Stufen wird die Beschränkung auf definierbare Teilmengen wesentlich.
+
+### Weshalb Forcing die Hierarchie bewahrt
+
+Haben \(M\) und seine [Forcing-Erweiterung](adv-forcing-and-independence-proofs) \(M[G]\) dieselben Ordinalzahlen, stimmen ihre konstruktiblen Hierarchien überein. An einer Nachfolgerstufe ist die Wahrheit in der festen Struktur mit Grundmenge zwischen beiden Modellen absolut, da Grundmenge, Elementrelation und Parameter gleich sind. An Limesstufen nimmt man dieselben Vereinigungen. Gilt in \(M\) zunächst \(V=L\) und fügt Cohen-Forcing eine reelle Zahl hinzu, liegt diese außerhalb von \(L^{M[G]}\). Neue Teilmengen von \(\omega\) ändern also die Klasse der konstruktiblen Teilmengen nicht.
+
+### Feinstruktur und Extender-Modelle
+
+Jensens Feinstruktur erfasst, welche Information auf jeder Stufe definierbar ist und wie elementare Unterstrukturen zu kanonischen Anfangssegmenten kollabieren. Das verwandte Programm für [große Kardinalzahlen](adv-large-cardinal-theory) reichert konstruktible Hierarchien um kohärente Maße oder Extender zur Beschreibung elementarer Einbettungen an. Ein Premouse kann die lokalen Axiome für eine Extenderfolge erfüllen und dennoch ein externes Iterierbarkeitsargument benötigen. Iterierbarkeit sichert Wohlfundiertheit bei aufeinanderfolgenden Ultrapotenzen und ermöglicht den Vergleich von Modellen. Kernmodellkonstruktionen und Überdeckungssätze gelten unter bestimmten Stärkeannahmen. Sie liefern untere Schranken in relativen Konsistenzbeweisen. Elementare Unterstrukturen stellen außerdem den Bezug zur [Modelltheorie](adv-model-theory) her.
+
+## deskriptive-mengenlehre|Deskriptive Mengenlehre|hkl,martin
+Deskriptive Mengenlehre untersucht Definierbarkeit auf polnischen Räumen. Die schließliche Gleichheit von Binärfolgen liefert eine Borel-Relation ohne vollständige reellwertige Borel-Invariante.
+
+### Von Borel-Mengen zu projektiven Mengen
+
+Auf einem polnischen Raum bilden die Borel-Mengen die kleinste [Sigma-Algebra](sigma-algebras), die alle offenen Mengen enthält. Analytische Mengen sind Projektionen von Borel-Mengen in geeigneten Produkten polnischer Räume. Komplementbildung und weitere Projektionen liefern die projektive Hierarchie. Die Projektion einer Menge von Paaren entspricht der Existenzquantifizierung über die zweite Koordinate. So erfasst die Hierarchie die Ausdruckskraft aufeinanderfolgender Quantifizierungen über reelle Zahlen.
+
+### Schließliche Gleichheit ist nicht glatt
+
+Auf \(2^{\mathbb N}\) definiere die Äquivalenzrelation
+
+\[
+x\,E_0\,y\quad\Longleftrightarrow\quad \exists N\ \forall n\ge N,\ x(n)=y(n).
+\]
+
+Bei festem \(N\) ist die Bedingung ab Index \(N\) abgeschlossen. Folglich ist \(E_0\) eine abzählbare Vereinigung abgeschlossener Mengen. Jede invariante Borel-Menge ist entweder mager oder komager. Komager heißt, dass ihr Komplement mager ist. Eine nichtmagere Borel-Menge ist wegen der Baire-Eigenschaft in einer Basiszylindermenge komager. Durch Vertauschen endlich vieler Bits wird sie dann in jeder Zylindermenge derselben Länge komager.
+
+Angenommen, eine Borel-Abbildung nach \(\mathbb R\) klassifiziert \(E_0\) dadurch, dass sie genau auf äquivalenten Paaren denselben Wert annimmt. Die Urbilder einer abzählbaren Basis offener Intervalle wären invariant. Außerhalb einer einzigen mageren Menge wären alle diese Zugehörigkeitstests konstant. Die Abbildung wäre daher auf einer komageren Menge konstant. Jede \(E_0\)-Klasse ist aber abzählbar und mager. Damit ist \(E_0\) nicht glatt.
+
+### Determiniertheit als Regularitätsprinzip
+
+In einem Gale–Stewart-Spiel erzeugen zwei Spielende gemeinsam eine unendliche Folge. Ihre Zugehörigkeit zu einer Gewinnmenge entscheidet den Ausgang. Determiniertheit besagt, dass eine Seite eine Gewinnstrategie hat. Martin bewies die Borel-Determiniertheit in ZFC. Für größere projektive Klassen spielen stärkere Voraussetzungen eine Rolle. Der Zusammenhang mit [großen Kardinalzahlen](adv-large-cardinal-theory) und [inneren Modellen](adv-inner-model-theory) erlaubt, solche Annahmen nach ihrer Konsistenzstärke zu vergleichen.
+
+## modelltheorie|Modelltheorie|simonnip
+Stabilität und NIP beschränken, welche endlichen Muster Formeln ausdrücken. Dichte lineare Ordnungen trennen beide Begriffe und machen das Zählargument greifbar.
+
+### Ordnungsmuster und Unabhängigkeit
+
+In einem hinreichend saturierten Modell von \(T\) hat eine Formel \(\varphi(x;y)\) die Ordnungseigenschaft, wenn es für beliebig großes \(n\) Tupel \(a_i,b_j\) mit dem Dreiecksmuster gibt
+
+\[\models\varphi(a_i;b_j)\quad\Longleftrightarrow\quad i<j,\qquad 1\le i,j\le n.\]
+
+Eine Theorie heißt stabil, wenn keine Formel diese Eigenschaft hat. Die Unabhängigkeitseigenschaft verlangt mehr Muster. Die Familie \(\{a:\varphi(a;b)\}\) muss für beliebig großes \(n\) jede Teilmenge einer Auswahl von \(n\) Punkten als Spur realisieren. NIP bedeutet, dass keine Formel die Unabhängigkeitseigenschaft hat. Ein Ordnungsmuster stellt bereits linear viele Anfangssegmente bereit. Um alle Teilmengen zu realisieren, braucht man \(2^n\) verschiedene Spuren.
+
+### Dichte lineare Ordnungen sind instabil und haben NIP
+
+Die Theorie dichter linearer Ordnungen ohne Endpunkte besitzt Quantorenelimination in der Sprache mit \(<\). Die Formel \(x<y\) hat die Ordnungseigenschaft. Somit ist die Theorie instabil. Für den Nachweis von NIP fixiere \(n\) Stichprobentupel der Länge \(|x|\). Sie enthalten höchstens \(n|x|\) verschiedene Koordinatenwerte. Jede Koordinate eines Parametertupels liegt entweder auf einem dieser Werte oder in einem der Zwischenintervalle. Zusammen mit der Ordnung unter den Parameterkoordinaten bestimmt dies alle quantorenfreien Vergleiche auf den Stichprobentupeln. Für festes \(\varphi\) wächst die Zahl möglicher Spuren höchstens polynomial in \(n\). Sie kann also für große \(n\) nicht \(2^n\) erreichen.
+
+### Unabhängigkeit und geordnete Geometrie
+
+In stabilen Theorien liefert Forking einen wohldefinierten Unabhängigkeitskalkül. Einfache Theorien verallgemeinern Teile davon, indem sie ein Baummuster ausschließen, und umfassen auch Beispiele mit der Unabhängigkeitseigenschaft. NIP beschränkt die Komplexität definierbarer Familien in geordneten Strukturen. So haben [o-minimale Strukturen](adv-o-minimal-structures) besonders einfach aufgebaute definierbare Mengen und erlauben trotzdem Ordnungsmuster. Argumente mit unendlichen Mustern stützen sich auf [Kompaktheit erster Stufe](adv-mathematical-logic). Die Ultrapotenzen in der [Theorie großer Kardinalzahlen](adv-large-cardinal-theory) verwenden den Satz von Łoś, um Wahrheit durch die Ultraproduktkonstruktion zu übertragen.
+
+## o-minimale-strukturen|O-minimale Strukturen|pilawilkie,wilkie
+O-Minimalität begrenzt die Komplexität definierbarer Mengen. Der Satz von Pila und Wilkie zählt rationale Punkte außerhalb der positivdimensionalen semialgebraischen Teile.
+
+### Erweiterungen des reellen Körpers
+
+Eine Erweiterung des geordneten reellen Körpers heißt o-minimal, wenn jede mit Parametern definierbare Teilmenge von \(\mathbb R\) eine endliche Vereinigung von Punkten und Intervallen ist. Zellzerlegung liefert dann in jeder Dimension endliche Partitionen in Zellen, angepasst an eine vorgegebene endliche Familie definierbarer Mengen. Der reelle Körper selbst hat diese Eigenschaft durch Quantorenelimination. Seine definierbaren Mengen sind boolesche Kombinationen polynomialer Gleichungen und Ungleichungen. Einige Erweiterungen behalten Zellzerlegung und Endlichkeit auch mit zusätzlichen, nicht semialgebraischen Funktionen. Das ist ein geometrisches Beispiel für Beschränkungen aus der [Modelltheorie](adv-model-theory).
+
+### Den algebraischen Teil vor der Zählung abtrennen
+
+Für eine definierbare Menge \(X\subseteq\mathbb R^m\) ist der algebraische Teil \(X^{\rm alg}\) die Vereinigung ihrer zusammenhängenden semialgebraischen Teilmengen positiver Dimension. Als Höhe \(H(q)\) eines rationalen Punkts wählt man das Maximum aus den Beträgen der Zähler und den positiven Nennern seiner vollständig gekürzten Koordinaten. Für jedes \(\varepsilon>0\) liefert der Satz von Pila und Wilkie
+
+\[
+\#\{q\in (X\setminus X^{\rm alg})\cap\mathbb Q^m:H(q)\le T\}
+\ \le\ C(X,\varepsilon)T^\varepsilon,\qquad T\ge1 .
+\]
+
+Der Graph \(y=x^2\) liegt ganz in seinem algebraischen Teil. Der Graph von \(e^x\) über \([0,1]\) ist im reellen Exponentialkörper definierbar und hat keinen semialgebraischen Bogen. Ein solcher Bogen würde auf einem Intervall eine nichttriviale polynomiale Relation \(P(x,e^x)=0\) liefern. Durch analytische Fortsetzung gälte sie für alle reellen \(x\). Division durch die höchste in \(P\) vorkommende Potenz von \(e^x\) würde dann erzwingen, dass das von null verschiedene Leitkoeffizientenpolynom für \(x\to+\infty\) gegen null geht.
+
+### Zählargumente in der arithmetischen Geometrie
+
+Der Beweis verwendet definierbare Parametrisierungen mit beschränkten Ableitungen und Determinantenabschätzungen. Höhenschranken halten von null verschiedene rationale Determinanten von null fern. Taylorabschätzungen zwingen geeignete lokale Determinanten zum Verschwinden. In Anwendungen kann eine arithmetische untere Schranke mehr rationale Hebungen spezieller Punkte erzwingen, als auf dem transzendenten Teil zulässig sind. Dann muss man die algebraischen Teile identifizieren und zur ursprünglichen Geometrie zurückkehren. So entstehen Anwendungen auf [rationale Punkte](adv-diophantine-geometry) und [Transzendenz](adv-transcendence).
+
+## beweistheorie|Beweistheorie|gentzenlogical,gentzenconsistency
+Beweistheorie untersucht Ableitungen als mathematische Objekte. Schnittelimination macht ihre Struktur sichtbar, und Ordinalanalyse misst die zur Normalisierung nötige Induktion.
+
+### Ein Zwischenlemma entfernen
+
+In einem klassischen Sequenzenkalkül besagt \(\Gamma\Rightarrow\Delta\), dass die Konjunktion der Formeln in \(\Gamma\) die Disjunktion der Formeln in \(\Delta\) impliziert. Die Schnittregel verbindet Ableitungen über eine Zwischenformel \(C\).
+
+\[
+\frac{\Gamma\Rightarrow\Delta,C\qquad C,\Pi\Rightarrow\Lambda}
+     {\Gamma,\Pi\Rightarrow\Delta,\Lambda}.
+\]
+
+Führen die beiden letzten Regeln die Schnittformel \(A\wedge B\) ein, liefert die linke Ableitung getrennte Herleitungen für \(A\) und \(B\). Die Prämisse der Linksregel für die Konjunktion in der zweiten Ableitung verwendet \(A\) und \(B\) getrennt. Schnitte auf diesen Teilformeln ergeben dieselbe Schlusssequenz bis auf Kontraktion und Vertauschung. Die neuen Schnittformeln sind einfacher. Ist die Schnittformel in einer letzten Regel keine Hauptformel, vertauscht man den Schnitt mit dieser Regel und kontrolliert die Höhe der Prämissen. Der vollständige Beweis verfolgt den Rang der Schnittformel und die Ableitungshöhe gemeinsam.
+
+### Ordinalzahlen messen die Reduktion
+
+In reiner Logik erster Stufe hat eine schnittfreie Ableitung bis auf Quantorinstanzen die Teilformeleigenschaft. Mit der Induktion der Arithmetik ändert sich das Normalisierungsproblem. Gentzen verwendete Ordinalmaße unterhalb von
+
+\[
+\varepsilon_0 = \sup\bigl\{\omega,\omega^\omega,\omega^{\omega^\omega},\ldots\bigr\},
+\]
+
+Das ist der erste Fixpunkt von \(\alpha\mapsto\omega^\alpha\). In seinem Konsistenzbeweis für die Peano-Arithmetik senkt eine geeignete Reduktion eines angenommenen Widerspruchs dieses Maß strikt. Transfinite Induktion über den Ordinalnotationen schließt in der verwendeten Stärke eine unendliche Reduktionsfolge aus.
+
+### Welche Stärke gemessen wird
+
+Eine Ordinalanalyse benennt eine Basistheorie, ein Notationssystem für Ordinalzahlen und die Induktionsprinzipien, die ihre Beweisreduktionen rechtfertigen. Zwei Beschreibungen derselben Ordinalzahl können in einer schwachen Basis verschiedene beweisbare Eigenschaften haben. Das Ergebnis für die Arithmetik erklärt, wie zusätzliche Induktion eine Konsistenzaussage rechtfertigt, die nach dem [zweiten Unvollständigkeitssatz](adv-mathematical-logic) intern unbeweisbar ist. Normalisierung spielt auch in der rechnerischen Interpretation von Beweisen und bei der Typprüfung in [Beweisassistenten](adv-formalization-of-mathematical-proofs) eine Rolle. Eine Anwendung abhängiger Elimination auf geometrische Objekte ist die Kreisrechnung in der [Homotopietypentheorie](adv-homotopy-type-theory).
+
+## homotopietypentheorie|Homotopietypentheorie|hott
+Homotopietypentheorie behandelt Gleichheiten als Wege. Univalenz verbindet Gleichheit von Typen mit Äquivalenzen, und ein höherer induktiver Typ präsentiert den Kreis durch Punkt und Schleife.
+
+### Wege zwischen Typen
+
+Für \(a,b:A\) hat der Identitätstyp \(a=_A b\) Terme, die sich wie Wege verhalten. Identitäten zwischen solchen Termen verhalten sich wie Homotopien zwischen Wegen. Eine Identität \(P:A=B\) zwischen Typen induziert durch Transport eine Äquivalenz. Das Univalenzaxiom besagt für Typen desselben univalenten Universums, dass die Abbildung
+
+\[
+\operatorname{idtoequiv}_{A,B}:(A=B)\longrightarrow(A\simeq B)
+\]
+
+selbst eine Äquivalenz ist. Damit respektieren gleichmäßig auf Typen definierte Konstruktionen Äquivalenzen über die üblichen Identitätsregeln. Die definitorische Gleichheit ist als Gleichheit von Termen in den Konversionsregeln der Typprüfung verankert.
+
+### Der Kreis als höherer induktiver Typ
+
+Der höhere induktive Kreis besitzt einen Punkt \(b:S^1\) und einen Weg \(\ell:b=b\). Um nach seiner Rekursionsregel \(S^1\) in einen Typ \(X\) abzubilden, gibt man einen Punkt \(x:X\) und eine Schleife \(x=x\) an. Für die Berechnung der Fundamentalgruppe konstruiert man eine Familie über \(S^1\) mit Faser \(\mathbb Z\) über \(b\) und der Nachfolgeräquivalenz als Transport entlang \(\ell\). Univalenz liefert die nötige Identität von Typen. Eine Schleife wird kodiert, indem man \(0\) entlang ihr transportiert. Beim Dekodieren wird \(n\in\mathbb Z\) auf die vorzeichenbehaftete Iteration \(\ell^n\) abgebildet. Das Induktionsprinzip von \(S^1\) zeigt, dass diese Operationen invers sind. Damit ergibt sich
+
+\[
+\pi_1(S^1,b)\cong\mathbb Z .
+\]
+
+### Synthetische Homotopie und Typprüfung
+
+Die Rechnung verwendet abhängige Typen, Transport und Induktion. Sie gewinnt das Windungszahlergebnis zurück, das auch aus der [Theorie der Überlagerungen](covering-classification) folgt. Identitätstypen modellieren die Hierarchie von Homotopien aus der [höheren Kategorientheorie](adv-higher-category-theory). Kubische Typentheorien geben konkrete Rechenregeln für Wege und damit eine rechnerische Interpretation der Univalenz. Ein [Beweisassistent](adv-formalization-of-mathematical-proofs) prüft Terme nach den Regeln seines Kerns. Univalenz und höhere induktive Typen setzen entsprechend ausgestattete Systeme voraus.
+
+## formalisierung-mathematischer-beweise|Formalisierung mathematischer Beweise|lean4,mathlib
+Lean prüft mathematische Beweise als typisierte Terme. Das Vertauschen zweier Aussagen in einer Konjunktion zeigt, was der Kernel prüft und was die Bibliothek bereitstellt.
+
+### Beweise als abhängige Terme
+
+In Lean ist eine Aussage ein Typ in \(\mathtt{Prop}\) und ein Beweis ein Term dieses Typs. Der Funktionstyp \(P\to Q\) beschreibt eine Abbildung von Beweisen von \(P\) zu Beweisen von \(Q\). Bei einem abhängigen Funktionstyp hängt der Ergebnistyp vom Eingabewert ab.
+
+\[f:\prod_{x:A} B(x), \qquad f(a):B(a)\quad\text{für } a:A.\]
+
+So lassen sich Allquantifizierung und mathematische Strukturen mitsamt ihren Gesetzen direkt ausdrücken. Eine Existenzaussage enthält auf Aussageebene einen Zeugen und einen Beweis seiner Eigenschaft. Ob sich daraus Daten gewinnen lassen, regeln die Eliminationsregeln für \(\mathtt{Prop}\).
+
+### Ein Beweisterm für die Konjunktion
+
+Sei \(h:P\wedge Q\) gegeben. Seine linke und rechte Komponente haben die Typen \(P\) beziehungsweise \(Q\). Der Konstruktor der Konjunktion prüft die Argumente in vertauschter Reihenfolge, weil als Ergebnistyp \(Q\wedge P\) erwartet wird.
+
+```lean
+theorem swap_and (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
+  And.intro h.right h.left
+```
+
+Eine Taktik kann denselben Term indirekt aus zwei Teilzielen konstruieren. Die Elaboration löst Notation, implizite Argumente und Typklasseninstanzen auf. Der Kernel prüft den resultierenden Beweisterm nach den Regeln des Systems. Das verbindet die formale Prüfung mit der [Beweistheorie](adv-proof-theory).
+
+### Bibliothek und Voraussetzungen prüfen
+
+Mathlib stellt Definitionen und Lemmata bereit, die über Dateien hinweg zusammenspielen. Bei der Formalisierung des [ersten Isomorphiesatzes](group-isomorphism-theorems) verwendet man beispielsweise die vorhandenen Strukturen für Gruppenhomomorphismen, Untergruppen und Quotienten. So lassen sich die zugehörigen Sätze direkt wiederverwenden. Bei der Prüfung kann man Typen und Hypothesen der Aussage inspizieren und sich die verwendeten Axiome ausgeben lassen. Der Kernel verifiziert den präzisen formalen Satz. Die fachliche Prüfung gleicht ihn mit der beabsichtigten mathematischen Aussage ab. Besonders wichtig ist das bei klassischer Auswahl oder zusätzlichen Prinzipien aus [Grundlagentheorien](adv-homotopy-type-theory).

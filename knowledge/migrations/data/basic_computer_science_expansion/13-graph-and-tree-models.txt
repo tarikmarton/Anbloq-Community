@@ -1,0 +1,331 @@
+# Graph and Tree Models|undergrad|mcs
+
+## reading-vertices-and-edges|Reading Vertices and Edges in a Graph
+A graph names a set of vertices and a set or collection of edges connecting pairs of vertices.
+
+### Draw a model from three places
+
+Let A, B, and C denote stations. Connections A–B and B–C say that B links directly to both. A and C lack a direct connection but share a route through B. [Neighbor lists](adjacency-list-records) encode the direct links compactly.
+
+### Keep isolated vertices
+
+Adding station D with no service still adds a vertex. An edge list alone cannot reveal that isolated station unless the vertex set is stored. The comparison with an [adjacency matrix](edge-list-versus-matrix) shows where that information can live.
+
+## directed-and-undirected-links|Directed and Undirected Connections
+A directed edge describes a permitted move in one direction. An undirected edge relates its endpoints in both directions.
+
+### Trace two arrows
+
+A follows B and B follows C. That gives a route from A to C through B when following the arrows. It says nothing about a route from C to A. [Binary relations](binary-relation-as-pairs) naturally preserve the order of those pairs.
+
+### Encode reciprocity explicitly
+
+An undirected friendship edge can appear in both endpoints' neighbor lists. For a directed follow graph, reciprocal following needs two separate edges. [Reversing a relation](inverting-a-relation) can provide the followers list without changing the original meaning.
+
+## parallel-edges-and-self-loops|Parallel Edges and Self-Loops
+Some graph models permit more than one edge between a pair of vertices and edges whose two ends coincide.
+
+### Choose the identities
+
+Two distinct train services connecting A to B can be parallel edges with separate times. Collapsing their endpoints into one pair loses those service identities. [Stable record identifiers](stable-identifiers-for-collections) allow a graph to retain each service.
+
+### Model a self transition
+
+An event that keeps a system in the same state can be represented by a self-loop. If path analysis treats only changes as edges, that loop may be omitted under the model's promise. [State transition tables](state-transition-table) describe what the edge means.
+
+## vertex-degree-by-counting|Counting the Degree of a Vertex
+Degree counts incident edge ends. A directed graph distinguishes incoming from outgoing edges.
+
+### Count a directed example
+
+With edges A to B, A to C, and C to A, A has outdegree two and indegree one. A self-loop adds one to each directed count. [Directed connections](directed-and-undirected-links) provide the orientation for both calculations.
+
+### Check an undirected convention
+
+A loop contributes two ends to undirected degree. Summing degrees then gives twice the number of edges because every edge has two ends. See [parallel edges and loops](parallel-edges-and-self-loops) for when neighbor counting must retain edge multiplicities.
+
+## walks-and-simple-paths|Walks, Paths, and Repeated Vertices
+A walk follows consecutive edges and can return to a vertex. A simple path visits each vertex at most once.
+
+### Read a repeated route
+
+On links A–B, B–C, and C–A, A, B, C, A, B is a walk. It visits A and B repeatedly. The prefix A, B, C is a simple path. [Vertices and edges](reading-vertices-and-edges) determine whether each consecutive move is allowed.
+
+### Check what is being counted
+
+A graph can have walks of unbounded length if cycles are permitted, even with few vertices. A query returning routes usually needs length limits or a simple-path rule. A [visited set](set-of-visited-states) can avoid repeated expansion for reachability.
+
+## reachable-vertices-by-example|Testing Reachability from One Vertex
+A vertex is reachable when a sequence of permitted edges leads to it from the source, including the trivial route to the source itself.
+
+### Trace the frontier
+
+With edges A to B, B to C, and D to A, starting at A reaches A, B, and C. D remains outside that reachable set. [Directed edges](directed-and-undirected-links) explain why an incoming edge cannot be followed backwards.
+
+### Return a witness when requested
+
+Recording a predecessor at discovery lets the result exhibit A, B, C for C. A Boolean result alone proves less to a reader. See [decision results and witnesses](search-witness-and-decision).
+
+## connected-components-by-hand|Connected Components by Hand
+A connected component of an undirected graph contains all vertices reachable from one another. Components form a partition of the vertex set.
+
+### Sketch two clusters
+
+Edges A–B and C–D leave components \(\{A,B\}\) and \(\{C,D\}\). An isolated E is its own component. [Reachability](reachable-vertices-by-example) identifies each cluster by starting once from any member.
+
+### Label before doing another search
+
+After finishing the first cluster, choose an unvisited source and label all its discovered vertices together. This avoids exploring the same component again. See [partitions](set-partitions-and-buckets) for why each vertex has exactly one such label.
+
+## directed-strong-connectivity|Mutual Reachability in a Directed Graph
+Strong connectivity requires that each vertex in a component can reach each other through directed edges.
+
+### Compare a cycle with an outgoing link
+
+With A to B, B to A, and B to C, A and B reach one another. C cannot return to either, so it is its own strongly connected component. [Reachability](reachable-vertices-by-example) is checked in both directions.
+
+### Examine the undirected shadow
+
+Ignoring arrow directions puts all three in one connected component. That is weak connectivity. [Strongly connected components](strongly-connected-components) give algorithms for finding the directed groups in a larger graph.
+
+## graph-bfs-worked-example|A Breadth-First Search by Hand
+Breadth-first search expands the earliest waiting vertex and discovers reachable vertices in layers by unweighted distance.
+
+### Trace one queue
+
+From A, discover B and C. If B discovers D, the queue after B holds C followed by D. Their distances from A are one and two. [FIFO queues](fifo-queue-example) provide the ordering that makes each layer appear before the next.
+
+### Keep one recorded predecessor
+
+Store B as predecessor of D on its first discovery. If C also links to D, the route through B is already a valid shortest witness. The [breadth-first search invariant](breadth-first-search) proves why no shorter route arrives later.
+
+## graph-dfs-worked-example|A Depth-First Search by Hand
+Depth-first search follows one path as far as it can before returning to explore unfinished alternatives.
+
+### Trace a fork
+
+From A, visit first neighbor B, then B's new neighbor D. When D has no further work, return to B and then A to examine C. [A stack](stack-last-in-first-out) can retain which suspended choices need attention.
+
+### Keep the visited rule
+
+An undirected edge from D back to B should not restart B's entire exploration. Mark before expanding a new vertex. Compare [depth-first search](depth-first-search) for how entry and exit observations support additional graph queries.
+
+## unweighted-shortest-route-length|Measuring Shortest Routes by Edge Count
+In a graph where each permitted step has equal cost, a shortest route minimizes the number of edges traversed.
+
+### Read a route with intermediates
+
+A, B, C, D has four vertices and three edges. If there is a link A–D, that direct route has length one. The source itself has length zero. [Paths and walks](walks-and-simple-paths) describe which sequences qualify.
+
+### Choose the correct traversal
+
+A depth-first route might reach D via the long branch first. A [breadth-first trace](graph-bfs-worked-example) reaches vertices in distance order for equal-cost edges, giving the shorter route under that model.
+
+## edge-weights-and-route-cost|Adding Edge Weights Along a Route
+A weighted path's additive cost is the sum of the weights of its edges. The best route can have more edges than an alternative.
+
+### Compare two choices
+
+A direct link A to C costs ten. A to B and B to C cost three and four, so that route costs seven. [Edge-count distance](unweighted-shortest-route-length) would instead prefer the direct link.
+
+### State the weight assumptions
+
+A routing method may require nonnegative weights or another restriction. Do not use an edge-count procedure just because all weights are known. The [Dijkstra invariant](dijkstra-invariants) explains how nonnegative weights support a different search.
+
+## graph-predecessor-path-recovery|Recovering a Path from Predecessors
+A search can store one predecessor per discovered vertex and reconstruct a path only for a requested target.
+
+### Walk backwards first
+
+If D records C and C records A, tracing from D yields D, C, A. Reverse that sequence to report A, C, D. This is a concrete [witness](search-witness-and-decision) for reachability.
+
+### Handle the source and missing target
+
+A route to the source itself has one vertex and no predecessor steps. A never-discovered target has no path under the search model. Preserve a distinct discovered state so both cases are represented. See [reachability](reachable-vertices-by-example).
+
+## reading-a-tree-as-a-graph|A Tree as a Connected Acyclic Graph
+An undirected tree is connected and contains no cycles. There is exactly one simple path between each distinct pair of vertices.
+
+### Check two small graphs
+
+Edges A–B and B–C form a tree. Adding A–C creates a cycle and hence two different simple paths from A to C. [Simple paths](walks-and-simple-paths) make this unique-route property precise.
+
+### Read what a root adds
+
+Choosing B as root makes A and C its children. Choosing A as root yields a chain of parent relations without changing the underlying edges. [Tree height](height-of-a-tree) can therefore depend on the chosen root.
+
+## parent-child-depth|Parents, Children, and Depth in Rooted Trees
+Rooting a tree gives each nonroot vertex one parent on its path to the root. Depth is its distance in edges from that root.
+
+### Measure a short branch
+
+For root A with child B and B's child C, depths are zero, one, and two. C is a descendant of A and B. See [trees as graphs](reading-a-tree-as-a-graph) for why the path to the root is unique.
+
+### Compare node and tree quantities
+
+Depth measures down to a specified node. [Tree height](height-of-a-tree) measures the longest downward distance from the root under the edge convention. A different rooting can change every one of these depths.
+
+## finding-a-common-ancestor-by-hand|Finding the Lowest Common Ancestor by Hand
+For two vertices in a rooted tree, their lowest common ancestor is the deepest vertex belonging to both parent chains.
+
+### Trace a small fork
+
+If B and C are children of A and D is a child of B, ancestors including self for D are D, B, A. For C they are C, A. The deepest common one is A. See [parent chains and depth](parent-child-depth).
+
+### Check an ancestor case
+
+The lowest common ancestor of B and D is B because B counts as its own ancestor for this query. Test that case as well as distinct branches. [Boundary tests](boundary-test-cases) can cover equality of the two queried vertices.
+
+## a-spanning-tree-from-exploration|Building a Spanning Tree from Search
+A search in a connected graph can record one discovery edge for each vertex except the source, forming a spanning tree.
+
+### Trace a triangle
+
+From A, discover B and C through both direct edges. Keeping these two discovery edges connects all three vertices and leaves out B–C. A [breadth-first trace](graph-bfs-worked-example) gives one possible order for those discoveries.
+
+### Check that no cycle was introduced
+
+A discovery edge attaches one previously unvisited vertex, so it cannot close a cycle in the retained partial tree. The weights may favor other choices. Compare [minimum spanning trees](minimum-spanning-tree-cuts) for that separate cost objective.
+
+## forest-and-tree-edge-count|Counting Edges in a Forest
+Each nonempty tree with \(n\) vertices has \(n-1\) edges. A forest combines this count over its disjoint components.
+
+### Compute three components
+
+A forest with components of sizes four, two, and one has 3, 1, and 0 edges, totaling four. Its vertex count is seven and its component count three. The formula \(n-c\) follows from [adding over components](connected-components-by-hand).
+
+### Check the premise
+
+A triangle with an isolated vertex has four vertices and three edges but is not a single tree. Counting edges only works for the stated forest condition. See [tree as a graph](reading-a-tree-as-a-graph) for connectivity and acyclicity.
+
+## cycle-witness-in-an-undirected-graph|A Cycle Witness in an Undirected Graph
+A simple undirected graph has a cycle when some walk returns to its start through distinct edges and otherwise distinct vertices.
+
+### Trace a triangle
+
+Starting A, moving to B, then C, and back to A displays a length-three cycle. Traversing A to B and immediately back uses the same edge twice and is not a simple cycle. [Walks and simple paths](walks-and-simple-paths) distinguish the relevant patterns.
+
+### Use a search tree carefully
+
+During an undirected search, a visited neighbor that is the direct parent need not indicate a cycle. A different discovered neighbor can supply a non-tree edge that closes one. See [spanning discovery trees](a-spanning-tree-from-exploration).
+
+## dependency-graph-cycle-example|A Directed Cycle in Prerequisites
+A directed cycle among prerequisite edges makes it impossible to satisfy all of them by placing every prerequisite first.
+
+### Show the contradiction
+
+If prepare precedes compile, compile precedes package, and package precedes prepare, any proposed first task needs another one before it. [Dependency ordering](dependency-ordering) relies on excluding such cycles.
+
+### Give the witness to the caller
+
+Reporting the sequence prepare, compile, package, prepare is more actionable than marking the whole plan invalid. [Path recovery](graph-predecessor-path-recovery) illustrates how stored references can reconstruct a concrete route from a traversal.
+
+## topological-order-by-hand|Topological Ordering by Removing Ready Tasks
+In a directed acyclic dependency graph, tasks with no remaining incoming prerequisites can be placed next.
+
+### Trace a build plan
+
+If download precedes compile and tests, and compile precedes package, download is initially ready. After removing it, compile and tests can both be ready. [Vertex indegree](vertex-degree-by-counting) indicates which prerequisites remain.
+
+### Recognize a stalled plan
+
+If unfinished tasks remain and none has zero indegree, the remaining directed graph contains a cycle. That pair of observations distinguishes exhaustion from failure. See [topological ordering](topological-order) for the general algorithmic argument.
+
+## bipartite-coloring-by-hand|Checking a Graph with Two Colors
+A graph is bipartite when vertices can be assigned one of two parts and every edge crosses between the parts.
+
+### Color a short chain
+
+In A–B–C–D, assigning A and C to the first part and B and D to the second works. Adding A–D still crosses the parts. [Undirected connections](directed-and-undirected-links) require both ends of each edge to be examined consistently.
+
+### Find an odd cycle obstruction
+
+On a triangle, A and B must differ and B and C must differ, forcing A and C to agree despite their edge. See [cycle witnesses](cycle-witness-in-an-undirected-graph) for reporting that specific obstruction.
+
+## grid-as-a-graph-example|Turning a Grid into a Graph
+A grid search can treat each permitted cell as a vertex and each legal move as a directed or undirected edge.
+
+### Count a short path
+
+On a blank grid moving only horizontally or vertically, row zero column zero reaches row one column one in two moves. Allowing diagonals can reduce that to one. [Grid indices](grouped-row-and-column-indices) identify each position in the representation.
+
+### Describe obstacles as part of adjacency
+
+Removing a blocked cell removes paths through it. A search can generate legal neighboring cells from local rules rather than materializing every edge. Use [breadth-first search](graph-bfs-worked-example) for shortest moves under equal step cost.
+
+## building-a-graph-from-records|Building Graphs from Input Records
+Input records can describe vertices, connections, and attributes. A validation step resolves which named endpoints exist and which repeats are allowed.
+
+### Resolve two data passes
+
+Import station IDs first, then read links from A to B. Both endpoints must refer to known stations. [Two-pass indexing](two-pass-index-building) allows a link to appear earlier in the file than the record it names.
+
+### Treat repeat links deliberately
+
+A duplicated A-to-B row might repeat a measurement or represent a separate train service. A [graph allowing parallel edges](parallel-edges-and-self-loops) needs distinct service identities to preserve that distinction.
+
+## reverse-graph-from-edges|Reversing All Edges in a Directed Graph
+The reverse graph keeps the same vertices and reverses the start and end of each directed edge.
+
+### Trace how reachability changes
+
+For A to B and B to C, the reverse graph has C to B and B to A. C reaches A in the reverse exactly because A reaches C in the original. This is [relation inversion](inverting-a-relation) applied to graph edges.
+
+### Choose multiple lookups efficiently
+
+If many queries need incoming neighbors as well as outgoing ones, store separate indexes or build the reverse representation once. [Neighbor lists](adjacency-list-records) can describe either orientation consistently.
+
+## complete-graph-edge-count|Counting Edges of a Complete Simple Graph
+A complete simple undirected graph connects every pair of distinct vertices with one edge.
+
+### Count a four-vertex example
+
+Each of four vertices has degree three, so the sum of degrees is twelve. Dividing by two gives six edges. The [degree counting rule](vertex-degree-by-counting) covers why every edge contributes twice.
+
+### Derive the general count
+
+Choosing two distinct endpoints from \(n\) without order gives \(\binom n2=n(n-1)/2\). If the graph includes both directed orientations for each pair, it has \(n(n-1)\) directed edges instead. See [unordered combinations](choose-k-unordered).
+
+## sparse-and-dense-graphs|Sparse and Dense Graph Representations
+The number of actual edges guides how much work and storage different graph representations need.
+
+### Compare two four-vertex graphs
+
+A path on four vertices has three edges. A complete graph has six. For large \(n\), a single long path has a linear edge count while a complete simple graph has quadratic edge count. See [complete graph counting](complete-graph-edge-count).
+
+### Choose the operations to favor
+
+An adjacency matrix reserves a position for every possible pair. A list representation stores observed neighbors, which can be much smaller for sparse graphs. [Edge lists and matrices](edge-list-versus-matrix) distinguish lookup and iteration costs.
+
+## multi-source-distance-by-hand|Measuring Distance from Several Sources
+An unweighted graph can assign each vertex the distance to its nearest source by starting all source vertices in the same zero-distance layer.
+
+### Trace a line
+
+In A–B–C–D–E, mark A and E with distance zero. Their next neighbors B and D get one. C then gets two from either side. A [breadth-first search](graph-bfs-worked-example) preserves the layer ordering for both starting points.
+
+### Record nearest-source ties
+
+A single source label at C can use whichever discovered it first. Reporting both equally close sources requires additional state and a declared tie rule. [Function postconditions](postconditions-in-functions) distinguish the two outputs.
+
+## induced-subgraph-by-example|Taking the Subgraph Induced by a Vertex Set
+An induced subgraph keeps a chosen set of vertices and every original edge with both endpoints in that set.
+
+### Choose three from four
+
+With edges A–B, A–C, B–C, and C–D, retaining A, B, C preserves the triangle and drops C–D. The chosen [subset](checking-subset-constraints) determines all kept edges.
+
+### Distinguish dropping an edge intentionally
+
+Keeping those three vertices but excluding B–C gives a subgraph that is not the one induced by this set. When building a filtered graph from [edge records](building-a-graph-from-records), document whether vertex filters alone determine adjacency.
+
+## graph-as-model-for-scheduling|Modeling Task Prerequisites as a Graph
+A prerequisite graph represents allowable execution orders and identifies tasks that may be independent under its stated requirements.
+
+### Build a four-task plan
+
+Inputs must be read before rendering and before computing statistics. Rendering and statistics both precede publishing. After inputs are read, either middle task can run first if the model imposes no other resource constraints. [Topological removal](topological-order-by-hand) generates one permitted sequence.
+
+### Distinguish feasibility from performance
+
+A valid order says every dependency is satisfied. It does not say when work finishes if tasks have durations or compete for resources. [Edge and path costs](edge-weights-and-route-cost) illustrate why adding numeric information changes a graph question.

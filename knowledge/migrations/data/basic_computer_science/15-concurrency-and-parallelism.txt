@@ -1,0 +1,221 @@
+# Concurrency and Parallel Algorithms|graduate|herlihy-shavit,ostep
+
+## happens-before|Happens-Before and Cross-Thread Visibility|cpp-races,coherence-primer
+Use program order and a synchronization edge to prove when a later read can rely on an earlier write.
+
+### Temporal order and semantic order are separate
+
+In a language with a happens-before relation, orders within threads and designated synchronization edges combine transitively. Suppose a producer writes a result, then publishes completion under a lock. A consumer takes the corresponding lock before reading the result. If its acquire follows the producer’s release in the required synchronization order, the result write happens before the later read. A timestamp comparison alone is not that language-level proof.
+
+### Draw the whole path through each synchronization point
+
+The proof has a producer-local edge to publication, a cross-thread edge, and a consumer-local edge to use. Removing one can leave otherwise ordinary accesses unordered. Model visibility separately from whether a thread is eventually scheduled. [Acquire and release](atomic-acquire-release) show one way to establish the cross-thread edge. [Data races](data-race-and-atomicity) describe the consequence of conflicting accesses lacking an appropriate order.
+
+## data-race-and-atomicity|Data Races and Atomicity of Compound Operations|cpp-races,herlihy-shavit
+Distinguish unordered conflicting accesses from lost updates within a sequence made of individually atomic operations.
+
+### A data race depends on conflict and order
+
+In the C++ memory model, two potentially concurrent conflicting actions with at least one non-atomic action and neither happening before the other can form a data race. A write and an ordinary read of the same scalar are a standard conflict. Use an appropriate synchronization discipline to order them. Reading and writing separate distinct locations need different reasoning, including what the application invariant relates.
+
+### Atomic loads and stores do not combine automatically
+
+Two threads can each atomically read counter value \(10\), compute \(11\), and atomically store \(11\). The final value is eleven, even though two increments were intended. An atomic read–modify–write operation or lock-protected critical section can represent the whole increment instead. [Happens-before](happens-before) defines relevant orders. [Compare-and-swap](compare-and-swap) atomically conditions an update on the value just observed.
+
+## mutex-critical-sections|Mutexes and Invariants Across Critical Sections|ostep,herlihy-shavit
+Choose one protected invariant and make every update preserve it when the lock passes between threads.
+
+### Protect the relationship rather than one assignment
+
+A bounded queue can require a length field to equal its number of linked entries. Enqueuing changes both. If another thread can inspect the structure between those writes, separately protecting each field may still expose an inconsistent snapshot. Protect the sequence restoring the combined invariant with the same lock. An operation starting after it acquires the lock can rely on the invariant established before the previous unlock.
+
+### Keep lock scope aligned with the operations that need it
+
+Holding a lock during unrelated slow I/O can delay everyone else without protecting more shared state. Moving I/O outside the section may need copying or version checks so its result still applies. A wait for changing shared state usually uses a [condition variable](condition-variables). When several locks are needed, [lock ordering](deadlock-and-lock-order) can prevent cycles of waiting.
+
+## condition-variables|Condition Variables and Predicate Loops|ostep,herlihy-shavit
+Wait for a shared predicate without losing notifications or assuming that a wakeup reserves the desired state.
+
+### Release the mutex as part of the wait
+
+For a queue, a consumer first holds its mutex and checks whether an item exists. If empty, it waits using the primitive that releases the mutex and prepares to sleep as one coordinated operation. A producer can then acquire the mutex, modify the queue, and notify a waiter. Using separate uncoordinated unlock and sleep steps would create a gap in which the consumer could miss the state change.
+
+### A wakeup means recheck the predicate
+
+When wait returns with the mutex reacquired, another consumer may already have taken the item, or the primitive may allow a spurious wakeup. A loop around the predicate handles both. Notifications and shared conditions have separate roles. [Mutex invariants](mutex-critical-sections) define how the queue state is protected. [Counting semaphores](counting-semaphores) can explicitly account for available items or spaces.
+
+## counting-semaphores|Counting Semaphores and Bounded Buffers|ostep,herlihy-shavit
+Account for free slots and available items separately and use a mutex for the buffer representation itself.
+
+### Credits track what can be reserved
+
+With a capacity-\(N\) buffer, start an empty-slots semaphore at \(N\) and an available-items semaphore at zero. A producer waits for a free slot, inserts an item and then posts an available item. A consumer waits for an item, removes it and posts a free slot. While a producer or consumer holds a reservation, its slot may be counted by neither semaphore. The total includes those in-flight reservations.
+
+### Reservation is distinct from updating the data structure
+
+A mutex can protect shared indices manipulated by simultaneous producers and consumers. Never block waiting for a reservation while holding a mutex needed by the thread that would release it. Cancellation must return a reserved credit or complete the corresponding operation. [Condition variables](condition-variables) instead wait on a state predicate. [Backpressure](stream-backpressure) generalizes bounded credits to pipelines of operators.
+
+## compare-and-swap|Compare-and-Swap and Conditional Atomic Updates|herlihy-shavit,cpp-order
+Tie an update to the value observed at a location and reuse the result of a failed attempt to reconsider the transition.
+
+### A conditional update has one indivisible check and effect
+
+Compare-and-swap tests a location against an expected value and applies a replacement only if the comparison succeeds. For a simple counter, read \(x\), attempt to replace \(x\) by \(x+1\), and retry with a current value on a mismatch. If two increments both start from ten, at most one conditional update for expected ten succeeds, assuming no wraparound in this example.
+
+### Equality of bits may not establish equality of history
+
+A value might change away and back before comparison. Whether that matters depends on the invariant. A pure monotone counter and a structure referencing reused objects need different proofs. [Versioned state and ABA](aba-and-versioned-state) explore this distinction. [Linearization points](linearization-points) identify the instant a successful operation takes effect, while memory-order rules still govern data around the operation.
+
+## atomic-acquire-release|Acquire and Release Ordering|cpp-order,cpp-races
+Use an atomic publication flag to carry an earlier result to a consumer under the language’s synchronization rules.
+
+### A release publishes earlier actions to a matching acquire
+
+In the simple single-publication pattern, a producer writes an ordinary result, then stores true to an atomic flag with release semantics. A consumer loads the flag with acquire semantics. If it observes that published value from the corresponding store, the release synchronizes with the acquire under the model. The write to the result then happens before the consumer reads it. A consumer seeing the initial false value has no such permission to read that result.
+
+### Repeated phases need an identity for each publication
+
+Reusing the same flag value for several generations can obscure which writes a reader may rely on. The buffer lifetime and phase protocol must supply the additional invariant. A relaxed operation may be atomic without creating this ordering edge. [Happens-before](happens-before) explains the transitive argument. [Weak memory models](adv-weak-memory-models) examine the broader language and hardware contracts.
+
+## sequential-consistency|Sequential Consistency and Interleavings|coherence-primer,cpp-order
+Analyze a two-thread outcome by asking whether there is a global ordering that preserves each thread’s order.
+
+### An interleaving must respect both local sequences
+
+In a simple sequentially consistent model, all operations appear in one total order consistent with each processor’s program order. With \(x=y=0\), one thread writes \(x=1\) then reads \(y\), and another writes \(y=1\) then reads \(x\). If both reads return zero, each must precede the other thread’s write. Combined with local orders, these relations form a cycle, so no such total order exists.
+
+### A system can promise fewer cross-location constraints
+
+A coherence guarantee about each location does not alone forbid that pair of observations. Some memory models and operation orders admit behavior that a sequentially consistent interleaving excludes. Use the precise model and actual operations before treating an interleaving argument as a proof. [Cache coherence](cache-coherence-basics) explains the per-location guarantee. [Acquire and release](atomic-acquire-release) introduce selected cross-thread constraints rather than a total order of all events.
+
+## deadlock-and-lock-order|Deadlock and Global Lock Ordering|ostep
+Identify a wait cycle and prove why acquiring locks in a consistent strict order prevents that cycle.
+
+### A waiting thread can hold what another needs
+
+If thread A holds lock one while waiting for lock two, and thread B holds lock two while waiting for lock one, each needs an action blocked by the other. Represent waiting as directed dependencies. Under exclusive single ownership of these locks and no external preemption, the cycle stops both threads from completing their lock acquisitions.
+
+### A strict order rules out circular acquisition
+
+Assign each lock a rank and require a thread acquiring more locks to request only higher-ranked ones while holding lower ones. Along any hypothetical cycle, ranks would have to strictly increase back to the starting rank, impossible. The rule needs to cover callbacks, helper functions and dynamically chosen resources. It addresses one kind of deadlock, not all progress or fairness questions. [Mutex invariants](mutex-critical-sections) determine which locks must be held. [Progress conditions](lock-free-and-wait-free) distinguish system-wide and per-operation progress.
+
+## lock-free-and-wait-free|Blocking, Lock-Free, and Wait-Free Progress|herlihy-shavit
+Compare progress guarantees under stalled threads and distinguish a system-wide completion argument from an individual step bound.
+
+### Some guarantees speak about the entire system
+
+A lock-based queue can stop if its lock holder is suspended. A lock-free operation is designed so that continued operation steps ensure some operation makes progress, under the formal model, even if one participant is delayed. Showing that a failed conditional update reflects another participant’s success can support such an argument. It does not establish progress for the thread that keeps losing.
+
+### Wait-free methods give individual guarantees
+
+A wait-free operation finishes within a bound on its own steps under the stated participation model. Helping schemes can let other threads finish an announced operation, but correctness must account for duplicate help and shared state. Memory reclamation can affect the guarantee of the complete implementation. [Compare-and-swap](compare-and-swap) supplies an update primitive. [Linearizability](linearization-points) concerns correctness of completed effects separately from their progress conditions.
+
+## linearization-points|Linearization Points and Concurrent Histories|linearizability,herlihy-shavit
+Place each completed operation at a logical instant within its interval and check that the result obeys a sequential specification.
+
+### Preserve real-time order between nonoverlapping calls
+
+Each call has an invocation and a response. If one finishes before another starts, its abstract effect must come earlier. Overlapping calls can often be ordered either way if their results allow it. For a counter initially zero, two overlapping increment-and-return operations giving results one and two can be explained by ordering the first-result operation before the second. If an operation returning two finished before the other began, those results would not fit the same specification.
+
+### An atomic update can supply a proof point
+
+For a compare-and-swap counter, the successful change is a natural instant for increment. More complex structures can require helping or a proof through histories rather than one fixed instruction per method. [Compare-and-swap](compare-and-swap) supplies the atomic step in the example. [Advanced linearizability testing](adv-linearizability-testing) checks whether recorded calls admit a legal ordering.
+
+## aba-and-versioned-state|ABA and Versioned Atomic State|herlihy-shavit,hazard-pointers
+Explain why observing the same representation twice can be insufficient and use an explicit version or lifetime guarantee where history matters.
+
+### A comparison tests a representation at the present instant
+
+In a conditional update, a thread remembers value \(A\), and while it waits the location can change to \(B\) and back to \(A\). A successful [compare-and-swap](compare-and-swap) tells it that the representation equals \(A\) at comparison time. It does not tell whether the location changed in between. This matters if the update relies on associated data remaining unchanged.
+
+### Couple identity to the invariant that needs protection
+
+A version field updated in the same atomic state can distinguish repetitions within its nonwrapping range. Preventing recycling of an object during use can instead preserve a lifetime identity. Some algorithms remain correct when the state returns to an equivalent representation and need neither distinction. [Hazard pointers](hazard-pointer-reclamation) protect selected object lifetimes. [Linearization arguments](linearization-points) explain why a successful atomic change is meaningful for the abstract operation.
+
+## epoch-based-reclamation|Epoch-Based Memory Reclamation|herlihy-shavit
+Delay freeing retired objects until readers that could have observed them have passed a coordination boundary.
+
+### Removing a pointer from a structure starts retirement
+
+Once an object has been unlinked, later operations may no longer find it by normal traversal. An earlier reader can still hold a reference. With epoch-based reclamation, readers announce participation before traversing and leave their protected region when finished. Retired objects are associated with a time or epoch in this protocol instead of being freed immediately.
+
+### A grace period closes the lifetime of old observations
+
+Free an object only when all participating operations capable of having observed its old reference are past the relevant epoch under the scheme’s rules. A paused participant can delay reclamation and increase memory use even when new operations keep completing. Announcements and epoch transitions require a memory-order proof. [Hazard pointers](hazard-pointer-reclamation) instead represent particular protected objects. [Lock-free progress](lock-free-and-wait-free) reminds why allocation and reclamation need evaluation along with the container operations.
+
+## hazard-pointer-reclamation|Hazard Pointers and Deferred Reclamation|hazard-pointers,herlihy-shavit
+Publish which object a reader intends to use and validate that the object is still reachable before accessing it.
+
+### Protection must close the gap after loading a candidate
+
+A reader can load a shared reference, publish it in its hazard slot, then recheck the shared location under the algorithm’s ordering rules. If the reference changed, it retries before accessing the candidate object. The recheck prevents a stale initial observation from becoming unchecked use. A removal retires an object and need not wait for every reader to finish before unlinking it.
+
+### Free only after the relevant hazards have been checked
+
+Reclamation scans the published protection slots using the prescribed protocol. A retired object named by a slot remains deferred. A thread typically protects a small number of objects at once, which changes per-node bookkeeping compared with a whole-region scheme. Correctness depends on ordering, how publication races with retirement and what values are revalidated. [Epoch reclamation](epoch-based-reclamation) uses a different lifetime boundary. [ABA](aba-and-versioned-state) explains when representation identity merits separate reasoning.
+
+## work-span-law|Work, Span, and Parallel Speedup
+Derive two lower bounds on parallel runtime and use their ratio to distinguish parallelism from processor count.
+
+### Work counts all operations and span counts the longest chain
+
+For a task DAG, let \(W\) be total unit work and \(S\) the longest dependency chain. On \(P\) processors any schedule takes at least \(\max(W/P,S)\) time under this model. The first term follows from capacity. The second follows because dependent operations on the longest chain cannot overlap. If \(W=1000,S=100\), even unlimited ideal processors cannot provide speedup above ten.
+
+### Scheduling quality controls the gap to the bound
+
+A greedy scheduler using every ready task can achieve a bound of order \(W/P+S\) in the idealized model. Real overhead includes finding ready work and moving its data. [Work stealing](work-stealing-scheduling) distributes ready work across local queues. [Parallel prefix computation](parallel-prefix-scan) illustrates why redesigning a dependency graph can reduce span without substantially increasing work.
+
+## parallel-prefix-scan|Parallel Prefix Scans by Tree Traversal|prefix-sums
+Compute every prefix with linear work and logarithmic span by separating subtree totals from incoming prefixes.
+
+### An upsweep combines disjoint ranges
+
+Place \(n\) values at leaves of a balanced binary tree. Each internal node computes the associative combination of its left and right range totals in input order. This takes linear work and logarithmic depth. For addition on \((2,1,4,3)\), pair totals are \(3,7\) and the root total is \(10\).
+
+### A downsweep supplies each child’s preceding aggregate
+
+Give the root the identity as incoming prefix. The left child gets its parent’s incoming prefix. The right child gets that prefix combined with the entire left total, in that order. At the leaves this produces exclusive prefixes \((0,2,3,7)\). Combining each with its own value produces the inclusive result. Associativity is sufficient even when the operation is not commutative. [Work and span](work-span-law) quantify the two passes. [Parallel reductions](parallel-reduction) compute just the combined total.
+
+## work-stealing-scheduling|Local Task Queues and Work Stealing|work-stealing
+Follow a worker that consumes local work and an idle worker that steals a pending task, then state the assumptions behind the speedup bound.
+
+### Keep the common scheduling path local
+
+A work-stealing scheduler gives each worker a deque of ready tasks. A worker normally pushes and pops its own work at one end, while an idle worker chooses a victim and attempts to steal at the other. Keeping recent tasks local can preserve locality. Taking an older pending task can also expose a larger subtree of work than moving very fine-grained work repeatedly.
+
+### Separate the theorem’s costs from machine overhead
+
+For fully strict fork–join computations, randomized work stealing has a classical expected time bound of \(O(W/P+S)\) in the analyzed model. General tasks that block on unrelated resources or spawn excessive tiny work can incur different costs. Compare [work and span](work-span-law) with actual steal attempts and transfer overhead. [Partitioning and load balance](parallel-load-balancing) evaluates whether dynamic scheduling is the right response to skew.
+
+## parallel-reduction|Parallel Reductions and Reproducible Order|prefix-sums,higham
+Combine partial results along a tree while preserving the stated algebraic order and accounting for floating-point variation.
+
+### An associative operator supports regrouping
+
+Given \(n\) inputs and an associative combine rule, reduce local blocks and combine their aggregates in the block order. A balanced binary tree has linear total combine work and logarithmic span for unit-cost operations. If the operator is not commutative, exchanging blocks can change the result even though grouping would not. An identity handles empty blocks where needed.
+
+### Numerical addition is only approximately associative
+
+Floating-point reductions can give different low bits with different tree shapes. When reproducibility matters, specify a deterministic grouping, use a wider or compensated accumulator, or adopt a summation method with a defined reproducibility contract. These choices affect throughput and error differently. [Compensated summation](compensated-summation) explains one error-control method. [Parallel prefix scans](parallel-prefix-scan) compute every preceding aggregate when a single total is insufficient.
+
+## parallel-load-balancing|Load Balancing Under Skewed Task Sizes|work-stealing,mit6046
+Compare equal item counts with equal estimated work and account for the cost of changing partitions.
+
+### Equal counts can hide uneven cost
+
+Suppose four tasks cost \(1,1,1,9\) units. A partition assigning two items to each of two workers can take ten units despite equal task count. Even an ideal nonpreemptive allocation cannot finish in under nine because of the heavy task. Splitting that task could lower the bound if its dependencies permit subdivision. [Work and span](work-span-law) explain these limits at finer granularity.
+
+### Dynamic assignment trades locality for responsiveness
+
+A shared queue or [work stealing](work-stealing-scheduling) lets idle workers acquire remaining work. More scheduling and data movement can outweigh the benefit when tasks are small and uniform. For weighted chunks, use estimates based on cost-causing features rather than only row count. Revisit estimates as workload phases change. A good comparison reports makespan and locality under the same workload, because balancing only one metric can move the bottleneck.
+
+## little-law|Little’s Law for Concurrent Work in Flight|little
+Connect throughput, average occupancy and residence time for a stable system measured at one consistent boundary.
+
+### Use a common population for all three quantities
+
+In steady state under the law’s conditions, average items \(L\), throughput \(\lambda\) and average residence time \(W\) obey \(L=\lambda W\). For a service completing 200 requests per second with average residence \(0.04\) seconds, the average number in that service is eight. If residence includes queue plus execution, occupancy must include both too. Mixing service duration alone with total queued population would give a different answer.
+
+### The law provides an average relationship
+
+A concurrency limit of eight does not by itself guarantee a specific latency distribution or 200 requests per second. Changes in service time, bursts, retries or dropping work can alter the measured population and rate. Evaluate stability and the measurement window first. [Asynchronous I/O](asynchronous-io) uses explicit outstanding request limits. [Stream backpressure](stream-backpressure) changes how work enters and waits across a pipeline.

@@ -1,0 +1,20 @@
+dynamic-array-growth	append-insert-extend	an append
+dynamic-array-growth	collection-sizes-and-memory	final capacity
+trie-prefix-search	prefix-and-suffix-matches	prefix query
+comparison-decision-trees	sorting-using-key-functions	comparisons of their keys
+three-way-partition	sequence-slice-boundaries	boundary
+three-way-partition	partitioning-records-by-key	strict bucket
+bit-complexity	bounded-and-unbounded-integers	multiword product
+context-free-grammars	reading-operator-precedence	precedence
+breadth-first-search	queue-of-sequence-operations	FIFO queue
+breadth-first-search	set-of-visited-states	Mark vertices
+mark-and-sweep	set-of-visited-states	adding newly marked objects
+mark-and-sweep	names-and-values	references
+reference-counting	object-identity-versus-equality	identities
+lexical-closures	returning-functions-and-state	returns a function
+lexical-closures	local-and-global-lookup	free occurrence
+stack-frames	tracing-nested-calls	separate activations
+termination-measures	loop-progress-conditions	strictly decreases
+loop-invariants	inclusive-and-exclusive-tests	half-open interval
+amortized-aggregate-analysis	queue-of-sequence-operations	stack items
+dynamic-programming-states	flattening-row-major-grid	grid path

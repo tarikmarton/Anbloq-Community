@@ -1,0 +1,227 @@
+# Compiler Design and Optimization|graduate|cornell-compilers,llvm-langref
+
+## lexical-maximal-munch|Lexical Analysis and Maximal Munch
+Tokenize by tracking the longest accepted prefix and resolve ties without breaking identifier boundaries.
+
+### Remember the last accepting state
+
+A lexer can combine regular token recognizers into one automaton. From the current input position, advance until no transition remains, remembering the most recent accepting position and token kind. Emit the token ending there and resume from the first unconsumed symbol. Leaving the stream at the failing transition can lose text when the automaton advanced beyond its last accepted prefix. If there was no accepting position, report an invalid token and ensure recovery consumes input.
+
+### Priority only resolves equal lengths
+
+An identifier rule accepts both “if” and “iffy”. A keyword rule accepts only “if”. On the longer word, maximal munch chooses the identifier. For exactly “if”, equivalent-length acceptance can prefer the keyword. This keeps prefix keywords from cutting longer identifiers into fragments. [Automata-based matching](regex-automata) explains possible states. [Parser recovery](parser-error-recovery) works with the token stream once this boundary is determined.
+
+## ll-first-follow|Predictive Parsing with FIRST and FOLLOW Sets
+Compute lookahead choices for nullable grammar alternatives and diagnose why two productions compete for one table entry.
+
+### FIRST tells which token may start a derivation
+
+For \(S\to A b\) and \(A\to a\mid\epsilon\), FIRST of \(A\) includes \(a\) and the empty case. FIRST of \(A b\) includes \(a\) and \(b\), since a nullable \(A\) may leave \(b\) first. Repeatedly propagate token sets through production prefixes until they stop growing. This is a finite [worklist fixed point](worklist-fixed-points).
+
+### FOLLOW tells which token can come next if the variable vanishes
+
+Here \(b\) belongs to FOLLOW of \(A\). A predictive parser seeing \(a\) uses the first alternative of \(A\). On \(b\) it chooses the empty alternative. A table entry would conflict if two alternatives predicted the same lookahead, including FIRST–FOLLOW overlap for a nullable branch. Refactoring a common prefix can expose the later distinction. [Context-free grammars](context-free-grammars) supply the language structure. [LR parsing](lr-parsing) delays some decisions until more of a production has already been read.
+
+## lr-parsing|LR Items and Shift–Reduce Parsing|cornell-compilers
+Interpret a dotted production as progress through a rule and trace the parser’s choice to shift or reduce.
+
+### The stack summarizes a viable prefix
+
+An item \(A\to\alpha\mathbin{\cdot}\beta\) records that symbols of \(\alpha\) have been recognized while \(\beta\) is expected. A closure operation adds items beginning at the dot for any expected nonterminal. A transition on a recognized symbol advances the corresponding dots and takes closure again. Different histories reaching the same item set share the same local parser state.
+
+### A reduction recognizes a suffix as a single nonterminal
+
+When a rule is complete and the current lookahead authorizes reduction, pop the production’s right-hand side and use the transition on its left-hand nonterminal from the underlying state. A shift instead moves forward with the next token. An ambiguous expression grammar can make both possible at the same point, such as whether to reduce an addition before a multiplication arrives. Grammar structure or declared precedence resolves the intended case. [Grammar ambiguity](context-free-grammars) explains conflicting trees. [Predictive parsing](ll-first-follow) uses an earlier decision point.
+
+## parser-error-recovery|Parser Recovery at Syntactic Boundaries|cornell-compilers
+Resume after a malformed statement by recovering at a token valid in the enclosing context and limit cascaded diagnostics.
+
+### Find a boundary where parsing can restart
+
+Inside a list of statements separated by semicolons, an error in one expression can make the next few tokens uninterpretable. A recovery routine can discard tokens until a semicolon or the current block’s closing delimiter. Then it can rebuild the expected parser state for the next statement or exit the block. Respecting delimiter nesting prevents a semicolon inside a malformed subblock from being mistaken for an outer boundary.
+
+### Keep partial structure explicit
+
+Create an error node where a subtree could not be constructed and attach its source span. Later passes can avoid inventing a valid value for that subtree while still checking later independent statements. Ensure a recovery action either consumes input or changes the parser state. Repeating the same failing action would stall. [Lexical token boundaries](lexical-maximal-munch) determine what recovery can discard. [FIRST and FOLLOW sets](ll-first-follow) can provide synchronization tokens at selected grammar boundaries.
+
+## control-flow-graphs|Basic Blocks and Control-Flow Graphs
+Build a control-flow graph from jump boundaries and state which exceptional exits are part of the program model.
+
+### A block has one entry at its first instruction
+
+Begin a block at the function entry, every possible jump target, and each instruction immediately after a control transfer that has a following instruction. A block ends with a transfer or just before the next leader. Add an edge to each possible successor, including implicit fallthrough where permitted. Reaching an ordinary instruction in the middle then means executing from the block’s first instruction under the intended instruction model.
+
+### The edges determine what later analyses can see
+
+A conditional jump has two successors even if a later optimization can prove one infeasible. A call that can throw may need an exceptional edge to a handler. Leaving it out would make subsequent analyses unsound for the chosen observable behavior. [Dominator analysis](dominators) reasons about all entry paths in this graph. [Liveness analysis](liveness-analysis) computes where a value may be read along those paths.
+
+## dominators|Dominators and Dominator Trees
+Compute which blocks every path to a program point must traverse and use immediate dominators to organize that relation.
+
+### Every predecessor constrains dominance
+
+For reachable block \(b\), block \(d\) dominates \(b\) if all paths from the entry to \(b\) contain \(d\). A block dominates itself. At a nonentry block, intersect the dominator sets of all reachable predecessors and insert the block itself. In a diamond CFG, the entry dominates the merge, but neither single branch does. Ignore unreachable blocks or give them an explicit separate convention, since a path quantifier over an empty set behaves differently.
+
+### The closest strict dominator gives a tree edge
+
+The immediate dominator of a reachable nonentry block is its nearest strict dominator in the dominance relation. These edges form a tree rooted at the entry. Compiler transformations can use the tree to verify that a definition precedes every ordinary use on every path. [SSA phi functions](phi-functions) handle edge-specific uses at joins. [Loop-invariant code motion](loop-invariant-code-motion) uses dominance along with safety conditions to select a placement.
+
+## phi-functions|SSA Phi Functions at Control-Flow Joins|llvm-langref,cornell-compilers
+Read a phi input on the predecessor edge that selected it and translate parallel phi assignments without overwriting needed values.
+
+### Every assignment gets a distinct name
+
+In single static assignment form, a source variable written on two branches can become \(x_1\) and \(x_2\). At their join, \(x_3=\phi(x_1,x_2)\) is determined by the incoming edge, with the operand associated explicitly with its predecessor. A phi is not an ordinary function that evaluates both inputs. Each incoming value must be available on its own edge. For ordinary instructions, a definition is available along paths indicated by [dominance](dominators).
+
+### Phi copies conceptually happen together
+
+One predecessor may require \(a_{\mathrm{new}}\gets b_{\mathrm{old}}\) and \(b_{\mathrm{new}}\gets a_{\mathrm{old}}\). Emitting sequential overwrites without a temporary would lose one old value. Allocate a temporary for a copy cycle. A critical edge can need a fresh block so the copies execute only on that particular transition. [Static single assignment theory](adv-static-single-assignment) develops placement using dominance frontiers.
+
+## reaching-definitions|Reaching Definitions as Forward Dataflow
+Identify which assignments can supply a later read and use the difference between generating and killing definitions at each statement.
+
+### Assignments introduce a new origin for a variable
+
+A definition reaches a point if some path carries its assignment there without another definition of the same variable intervening. At a statement \(x:=y+1\), generate this definition of \(x\) and kill earlier definitions of \(x\) from the outgoing set. The assignment’s right-hand side can read old definitions before the kill. At a merge, union the reaching sets because any feasible incoming path can supply the value.
+
+### A may-analysis can report extra origins
+
+If mutually exclusive branch conditions are ignored, a syntactic graph path may not correspond to an actual execution. The computed set can contain definitions whose routes are infeasible. That is a conservative answer for identifying possible origins. [Path sensitivity](path-sensitivity) can rule out selected routes. [Phi functions](phi-functions) make the choice of definition explicit at an SSA merge, replacing many repeated searches for which origins reach a use.
+
+## liveness-analysis|Live Variables and Backward Dataflow
+Determine which current values can still be read and use the answer to separate dead assignments from necessary ones.
+
+### A read makes a value live before the instruction
+
+A variable is live at a point if some path reads its current value before overwriting it. For one block, use
+
+\[
+\mathrm{In}=\mathrm{Use}\cup(\mathrm{Out}\setminus\mathrm{Def}).
+\]
+
+Here Use contains variables read before definition within the block. Out is the union of successors’ live-in sets in the ordinary non-SSA case. In SSA, incoming phi operands are uses on their specific predecessor edges. Iterate backward because later reads give earlier obligations.
+
+### Overwriting can end one lifetime and start another
+
+In \(x:=x+1\), the current \(x\) is read before the new \(x\) supersedes it. In \(x:=7\), no old \(x\) is needed by the assignment. A definition whose newly written value is never live afterward can be removable if evaluating it has no observable effect. [Dead-code elimination](dead-code-elimination) checks that qualification. [Register allocation](register-allocation) uses overlapping live values to decide which names require separate locations.
+
+## constant-propagation|Constant Propagation and Merging Values
+Use a lattice of facts to represent a known constant, absent information from an unreachable path, and genuine disagreement.
+
+### Equal incoming constants can survive a merge
+
+Use an order with an initial bottom value, a distinct state for each constant, and a top value meaning no single constant is known. Joining the same constant yields itself. Joining \(3\) and \(4\) yields top. In a program where both branches assign \(x:=3\), the merge keeps \(x=3\), and an addition of two at that point can fold to five according to the machine’s arithmetic.
+
+### Distinguish infeasibility from lack of a known value
+
+An unreachable edge should contribute no conflicting constant. This is different from a reachable execution with an unknown value. Ordinary propagation over all graph edges can lose information when it treats a conditionally impossible path like a possible one. [Sparse conditional constant propagation](sparse-conditional-propagation) tracks executable edges alongside values. [Dataflow orders](dataflow-lattices) explain why the join and bottom elements must match the analysis promise.
+
+## sparse-conditional-propagation|Sparse Conditional Constant Propagation
+Combine executable-edge discovery with SSA value facts so impossible branches do not spoil a constant at a merge.
+
+### Evaluate only operands from executable edges
+
+Suppose a condition is known true. The true branch defines \(x_1=5\), and the other branch defines \(x_2=8\). At their join, consider only the first input to \(x_3=\phi(x_1,x_2)\), because the second edge is infeasible. The result stays five. Ordinary constant propagation considering both syntactic paths would merge to an unknown value.
+
+### Instruction facts and reachability feed each other
+
+When an edge first becomes executable, revisit the target block and its phi nodes. When a definition changes value information, revisit its users. An unknown branch condition makes both successors possible. A not-yet-evaluated value is a separate lattice state and need not force that conclusion immediately. Monotone facts give a terminating [worklist computation](worklist-fixed-points) in the finite lattice. [Basic constant propagation](constant-propagation) supplies the value order. [SSA phi functions](phi-functions) tell which edges supply each operand.
+
+## dead-code-elimination|Dead Assignments and Observable Effects
+Delete a computation only when its result and its evaluation are both outside the program’s observable behavior.
+
+### Walk backward from demanded results
+
+In SSA, start with instructions required for output, control or other observable effects. Mark the definitions supplying their operands, then repeat through those definitions’ own inputs. An unmarked pure instruction can be removed. This handles chains where a computed value was used only by another computation whose result is never used. The procedure still needs an account of which control operations keep necessary blocks reachable.
+
+### A value can be dead while its computation matters
+
+An unused integer addition can often disappear. A volatile read, logging operation or possible trap can remain observable even if its result has no consumers. The answer depends on the language’s semantics and compiler IR flags. [Liveness](liveness-analysis) determines where values may be needed. [Translation validation](translation-validation) can check whether a particular local rewrite preserves the modeled effects.
+
+## value-numbering|Value Numbering and Common Subexpressions
+Recognize two computations with the same value and check that a reusable definition dominates the second use.
+
+### Assign identities to expressions, not just source variables
+
+For a pure operation, form a signature from its operation, result type, relevant semantic flags and operand value numbers. Reusing a signature says the computations agree under those semantics. If a block computes \(a+b\) twice with unchanged operands, the second can reuse the first. For an associative or commutative operation the language must justify the precise normalization. Floating-point reassociation often changes rounding.
+
+### Availability is a path property
+
+A particular computed value must be available on every path to the replacement point. The same signature occurring separately on two branches may require a phi at their merge. Loads need stronger justification because a store or call could change their result. [Alias analysis](alias-analysis-basics) helps identify conflicting memory effects. [Dominance](dominators) provides a structural availability check. [Equality saturation](adv-equality-saturation) retains many equivalent expressions rather than one chosen representative.
+
+## loop-invariant-code-motion|Loop-Invariant Code Motion and Safe Hoisting
+Move a computation to a loop preheader only after proving its operands stay stable and that earlier evaluation is legal.
+
+### Invariance starts with dependencies
+
+Consider a repeated pure expression \(a+b\) whose operands are defined outside the loop and do not change. Compute it once in a preheader and reuse the result inside. If the operands are loads, a loop store or call may change them through an alias. Invariance then depends on a [memory dependence check](alias-analysis-basics), not simply on whether a source name is reassigned.
+
+### Earlier execution can introduce new behavior
+
+A loop may have zero iterations. Hoisting a potentially trapping operation out of its body can then cause a trap on an input that previously skipped it. A transformation needs either speculation safety or a proof the original operation would run under the relevant conditions. It must also preserve value availability at all replacement uses. [Dominator trees](dominators) describe that placement constraint. [Translation validation](translation-validation) shows how to check a concrete transformation against its semantic model.
+
+## strength-reduction|Strength Reduction for Induction Variables
+Replace a repeated affine computation by updates to a derived induction variable and check that the arithmetic semantics agree.
+
+### Consecutive values admit an incremental formula
+
+If loop index \(i\) increases by one and a temporary is \(a+ci\), that temporary increases by \(c\). Introduce \(u=a+ci_0\) before the loop and update \(u\gets u+c\) on each advancing edge. Induction on the iteration proves both expressions agree for mathematical integers. For byte offsets, this can replace repeated indexing arithmetic by simple address progression.
+
+### Preserve behavior at edges and overflow boundaries
+
+The update must occur once for each original index change, including paths with continue or early exit. Wrapping fixed-width arithmetic can preserve the identity modulo the word size, but trapping overflow or a proof-relevant no-overflow flag changes what must be justified. An extra carried value can also raise register pressure. [SSA phi functions](phi-functions) explain how an induction variable appears across a back edge. [Instruction selection](instruction-selection) determines when address arithmetic already fits an efficient machine instruction.
+
+## alias-analysis-basics|May-Alias and Must-Alias in Compiler Analysis
+Separate possible overlap from guaranteed identity and use each answer only for the transformations it justifies.
+
+### A memory access names a range of bytes
+
+Two references can denote the same allocation but touch disjoint subranges. If \(p\) points to the first four bytes of an eight-byte object and \(q\) to the last four, their four-byte accesses do not overlap. If the offset of \(q\) is unknown, a conservative analysis may report possible overlap. A may-alias result means the optimizer must preserve ordering where overlap would matter.
+
+### Must facts allow different transformations
+
+Guaranteed identity of a load and a preceding store can justify forwarding the stored value, provided no intervening effect changes it. Proven nonaliasing can permit moving a load past a store. An unknown answer gives neither proof. Language ownership or qualifiers can make alias facts stronger under their documented assumptions. [Ownership and borrowing](ownership-and-borrowing) supplies related source-language constraints. [Loop hoisting](loop-invariant-code-motion) uses alias facts to keep a load’s value stable.
+
+## register-allocation|Register Allocation, Interference, and Spilling
+Convert overlapping live ranges into register constraints and see how spilling changes both code cost and liveness.
+
+### Simultaneously needed values interfere
+
+Make one graph vertex per virtual value and connect pairs that need distinct storage at the same point. Assigning physical registers becomes a coloring problem with target-specific constraints. With two registers, three pairwise interfering values require a spill or another transformation. A value whose live range ends before another begins may reuse the same register, even when the names differ.
+
+### Spilling changes the input to allocation
+
+A spill places selected values in memory and inserts stores and loads. Reloads create short new live ranges and add instructions that can affect the surrounding allocation. A value used in a tight loop can be more expensive to spill than a rarely used one. [Liveness](liveness-analysis) derives the overlap conditions. [Calling conventions](calling-conventions) constrain which registers can retain values across call boundaries.
+
+## calling-conventions|Calling Conventions and Live Values Across Calls
+Track the caller’s and callee’s register obligations and relate those contracts to compiler allocation choices.
+
+### A shared contract lets independent code call each other
+
+A calling convention specifies where arguments and results are passed, which registers may change, and which must be restored before return. A caller with a live value in a caller-saved register must protect it if needed after a call. A callee using a callee-saved register must restore its incoming value. Stack alignment and layout obligations matter at the boundary even if the function itself does little work.
+
+### The better register can depend on the function’s shape
+
+A value used across many calls might reside in a callee-saved register, paying save and restore once in the current function. A short-lived temporary may fit a caller-saved register without either cost. Tail calls need a compatible stack and result contract. [Register allocation](register-allocation) combines these constraints with live ranges. [Stack frames](stack-frames) show where local values and saved machine state reside.
+
+## instruction-selection|Instruction Selection by Tree Covering
+Cover intermediate expressions with target patterns and compare legal alternatives by cost without changing arithmetic semantics.
+
+### A pattern can cover several intermediate operations
+
+For integer expression \(a+b c\), one target may provide separate multiply and add instructions, while another has an instruction covering both operations under specific widths and overflow behavior. Represent patterns as tree fragments. For each node and desired result class, combine a pattern’s cost with minimum costs for the uncovered children. This is a [dynamic program](dynamic-programming-states) over tree states.
+
+### Shared computation and target restrictions matter
+
+An expression DAG may reuse one child at several parents. Treating each parent as an independent tree can duplicate work, so selecting instructions for general shared graphs requires more care. Instruction constraints such as register classes or immediate ranges can rule out apparently low-cost matches. [Strength reduction](strength-reduction) changes which expressions reach this stage. [Superoptimization](adv-superoptimization) explores equivalent small instruction sequences beyond fixed local patterns.
+
+## pattern-match-compilation|Compiling Pattern Matches into Decision Trees|cornell-compilers,plai
+Share tests for constructors while preserving the first matching clause and the order of effectful guards.
+
+### A decision can discard several impossible rows together
+
+Represent match clauses as rows of patterns and choose a value position with useful constructor tests. On a constructor branch, specialize the remaining rows to that constructor and continue with its fields. For an optional pair, test presence once, then inspect the pair components only on the present branch. Rows with wildcards may remain possible on several branches.
+
+### Preserve the priority of overlapping cases
+
+If an early specific clause overlaps a later wildcard, reaching the wildcard must mean all earlier matching opportunities have failed. Guard evaluation can have observable effects, so sharing and reordering must respect the language’s model. A decision DAG can share repeated subtrees and limit code expansion. [Exhaustiveness checking](pattern-exhaustiveness) uses similar specialization to find uncovered inputs. [Algebraic data types](algebraic-data-types) determine the legal constructor tests and field projections.

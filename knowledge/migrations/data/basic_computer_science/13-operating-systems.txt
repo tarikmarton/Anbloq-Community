@@ -1,0 +1,221 @@
+# Operating Systems and Storage|graduate|ostep
+
+## kernel-user-mode|Privilege Modes and System Call Boundaries
+Follow a controlled transition from application code into a kernel service and account for validation before returning to user mode.
+
+### A processor mode limits what code may do directly
+
+An ordinary application executes with restricted hardware privileges and sees only mappings permitted by its address space. An operation such as opening a file needs kernel-managed state. A system call uses a defined entry mechanism that switches privilege and transfers control to a known kernel entry. The kernel derives the calling context from protected state rather than accepting an arbitrary application’s claim about its identity.
+
+### Protected execution still has to check caller inputs
+
+The handler interprets arguments according to the system call contract and checks resource authority and any memory ranges it uses. It then returns a result or error through a defined interface. A timer or device interrupt can also enter privileged code but has a different initiating event. [Virtual address translation](virtual-memory-translation) enforces part of the boundary. [Reference monitors](reference-monitors) explain the policy checks at mediated operations.
+
+## process-copy-on-write|Process Creation and Copy-on-Write
+Share parent and child pages while their contents agree and make a private copy when a writer needs isolation.
+
+### A new process can reuse physical memory initially
+
+In a fork-style operation, the child receives the specified initial logical address-space contents. Instead of immediately copying each private page, the kernel can let both page tables refer to the same frames and mark those mappings for copy-on-write. Reads see the same original data. Reference bookkeeping ensures a frame remains available while either process uses it.
+
+### A write triggers a mapping change under protection
+
+A write to such a page faults because the mapping does not yet allow that direct write. The handler recognizes copy-on-write, creates a private copy when needed, changes the writer’s mapping and resumes the instruction. If the parent changes one private page, the child can continue seeing the old contents. Shared mappings have a different contract. [Demand paging](demand-paging) examines other reasons for a valid fault. [Page permissions and translation](virtual-memory-translation) explain which mapping is changed.
+
+## threads-and-address-spaces|Threads, Processes, and Shared Address Spaces
+Identify which execution state belongs to a thread and which resources are normally shared within its process.
+
+### Several instruction streams can use the same mappings
+
+Threads of one process commonly share its address space and process-managed resources. Each thread has its own program counter, register state and stack region. Stack memory can still be addressable by other threads in the same space. Its lifetime and access discipline therefore matter when an address is shared. Separate processes can exchange data through explicit shared memory or a mediated channel.
+
+### Sharing memory requires an ordering contract
+
+If two threads update a pool’s free-list head, they can read the same old head and lose one update unless the operation is protected by an appropriate synchronization rule. Separate thread stacks do nothing to serialize updates to that shared object. [Synchronization and happens-before](happens-before) specifies when one thread’s writes are visible to another. [Context switches](context-switch-costs) describe what the scheduler changes when a thread stops running.
+
+## context-switch-costs|Context Switching and Indirect Scheduling Costs
+Distinguish saved architectural state from the cache and translation effects that can persist after a scheduler dispatch.
+
+### Define the state required to resume a runnable thread
+
+A context switch saves enough state to resume the interrupted execution, including the relevant registers and instruction position, then restores another thread’s state. A switch between separate address spaces can also select another set of address translations. Some processors tag cached translations by address space so valid entries can coexist under defined reuse conditions.
+
+### Lost locality can outweigh the direct save and restore
+
+Two threads with disjoint hot working sets may evict each other’s cache lines. Migration to a different CPU can lose even more local state. This cost depends on access patterns, cache sizes and the scheduler’s placement, so a microbenchmark switching two small threads may not predict a larger workload. [TLB locality](tlb-locality) explains translation reuse. [Scheduler queues](cpu-scheduling-queues) describe which running interval gives these working sets time to warm up.
+
+## virtual-memory-translation|Virtual Address Translation and Page Permissions|ostep,linux-page-tables
+Split a virtual address into page number and offset, then use a mapping to recover a physical address subject to access permissions.
+
+### A translation preserves the within-page offset
+
+For a 4 KiB page, the lower twelve address bits give the byte offset. In a simple model, the page-table entry for the upper virtual page number gives a frame number plus validity and permissions. If virtual page five maps to physical frame eighty, offset twelve maps to \(80\cdot4096+12=327692\). The same virtual page number in another process can select another frame.
+
+### Access rights are checked as part of the translation
+
+A valid mapping may allow read but forbid write or execution. An invalid or unsuitable entry can raise a fault rather than produce a usable access. A fault handler distinguishes recoverable events from an illegal access. [Multilevel page tables](multilevel-page-tables) organize sparse mappings. [Demand paging](demand-paging) explains how some faults populate a mapping that was intentionally absent.
+
+## multilevel-page-tables|Multilevel Page Tables for Sparse Address Spaces|ostep,linux-page-tables
+Turn a large page table into a tree of allocated subranges and calculate what an absent internal entry represents.
+
+### A flat table reserves entries for unused regions
+
+With 32-bit virtual addresses and 4 KiB pages, there are \(2^{20}\) virtual pages. Entries of four bytes give a flat table of 4 MiB per address space. If a process uses only a few ranges, most entries are empty. Splitting the page number into two ten-bit indices lets one page of root pointers select a leaf table only when that subrange has mappings.
+
+### An internal entry summarizes a whole range
+
+Each second-level page contains 1024 entries and covers 4 MiB of virtual addresses. An absent root entry represents that whole range without allocating its leaf table. Dense mappings reduce the memory benefit. Traversal on a translation cache miss can require several memory accesses, so [TLBs](tlb-locality) matter. [Address translation](virtual-memory-translation) describes the final frame and permission check after the indices have selected an entry.
+
+## tlb-locality|Translation Lookaside Buffers and Page Reach
+Estimate the address range covered by cached translations and see how a sparse stride can consume one entry per access.
+
+### The TLB caches page mappings
+
+A translation lookaside buffer keeps recent mappings and relevant permissions. If a simple TLB has 64 usable entries for 4 KiB pages, its nominal reach is 256 KiB. A sequential walk through many words within each page reuses a translation. Touching one word on each of 100 pages needs 100 distinct translations even if the data bytes touched are few.
+
+### Reach depends on address selection and page size
+
+Associativity and multiple page sizes can change how many mappings effectively coexist. Larger pages can extend reach and reduce walking overhead, but alignment, fragmentation and mapping policy affect where they help. A data-cache hit and a TLB hit answer different questions about the same access. [Multilevel page tables](multilevel-page-tables) explain the work on a walk. [Cache miss analysis](cache-miss-analysis) uses a related but separate line-level working set.
+
+## demand-paging|Demand Paging and Recoverable Page Faults
+Follow a fault that brings a valid page into memory and distinguish backing-store work from a simple protection decision.
+
+### A mapping can be valid in principle but absent in memory
+
+An address region can permit access even when no resident frame holds a page yet. A fault first asks whether the virtual region and operation are legal. A first access to anonymous memory may receive a zero-filled page. A file-backed region may need a page from the file or its cache. After installing the mapping, the kernel can restart a suitable faulting instruction under its architecture’s rules.
+
+### The delay depends on what needs to be recovered
+
+If the required page is already cached, supplying a translation can avoid storage I/O. If it must be read from storage, the fault may block noticeably longer. To make room, [page replacement](page-replacement) may reclaim a clean page or arrange to write dirty contents first. [Copy-on-write](process-copy-on-write) uses a recoverable fault for a different reason: the current page exists but is not yet privately writable.
+
+## page-replacement|Page Replacement and the Clock Algorithm
+Approximate recency using a reference bit and work through the search for a reclaimable frame.
+
+### Give a recently referenced page a second chance
+
+A clock replacement policy keeps a circular sequence of candidate frames. At each candidate, inspect its reference bit. If set, clear it and advance. If clear, it can be selected, subject to eligibility and dirty-page handling. If the current sequence of bits is \(1,1,0\), a pass clears the first two and selects the third. The hand’s position influences later choices.
+
+### Replacement queries the recent past only approximately
+
+Accesses can set bits again between scans. The policy therefore estimates recency without keeping a complete order of individual accesses. A dirty victim can require writeback, making cost depend on more than recency. [Working sets](memory-working-sets) explain why repeated replacement grows expensive when frequently used pages cannot fit. [Demand paging](demand-paging) explains the later cost of returning a missing page.
+
+## memory-working-sets|Working Sets and Thrashing
+Measure distinct active pages over a window and explain why adding runnable work can reduce total useful progress.
+
+### A window defines the memory currently in use
+
+A working-set estimate can count distinct pages referenced over the last \(r\) memory accesses or a chosen time interval. A task scanning its active data may repeatedly need eight pages, then enter a phase with a different set. A large estimate relative to available frames signals pressure but depends on the observation window and phases.
+
+### Evictions can turn a switch into recurring I/O
+
+With room for twelve different pages, two tasks repeatedly using disjoint sets of eight can cause each other’s active pages to be evicted. Resuming either then induces faults that displace pages the other soon needs. Reducing active concurrency or changing locality can improve useful work under this model. [Page replacement](page-replacement) selects the frames under pressure. [Scheduler queues](cpu-scheduling-queues) decide which working sets get interleaved.
+
+## cpu-scheduling-queues|Scheduling Queues, Response Time, and Fairness
+Compute response and turnaround for a small ready queue and see how time-slice size changes what users experience.
+
+### Arrival, first service, and completion measure different times
+
+If two jobs arrive at time zero and require five and one time units, running the long job first makes the short one wait until time five and finish at six. Shortest-first order finishes the short one at one and the long one at six. Total CPU work stays six, while average turnaround changes from \(5.5\) to \(3.5\). That choice uses prior knowledge of job length.
+
+### Time slices let a scheduler share an uncertain workload
+
+Under round robin, runnable jobs cycle through bounded quanta. A shorter quantum can improve time to first service but increases dispatch frequency. A long-running job receives repeated slices instead of monopolizing a processor. Wakeups, priorities and load imbalance affect actual queueing. [Context switches](context-switch-costs) give a cost to choosing another job. [Priority inversion](priority-inversion) describes how a resource dependency can interfere with the order even when priorities are assigned.
+
+## priority-inversion|Priority Inversion and Priority Inheritance
+Trace a three-task lock dependency and explain how inherited priority can reduce delay experienced by a blocked high-priority task.
+
+### Lock ownership can create an implicit scheduling dependency
+
+A low-priority task holds a lock needed by a high-priority task. The high-priority task blocks and cannot proceed until the low-priority holder runs. A medium-priority runnable task can preempt the holder even though it does not use the lock. The high-priority task is now delayed indirectly by the medium one, despite the scheduler respecting its runnable priority order.
+
+### Inherit the priority of waiting work where the protocol permits it
+
+A priority inheritance mutex can temporarily raise a holder’s effective priority to that of a higher-priority waiter. The holder then gets processor time to finish its critical section and release the lock. Nested dependencies may require propagating the inherited priority. Release still depends on the duration and behavior of that section. [CPU scheduling](cpu-scheduling-queues) determines runnable order. [Real-time scheduling](rate-monotonic-scheduling) makes blocking assumptions explicit in deadline reasoning.
+
+## rate-monotonic-scheduling|Rate-Monotonic Scheduling and Utilization Bounds|liu-layland,ostep
+Calculate periodic CPU utilization and validate deadline claims under the assumptions of a fixed-priority theorem.
+
+### Shorter periods get higher fixed priority
+
+For independent periodic tasks with deadline equal to period, one preemptive processor and no blocking, rate-monotonic scheduling assigns higher priority to a shorter period. With execution costs \(1,2\) and periods \(4,5\), total utilization is \(1/4+2/5=0.65\). The classical sufficient bound for \(n\) tasks is \(n(2^{1/n}-1)\), about \(0.828\) for two, so these tasks meet the test under its assumptions.
+
+### A sufficient test can leave feasible sets unanswered
+
+A workload above the utilization bound might still meet its deadlines, depending on periods and interference. A response-time analysis can count concrete higher-priority jobs arriving during an estimated response interval. Jitter, locks and resource contention require additional terms or different models. [Priority inheritance](priority-inversion) addresses one blocking mechanism. [Advanced CPU scheduling](adv-advanced-cpu-scheduling) develops response-time recurrence and parallel scheduling together with their distinct assumptions.
+
+## virtual-machines-and-traps|Virtual Machines and Privileged Operation Traps
+Explain how a hypervisor manages guest state and separate guest address translation from host protection.
+
+### A guest operates on a virtual machine contract
+
+A guest kernel expects to control processors, memory mappings and devices. Hardware virtualization lets many ordinary instructions execute on the CPU while selected privileged transitions can exit to the hypervisor. The hypervisor interprets such an event in the context of the guest’s virtual state, then updates or rejects the requested operation under the platform’s rules. Virtual devices may use emulated or explicitly shared interfaces.
+
+### Two mappings can stand between a guest address and memory
+
+A guest page table can translate guest virtual addresses to guest physical addresses. A second translation controlled outside the guest maps those addresses to permitted machine frames. Hardware can cache combined translation results. This keeps one guest’s address choices separate from which frames the host grants. [Page table structure](multilevel-page-tables) explains a single walk. [TLB locality](tlb-locality) explains why translation caching matters during such execution.
+
+## memory-mapped-files|Memory-Mapped Files and Shared Changes|posix-mmap,ostep
+Connect file offsets to virtual pages and distinguish a private view, shared visibility, and durable storage.
+
+### A mapping lets accesses name file contents by address
+
+A mapped file associates a virtual interval with part of a file. Access can fault in pages as needed. With a private mapping, writes affect the private view rather than being propagated as modifications to the underlying shared object through that mapping. A shared mapping has a different visibility contract. Code still needs synchronization when different threads or processes read and modify shared bytes.
+
+### Changing memory does not by itself finish I/O
+
+A dirty mapped page can be visible to another mapping before it reaches persistent storage. Robust programs use the documented synchronization operation for the platform and account for file size and lifetime changes. An offset beyond usable backing memory can have different behavior from an ordinary valid page. [Demand paging](demand-paging) describes the fault path. [Page-cache writeback](page-cache-writeback) separates dirty visibility and completed storage writes.
+
+## page-cache-writeback|The Page Cache and Dirty Writeback
+Follow a buffered write from cached state to storage and see why delayed writeback helps throughput while changing failure semantics.
+
+### Cached pages can serve later reads immediately
+
+A buffered file write can update cached pages and mark them dirty. A reader through the coherent cache can see the new bytes before the backing device stores them. Multiple changes to the same cached region may be combined into one later transfer. A writeback scheduler selects pages to flush based on memory pressure, age or an explicit request.
+
+### Completion must be defined at the layer that matters
+
+Returning from a buffered write can mean the data were accepted for future transfer. A durability claim requires the documented flush and synchronization behavior through the filesystem and device. If dirty pages are produced faster than they can be cleaned, throttling or latency increases may follow. [Crash consistency](crash-consistency-ordering) examines which states may survive a failure. [Memory-mapped files](memory-mapped-files) can use the same cached pages through a different interface.
+
+## inode-directory-structure|Inodes, Directory Entries, and File Identity
+Separate a file’s metadata object from its pathnames and follow the lifetime of an unlinked but still-open file.
+
+### Names map to objects through directory entries
+
+An inode-style filesystem can store file metadata and data block references in an object identified independently of its visible name. A directory entry binds one name to that identity. Creating a hard link adds another directory entry for the same object. A symbolic link instead stores a value used for a separate pathname resolution. Permissions and lifetime rules differ across operations and object types.
+
+### Removing a name need not release the data immediately
+
+If a file has two hard links, removing one leaves the other naming the same object. When all names are removed, an existing open handle may still keep the object accessible under the filesystem contract. Reclaim after the relevant link and open-reference conditions are both met. [Reference counting](reference-counting) illustrates a related lifetime rule. [Filesystem journaling](filesystem-journaling) keeps changes to names and their metadata consistent across crashes.
+
+## filesystem-journaling|Filesystem Journals and Recovery Boundaries
+Group related metadata changes into an ordered journal transaction and reason about which transactions recovery should replay.
+
+### The journal records a recoverable update first
+
+Creating a directory entry can change a directory block, an inode and allocation metadata. Updating them independently can leave an inconsistent combination after a crash. A journaling filesystem can write an update description or new block image to the journal, persist the required records, then persist a commit marker. Only after the journal can recover the transaction may the main structures be updated under that protocol.
+
+### A committed transaction must be distinguishable from a partial one
+
+Recovery validates transaction structure and replays committed records using their ordering. A partially written transaction whose commit contract fails should not have an effect. Metadata-only and full-data journaling make different promises about file payloads. [Crash consistency](crash-consistency-ordering) covers durability ordering across application operations. [Write-ahead logging](write-ahead-log) applies a related architecture to database transactions.
+
+## crash-consistency-ordering|Crash Consistency and Durable Ordering|ostep,posix-fsync
+Plan persistent operations so recovery can interpret every allowed stopping point in a replacement workflow.
+
+### Atomic visibility differs from persistence after failure
+
+A file replacement can use a rename operation to make the new name appear atomically under the filesystem’s conditions. Before publishing the name, the replacement contents need to be recoverable to the level promised by the application. Sync operations for the file and directory may be needed, depending on the platform’s documented guarantees. An application-level success message should match the durability it actually requested and checked.
+
+### Reason about each dependency in recovery order
+
+If a pointer to a new data block survives but that block’s intended contents do not, a reader sees an invalid version. Require the block to be protected before publishing the pointer, or provide recovery records sufficient to reconstruct it. [Filesystem journals](filesystem-journaling) encode related ordering across metadata. [Persistent memory](adv-persistent-memory) studies analogous distinctions when stores can reach a persistence domain separately from ordinary visibility.
+
+## asynchronous-io|Asynchronous I/O and Completion Ownership|ostep
+Separate submitting an operation from consuming its result and keep resources alive until the specified completion point.
+
+### Submission records work that may finish later
+
+An asynchronous read can carry a buffer, file or device reference, and request identifier. After successful submission, another layer may still write the buffer before posting completion. The application must keep it valid and obey any ordering requirements until the contract says the operation is finished. Submitting several reads allows overlap. A completion identifier associates each result with its own state even when they return out of order.
+
+### Backpressure bounds the outstanding obligations
+
+Each queued request retains bookkeeping and potentially memory. A bounded queue or explicit credit limit keeps a fast producer from issuing work indefinitely beyond service capacity. Cancellation also needs a contract defining whether a completion may still arrive. [Queueing and throughput](little-law) connect outstanding work to delay. [Kernel-bypass and high-performance I/O](adv-kernel-bypass-networking) examines how queue designs trade batching against completion latency.

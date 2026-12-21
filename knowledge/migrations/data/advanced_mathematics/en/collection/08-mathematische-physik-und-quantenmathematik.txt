@@ -1,0 +1,196 @@
+# Mathematical Physics and the Mathematics of Quantum Theory|extreme|connes
+
+## operator-algebras|Operator Algebras|takesaki,connes
+C*-algebras encode normed observables, while von Neumann algebras retain weak limits and support modular dynamics.
+
+### Two closures select different structures
+
+A concrete C*-algebra is an algebra of [bounded operators](bounded-linear-operators) closed under the norm and the adjoint. Its norm obeys \(\|a^*a\|=\|a\|^2\). A von Neumann algebra is a unital adjoint-closed algebra closed in the weak operator topology. The bicommutant theorem identifies it with its double commutant. Hence it also contains spectral projections obtained by bounded measurable functional calculus. A norm-continuous functional calculus alone need not supply all these projections. For instance, multiplication by continuous functions on a compact interval can be weakly closed up to all essentially bounded measurable functions for length measure.
+
+### The algebra and the state both matter
+
+Let \(M=M_n(\mathbb C)\) and let \(\varphi(a)=\operatorname{Tr}(\rho a)\) for a strictly positive density matrix \(\rho\). Represent \(M\) by left multiplication on Hilbert–Schmidt matrices with cyclic separating vector \(\rho^{1/2}\). Its modular operator acts by multiplication with \(\rho\) on the left and \(\rho^{-1}\) on the right. Thus the modular automorphisms of \(M\) are
+
+\[\sigma_t^\varphi(a)=\rho^{it}a\rho^{-it}.\]
+
+In a basis diagonalizing \(\rho\), a matrix unit \(E_{ij}\) gains phase \((\rho_i/\rho_j)^{it}\). A scalar density makes the flow trivial, while an unequal density makes some off-diagonal entries rotate.
+
+### Polar decomposition provides the general construction
+
+For a von Neumann algebra \(M\) with cyclic separating vector \(\Omega\), close the antilinear operator \(a\Omega\mapsto a^*\Omega\). Its polar decomposition gives modular conjugation \(J\) and a positive modular operator \(\Delta\). Tomita–Takesaki theory gives \(JMJ=M'\) and an automorphism group implemented by \(\Delta^{it}\). This generalizes the matrix formula in settings without a matrix trace. The functional calculus belongs to [spectral theory](adv-spectral-theory), and in [local quantum field theory](adv-algebraic-quantum-field-theory) the modular flow can have a geometric interpretation.
+
+## noncommutative-geometry|Noncommutative Geometry|connes,takesaki
+Spectral triples describe metric information through commutators, and cyclic cohomology pairs algebraic data with topology.
+
+### A metric expressed through operators
+
+A spectral triple has a represented algebra \(\mathcal A\), a Hilbert space, and a self-adjoint operator \(D\), with compact resolvent in the compact unital setting and bounded commutators \([D,a]\) for the chosen smooth algebra. Even when the algebra is noncommutative, the commutator condition measures how strongly its elements vary relative to the operator. In a commutative manifold example the algebra consists of smooth functions, and \(D\) can be a Dirac operator.
+
+### Recovering length on a circle
+
+On the unit circle with periodic coordinate \(\theta\), \(D=-i\,d/d\theta\) acts on square-integrable periodic functions with its Sobolev domain. Multiplication by \(f\) has commutator \(-i f'\). Its operator norm is \(\|f'\|_\infty\). Thus the spectral distance between point evaluations reads
+
+\[d(x,y)=\sup\{|f(x)-f(y)|:\|[D,f]\|\le1\}.\]
+
+Every such function is \(1\)-Lipschitz for arc length, giving the upper bound by the shorter arc. The distance function from \(x\) attains the Lipschitz bound and can be approximated by smooth periodic functions using convolution without increasing that bound. Hence the supremum recovers the circle distance.
+
+### Pairings can see winding
+
+Cyclic cohomology uses multilinear functionals with cyclic symmetry and closedness relations. On the circle, the expression \((2\pi i)^{-1}\int f_0\,df_1\) has the cyclic sign by integration by parts. For \(u(\theta)=e^{in\theta}\), inserting \(u^{-1},u\) gives \(n\), the winding integer. This illustrates how topological pairings can be written in algebraic terms and generalized beyond points of a space. The needed analytic framework connects [operator algebras](adv-operator-algebras) and [spectral theory](adv-spectral-theory), while the integer example is the classical [winding number](winding-number).
+
+## algebraic-quantum-field-theory|Algebraic Quantum Field Theory|haagkastler,bisognano
+A local net associates algebras to spacetime regions. Locality and modular theory relate their structure to spacetime geometry.
+
+### Observables are assigned to regions
+
+A Haag–Kastler net associates an algebra \(\mathcal A(O)\) to an open spacetime region \(O\). Inclusion of regions gives inclusion of algebras. Observables from spacelike separated regions commute. In a vacuum representation one also asks for symmetry covariance and a positive-energy condition on translations, with precise axioms depending on the setting. Locality is a relation between subalgebras of a common representation, so it is meaningful even when individual observables are not functions of point variables.
+
+\[\mathcal A(O_1)\subseteq\mathcal A(O_2)\quad(O_1\subseteq O_2),\qquad
+ [\mathcal A(O_1),\mathcal A(O_2)]=0\quad(O_1\perp O_2).\]
+
+### A finite model separates commutativity from independence
+
+On \(\mathcal H_A\otimes\mathcal H_B\), the algebras \(B(\mathcal H_A)\otimes I\) and \(I\otimes B(\mathcal H_B)\) commute because they act on different factors. In an entangled vector state, their expectation values need not factor. This finite-dimensional calculation illustrates an important distinction in the axioms. Commutation of local observables does not imply statistical independence of the chosen state. It does not require spacetime local algebras to admit tensor-factor descriptions of this simple form.
+
+### Modular dynamics for wedge regions
+
+When a vacuum vector is cyclic and separating for a local von Neumann algebra, the algebra and vector determine a modular group. In the Bisognano–Wichmann setting for wedges, the modular flow is implemented by Lorentz boosts preserving the wedge, with the conventional \(2\pi\) scaling and sign determined by the chosen wedge and boost parameter. This identifies an operation defined from the operator algebra with a spacetime symmetry. The result uses vacuum and field assumptions. It does not identify the modular group of every arbitrary region with a geometric flow. See [modular operator algebras](adv-operator-algebras), [tensor products](tensor-products), and [mathematical relativity](adv-mathematical-relativity).
+
+## topological-quantum-field-theory|Topological Quantum Field Theory|atiyah,lurietqft
+A TQFT assigns vector spaces to boundaries and linear maps to bordisms, with gluing expressed as composition.
+
+### Cutting a manifold gives a composition law
+
+An oriented \(d\)-dimensional TQFT is a symmetric monoidal functor from the oriented bordism category to a target such as finite-dimensional vector spaces. Closed \((d-1)\)-manifolds are objects. A bordism between them is a morphism, with gluing as composition. Disjoint union gives a tensor product, and the empty boundary corresponds to the tensor unit. A closed \(d\)-manifold is therefore an endomorphism of the unit, a scalar in the vector-space example.
+
+### The pair of pants determines an algebra
+
+In dimension two, let \(A=Z(S^1)\). The pair of pants from two circles to one gives multiplication, a disk gives the unit, and the reversed disk gives a trace \(\epsilon\). Gluing pants in different orders gives associativity. The trace pairing is nondegenerate because the cylinder decomposes through evaluation and coevaluation. The result is a commutative Frobenius algebra.
+
+\[\langle a,b\rangle=\epsilon(ab),\qquad
+ A=k[x]/(x^2),\quad\epsilon(1)=0,\quad\epsilon(x)=1.\]
+
+For this example the pairing matrix in \(1,x\) has off-diagonal entries one and diagonal entries zero, so it is nondegenerate. The sphere value is \(\epsilon(1)=0\). The torus is obtained by closing a cylinder and gives the trace of the identity on \(A\), namely \(2\) in characteristic zero. Thus even this small algebra distinguishes closed surfaces.
+
+### Fully extended theories also assign data below codimension one
+
+Extended bordism categories include lower-dimensional strata and higher morphisms. In the fully extended setting, the cobordism hypothesis relates theories to fully dualizable objects, with additional structure for orientations and other tangential types. The extension additionally assigns data to strata below the dimension of a surface. [Cobordism theory](adv-cobordism-theory) provides the geometric equivalence relation, and [higher categories](adv-higher-category-theory) encode the corresponding coherences. [Quantum topology](adv-quantum-topology) constructs related theories from ribbon and modular tensor categories.
+
+## conformal-field-theory|Conformal Field Theory|bpz,huang
+Two-dimensional conformal symmetry gives Virasoro representations, with vertex operators and modular constraints organizing correlation functions.
+
+### A central term changes the symmetry algebra
+
+On a complex coordinate chart, local infinitesimal conformal transformations have mode algebra given by the Witt algebra. In quantum theories the Virasoro algebra introduces a central charge \(c\). Its modes satisfy
+
+\[[L_m,L_n]=(m-n)L_{m+n}+
+ \frac{c}{12}(m^3-m)\delta_{m+n,0}.\]
+
+The extra term vanishes for the three global conformal modes \(m=-1,0,1\). Local modes beyond these can detect it. In a highest-weight representation, positive modes kill a highest-weight vector and negative modes generate descendants, with possible null relations.
+
+### The vacuum checks the normalization
+
+For a unitary chiral vacuum of norm one, \(L_0|0\rangle=0\) and \(L_n|0\rangle=0\) for \(n\ge-1\). With \(L_2=L_{-2}^*\), the squared norm of \(L_{-2}|0\rangle\) is the expectation of \([L_2,L_{-2}]\). The commutator is \(4L_0+c/2\), leaving \(c/2\). Thus the central charge appears even in the norm of a state built from the vacuum. When a descendant is null, quotienting by its null submodule changes the character from the free descendant count.
+
+### Vertex algebras and modular data
+
+A vertex operator algebra organizes chiral fields by formal expansions and locality identities. Under suitable finiteness, self-duality, and semisimplicity hypotheses, its representations can form a modular tensor category whose fusion and braiding encode how chiral sectors combine. Torus characters then obey modular transformation laws in the appropriate rational setting. Specifying such a chiral algebra still leaves the choice of how left and right sectors pair in a full theory. Compare [representations](adv-representation-theory), [modular transformations](upper-half-plane), and [quantum topology](adv-quantum-topology).
+
+## mathematical-renormalization|Mathematical Renormalization|zimmermann,conneskreimer
+Renormalization extracts finite quantities by local subtractions and organizes nested divergences through forests and Hopf algebras.
+
+### A simple subtraction can change the convergence of an integral
+
+In two Euclidean dimensions the integral of \(1/(k^2+m^2)\) over all momenta diverges logarithmically at large \(|k|\). Subtract the same expression at a fixed reference mass \(m_0>0\). The difference decays as \(|k|^{-4}\). In polar coordinates, using a common cutoff and then taking the limit as in an [improper integral](improper-integrals) gives
+
+\[\int_{\mathbb R^2}\frac{d^2k}{(2\pi)^2}
+ \left(\frac{1}{|k|^2+m^2}-\frac{1}{|k|^2+m_0^2}\right)
+  =\frac{1}{4\pi}\log\frac{m_0^2}{m^2}.\]
+
+Indeed the radial antiderivative is one quarter of the logarithm difference divided by \(\pi\). The result depends on the reference choice. The subtraction in the example is pinned to a chosen reference mass.
+
+### Subgraphs require coordinated subtractions
+
+In perturbative graph integrals, a proper subgraph can diverge while the whole graph has its own divergence. BPHZ subtracts suitable Taylor polynomials in external momenta, after accounting for subdivergences. Zimmermann's forest formula sums over compatible families of divergent subgraphs. Nested and disjoint members may occur together. Overlapping choices that are neither nested nor disjoint are treated across different forests, avoiding double subtraction of one configuration. The subtraction degree is tied to power counting and the assumptions of the theory.
+
+### A coproduct records what can be removed
+
+In the corresponding Hopf algebra of graphs, a term \(\gamma\otimes\Gamma/\gamma\) records a divergent subgraph or admissible disjoint union and its contraction. Applying the coproduct twice exposes nested subgraphs in stages. Counterterms and renormalized quantities can then be expressed by a factorization of characters for a specified subtraction scheme. Analytic convergence estimates and the choice of scheme enter when applying the recurrence to particular integrals. Compare [quantum groups](adv-quantum-groups) for coproducts and [singular SPDE renormalization](adv-regularity-structures) for a separate probabilistic problem with related algebraic tools.
+
+## quantum-topology|Quantum Topology|reshetikhinturaev,drinfeld
+Braided tensor categories and skein relations produce link and three-manifold invariants by imposing invariance under local moves.
+
+### A link invariant begins with a local relation
+
+The Kauffman bracket resolves a crossing as a weighted sum of its two planar smoothings. A disjoint extra circle multiplies the bracket by \(-A^2-A^{-2}\) in the convention with single circle value one. Two Reidemeister moves preserve that bracket. The first move changes it by a unit, so normalization by the diagram writhe gives an ambient-isotopy invariant in the usual oriented-link convention.
+
+\[\langle\bigcirc\rangle=1,\qquad
+ \langle D\sqcup\bigcirc\rangle=(-A^2-A^{-2})\langle D\rangle.\]
+
+For the two-component unlink this gives exactly \(-A^2-A^{-2}\). Its value is not the product of two single-unknot values under that normalization. The circle-removal relation is part of the invariant.
+
+### Replacing crossings by morphisms
+
+In a ribbon tensor category, assign an object to each strand, the braiding to a crossing, evaluations and coevaluations to cups and caps, and the twist to framing changes. The Yang–Baxter identity gives the braid move. Closing the braid with cups and caps computes the categorical trace. [Quantum groups](adv-quantum-groups) supply such representations after suitable choices of parameter and category.
+
+### Surgery requires its own invariance check
+
+A closed oriented three-manifold can be described by surgery on a framed link. To obtain its invariant, use a prescribed combination of labels and normalize so that the value survives both handle slides and the addition or removal of a suitably framed unknot. These are Kirby moves, beyond isotopy of the surgery link alone. Modular tensor categories give the needed structure for Reshetikhin–Turaev constructions. The resulting invariants are related to [topological field theories](adv-topological-quantum-field-theory). [Knot homology](adv-knot-homology-theories) takes a different step by replacing certain link polynomial values with graded groups.
+
+## random-matrix-theory|Random Matrix Theory|wigner,tracywidom
+Random-matrix spectra exhibit different limits at global, bulk, and edge scales, each requiring its own normalization.
+
+### A macroscopic spectrum from trace moments
+
+Let \(W\) be a real symmetric Wigner matrix with independent centered entries above the diagonal and variance \(1/n\), and with a suitably controlled diagonal. The empirical spectral distribution is \(n^{-1}\sum_i\delta_{\lambda_i}\). Its moments equal normalized traces of powers. For example, \(\mathbb E\,n^{-1}\operatorname{Tr}(W^2)\) tends to one because the \(n(n-1)\) off-diagonal summands each have mean \(1/n\). With independent uniformly bounded rescaled moments, the fourth-moment trace expansion has leading walks going twice over each edge of a two-edge tree. There are two pairings of the traversal order at leading order, giving moment \(2\).
+
+\[\rho_{\mathrm{sc}}(x)=\frac1{2\pi}\sqrt{4-x^2}\,\mathbf1_{\{|x|\le2\}}.\]
+
+The leading even moments are the [Catalan numbers](catalan-numbers), the moments of this semicircle law.
+
+### The largest eigenvalue needs a finer scale
+
+For the standard Gaussian unitary ensemble in the normalization with limiting edge \(2\), \(n^{2/3}(\lambda_{\max}-2)\) converges in distribution to the Tracy–Widom law of symmetry class two. A real symmetric Gaussian ensemble has a different edge law of symmetry class one. The global semicircle density alone cannot identify either law. It measures the fraction of eigenvalues in intervals of fixed size and misses the scale of an individual extreme eigenvalue.
+
+### What universality compares
+
+Universality results transfer local limits from a reference ensemble to non-Gaussian entries under specified independence, tail, moment, and normalization assumptions. The assumptions and the scale matter. For heavy-tailed matrices a few large entries can dominate the edge behavior. See [weak convergence of laws](convergence-in-probability), [spectral theory](adv-spectral-theory), and [random graphs](adv-random-graphs-and-graph-limits) for neighboring problems about global and local limits.
+
+## mathematical-relativity|Mathematical Relativity|bray,schwarzschildstability
+Einstein's equations combine geometric constraints, mass inequalities, and hyperbolic evolution. Stability and constraint theorems ask different questions.
+
+### Initial data satisfy a constraint
+
+In four-dimensional general relativity, the spacetime metric and matter obey the Einstein equations. On a spacelike slice, the induced metric \(h\) and second fundamental form \(K\) are initial data. In geometric units, the Hamiltonian constraint is
+
+\[R(h)+(\operatorname{tr}_h K)^2-|K|_h^2=16\pi\rho,\]
+
+where \(\rho\) is the energy density measured by the normal observer. A momentum constraint must also hold. For a time-symmetric slice \(K=0\), nonnegative energy gives nonnegative scalar curvature. This allows a genuinely Riemannian problem to be extracted from part of the spacetime equations.
+
+### The Schwarzschild slice saturates a mass bound
+
+The Riemannian Penrose inequality in dimension three bounds the ADM mass of an asymptotically flat manifold with nonnegative scalar curvature below by \(\sqrt{A/(16\pi)}\), with \(A\) the area of the appropriate outermost minimal horizon boundary. A spatial Schwarzschild exterior of mass \(m>0\) has horizon at areal radius \(2m\). Its area is \(4\pi(2m)^2=16\pi m^2\), so equality holds. In the connected-horizon approach, weak inverse mean curvature flow connects area growth to monotonicity of a mass functional. Different horizon hypotheses require care.
+
+### Stability is an evolution problem
+
+An inequality on initial data does not describe what a perturbed spacetime does in the future. Stability theorems choose a background such as Schwarzschild, a class of perturbations and a gauge, and show appropriate control of the evolved fields. Linear stability concerns a linearized equation and has to account for gauge and stationary parameter changes. Nonlinear stability requires controlling interaction terms for long times and cannot be deduced from a mass equality calculation. See [curvature](riemann-curvature), [geometric flows](adv-geometric-flows), and [nonlinear PDE](adv-nonlinear-partial-differential-equations) for the distinct tools involved.
+
+## supersymmetric-gauge-theories|Supersymmetric Gauge Theories|seibergwitten,pestun
+Seiberg–Witten curves and localization make selected supersymmetric observables accessible to exact calculations.
+
+### Effective couplings from periods
+
+In pure four-dimensional \(\mathcal N=2\) \(\mathrm{SU}(2)\) gauge theory, one convention describes the Coulomb branch through a family of elliptic curves parameterized by \(u\), together with a distinguished meromorphic differential. Periods \(a(u)\) and \(a_D(u)\) over a symplectic basis of cycles determine the low-energy coupling locally.
+
+\[y^2=(x^2-\Lambda^4)(x-u),\qquad
+ \tau(u)=\frac{da_D/du}{da/du}.\]
+
+For nonzero scale \(\Lambda\), two roots collide at each of \(u=\pm\Lambda^2\). The elliptic curve degenerates and a cycle vanishes. Analytic continuation around such points changes the cycle basis by monodromy, acting on the period pair. Thus a locally defined weak-coupling coordinate need not extend unchanged throughout the base.
+
+### A Q-exact deformation can simplify an integral
+
+In localization, use a supersymmetry operator \(Q\) whose square acts by controlled bosonic symmetries. Under appropriate invariance and integration hypotheses, a \(Q\)-closed observable is unchanged when adding \(t QV\) to the action. Differentiating in \(t\) gives an integral of a \(Q\)-exact term, which vanishes by the supersymmetric integration-by-parts argument when there are no relevant boundary contributions. Taking large \(t\) concentrates the calculation near configurations fixed by the chosen supercharge. Determinants and other contributions around those loci can remain essential.
+
+### Curves and localization solve particular problems
+
+The Seiberg–Witten period calculation determines selected low-energy data. Pestun's sphere localization instead computes observables for specified supersymmetric theories on a specified background, with the choice of supercharge controlling the reduction. The two constructions do not compute all correlators or all gauge theories. [Elliptic curves](weierstrass-equations), [monodromy](monodromy), and [gauge moduli](adv-gauge-theory-and-moduli) supply the geometric language, while [Hodge theory](adv-hodge-theory) explains why periods change in families.

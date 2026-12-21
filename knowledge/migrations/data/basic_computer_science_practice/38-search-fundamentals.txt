@@ -1,0 +1,343 @@
+# Search and Retrieval Fundamentals|undergrad|ir-book
+
+## search-document-and-query|A Document and a Query in Text Search
+A document supplies indexed text or fields. A query expresses a reader's request under the search service's matching rules.
+
+### Trace a handbook search
+
+An article on UTF-8 may have a title, summary, and explanatory body. A query for encoding can match several fields. See [named record fields](record-fixed-fields) for how those fields can be represented separately.
+
+### Keep search intent visible
+
+An exact title query and a broad topic query may want different rankings. Use [query parameters](web-filters-in-query-parameters) to give both a consistent request interface.
+
+## search-tokenizing-a-phrase|Tokenizing a Phrase for Search
+A tokenizer divides text into units used by an index or query. Punctuation, case, and language affect the chosen units.
+
+### Trace a short title
+
+A rule might turn “Files and I/O” into files, and, i, o. Another can retain I/O as a term. Those outputs provide different matches. [Text splitting](string-find-and-split) shows why boundaries matter.
+
+### Use a consistent query path
+
+If indexing and querying use incompatible rules, the same visible phrase can produce different tokens. Test punctuation and non-ASCII examples. See [Unicode text positions](character-positions-in-unicode).
+
+## search-normalizing-terms-before-indexing|Normalizing Search Terms
+A search index can use canonical term representations while preserving the original text for readers.
+
+### Trace mixed case
+
+Indexing “Python” and querying “python” can produce one key if both use case normalization. The article can still display Python. [Canonical label rules](canonicalizing-labels) illustrate the two representations.
+
+### Check language-sensitive cases
+
+Normalization and segmentation should match the content's supported languages. Test both lookup behavior and preserved display text. [Unicode normalization](normalization-and-text-equality) describes one part of that process.
+
+## search-inverted-index-by-example|An Inverted Index by Hand
+An inverted index maps each term to documents where it appears, enabling lookup by term rather than checking every document directly.
+
+### Build two postings
+
+If document 1 contains tree and queue and document 2 contains tree and stack, the tree list contains 1 and 2. Queue maps to 1. A [reverse index](invert-a-mapping) explains that change of lookup direction.
+
+### Choose additional stored information
+
+Phrase searches can need positions, and scores can use term counts. A bare membership index can serve simple Boolean matching. See [frequency maps](dictionary-count-frequencies) for representing repeated terms per document.
+
+```python
+from collections import defaultdict
+postings = defaultdict(list)
+documents = {1: ["tree", "queue", "tree"], 2: ["tree", "stack"]}
+for document_id, tokens in sorted(documents.items()):
+    for token in set(tokens):
+        postings[token].append(document_id)
+assert postings["tree"] == [1, 2]
+```
+
+Deduplicating tokens here records membership within one document. An index that scores term frequency needs to retain the two occurrences of tree in document 1 as a separate count.
+
+## search-and-query-from-postings|AND Queries by Intersecting Postings
+In a simple Boolean model, AND keeps documents appearing in every requested term's postings.
+
+### Trace a two-term match
+
+If databases maps to documents 1, 2, 6 and transactions maps to 2, 4, the intersection is document 2. This uses [set intersection](set-union-intersection-difference) directly.
+
+### Check an absent term
+
+If one posting list is empty, the combined result is empty. A ranker using optional terms follows a different matching contract. [Inverted index construction](search-inverted-index-by-example) describes the inputs to both approaches.
+
+## search-or-query-from-postings|OR Queries by Combining Postings
+An OR query can match documents containing either term. A document matching both still represents one result under the usual membership model.
+
+### Trace overlap
+
+Lists 1, 5 and 5, 7 combine to 1, 5, 7 as a set. Document 5 can score differently because it matches twice, even though it only appears once. [Set union](set-union-intersection-difference) determines the membership.
+
+### Keep result count and rank distinct
+
+Returning the combined IDs answers eligibility. Use a separate policy to order them. See [AND by intersection](search-and-query-from-postings) for a stricter eligibility rule.
+
+## search-phrase-positions-by-example|Phrase Matching with Term Positions
+A phrase query normally needs terms in the required relative positions, not merely each term somewhere in the document.
+
+### Trace adjacent tokens
+
+If data occurs at positions 1 and 5 and model at 2, “data model” matches positions 1 and 2. If model occurs only at position 3, both terms are present and the exact phrase is absent. See [sequence contiguity](substring-versus-subsequence).
+
+### Choose which positions count
+
+Tokenization can remove punctuation or special terms. Keep position increments consistent with the intended phrase semantics. [Tokenization](search-tokenizing-a-phrase) supplies those units.
+
+## search-exact-title-and-prefix-in-ranking|Exact Titles, Prefixes, and Broader Matches
+A search may prefer an exact title match, then a title beginning with the query, then broader textual matches under a declared ranking policy.
+
+### Trace one query
+
+For “prefix sums”, an article named Prefix Sums can appear before Prefix Sums for Range Queries. A page merely mentioning both terms can still qualify. See [prefix matches](prefix-and-suffix-matches).
+
+### Check ties and language
+
+Several titles can use the same words. Select an explicit secondary order and preserve language preferences as appropriate. [Web result ordering](web-view-selects-a-stable-sort-order) explains stability across pages.
+
+## search-field-weight-for-title-and-body|Weighting a Title Match and a Body Match
+Search scoring can give fields different influence when they provide different evidence of relevance.
+
+### Trace two articles
+
+A term in a title can identify the main topic, while a single mention in a long article may be contextual. A ranker can use different contributions for the upper and body fields. See [documents and queries](search-document-and-query).
+
+### Test a counterexample
+
+A page with a terse title and a complete relevant explanation should still be discoverable. Compare rankings on exact and broad queries. [Testable examples](testable-program-inputs) give a way to distinguish variants.
+
+## search-term-frequency-and-document-frequency|Term Frequency and Document Frequency
+Term frequency counts occurrences in one document. Document frequency counts documents where the term occurs at least once.
+
+### Trace a collection
+
+If “array” appears twice in document 1 and once in document 3, its term counts are two and one. Its document frequency is two. [Frequency maps](dictionary-count-frequencies) can represent the per-document observations.
+
+### Use each feature for its purpose
+
+A term can be rare across documents and repeated within a matching article. Relevance scores can use those separately. See [inverted indexes](search-inverted-index-by-example).
+
+## search-inverse-document-frequency-intuition|Why Rare Terms Can Carry More Retrieval Evidence
+An inverse document frequency factor can give less influence to terms occurring in many documents and more to selective ones.
+
+### Trace a simple model
+
+In 100 documents, a term present in five can receive \(\log(100/5)\) under one simple formula. A term present in all 100 gets \(\log(1)=0\). [Document frequency](search-term-frequency-and-document-frequency) supplies the denominator.
+
+### Check zero and common cases
+
+Real implementations can smooth extreme values or handle out-of-vocabulary terms separately. State the chosen formula before interpreting exact scores. [Record absence](unset-empty-zero) is distinct from a term with positive count in some documents.
+
+## search-normalizing-document-length|Accounting for Document Length in Retrieval
+Long documents can offer more opportunities for a term to appear. A scoring scheme can account for length while preserving meaningful term evidence.
+
+### Trace equal count and unequal length
+
+Two documents contain one match each, one among fifty tokens and one among five hundred. A ratio-based feature would give 0.02 and 0.002, respectively. See [term frequency](search-term-frequency-and-document-frequency).
+
+### Choose a calibrated effect
+
+Length adjustment is part of a model and can penalize useful long content if too strong. Test short and detailed relevant documents. [Field weighting](search-field-weight-for-title-and-body) offers another distinguishable contribution.
+
+## search-trie-for-query-completions|A Trie for Prefix Completions
+A trie can store query completions by common prefixes, allowing navigation to one prefix and enumeration of its matching descendants.
+
+### Trace a partial query
+
+With data, database, and date stored, prefix dat can reach all three. Prefix data reaches data and database. See [following trie paths](trie-prefix-worked-example).
+
+### Choose a completion order
+
+Alphabetical order and popularity answer different questions. Keep the dictionary traversal and ranking separate when both are needed. [Order by keys](sorting-using-key-functions) describes the tie rule.
+
+## search-visible-snippet-from-matched-text|Showing a Snippet Around a Search Hit
+A snippet can give nearby readable context for a match while keeping the full document available through its detail link.
+
+### Trace a matched sentence
+
+A query for remainder may match near a division example. A snippet can include that line and enough surrounding words to explain it. [String slice bounds](sequence-slice-boundaries) support a controlled excerpt.
+
+### Mark and render the source safely
+
+Use term offsets appropriate to the original text and handle punctuation as data. Keep the link's destination visible. See [text rendering boundaries](web-input-to-template-boundaries).
+
+## search-edit-distance-one-step|A Small Edit Distance Example
+Edit distance measures the fewest allowed editing operations to transform one text into another under specified costs.
+
+### Trace a single deletion
+
+Under unit-cost insertion, deletion, and substitution, cat and cart differ by one insertion of r. Swapping two adjacent characters may count as two operations under this model. [String positions](zero-based-indexing) identify the edits.
+
+### Use it as evidence
+
+Closeness can suggest a correction, but two similar terms can both be valid. Keep exact matches visible and define how suggestions affect [title ranking](search-exact-title-and-prefix-in-ranking).
+
+## search-synonyms-and-query-expansion|Expanding a Query with Related Terms
+A system can add known related terms to retrieve documents written with different vocabulary. The expansion rule affects both coverage and ranking.
+
+### Trace a domain example
+
+A query for “filesystem” may also match a guide using “file system.” Expanding every word broadly can pull unrelated results. [Token boundaries](search-tokenizing-a-phrase) can account for this specific spelling variation.
+
+### Test effects on selection
+
+Check queries intended to match the variant and others where the original term must remain precise. [Boolean OR](search-or-query-from-postings) gives the eligibility change caused by adding alternatives.
+
+## search-ranking-and-ties-in-a-list|Tie Rules in Ranked Retrieval
+A ranking score may place several results at the same value. A secondary order keeps the ranking stable for users and evaluation.
+
+### Trace three equivalent scores
+
+If articles 7, 10, and 14 each have score five, a declared descending update time or ascending ID can resolve the tie. [Stable result ordering](web-view-selects-a-stable-sort-order) documents those choices.
+
+### Check pagination
+
+A moving or implicit secondary order can cause repeated results between requests. Keep all relevant keys in the cursor when the interface uses it. See [cursor pagination](web-cursor-at-the-last-seen-item).
+
+## search-precision-at-a-cutoff|Precision at a Search Cutoff
+Precision at a cutoff measures the fraction of returned positions judged relevant among the first specified number under its convention.
+
+### Compute a small score
+
+If three of the first five returned documents are relevant, precision at five is 0.6. The positions of those three do not change that score. See [rates with counts](data-showing-rates-and-their-counts).
+
+### Specify short returns
+
+Decide how to score queries with fewer than the cutoff. A reporting definition can pad missing positions or measure returned items, answering distinct questions. [Result limits](sql-limit-needs-order) identify the operational cutoff.
+
+## search-recall-in-a-small-collection|Recall of Relevant Search Documents
+Recall measures which fraction of known relevant documents a retrieval result includes.
+
+### Check a known set
+
+If five documents are relevant and three are returned, recall is 0.6 for that query. The result may also contain unrelated entries. [Precision at a cutoff](search-precision-at-a-cutoff) measures the fraction of retrieved entries that are relevant.
+
+### Document judgments
+
+Recall requires an appropriate set of known relevant items, including ones missed by the system. [Test fixture design](reading-sample-input-output) can create such evidence for a small catalogue.
+
+## search-reciprocal-rank-first-match|Reciprocal Rank of the First Relevant Result
+Reciprocal rank takes the inverse rank of the first relevant result, giving more weight to finding a useful result near the top.
+
+### Trace two rankings
+
+If the first useful result is third, reciprocal rank is one third. If it is first, the score is one. A convention can give zero when none occurs within the observed list. See [ranking ties](search-ranking-and-ties-in-a-list).
+
+### Choose it for an appropriate task
+
+A known-item lookup can prioritize one early result. An exploratory query may require several relevant items. [Search recall](search-recall-in-a-small-collection) supports that second goal.
+
+## search-evaluating-several-queries|Evaluating Search on Several Kinds of Queries
+A search evaluation should include queries reflecting distinct reader goals, with expected results or relevance judgments for each.
+
+### Trace three goals
+
+Try an exact article title, a broad topic, and an intentionally absent term. Each reveals different behavior from the same index. [Exact and prefix title ranking](search-exact-title-and-prefix-in-ranking) serves one of those cases.
+
+### Keep comparisons repeatable
+
+Save the document set, ranking parameters, and expected results so an edit can be compared on the same inputs. [Table-driven tests](table-driven-test-cases) organize such fixtures.
+
+## search-missing-query-versus-no-result|An Empty Query and a Query with No Matches
+A search interface can display browse options for an empty query and a useful no-results state for a supplied query with no matching documents.
+
+### Trace two URL states
+
+Opening a catalogue without q can show recent or organized entries. Searching for a known absent label asks a different question. [Web query state](web-filters-in-query-parameters) distinguishes those inputs.
+
+### Keep re-entry easy
+
+Preserve the query in the input after no matches so the reader can correct it. [Empty collections and missing resources](web-empty-list-and-not-found) provide the corresponding outcome distinction.
+
+## search-index-update-and-visible-version|Updating a Search Index After a Document Edit
+A search index may lag committed document changes. A version-aware update can preserve the intended relationship between indexed fields and the visible page.
+
+### Trace a revised title
+
+An article is stored with a new title but still appears under the previous wording until indexing runs. [Publication state](web-preview-versus-publish-state) identifies which version is eligible to index.
+
+### Check event arrivals
+
+An older update arriving after the new one should not restore discarded words when the policy is latest-version indexing. See [event versions](services-event-order-and-record-version).
+
+## search-keeping-private-records-out-of-a-public-index|Planning the Visibility Boundary of a Public Search Index
+An index can expose snippets, titles, and existence information. Build it from records eligible for the search audience.
+
+### Trace a draft
+
+A private draft may resemble a published article but its title and new text should follow the publication policy. [Public and private records](protective-public-and-private-records) identify the boundary.
+
+### Verify changes in state
+
+If a record becomes private, confirm that permitted public discovery paths reflect the transition under the documented timing. See [cache invalidation](services-cache-invalidation-after-write).
+
+## search-language-aware-result-selection|Language Choices in Search Results
+Search can select or prefer an edition according to the reader's language and the service's available translations.
+
+### Trace two editions
+
+One topic may have German and English pages. A search can prefer a matching German result while falling back to the English article for an English-only subject. [Language marking](correct-language-tag-for-article-content) communicates what is shown.
+
+### Check a shared topic
+
+A numbered or stable topic identity can avoid presenting several editions as unrelated search entries. [Entity identity across edits](entity-identity-across-edits) gives the general idea behind such grouping.
+
+## search-vector-similarity-for-documents|Comparing Search Vectors by Similarity
+A search system can represent documents and queries as vectors and rank by a specified similarity. The choice of vector and score determines which relationships it sees.
+
+### Trace two simple vectors
+
+The nonzero vectors \((1,1)\) and \((2,2)\) have cosine similarity one because their directions agree. The second vector has twice the Euclidean length. See [dot products and angles](numerics-dot-product-sign-and-angle).
+
+### Check exact identifiers separately
+
+A similarity system may retrieve related wording without guaranteeing an exact code match. Use an explicit [term or title policy](search-exact-title-and-prefix-in-ranking) where exactness matters.
+
+## search-combining-term-and-vector-evidence|Using Term and Vector Evidence Together
+Search may combine exact terms, phrase evidence, and vector similarity. The combination needs a scale and a clear objective.
+
+### Trace two needs
+
+A known article title should preserve its exact-match signal. A paraphrase can benefit from vector retrieval. See [vector comparison](search-vector-similarity-for-documents).
+
+### Compare representative rankings
+
+One score can have a different numerical distribution from another. Before adding them directly, test how much each affects a realistic query set. [Evaluating search across queries](search-evaluating-several-queries) supplies that evidence.
+
+## search-reading-search-result-counts|Reading Search Result Counts
+A search result count can describe all known matches, matches across available sources, or only those returned in the current response.
+
+### Trace a first page
+
+A page can show twelve results while a larger set matches the query. A total may be exact, estimated, or omitted according to the service. [Pagination](web-loading-results-with-page-offset) defines the current page size.
+
+### Check scope at failure
+
+If one source is unavailable, a returned count may describe partial results. [Fan-out and combination](services-fanout-and-aggregate-result) show why the status needs that context.
+
+## search-dealing-with-spelling-variants-metrics|Testing Search with Ordinary Spelling Variants
+A retrieval test can distinguish casing, punctuation, spacing variations, and true word changes under the intended normalization.
+
+### Trace two variants
+
+“UTF-8” and “utf8” may be treated as aliases for one term. “UTF-16” should remain distinct in a query looking specifically for UTF-8. See [normalizing terms](search-normalizing-terms-before-indexing).
+
+### Check expanding coverage
+
+A broadened hyphen rule can improve one query and produce irrelevant results for another, depending on the expected terms. [Precision](search-precision-at-a-cutoff) and [recall](search-recall-in-a-small-collection) describe complementary effects.
+
+## search-links-to-related-concepts|Editorial Links as an Adjacent Discovery Path
+A relevant link in explanatory text can help readers move from a term or example to the concept it depends on.
+
+### Trace an article transition
+
+A note on prefix counts can link the explanation of changing inputs to [Fenwick trees](fenwick-trees). The link text can name that subject where it first matters. [Descriptive link text](link-text-that-identifies-a-destination) makes the target clear.
+
+### Check the real path
+
+Verify the destination is a published, stable page under its own title and scope. [Collection links and sitemaps](web-html-links-and-sitemaps) provide other complementary routes to that page.

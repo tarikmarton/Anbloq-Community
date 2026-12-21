@@ -1,0 +1,9 @@
+{% load premium %}
+{% with member_has_premium=member|has_premium %}
+  <span class="member-name{% if member_has_premium %} premium-name{% endif %}"{% if member_has_premium %} style="--premium-name-color: {{ member.profile.premium_name_color }}"{% endif %}>
+    <span class="member-name__text">{{ member.profile }}</span>
+    {% if not hide_badges %}
+      {% include "discussions/components/member_badges.html" %}
+    {% endif %}
+  </span>
+{% endwith %}

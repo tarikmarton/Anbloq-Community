@@ -1,0 +1,217 @@
+# Komplexitätstheorie und fortgeschrittene Algorithmen|extreme|shamir,pcp,mipstar
+
+## fine-grained-complexity|Feingranulare Komplexitätstheorie|orthogonal-vectors,apsp
+Feingranulare Reduktionen verfolgen den Exponenten der Laufzeit. Das Aufteilen einer SAT-Belegung zeigt, weshalb ein subquadratischer Algorithmus für orthogonale Vektoren exponentielle SAT-Algorithmen verbessern würde.
+
+### Drei Vermutungen zu unterschiedlichen Laufzeiten
+
+Die starke Exponentialzeithypothese (SETH) besagt, dass zu jeder festen Verbesserung des Exponenten der vollständigen Suche eine feste Klauselbreite existiert, für die diese Verbesserung bei deterministischem SAT ausgeschlossen ist. Bei 3SUM geht es um einen Exponenten unter zwei für die Suche nach drei Zahlen mit Summe null. Die Aussage hängt vom Zahlenformat und Rechenmodell ab. Die APSP-Vermutung betrifft einen Exponenten unter drei für kürzeste Wege zwischen allen Paaren, etwa bei polynomial beschränkten ganzzahligen Gewichten. Eine logarithmische Einsparung ist mit diesen Vermutungen vereinbar.
+
+### Reduktion durch Aufteilen der Belegung
+
+Teile die Variablen einer konjunktiven Normalform mit \(n\) Variablen und \(m\) Klauseln in zwei Hälften. Setze im Vektor zu einer Teilbelegung die Koordinate \(j\) auf eins, falls ihre Variablen die betreffende Klausel nicht erfüllen. Die gesamte Belegung erfüllt alle Klauseln genau dann, wenn die Vektoren keine Eins an derselben Stelle haben. Jede Liste hat höchstens \(N=2^{\lceil n/2\rceil}\) Vektoren. Eine Laufzeit von \(O(N^{2-\varepsilon}\operatorname{poly}(m))\) für orthogonale Vektoren ergäbe daher für SAT
+
+\[
+O\!\left(2^{(1-\varepsilon/2)n}\operatorname{poly}(m)\right).
+\]
+
+Bei fester Klauselbreite ist die Zahl verschiedener Klauseln polynomial in der Variablenzahl. Die Einsparung übersteht deshalb die Reduktion. Ein Algorithmus nur für konstante Vektordimension deckt diesen Fall nicht ab.
+
+### Wie man einen Exponenten überträgt
+
+Die Reduktion muss auch Dimensionen, Bitlängen von Gewichten und die Zahl der Aufrufe berücksichtigen. Bei APSP ist diese Bilanz für Min-plus-Matrixprodukte und gewichtete Dreiecksprobleme entscheidend. Verwandte Fragen behandeln die [parametrisierte Komplexität](cs-parameterized-complexity) mit kleinen Strukturparametern, die [Kommunikationskomplexität](cs-communication-complexity) mit Nachrichtenbudgets und die Theorie [sublinearer Algorithmen](cs-sublinear-algorithms) mit Anfragebudgets.
+
+
+## parameterized-complexity|Parametrisierte Komplexitätstheorie|parameterized
+Parametrisierte Komplexität trennt einen Strukturparameter von der Eingabelänge. Beim Vertex-Cover-Problem liefern Verzweigung und Kernreduktion zwei Begründungen für effizientes Rechnen bei kleinem Budget.
+
+### Den Parameter vom Exponenten trennen
+
+Für Eingabelänge \(n\) und Parameter \(k\) bedeutet Fixed-Parameter Tractability (FPT) eine Laufzeit \(f(k)n^c\) mit einer vom Parameter unabhängigen Konstante \(c\). Bei XP darf der Exponent vom Parameter abhängen. Die Aufzählung aller Mengen aus \(k\) Knoten ergibt für Clique einen XP-Algorithmus. Clique ist unter parametrisierten Reduktionen W[1]-vollständig. Eine solche Reduktion läuft in FPT-Zeit, und der neue Parameter ist durch eine berechenbare Funktion des alten beschränkt. Ein FPT-Algorithmus für Clique würde die ganze Klasse in FPT bringen.
+
+### An einer unbedeckten Kante verzweigen
+
+Wähle für Vertex Cover mit Budget \(k\) eine Kante \(uv\). Jede Knotenüberdeckung enthält mindestens einen ihrer Endpunkte. Jeder der beiden Zweige entfernt den gewählten Knoten mitsamt seinen Kanten und verbraucht eine Einheit des Budgets. Ein Zweig ohne Kanten ist erfolgreich. Bleiben bei Budget null Kanten übrig, scheitert er. Aus dem Suchbaum folgt
+
+\[
+T(k)\le 2T(k-1)+\operatorname{poly}(n).
+\]
+
+Die exponentielle Abhängigkeit betrifft allein das Budget. Das Argument gilt auch für große Graphen mit überwiegend kleinen Knotengraden.
+
+### Vorverarbeitung zu einem beschränkten Kern
+
+Bei der polynomialen Kernreduktion muss ein Knoten mit Grad über \(k\) in die Überdeckung. Sonst müssten alle seine Nachbarn gewählt werden. Beim Entfernen solcher Knoten passt man das Budget an. Sind alle verbleibenden Grade höchstens das Restbudget, so decken höchstens \(k\) Knoten zusammen höchstens \(k^2\) Kanten ab. Bei mehr Kanten verwirft man die Instanz. Isolierte Knoten entfallen. Der Rest hat höchstens \(2k^2\) Knoten. Die Kernreduktion beschränkt die Eingabegröße, während der Suchbaum den Aufwand der Entscheidung beschränkt. Die [feingranulare Komplexität](cs-fine-grained-complexity) untersucht andere Arten exponentieller Kosten. Vergleichbare Zählungen nach Graden nutzt die [extremale Kombinatorik](math-extremal-combinatorics).
+
+
+## circuit-complexity|Schaltkreiskomplexität|parity-circuits,switching
+Schaltkreisuntergrenzen hängen von Gatterbasis, Tiefe und Uniformität ab. Parität trennt Schaltkreise konstanter Tiefe aus UND und ODER von Schwellwertschaltungen.
+
+### Tiefe und Gatterbasis zählen
+
+AC⁰ erlaubt polynomial viele UND- und ODER-Gatter mit unbeschränkter Eingabezahl und konstanter Tiefe. Negationen lassen sich an die Eingaben schieben. TC⁰ erlaubt Schwellwertgatter. Bei nichtuniformen Schaltkreisfamilien gibt es für jede Eingabelänge einen eigenen Schaltkreis. Eine Uniformitätsbedingung beschränkt zusätzlich dessen Beschreibung oder Erzeugung. Eine Untergrenze für die nichtuniforme Klasse gilt auch für ihre uniformen Teilklassen. Vor jedem Vergleich müssen Tiefe und erlaubte Gatter feststehen.
+
+### Wie zufälliges Fixieren eine Formel vereinfacht
+
+Lasse jede Variable mit Wahrscheinlichkeit \(p\) frei und setze sie sonst unabhängig auf ein faires Zufallsbit. Ein Switching-Lemma beschränkt die Wahrscheinlichkeit, dass eine disjunktive Normalform der Breite \(w\) nach der Einschränkung noch einen Entscheidungsbaum der Tiefe mindestens \(t\) benötigt. Eine typische Abschätzung lautet
+
+\[
+\Pr[\text{Tiefe}\ge t]\le (5pw)^t.
+\]
+
+Wiederholte Einschränkungen und die Vereinigungsabschätzung vereinfachen nacheinander die Ebenen eines polynomial großen Schaltkreises konstanter Tiefe, während viele Variablen frei bleiben. Die Parität dieser Variablen muss auf jedem exakten Entscheidungspfad alle verbleibenden Bits abfragen. Ein ausgelassenes Bit könnte das Ergebnis umkehren. Darauf beruht die Untergrenze für Parität in AC⁰.
+
+### Was Schwellwerte zusätzlich erlauben
+
+Schwellwertgatter berechnen die Tests \(\mathbf 1[\sum_i x_i\ge j]\) für alle möglichen Anzahlen gesetzter Bits. Ihre alternierende Summe ist bei ungerader Anzahl eins und bei gerader null. Ein Schwellwert im Ausgabegatter wertet diese Summe in konstanter Tiefe und mit polynomialer Größe aus. Damit gehört Parität zu TC⁰. Zufällige Vereinfachungen spielen auch in der [randomisierten Komplexität](cs-randomized-complexity) eine Rolle. Die [Beweiskomplexität](cs-proof-complexity) untersucht vergleichbare Beschränkungen für Beweisrepräsentationen.
+
+
+## proof-complexity|Beweiskomplexität|cook-reckhow,haken,resolution-width
+Beweiskomplexität untersucht Größe und Struktur aussagenlogischer Widerlegungen. Die Breite in der Resolution erklärt, wie schon eine kleine Formel einen langen Beweis verlangen kann.
+
+### Resolution als prüfbarer Schluss
+
+Eine Resolutionsherleitung beginnt mit den Eingabeklauseln. Enthält eine Klausel ein Literal und eine andere sein Komplement, so vereinigt der Schluss die verbleibenden Teile. Jede Belegung, die beide Prämissen erfüllt, erfüllt auch den Schluss. Mit Einheitsklauseln ergibt sich aus \((a\lor b)\wedge\neg a\wedge\neg b\) zunächst \(b\) und dann die leere Klausel. So weist eine Folge lokal prüfbarer Schritte die Unerfüllbarkeit nach. Bereits hergeleitete Klauseln können mehrfach verwendet werden. Ein allgemeiner Resolutionsbeweis ist daher ein gerichteter azyklischer Graph.
+
+### Weshalb Breite Länge erzwingen kann
+
+Die Breite einer Klausel ist ihre Literalzahl. Sei \(w_0\) die maximale Eingabebreite und \(w\) die kleinste erreichbare maximale Breite einer Widerlegung mit \(n\) Variablen. Der Satz über Größe und Breite liefert eine Untergrenze der Form
+
+\[
+S\ge \exp\!\left(\Omega((w-w_0)^2/n)\right).
+\]
+
+Eine Beweisstrategie ist daher, breite Zwischenklauseln auf dem Weg zur leeren Klausel zu erzwingen. Hakens Untergrenze für das Schubfachprinzip zeigt, dass natürliche unerfüllbare Bedingungen exponentiell viele Resolutionsschritte benötigen können. Das konkrete Breitenargument muss zur Kodierung passen. Enthält die Eingabe bereits breite Klauseln, verändert sich der Ausgangspunkt der Größenabschätzung.
+
+### Reichere Beweiszeilen und eigene Untergrenzen
+
+Frege-Beweise wenden ein endliches Regelsystem auf allgemeine Formeln an. Cutting Planes arbeitet mit ganzzahligen Ungleichungen und verwendet arithmetisch begründete Rundungsschritte. Für eine ganzzahlige Variable folgt aus \(2x\ge1\) bereits \(x\ge1\). Über den reellen Zahlen wäre der Schluss ungültig. Für Systeme mit solchen reicheren Beweiszeilen braucht man eigene Untergrenzen. Anknüpfungspunkte sind [Schaltkreiskomplexität](cs-circuit-complexity), [automatisches Beweisen](cs-automated-theorem-proving) und die mathematische [Beweistheorie](math-proof-theory).
+
+
+## randomized-complexity|Randomisierte Komplexitätstheorie|impagliazzo-wigderson,nisan-wigderson
+Randomisierte Polynomialzeit verlangt für jede feste Eingabe eine Fehlerschranke. Verstärkung und Pseudozufall verringern oder beseitigen den Fehler unter verschiedenen Ressourcen- und Härteannahmen.
+
+### Worauf sich die Wahrscheinlichkeit bezieht
+
+Ein BPP-Entscheidungsverfahren liefert für jede Eingabe mit Wahrscheinlichkeit mindestens \(2/3\) das richtige Bit. Die Wahrscheinlichkeit betrifft die internen Zufallsbits. RP erlaubt falsche Ablehnungen, akzeptiert aber keine Nein-Instanz. Bei \(r\) unabhängigen BPP-Läufen und Mehrheitsentscheidung konzentriert sich die Zahl der korrekten Antworten. Die Hoeffding-Ungleichung ergibt
+
+\[
+\Pr[\widehat b\ne b]\le e^{-r/18}.
+\]
+
+Der erwartete Anteil korrekter Antworten liegt mindestens \(1/6\) über der Hälfte. Wiederholt man denselben Zufallsbandinhalt, entstehen keine unabhängigen Stichproben und die Abschätzung greift nicht.
+
+### Ein festes Zufallsband für eine Eingabelänge
+
+Wähle so viele Wiederholungen, dass der Fehler pro Eingabe der Länge \(n\) kleiner als \(2^{-n}\) ist. Die Vereinigungsabschätzung zeigt, dass es eine Wahl der Zufallsbänder gibt, die alle Eingaben dieser Länge richtig entscheidet. Durch Festverdrahten erhält man polynomial große Schaltkreise, also BPP in P/poly. Die Existenz eines solchen Bands liefert noch kein einheitliches Verfahren, es für jede Eingabelänge zu konstruieren.
+
+### Härte als Quelle von Pseudozufall
+
+Der Satz von Impagliazzo und Wigderson gewinnt P = BPP aus einer exponentiellen Schaltkreisuntergrenze für eine Sprache in \(\mathrm E=\mathrm{DTIME}(2^{O(n)})\). Ein Generator erzeugt aus kurzen Startwerten Zufallsbänder, deren Akzeptanzstatistik die relevanten polynomial großen Tests nicht zuverlässig von echten Zufallsbändern unterscheidet. Ein erfolgreicher Unterscheider würde durch Rekonstruktion einen Schaltkreis für die als hart angenommene Funktion liefern. Startwerte logarithmischer Länge lassen sich anschließend in Polynomialzeit aufzählen. So verbindet der Satz [Schaltkreisuntergrenzen](cs-circuit-complexity) mit Zufallsalgorithmen und ergänzt die Verstärkung in [interaktiven Beweisen](cs-interactive-proof-systems) und das Stichprobenverfahren [sublinearer Algorithmen](cs-sublinear-algorithms).
+
+## interactive-proof-systems|Interaktive Beweissysteme|shamir,pcp,mipstar
+Interaktive Beweise prüfen algebraische Behauptungen mit Zufall, den der Beweiser vorher nicht kennt. Sum-Check reduziert eine große Summe in jeder Runde auf eine kleinere Behauptung.
+
+### Eine Behauptung pro Runde verkleinern
+
+Ein Verifizierer könne ein Polynom \(g\) in \(n\) Variablen über dem endlichen Körper \(\mathbb F_q\) auswerten. Der Grad in jeder Variablen sei höchstens \(d\). Der Beweiser behauptet den Wert
+
+\[
+S=\sum_{b\in\{0,1\}^n}g(b).
+\]
+
+Er sendet zuerst ein Polynom in einer Variablen. Dazu lässt er die erste Variable frei und summiert über die übrigen. Der Verifizierer prüft den Grad und ob die Werte bei null und eins zusammen den behaupteten Wert ergeben. Dann zieht er ein unabhängiges gleichverteiltes Körperelement, setzt es für die erste Variable ein und prüft die dadurch kleinere Behauptung. Nach Festlegen aller Variablen wertet er das ursprüngliche Polynom direkt aus.
+
+### Korrektheit durch einen zufälligen Auswertungspunkt
+
+Ist die aktuelle Behauptung falsch und besteht der Test bei null und eins, unterscheidet sich das gesendete Polynom vom korrekten. Die Differenz hat höchstens \(d\) Nullstellen. Nach Einsetzen eines Zufallswerts bleibt die Behauptung daher bis auf Wahrscheinlichkeit \(d/q\) falsch. Die Vereinigungsabschätzung gibt Fehler höchstens \(nd/q\). Der Beweiser muss sein Polynom senden, bevor er den Auswertungspunkt sieht. Arithmetisierung und verwandte Prüfungen quantifizierter Formeln sind zentral für Shamirs Satz IP = PSPACE.
+
+### Andere Verifizierer definieren andere Klassen
+
+Ein [PCP-Verifizierer](cs-hardness-of-approximation) liest wenige zufällig gewählte Stellen eines feststehenden Beweises. In MIP* teilen die Beweiser möglicherweise Verschränkung und dürfen im Spiel nicht miteinander kommunizieren. Die Charakterisierung MIP* = RE betrifft klassische Verifizierer in diesem Mehrbeweisermodell mit konstantem Abstand zwischen Vollständigkeit und Korrektheit. Das [Quantenmodell mit einem Beweiser](cs-quantum-complexity) hat eigene Bedingungen. Erlaubte Korrelationen und [Zufallsbits](cs-randomized-complexity) sind jeweils Teil der Definition.
+
+## communication-complexity|Kommunikationskomplexität|razborov-disjointness,communication
+Kommunikationsuntergrenzen beziffern, wie viel zwei Parteien austauschen müssen. Eine Rechnung mit einer Hadamard-Matrix liefert eine Diskrepanzschranke für das Skalarprodukt.
+
+### Transkripte zerlegen den Eingaberaum
+
+Alice besitzt den Bitvektor \(x\) und Bob den Bitvektor \(y\). Nach Festlegen der öffentlichen Zufallsbits bilden die Eingabepaare zu einem deterministischen Transkript ein kombinatorisches Rechteck \(A\times B\). Bei jeder Nachricht schränkt sich nur die Menge der möglichen Eingaben der sprechenden Partei ein. Das zeigt die Eigenschaft induktiv. Ein Protokoll mit höchstens \(c\) Bits hat höchstens \(2^c\) Blätter, die jeweils eine Ausgabe tragen.
+
+### Den Bias eines Rechtecks beschränken
+
+Für das Skalarprodukt modulo zwei bei \(n\) Bits pro Partei setze \(H_{xy}=(-1)^{x\cdot y}\) und \(N=2^n\). Verschiedene Zeilen sind orthogonal, weil ein nichttrivialer linearer Charakter zu null summiert. Die Operatornorm ist daher \(\sqrt N\). Für die beiden Indikatorvektoren ergibt Cauchy–Schwarz unter Gleichverteilung
+
+\[
+\frac{|\mathbf 1_A^\top H\mathbf 1_B|}{N^2}\le N^{-1/2}.
+\]
+
+Ein randomisiertes Verfahren mit mindestens zwei Dritteln Erfolg auf jedem Eingabepaar erreicht das auch im Mittel über Gleichverteilung. Eine feste Wahl des Zufallsbands erreicht mindestens diesen Mittelwert. Die Blattbeschriftungen korrelieren daher mit der Vorzeichenmatrix um mindestens ein Drittel. Addiert man die Beiträge der Rechtecke, folgt \(c\ge n/2-\log_2 3\).
+
+### Disjunktheit und mehrere Instanzen
+
+Mengendisjunktheit hat ebenfalls eine lineare Untergrenze für randomisierte Kommunikation mit beschränktem Fehler. Razborovs Verteilungsargument verwendet Eingabepaare verschiedener Art und benötigt geeignete Verteilungen. Eine Direct-Sum-Frage muss gemeinsamen Erfolg, Kommunikationsmaß und Unabhängigkeit der Eingaben festlegen. Nachrichten können über mehrere Instanzen hinweg Information tragen. Verwandte Reduktionen übertragen Kommunikationsgrenzen auf den [Speicherbedarf von Streaming-Verfahren](cs-sublinear-algorithms). Zufall in Protokollen spielt auch bei der [interaktiven Verifikation](cs-interactive-proof-systems) eine Rolle.
+
+## quantum-complexity|Quantenkomplexitätstheorie|local-hamiltonian,qpcp,qip
+Quantenkomplexität unterscheidet effiziente Schaltkreise, Quantenzertifikate und Interaktion. Das Problem lokaler Hamiltonoperatoren übersetzt Verifikation in ein Versprechen über Energie.
+
+### Schaltkreis, Zertifikat und Austausch
+
+BQP verwendet uniforme Familien polynomial großer Quantenschaltkreise mit beschränktem Fehler für klassische Eingaben. QMA ergänzt ein Quantenzertifikat polynomialer Größe. Für eine Ja-Instanz wird mindestens ein Zertifikat mit hoher Wahrscheinlichkeit akzeptiert. Bei einer Nein-Instanz weist der Verifizierer jedes Zertifikat mit hoher Wahrscheinlichkeit zurück. Er kann den Zustand dabei im Allgemeinen weder kopieren noch vollständig klassisch beschreiben. Ein interaktiver Quantenbeweis erlaubt Nachrichten in beiden Richtungen über mehrere Runden.
+
+### Einen lokalen Term zufällig prüfen
+
+Schreibe \(H=\sum_{j=1}^m H_j\) mit \(0\preceq H_j\preceq I\), wobei jeder Term auf eine beschränkte Zahl von Qubits wirkt. Wähle einen Term gleichverteilt und verwende ihn als Ablehnungseffekt der Messung. Für einen normierten Zustand \(\lvert\psi\rangle\) ist die mittlere Ablehnungswahrscheinlichkeit
+
+\[
+\frac1m\sum_j\langle\psi|H_j|\psi\rangle=\frac{\langle\psi|H|\psi\rangle}{m}.
+\]
+
+Die kleinste mögliche Erwartung ist die Grundzustandsenergie. Eine invers-polynomiale Lücke zwischen versprochener niedriger und hoher Energie liefert eine entsprechende Prüflücke. Genauigkeit und Verstärkung führen zur üblichen konstanten Fehlerschranke. Die Vollständigkeit der Hamiltonoperator-Formulierung kodiert in der Gegenrichtung eine Berechnung als Verlaufszustand mit lokalen Prüfbedingungen.
+
+### Lokale Energie und interaktive Verifikation
+
+Eine Form der Quanten-PCP-Vermutung fragt nach QMA-Härte bei einer konstanten Lücke der durch die Termanzahl normierten Energie. Das ist eine stärkere Lückenbedingung als bei den üblichen lokalen Hamiltonoperatoren. Der Satz QIP = PSPACE betrifft Interaktion mit einem Quantenbeweiser. Er knüpft an [klassische interaktive Beweise](cs-interactive-proof-systems) an und analysiert Quantenstrategien. Geschützte Zustände und Transformationen von Operatoren sind Themen der [Quantenfehlerkorrektur](cs-quantum-error-correction) und des [Entwurfs von Quantenalgorithmen](cs-quantum-algorithm-design).
+
+## hardness-of-approximation|Approximationshärte|pcp,unique-games
+Approximationshärte beruht auf einer nachweisbaren Lücke zwischen zwei Zielfunktionswerten. Ein PCP-Verifizierer übersetzt seine lokalen Prüfungen in Nebenbedingungen.
+
+### Aus Zufallsprüfungen wird ein Lückenproblem
+
+Ein Verifizierer verwende logarithmisch viele Zufallsbits und lese konstant viele Beweisstellen. Jedes Zufallsband liefert ein Prädikat über diesen Stellen. Die Beweisbits werden Variablen. Für jedes Band kommt eine Nebenbedingung hinzu. Es gibt polynomial viele Bedingungen. Der erfüllte Anteil einer Belegung entspricht genau der Akzeptanzwahrscheinlichkeit des Verifizierers. Ein PCP mit perfekter Vollständigkeit und Fehlerparameter \(s<1\) liefert folglich die Unterscheidung
+
+\[
+\operatorname{val}(I)=1
+\qquad\text{oder}\qquad
+\operatorname{val}(I)\le s .
+\]
+
+Ein Maximierungsalgorithmus, der stets eine zulässige Lösung vom Wert strikt über \(s\operatorname{val}(I)\) liefert, könnte die beiden Fälle in Polynomialzeit unterscheiden. Die strikte Ungleichung am Rand der Lücke ist wichtig.
+
+### Ersetzungen müssen die Lücke bewahren
+
+Ersetzt man jedes Prädikat durch einen Graphen oder einige Klauseln, ändern sich möglicherweise Skalierung und Offset des Ziels. Eine erfüllende Belegung muss sich mit hohem Wert um die neuen Variablen ergänzen lassen. Für eine nicht erfüllende Belegung muss auch nach Optimierung der zusätzlichen Variablen ein messbarer Verlust verbleiben. Erfüllbarkeit allein gibt diesen Verlust noch nicht an. Bei der Normierung zählen sämtliche ersetzten Klauseln mit, auch solche, die immer erfüllt sind.
+
+### Eindeutige Bedingungen geben ein eigenes Versprechen
+
+In Unique Games bestimmt jede Kantenbedingung die Beschriftung eines Endpunkts aus der des anderen über eine Permutation. Die Vermutung betrifft die Unterscheidung fast erfüllbarer Instanzen von solchen mit kleinem erfüllbarem Anteil. Die Alphabetgröße darf von der gewünschten Lücke abhängen. Unter dieser zusätzlichen Annahme lassen sich genaue Approximationsgrenzen herleiten. Der PCP-Satz ist eine eigenständige unbedingte Charakterisierung. Verwandte Modelle behandeln [interaktive Beweise](cs-interactive-proof-systems), [parametrisierte Komplexität](cs-parameterized-complexity) und [Quantenkomplexität](cs-quantum-complexity).
+
+## sublinear-algorithms|Sublineare Algorithmen|property-testing,frequency-moments,communication
+Sublineare Algorithmen untersuchen, was sich ohne vollständiges Lesen oder Speichern der Eingabe bestimmen lässt. Das Zugriffsmodell entscheidet darüber, welche Untergrenze gilt.
+
+### Eine Eigenschaft mit Abstand testen
+
+Ein Orakel gibt Bits einer Zeichenkette zurück. Der Test soll die reine Nullfolge akzeptieren und eine Folge mit mindestens Anteil \(\varepsilon\) Einsen zurückweisen. Dazwischen ist die Antwort frei. Ziehe \(s\) unabhängige gleichverteilte Positionen und verwerfe beim ersten Treffer. Die Wahrscheinlichkeit, keine Eins zu finden, erfüllt
+
+\[
+\Pr[\mathrm{miss}]\le (1-\varepsilon)^s\le e^{-\varepsilon s}.
+\]
+
+Für konstanten Fehler hängt die Stichprobengröße damit nicht von der Eingabelänge ab. Das Versprechen ermöglicht den Gewinn. Soll bereits eine verborgene Eins mit konstantem Erfolg erkannt werden, muss man im schlimmsten Fall einen linearen Anteil der Positionen abfragen.
+
+### Der Speicherzustand als Nachricht
+
+Ein Streaming-Verfahren mit einem Durchlauf soll entscheiden, ob irgendein Element wiederholt vorkommt. Alice fügt die verschiedenen Elemente einer Teilmenge eines Universums der Größe \(n\) ein und sendet den Speicherzustand. Bob hängt nur seinen abgefragten Index an. Die Ausgabe verrät, ob er zu Alices Teilmenge gehört. Sublinearer Speicher ergäbe ein sublineares Einwegprotokoll für INDEX und widerspräche der linearen randomisierten Kommunikationsuntergrenze. Entscheidend sind die Zahl der Durchläufe und die genaue Wiederholungsfrage.
+
+### Eine Statistik kann sich skizzieren lassen
+
+Für einen Änderungsstrom mit Häufigkeitsvektor \(f\) ist das zweite Moment \(F_2=\sum_i f_i^2\). Bei hinreichend unabhängigen Zufallsvorzeichen hat die quadrierte vorzeichenbehaftete Summe diesen Erwartungswert, weil gemischte Terme verschwinden. Unabhängige Skizzen können den Schätzfehler reduzieren. Für das approximative Moment reichen daher andere Ressourcen als für die exakte Wiederholung. Die Reduktion erklärt die [Kommunikationskomplexität](cs-communication-complexity). Die [randomisierte Komplexität](cs-randomized-complexity) behandelt die Rolle unabhängiger Zufallsbits.

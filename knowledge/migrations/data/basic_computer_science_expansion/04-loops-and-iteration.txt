@@ -1,0 +1,331 @@
+# Loops and Iteration|undergrad|py-flow
+
+## loop-accumulators|Accumulators in Loops
+An accumulator stores a result for the part of the input a loop has processed so far.
+
+### Give it a neutral start
+
+For a sum the neutral value is zero. Processing 4, 9, and minus 2 changes the running sum to 4, 13, and 11. You can state a [loop invariant](loop-invariants) saying the accumulator equals the sum of all visited values.
+
+### Choose a safe initial value
+
+For a maximum, starting at zero gives a false result on minus 4 and minus 2. Use a valid first element or an explicit missing state and specify the empty case. The distinction between [absent and zero](unset-empty-zero) makes that empty case visible.
+
+## loop-counters|Counting Events in a Loop
+A counter increases when a specific event occurs. Its final value depends on both the input and the counting rule.
+
+### State what gets counted
+
+In the values 7, 3, 9, and 7, there are three items above five and two distinct values above five. A per-item count increments three times. A count of distinct values also needs a collection holding what has already been seen. [Membership tests](membership-predicates) can distinguish first occurrences.
+
+### Read one step at a time
+
+After 7 and 3 the count is one. After 9 it is two. After the last 7 it is three. Confirm the counter changes only at the relevant branch using [a state trace](tracing-program-state).
+
+## for-in-and-while-loops|Choosing Between For and While Loops
+Choose iteration over known inputs when each supplied item has work. Use a condition-driven loop when the state determines whether another step is needed.
+
+### Read the stopping rule
+
+A Python for loop over three names performs one step for each supplied name. A while loop trying a value until a target is reached needs a condition and an update that eventually makes it false. This leads to [termination measures](termination-measures).
+
+### Try the empty start
+
+When there are zero names, a for loop over the empty collection does nothing. When the target is reached before a while loop, its body also does nothing. A [boundary test](boundary-test-cases) in each case verifies that initialization and output still happen where intended.
+
+## counting-with-range|Counting with Python's Range
+A range represents an arithmetic progression with an excluded stop value and a nonzero step.
+
+### Read the last value
+
+The progression `range(2, 9, 3)` produces 2, 5, and 8. Adding another step would give 11, which reaches or passes the stop. This is the same [half-open boundary](inclusive-and-exclusive-tests) useful for indices.
+
+### Check the direction
+
+The progression `range(7, 1, -2)` produces 7, 5, and 3. The bounds `7` and `1` with the default positive step give an empty progression. Write the intended first value and update in your [trace](tracing-program-state) to catch the wrong sign before indexing a collection.
+
+## enumerating-values-with-indices|Keeping the Index While Iterating
+An enumerated loop provides a position and an item together when both are needed for the same operation.
+
+### Choose the position's meaning
+
+Enumerating names Ada and Bo in Python gives positions 0 and 1 by default. Starting at one yields 1 and 2 for a report. [Zero-based indexing](zero-based-indexing) still identifies the true list offsets.
+
+### Trace a filtered result
+
+Filtering out Ada before enumerating gives Bo position zero. Enumerating first and skipping Ada preserves Bo's source position one. This distinction matters when reporting the line where an invalid row appeared. Use an [input boundary](reading-sample-input-output) to define whether numbers identify the source or the filtered output.
+
+## zip-and-paired-iteration|Iterating Over Two Sequences Together
+Paired iteration reads corresponding positions and needs a policy when the two sources have different lengths.
+
+### Trace the ordinary case
+
+Python's `zip` with names Eli and Mina and values 4 and 9 produces two pairs. A third name with no value is left out by default because iteration stops at the shorter input. A shared [function contract](function-contracts) should describe that length requirement.
+
+### Detect a mismatch when it matters
+
+For a report that must include one score per name, use Python's strict zip option or validate lengths in advance for sized inputs. For optional aligned readings, a deliberate fill sentinel may be useful. Review [missing values and sentinels](missing-values-and-sentinels) before choosing it.
+
+## break-and-continue|Breaking and Continuing a Loop
+A break exits the nearest loop. A continue skips the rest of the current iteration and proceeds according to that loop's rules.
+
+### Follow three records
+
+Given one empty row, one valid row, and one stop line, a loop can skip the empty row, process the valid row, and break on the stop line. A [sentinel check](sentinel-branching) identifies that final record explicitly.
+
+### Count before and after
+
+If a counter is updated before checking emptiness, it counts all visited rows. If it is updated after the continue decision, it counts only processed rows. Trace those two values and name them separately when the report needs both. [Counting events](loop-counters) gives the update a single intended meaning.
+
+## loop-else-in-python|Python Loop Else Clauses
+A loop else clause runs when the loop completes normally, including a for loop that reads no items. A break skips it.
+
+### Look for a first match
+
+Imagine scanning seats to find an available one. The body can assign the desired seat and break. The else clause can report that no seat was found. The convention relies on [break and continue](break-and-continue) to give the end of the search a meaning.
+
+### Try all outcomes
+
+With an empty seating list the else clause runs. With one unavailable seat it runs after one check. With the first seat available, the break skips it. Verify these cases with [testable examples](testable-program-inputs) to protect the behavior when changing the search.
+
+## nested-loop-pairs|Listing Pairs with Nested Loops
+Nested loops generate pairs by combining outer and inner positions. The bounds determine whether pairs repeat.
+
+### Count every combination
+
+Matching two shirt colors with three sizes yields six combinations. A nested loop can hold one color fixed while visiting each size. When choosing two items from the same list, pairs of indices satisfying \(i<j\) exclude self-pairs and reversed duplicates. Write this in the [pseudocode](reading-pseudocode).
+
+### Check a three-item list
+
+For indices 0, 1, 2 the desired pairs are \((0,1),(0,2),(1,2)\). If a loop also yields \((1,0)\), the inner loop's start is too early. Use [range bounds](counting-with-range) derived from the outer position.
+
+## loop-off-by-one|Off-by-One Errors in Loops
+An off-by-one error usually changes the first or last position reached, which makes short traces especially useful.
+
+### List the intended positions
+
+A five-item list has valid offsets 0 through 4. Visiting offsets below five reaches all items. Visiting offsets at most five adds an invalid access. [Zero-based indexing](zero-based-indexing) tells you why the length is a stopping point.
+
+### Check small lengths
+
+At length one, a loop starting at offset 1 and stopping below the length executes zero times. At length zero, accessing the first element before the loop fails even if the bounds are otherwise correct. Use [boundary cases](boundary-test-cases) for zero, one, and two items.
+
+## loop-progress-conditions|Testing Progress in a While Loop
+A condition-driven loop needs a state update that moves it toward a stopping condition within the allowed domain.
+
+### Find a decreasing quantity
+
+With six tasks left, processing two per step gives remaining counts four, two, and zero. If the interruption branch skips this update and still repeats, the loop can stall. A [termination measure](termination-measures) formalizes that concern under a stated ordering.
+
+### Avoid a skipped target
+
+With five tasks left and steps of two, checking only equality with zero yields five, three, one, and minus one. Stop when no positive remainder exists or process the smaller last batch. A [state trace](tracing-program-state) should include an odd-sized input.
+
+## filtering-with-loops|Filtering Values While Iterating
+A filter retains the original items satisfying a predicate, typically in the order they were visited.
+
+### State the condition
+
+Given scores 3, 8, 5, and 8, retaining scores at least six yields 8 and 8. A filter preserves both copies unless uniqueness is another requirement. A named [predicate function](predicate-functions) can document the eligibility rule.
+
+### Check stability of the output
+
+Filtering by oddness in 5, 2, and 3 yields 5 then 3 when traversed in order. An intermediate set may remove duplicates and change the order. Read your [example input and output](reading-sample-input-output) for evidence about multiplicity and order before choosing a container.
+
+## map-transform-loop|Transforming Each Item in a Loop
+A mapping loop applies one transformation per input item. The result typically keeps positional correspondence with the source.
+
+### Compute one result per item
+
+Converting temperatures in degrees Celsius by \(F=9C/5+32\) maps 0, 10, and 20 to 32, 50, and 68 in Fahrenheit. [Unit-aware values](values-with-units) make the input and output scales clear in the conversion's name.
+
+### Choose what a failure does
+
+If a source field is missing, you can preserve a missing result at that position or report an error. Dropping it changes the correspondence and acts as [filtering](filtering-with-loops). Test a missing value in the middle rather than only at the end.
+
+## list-comprehensions-by-example|Reading List Comprehensions
+A list comprehension builds a list by iterating, optionally selecting items, and evaluating the requested result expression for each selected item.
+
+### Read the iterable and filter first
+
+Python `[x * x for x in values if x >= 0]` over minus 2, 3, and 0 yields 9 and 0. The condition skips the negative entry even though its square is positive. This is a [filter](filtering-with-loops) followed by a transformation.
+
+### Preserve the intended calculation
+
+If you need every squared value, remove that condition and expect 4, 9, and 0. A named [mapping operation](map-transform-loop) can explain a more domain-specific conversion when the expression outgrows a readable line.
+
+## mutating-a-list-during-iteration|Mutating a List While Iterating
+Changing a list's structure during traversal can move elements relative to the iterator and cause a step to skip an item.
+
+### Trace two adjacent removals
+
+Start with `[0, 0, 1]`. Removing the first zero shifts the next zero into position zero. A traversal that advances to position one then sees the value 1. The list can retain a zero. Use [object and binding rules](names-and-values) to confirm which list was changed.
+
+### Pick a traversal strategy
+
+Building a filtered list avoids shifts during a traversal of the source. If an interface requires changing the original list, compute the kept entries first and then replace its contents deliberately. [Shallow copying](shallow-container-copies) matters when selected items have nested mutable data.
+
+## first-match-scan|Finding the First Matching Item
+A first-match scan returns the earliest visited item satisfying a predicate and stops as soon as it has that witness.
+
+### Define first
+
+Scanning 9, 14, 12 for an even value returns 14. Choosing the smallest even would require looking at 12 as well. A [function contract](function-contracts) can define what traversal order makes a match first and what to return if none qualifies.
+
+### Show the missing case
+
+An empty sequence finds nothing. So does 9, 13. If the result could itself be `None`, an explicit found flag or a distinct sentinel disambiguates the outcome. See [sentinel values](missing-values-and-sentinels) for preserving valid values.
+
+## running-minimum|Computing a Running Minimum
+A running minimum stores the best value encountered at each point of a traversal and requires a valid empty-input policy.
+
+### Start from observed data
+
+For 8, 3, 5, and minus 1, each new minimum is 8, then 3, then minus 1. Starting at zero would manufacture a minimum before a negative number appears. Use the first item or an [explicit missing value](unset-empty-zero).
+
+### Preserve a witness if useful
+
+A result can include an index as well as the minimum. Updating on strictly smaller values retains the first position at a tie. Updating on smaller or equal values retains the last. An [indexed traversal](enumerating-values-with-indices) can keep that witness with the value.
+
+## folding-boolean-results|Reducing a Sequence with Any or All
+Existential and universal checks summarize a sequence of predicates and can finish before visiting every item.
+
+### Read the empty results
+
+Python's `any` returns false on empty input and `all` returns true. There is no witness for any and no counterexample for all. This matters when a missing list should have a separate result under the [input contract](function-contracts).
+
+### Choose a revealing test
+
+For 2, minus 1, and 4, checking whether all items are positive can stop after minus 1. An iterator with side effects may therefore leave 4 unread. [Short-circuit behavior](short-circuit-boolean-tests) also explains why a single long Boolean expression can do less work than expected.
+
+## prefix-total-scan|Computing a Sequence of Prefix Totals
+A prefix scan emits the accumulator after each input so later code can inspect cumulative work.
+
+### Follow four values
+
+For daily changes 2, minus 1, 4, and 3, running totals after the days are 2, 1, 5, and 8. A one-time sum produces only eight. The same [accumulator](loop-accumulators) update powers both results.
+
+### Include a starting point when useful
+
+Adding an initial zero gives the total before the first day and makes a range sum a difference of two stored prefixes. From changes with offsets one through two, subtract prefix 1 from prefix 3 to get 3. [Half-open boundaries](inclusive-and-exclusive-tests) help specify which terms those two prefixes cover.
+
+## loop-running-average|Maintaining a Running Average
+A running average can keep a sum and an observation count rather than retaining every input.
+
+### Update both quantities
+
+After reading 2 and 8, the sum is ten and the count is two, giving five. After adding 20, the sum is thirty and the count is three, giving ten. Taking the mean of five and twenty would yield 12.5 because it gives the earlier average the weight of a single observation.
+
+### Handle inputs with no readings
+
+Before any observation, a result can be explicitly absent. If missing readings are ignored, both the [accumulator](loop-accumulators) and [counter](loop-counters) should skip them under the same condition.
+
+## grouping-items-in-a-loop|Grouping Values by a Computed Key
+To group values, compute one key per item and append the item to the collection for that key.
+
+### Trace by first letter
+
+Given pear, apple, plum, the buckets contain pear then plum under p and apple under a. The order within a bucket follows the visit order. [Hashable key rules](hashable-value-basics) describe what can be used directly for dictionary groups.
+
+### Check bucket ownership
+
+If two keys use the same mutable list, adding a pear to one group makes it appear in both. Create an independent list for each new key and test one group with two items and another with one. [Mutable values](mutable-values) explain this failure without changing the grouping rule.
+
+## loop-retry-budget|Bounded Retry Loops
+A retry loop repeats an operation only for selected outcomes and needs a clear attempt budget and stopping rule.
+
+### Count actual calls
+
+With a limit of three attempts, an initial failure and two retries consume the full budget. Define whether a named limit means attempts or additional retries, and use [counter names and behavior](loop-counters) that match. A permanent validation failure can exit immediately.
+
+### Test a sequence of outcomes
+
+Supply temporary failure, temporary failure, then success to a fake operation. The loop should make exactly three calls and return success. Test three temporary failures to verify exhaustion, and consider the operation's [repeat safety](idempotent-state-transitions) before applying the loop to an effectful command.
+
+## iterating-over-lines|Iterating Through Text Lines
+A text file can provide one line at a time, which makes it possible to process input without retaining every record.
+
+### Inspect line endings
+
+A loop over a Python text file normally returns each line including its terminating newline when present. The last line may lack that terminator. Code that removes the final character unconditionally can lose real data. A [representation trace](code-as-transformations) can show the exact spelling before parsing.
+
+### Keep empty records deliberate
+
+A line containing just a newline may represent a blank entry. If the format skips blank lines, decide which whitespace counts as blank. Maintain source line numbers with [enumerated traversal](enumerating-values-with-indices) to report a meaningful error later.
+
+## flattening-nested-sequences|Flattening One Level of a Nested Sequence
+One-level flattening concatenates the child sequences in traversal order and leaves values deeper in the structure as values.
+
+### Make the loops explicit
+
+For `[[1, 3], [], [2]]`, visit the child lists in order and output 1, 3, and 2. The empty list yields no item. This traversal is a specific use of [nested loops](nested-loop-pairs), with the inner sequence varying at every step.
+
+### Check the depth policy
+
+For `[[[1]], [[2]]]`, flattening one level yields `[[1], [2]]`. Recursively flattening every level would yield `[1, 2]`. A [contract](function-contracts) should say which structure the caller expects to preserve.
+
+## fixed-size-batches|Processing Consecutive Batches
+Batching groups consecutive inputs under a size limit and must specify the treatment of the final incomplete batch.
+
+### Trace an uneven result
+
+Seven tasks batched at size three form groups of size three, three, and one when all input must be preserved. Dropping the final group loses a task. An [exclusive stop index](inclusive-and-exclusive-tests) can express each batch as a half-open segment.
+
+### Reject an unusable stride
+
+A batch size of zero makes no progress. Validate a positive size before traversal. Test one input smaller than the batch and one divisible by it. [Quotient and remainder](quotient-and-remainder) predicts the number of full batches and the length of the tail.
+
+## adjacent-pair-iteration|Comparing Adjacent Items
+Adjacent pairs describe transitions between neighboring items. A sequence of \(n\) items has \(\max(n-1,0)\) such pairs.
+
+### Trace a change series
+
+Temperatures 6, 8, and 7 produce changes +2 and minus 1. There is no first change until the second reading arrives. Keep the previous reading and use each new reading exactly once. [Enumerated iteration](enumerating-values-with-indices) can attach useful source positions.
+
+### Preserve intentional boundaries
+
+When readings are grouped by day, a comparison across midnight might be invalid. Reset the previous-value state at each new group. Use [missing values and sentinels](missing-values-and-sentinels) to keep the absence of a previous reading separate from a genuine temperature of zero.
+
+## nested-loop-early-exit|Stopping a Search Across Nested Loops
+Stopping at the first matching pair requires leaving both loops or expressing the search as an operation with a result.
+
+### Find the nearest break
+
+Search rows in order for the first occupied seat. A break in the inner loop ends that row's scan and then the outer loop moves to another row. [Break behavior](break-and-continue) explains why a later row can overwrite the earlier match.
+
+### Return a complete witness
+
+A helper can return the row and column at the match and return an explicit missing result after both loops finish. Test rows with matches at distinct positions and a case with none. [First-match scans](first-match-scan) define why the visitation order is part of the helper's contract.
+
+## iterator-exhaustion|Exhaustion of a One-Pass Iterator
+An iterator can consume its source as it advances. Reusing an exhausted iterator yields no new items under the normal iterator protocol.
+
+### Trace two consumers
+
+If an iterator produces 3 and 5, summing it consumes both and gives eight. Counting it immediately afterward can give zero. An iterable collection may produce an independent iterator for each pass. [Input, state, and output](input-state-and-output) identifies the position that changes during consumption.
+
+### Choose how to share work
+
+A report needing both count and sum can accumulate them together in one loop. Retain a copy when a genuine second traversal is required and the data fits in memory. A [running average](loop-running-average) demonstrates a computation requiring only small retained state.
+
+## front-and-back-scans|Scanning from the Front or Back
+Traversal direction determines which qualifying item a short-circuit search encounters first.
+
+### Specify a positional goal
+
+In change records labeled open, closed, open, a front-to-back search for open finds position zero. A reverse search finds position two. For a sequence in chronological order, the latter can represent the most recent match. Define [first-match behavior](first-match-scan) relative to traversal order.
+
+### Keep original positions
+
+If you reverse a sequence and enumerate it, the resulting offset is measured from the reversed front. An original index can be computed as \(n-1-i\) for a full reversal. [Zero-based indexing](zero-based-indexing) explains both endpoint conversions.
+
+## minimum-and-maximum-together|Finding Minimum and Maximum in One Pass
+A single traversal can maintain both extremes, which is useful for inputs that can be visited only once.
+
+### Start with one observed item
+
+For 6, 2, and 10, both extremes begin at 6. The second item changes the minimum to 2. The last changes the maximum to 10. The [running minimum](running-minimum) argument extends by applying the opposite comparison to the upper extreme.
+
+### Keep the absence outcome
+
+An empty iterator supplies no first value. Return an explicit absent result or raise a documented error, depending on the API. Separate traversals would require a re-readable source. [Iterator exhaustion](iterator-exhaustion) shows why a consumed source cannot supply its second extreme afterward.

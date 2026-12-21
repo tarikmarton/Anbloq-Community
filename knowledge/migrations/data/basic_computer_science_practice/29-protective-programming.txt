@@ -1,0 +1,331 @@
+# Protective Programming|undergrad|nist-ssdf
+
+## protective-authentication-and-permissions|Authentication and Authorization in One Request|nist-authn,owasp-authorization
+Authentication establishes an account or other principal. Authorization decides which operations that principal can perform on the identified resource.
+
+### Trace a draft read
+
+A successfully signed-in reader may still lack permission to read someone else's draft. Evaluate the resource policy after establishing the user's identity. See [preview and publish state](web-preview-versus-publish-state) for why drafts and public pages differ.
+
+### Test both conditions independently
+
+Use synthetic accounts for an allowed read, a signed-in reader without permission, and a request without identity. [Decision tables](decision-tables-for-rules) keep those outcomes reviewable.
+
+## protective-deny-by-default|Defaulting to No Permission|owasp-authorization
+A permission policy can require an explicit reason to allow an action. Unrecognized actions and unsupported states then have a predictable default outcome.
+
+### Trace a new action
+
+Suppose an application already supports reading and archiving and later adds editing. An explicit permission check can require a deliberate entry for editing. [Exhaustive conditions](exhaustive-conditions) give a way to review the full case list.
+
+### Make failures clear to operators
+
+An unsupported policy state can be recorded as a configuration issue without exposing unrelated details in a public response. [Stable diagnostic codes](keeping-error-messages-and-codes-separate) support that separation.
+
+## protective-per-resource-decisions|Checking Permission for the Selected Resource|owasp-authorization
+Permission to perform an action depends on the actual resource and the requester, along with the policy's relevant context.
+
+### Trace two projects
+
+A member can edit project A and read project B. The same edit action has a different outcome for each resource. The [path parameter](web-parameter-from-a-path) identifies the resource before applying its policy.
+
+### Keep representative checks
+
+Test with invented projects and accounts possessing different roles. Assert both the response and whether the underlying state changed. A [function postcondition](postconditions-in-functions) can state what a rejected update preserves.
+
+## protective-role-and-ownership-rules|Roles and Ownership in a Permission Rule|owasp-authorization
+Roles can grant broad capabilities. Resource ownership or membership can refine which objects those capabilities apply to.
+
+### Draw a small policy
+
+An author may edit their own draft. A reviewer may suggest changes for a collection under a separate rule. Record action, requester role, and resource relationship. [Decision tables](decision-tables-for-rules) make conflicting cases apparent.
+
+### Check an ambiguous case
+
+A reviewer who also authored the draft may have special review constraints. Include that overlap as a test case rather than inferring one role automatically wins. See [overlapping conditions](overlapping-conditions).
+
+## protective-public-and-private-records|Modeling Public and Private Records
+A record's visibility is a property of the application and should guide lists, direct reads, and related navigation under the same policy.
+
+### Trace a published edition
+
+A catalogue can list the public edition of a draft while the draft itself remains visible only in a review workflow. [Publication states](web-preview-versus-publish-state) express that boundary.
+
+### Review discovery paths
+
+A filtered list and a detail request may retrieve the same object through different APIs. Use one meaningful permission rule at the relevant boundaries. [Public and private cache behavior](web-public-and-personal-response-caching) is part of this consistency.
+
+## protective-least-privilege-by-example|Least Privilege for a Background Job
+A component can receive the operations and data it needs for a defined task, keeping unrelated capabilities outside its normal role.
+
+### Trace a report generator
+
+A tool making a report may need read access to one collection and a destination for generated reports. It need not change source records. [Read-only input handles](using-read-only-input-handles) show an analogous interface separation.
+
+### Verify its intended path
+
+A test configuration should let the tool read and publish as expected while disallowing irrelevant updates. [Component integration tests](unit-test-versus-integration) check that its narrower role still meets the feature's needs.
+
+## protective-separating-public-and-internal-error-data|Public Errors and Internal Diagnostics
+A public response should explain the relevant outcome and how to proceed. Internal diagnostics can record technical context appropriate to designated readers.
+
+### Trace an unavailable dependency
+
+A request to save a note may report temporary unavailability. A diagnostic can record the component and a correlation identifier without placing implementation details in the response. See [privacy-aware logging](logging-without-repeating-sensitive-inputs).
+
+### Test both audiences
+
+Verify the public message offers useful action and the internal event keeps enough context to investigate. [Machine codes and messages](keeping-error-messages-and-codes-separate) clarify which fields should remain stable.
+
+## protective-input-validation-and-output-encoding|Input Validation and Output Encoding
+Validation checks that input fits its allowed domain. Output encoding represents data safely and correctly within a particular output grammar.
+
+### Trace an ordinary quotation mark
+
+A title can legitimately contain quotes. Domain validation can accept it while the renderer encodes it for the chosen representation. [Escaping and character encoding](escaping-versus-encoding) describe two distinct output boundaries.
+
+### Check both promises
+
+Use a fixture with accents and punctuation to verify the stored title and its displayed form. [End-to-end form tests](web-checking-a-form-end-to-end) connect those observations through the expected workflow.
+
+## protective-data-minimization-at-a-boundary|Sending Only the Data a Component Needs
+A narrow interface can pass the fields needed for a feature without copying unrelated personal data or internal state.
+
+### Trace a public index
+
+A list of articles needs titles, summaries, and public routes. It may have no need for internal review notes. [Record fields](record-fixed-fields) let each representation declare what it carries.
+
+### Check future schema changes
+
+A serializer that sends all model fields can inadvertently include a new field when the model expands. Define the output explicitly and test its [postconditions](postconditions-in-functions) with invented data.
+
+## protective-logs-with-a-privacy-boundary|Designing Privacy-Aware Event Logs|owasp-logging
+An event log should contain enough information to understand an operation while avoiding unnecessary sensitive values.
+
+### Trace a failed sign-in
+
+A suitable diagnostic can retain timing, a stable outcome, and an appropriate internal correlation value. It should avoid storing supplied credentials or unreduced personal input. See [structured error codes](keeping-error-messages-and-codes-separate).
+
+### Verify what survives
+
+Tests can submit invented strings and confirm that only intended fields reach the log. Review retention and access as separate decisions. [Synthetic data](test-data-and-privacy) makes the check safe to share.
+
+## protective-secret-versus-setting|Secret Values and Ordinary Configuration
+A process can receive settings that select behavior and secrets that grant capabilities. These data need different storage and display rules.
+
+### Trace a build-versus-run distinction
+
+A path setting can appear in an ordinary configuration example. A live service credential should be supplied under the deployment's secret mechanism and omitted from logs. See [configuration layers](build-env-variable-layers).
+
+### Use safe reference values
+
+A repository sample can show the expected names with invented values. Review whether any generated artifact contains live configuration before sharing it. [Release checks](build-validation-before-release) provide a point to verify that boundary.
+
+## protective-separating-development-and-production-data|Separating Development and Production Data
+Development and test environments can use isolated configuration and synthetic data so experiments do not alter live state or disclose real records.
+
+### Trace an ordinary test run
+
+An integration suite can create drafts and delete its own fixtures in a fresh test datastore. Run setup with explicitly identified credentials and paths. [Independent fixtures](independent-tests-and-fixtures) provide a reproducible starting state.
+
+### Verify the selected environment
+
+Log a safe environment label and use representative public behavior to confirm which service was selected. See [verifying a service endpoint](network-checking-the-right-endpoint).
+
+## protective-password-storage-in-principle|Password Verification Without Storing Password Text|nist-authn
+A password verifier should store an appropriate salted, costed verification value under a maintained implementation and current guidance.
+
+### Trace the role of the salt
+
+Two synthetic accounts using the same password can have different stored verification values because their salts differ. At sign-in the verifier follows the stored scheme. [Data minimization](protective-data-minimization-at-a-boundary) explains why future readers need no original password text.
+
+### Keep account concerns separate
+
+Use the framework's supported authentication and account recovery interfaces. Check that diagnostics keep outcomes without logging credentials. See [privacy-aware logs](protective-logs-with-a-privacy-boundary).
+
+## protective-reset-tokens-and-lifetime|Lifetime and Single Use for a Recovery Grant|nist-authn
+Account recovery grants should follow a deliberate expiration and consumption policy so the granted action remains limited in scope and time.
+
+### Trace ordinary use
+
+An application can mark a synthetic recovery grant consumed after successful recovery. A second redemption should follow the documented used-grant behavior. See [state transition tables](state-transition-table).
+
+### Check the time boundary
+
+Use an injected clock to verify behavior before and at expiry according to the system's definition. Keep secret values out of test output. [Fake clocks](test-double-for-a-clock) allow these tests without waiting.
+
+## protective-cache-keys-and-private-content|Keeping Private Content Out of Shared Reuse
+Private views may depend on session identity and permissions. Their cache policy must reflect who is allowed to receive the underlying representation.
+
+### Trace two allowed views
+
+Two readers may have different drafts at one settings path. A reusable public article can instead have one common representation. [Public and personal HTTP caching](web-public-and-personal-response-caching) treats those policies separately.
+
+### Check expiry of permissions
+
+A later role change may alter the accessible result. Review cached views under that documented transition. [Cache key dependencies](using-a-map-for-caching) give the general completeness criterion.
+
+## protective-public-action-vs-read|Public Reads and Authenticated State Changes
+A public representation can be readable while editing it requires a separate protected operation with its own method and permission rule.
+
+### Trace article access
+
+A visitor can read the published text. Saving a draft from the same resource family can require an eligible editor. [HTTP method intent](network-http-method-intent) signals the different operation.
+
+### Test complete request paths
+
+Use ordinary synthetic users to verify one public read and a role-authorized update. Then verify the documented rejection for a user lacking that role. [Per-resource permission checks](protective-per-resource-decisions) describe the decision boundary.
+
+## protective-trust-boundaries-in-data-flow|Trust Boundaries in a Data Flow
+A trust boundary marks where information or authority moves between components with different assumptions about what can be relied on.
+
+### Trace a file import
+
+A supported uploader can accept bytes from a user. A parser verifies the declared structure before business rules rely on the resulting fields. See [structured input validation](structural-versus-domain-validation).
+
+### Check the resulting authority
+
+Parsed data can describe a requested action without deciding who is allowed to perform it. Apply permission rules to the requester and requested resource. [Authentication and authorization](protective-authentication-and-permissions) distinguish their roles.
+
+## protective-dependency-review-for-update|Reviewing Dependency Changes for a Release
+A dependency update can change both direct and transitive components. Review the resolved versions and the interfaces used by the application.
+
+### Trace a small update
+
+A packaging library update can also change the file reader it imports. Compare the lockfile and run checks on the actual built output. [Reading lockfile changes](build-reading-a-lockfile-change) makes the changed graph visible.
+
+### Check maintainability
+
+Record why the dependency is needed and which part of the feature exercises it. A [release artifact check](build-validation-before-release) should include a representative normal workflow.
+
+## protective-checksum-and-authority|A Checksum and the Authority of Its Expected Value
+An integrity comparison checks bytes against a known digest. The trustworthiness of that expected digest depends on where it came from.
+
+### Trace two distribution details
+
+A downloaded archive can match a digest recorded by a trusted release process. Computing a digest only from the received bytes supplies no independent reference. See [artifact digests](build-checksum-for-artifact-identity).
+
+### Retain provenance
+
+Record how the digest or signed release information was obtained under the release's documented process. [Source and artifact identity](build-branches-and-release-artifacts) identifies the build it represents.
+
+## protective-resource-budget-for-a-public-operation|Protecting a Public Operation with Resource Budgets
+A public operation can define limits for input size, concurrent work, or execution time to preserve a predictable service.
+
+### Trace a catalogue query
+
+A query can cap results per page and restrict how much work a single request retains. The rule should keep ordinary navigation useful. [Resource limits in an interface](resource-limits-as-part-of-a-contract) name the units.
+
+### Check accepted and rejected cases
+
+Verify the normal maximum and the outcome immediately beyond it. [Boundary testing](boundary-test-cases) can exercise this safely with a synthetic bounded fixture.
+
+## protective-error-report-and-audit-event|Separating an Error Report from an Audit Event|owasp-logging
+An operational error helps maintainers understand a failed request. An audit event records a relevant action and outcome according to an accountability policy.
+
+### Trace a published edit
+
+A successful publication can record which permitted actor changed a particular article. A failed rendering process may produce ordinary diagnostics independently. [State transitions](state-transition-table) identify which successful action belongs in the audit.
+
+### Choose fields with intention
+
+Use stable resource identities, time, and a meaningful outcome. Preserve only the data required by the audit policy. [Data minimization](protective-data-minimization-at-a-boundary) helps define that set.
+
+## protective-policy-checks-with-a-decision-table|Using a Decision Table to Review Permission Rules|owasp-authorization
+A decision table turns a small access policy into explicit cases that reviewers and tests can compare.
+
+### Build a small example
+
+For a read-only user and an editor, list permitted actions on public and draft records. Consider who owns the draft. Use [roles and ownership](protective-role-and-ownership-rules) to define the row dimensions.
+
+### Include denied and allowed outcomes
+
+A policy test should assert whether the operation was performed as well as its returned result. Adding an action should add meaningful cases to the [decision table](decision-tables-for-rules).
+
+## protective-explicit-configuration-for-shared-services|Explicit Configuration for Shared Service Access
+A component should receive a defined service identity and narrow operational role under an explicit environment configuration.
+
+### Trace separate checkers
+
+A validation task can read test records with credentials scoped to a test service. The public renderer can use a different read role. See [least privilege](protective-least-privilege-by-example).
+
+### Verify mismatch handling
+
+If the environment identifier is absent or unsupported, report a configuration error before acting. [Fail-fast configuration](fail-fast-in-config-loading) reduces ambiguous results from defaults.
+
+## protective-backup-and-restore-check|Checking a Backup by Restoring a Representative Copy
+A backup is useful when its data can be recovered under the intended version and storage conditions. A restore test exercises that promise.
+
+### Trace a small catalogue archive
+
+Restore a synthetic snapshot in an isolated location and verify counts and a few known relationships. A file existing or matching a digest establishes only part of recoverability. See [artifact integrity](protective-checksum-and-authority).
+
+### Check application access too
+
+Read the restored data through a representative application operation. [Integration tests](unit-test-versus-integration) capture interpretation across the storage boundary.
+
+## protective-privacy-in-an-export|Applying a Visibility Rule to Exported Data
+An export can expose more fields or records than a page displays if its access policy and field selection are not explicit.
+
+### Trace a public summary
+
+A filled export might need titles and dates while leaving review notes and author contact information outside its schema. [Minimal field sets](protective-data-minimization-at-a-boundary) describe that boundary.
+
+### Test under representative roles
+
+Generate a synthetic export for an allowed reader and verify both expected entries and omitted private fields. [Export consumer tests](checking-a-file-after-writing) can inspect the completed artifact directly.
+
+## protective-review-ordinary-form-upload|Reviewing an Upload Feature for Defensive Behavior
+An upload feature can check size, structural compatibility, visibility, and storage outcome across its normal workflow.
+
+### Trace a safe fixture
+
+Use a small ordinary data file with the supported structure, and check the stored result. A file with the same suffix but a different benign format can check rejection. See [format validation](validating-file-type-by-structure).
+
+### Keep cleanup observable
+
+Verify a rejected upload cannot appear as a completed public item, and confirm the expected diagnostic is recoverable. [Handling partial success](cleanup-on-partial-success) defines what may safely remain.
+
+## protective-user-identity-lifetime|How Long an Identity Decision Should Be Used
+An authentication result establishes a requester within a defined lifetime. A later request can require a current identity or permission decision under policy.
+
+### Trace a change of role
+
+An editor may later become a reader while the same account remains in use. A new update request can need the currently assigned role. [Session data](web-session-state-and-request-data) identifies what may persist across requests.
+
+### Test one transition
+
+Use a synthetic account to establish the initial condition, change its role, and verify the documented future outcome. [Authorization by resource](protective-per-resource-decisions) supplies the relevant scope.
+
+## protective-checking-no-update-on-denial|Verifying That a Rejected Update Leaves State Intact
+A defensive test should inspect relevant persisted state after a request is rejected. A failure response alone cannot establish that no update occurred.
+
+### Trace an ordinary edit
+
+Record a synthetic draft, request a change as a reader without its edit permission, and verify the draft remains as it was. [Postconditions](postconditions-in-functions) identify the promised observations.
+
+### Include secondary effects
+
+If an edit also publishes a notification, verify that none was emitted under the rejection contract. [Observable effects](observing-side-effects) cover behavior beyond the stored record.
+
+## protective-structured-user-facing-limits|Giving Useful Feedback at a Protective Limit
+A rejected operation can explain which input must change without including unnecessary implementation or personal details.
+
+### Trace a file limit
+
+An ordinary upload exceeding a declared size can request a smaller file and preserve the rest of the form. [Resource budgets](protective-resource-budget-for-a-public-operation) describe why limits need units.
+
+### Keep stable outputs
+
+Supply an associated field reason for clients or tests. [Public errors and internal diagnostics](protective-separating-public-and-internal-error-data) guide which context belongs in each result.
+
+## protective-reviewing-a-feature-data-lifecycle|Reviewing Where a Feature's Data Goes
+A feature's data lifecycle covers collection, storage, sharing, and removal. Reviewing it can reveal where access and retention assumptions need documentation.
+
+### Trace a saved draft
+
+An editor submits text, a service stores it privately, and an approved publication may copy a representation to the public read model. [Public and private records](protective-public-and-private-records) clarify their different visibility.
+
+### Follow related artifacts
+
+Check search indexes, logs, and exports for the intended information only. [Privacy-aware event logs](protective-logs-with-a-privacy-boundary) show how to retain useful operational evidence without copying every input.

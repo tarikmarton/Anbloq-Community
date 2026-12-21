@@ -1,0 +1,249 @@
+# Wahrscheinlichkeit, Kombinatorik und moderne diskrete Mathematik|extreme|graphons
+
+
+## stochastische-partielle-differentialgleichungen|Stochastische partielle Differentialgleichungen|walsh,kpz
+Die stochastische Wärmegleichung macht aus weißem Rauschen in einer Raumdimension ein Zufallsfeld. Die Varianzrechnung zeigt, weshalb die punktweise Konstruktion in höheren Dimensionen scheitert.
+
+### Wärmeleitung mit weißem Rauschen
+
+Sei \(\xi\) weißes Raum-Zeit-Rauschen und \(G_t(x)=(4\pi t)^{-1/2}\exp(-x^2/(4t))\) der Wärmekern auf \(\mathbb R\). Die Gleichung \(\partial_t u=\partial_x^2u+\xi\) mit Anfangswert null hat die milde Lösung
+
+\[
+u(t,x)=\int_0^t\int_{\mathbb R} G_{t-s}(x-y)\,W(ds,dy).
+\]
+
+Dabei ist \(W\) das gaußsche Zufallsmaß des weißen Rauschens. In diesem linearen Beispiel ist der Integrand deterministisch. Das stochastische Integral ist gaußverteilt und zentriert. Man definiert es zunächst für einfache Funktionen und setzt es durch die \(L^2\)-Isometrie fort.
+
+### Eine Varianz und ihre Dimensionsschranke
+
+Die Isometrie und die Faltungsidentität des Wärmekerns ergeben
+
+\[
+\mathbb E|u(t,x)|^2=\int_0^t \|G_s\|_2^2\,ds
+=\int_0^t(8\pi s)^{-1/2}\,ds
+=\sqrt{\frac{t}{2\pi}} .
+\]
+
+In \(d\) Dimensionen lautet der Integrand \((8\pi s)^{-d/2}\). Bei null ist er nur für \(d<2\) integrierbar. In höheren Dimensionen divergiert damit die formale punktweise Varianz. Nach Testen gegen Ortsfunktionen erhält man weiterhin eine zufällige [Distribution](distributions-analysis). Die Singularität kommt von Zeiten unmittelbar vor der Beobachtung, an denen die Wärmeentwicklung kaum glätten konnte.
+
+### Die Nichtlinearität der KPZ-Gleichung
+
+In einer Raumdimension versucht der formale KPZ-Term \((\partial_x h)^2\), raue Distributionen zu multiplizieren. In einer präzisen Normierung auf geeignetem Gebiet nimmt man \(Z\) als Itô-Lösung von \(\partial_t Z=\partial_x^2Z+Z\xi\) mit positiven Anfangsdaten und setzt \(h=\log Z\). Das ist in dieser Normierung die Cole–Hopf-Lösung der renormierten KPZ-Gleichung. Bei glatten Approximationen braucht man eine divergente Korrektur des Drifts. [Regularitätsstrukturen](adv-regularity-structures) geben einen Rahmen aus lokalen Entwicklungen und Rekonstruktion für solche singulären Gleichungen. Die milde Form verwendet die Wärmeglättung wie bei deterministischen [nichtlinearen Differentialgleichungen](adv-nonlinear-partial-differential-equations). Das stochastische Produkt verlangt zusätzlich Daten über das Rauschen.
+
+## regularitaetsstrukturen|Regularitätsstrukturen|hairer
+Regularitätsstrukturen ersetzen Taylor-Monome durch Symbole für eine singuläre Gleichung. Ein Modell interpretiert sie, und Rekonstruktion fügt die lokalen Entwicklungen zu Distributionen zusammen.
+
+### Modelldaten und lokale Entwicklungen
+
+Bei einer glatten Funktion beschreibt ein Taylorpolynom das Verhalten nahe einem Basispunkt \(x\). Singuläre stochastische Gleichungen benötigen Symbole etwa für eine stochastische Faltung und ihre renormierten Potenzen. Eine Regularitätsstruktur ordnet die Symbole nach Homogenität und besitzt eine Gruppe zum Wechsel des Basispunkts. Ein Modell ordnet dem Symbol \(\tau\) am Basispunkt eine Distribution \(\Pi_x\tau\) zu. Die Übergangsoperatoren \(\Gamma_{xy}\) für den Wechsel des Entwicklungspunkts erfüllen
+
+\[
+\Pi_y=\Pi_x\Gamma_{xy},\qquad \Gamma_{xz}=\Gamma_{xy}\Gamma_{yz}.
+\]
+
+Die Modellabschätzungen besagen, dass das Testen eines Symbols der Homogenität \(\alpha\) auf Skala \(\lambda\) nahe \(x\) höchstens die Größenordnung \(\lambda^\alpha\) ergibt. Dabei verwendet man die gewählte Raum-Zeit-Skalierung.
+
+### Ein renormiertes Zufallsquadrat
+
+Sei \(X_\varepsilon\) ein glattes zentriertes gaußsches Feld mit Kovarianz \(C_\varepsilon(x,y)\). Das renormierte Quadrat ist \(Y_\varepsilon(x)=X_\varepsilon(x)^2-C_\varepsilon(x,x)\). Die gaußsche Formel für das vierte Moment paart die vier Faktoren zweier Quadrate. Die Subtraktion der Varianzen streicht die Paarung innerhalb der beiden Quadrate und liefert
+
+\[
+\mathbb E[Y_\varepsilon(x)Y_\varepsilon(y)] = 2 C_\varepsilon(x,y)^2 .
+\]
+
+Hat die quadrierte Kovarianz eine integrierbare Singularität und konvergiert sie nach Testen, kann diese Subtraktion ein divergentes Quadrat in einen distributionellen Grenzwert überführen. Eine Schranke von Ordnung \(|x-y|^{-\beta}\) abseits der Diagonale ergibt etwa in \(d\) Dimensionen eine lokal integrierbare quadratische Schranke für \(2\beta<d\). Punktweise kann das Zufallsfeld weiterhin singulär sein.
+
+### Vom modellierten Produkt zur Lösung
+
+Eine modellierte Distribution gibt lokale Koeffizienten an, die unter \(\Gamma_{xy}\) bis zu einer quantifizierten Ordnung übereinstimmen. Für positive Regularität gewinnt der Rekonstruktionssatz eine eindeutige [Distribution](distributions-analysis) aus den Koeffizienten und ihrer Interpretation im Modell. Man löst zunächst ein Fixpunktproblem für die lokalen Entwicklungen und rekonstruiert daraus die Lösung. Der Ansatz behandelt subkritische [singuläre SPDEs](adv-stochastic-partial-differential-equations), bei denen die Skalierung nur endlich viele relevante singuläre Symbole übrig lässt. Gegenterme verbinden ihn mit [mathematischer Renormierung](adv-mathematical-renormalization). Zusätzliche Daten zur singulären Eingabe treten auch in der [Theorie rauer Pfade](adv-rough-path-theory) auf.
+
+## theorie-rauer-pfade|Theorie rauer Pfade|lyons,frizhairer
+Raue Pfade bewahren iterierte Integrale beim Grenzübergang. Kleine Schleifen können in der Pfadgrenze verschwinden und in den Lösungen einer Differentialgleichung dennoch einen von null verschiedenen Grenzbeitrag erzeugen.
+
+### Iterierte Integrale und Chens Identität
+
+Für einen glatten Pfad \(X\) setze \(X_{s,t}=X_t-X_s\) und definiere die zweite Stufe durch
+
+\[
+\mathbb X_{s,t}=\int_s^t (X_r-X_s)\otimes dX_r .
+\]
+
+Die Zerlegung des Integrals bei \(u\) ergibt Chens Identität
+
+\[
+\mathbb X_{s,t}
+=\mathbb X_{s,u}+\mathbb X_{u,t}+X_{s,u}\otimes X_{u,t}.
+\]
+
+In einer Dimension liefert die Kettenregel \(\mathbb X_{s,t}=\tfrac12(X_{s,t})^2\). In zwei Dimensionen misst der antisymmetrische Anteil die orientierte Fläche. Dafür braucht man mehr Information als das Pfadinkrement.
+
+### Kleine Schleifen mit bleibender Fläche
+
+Durchlaufe in einem festen Zeitintervall \(n\) positiv orientierte glatte Schleifen vom Radius \(n^{-1/2}\), jeweils mit Basispunkt im Ursprung. Die Pfade konvergieren gleichmäßig gegen null und haben Gesamtverschiebung null. Jede Schleife umschließt die Fläche \(\pi/n\). Nach \(n\) Schleifen summieren sich die orientierten Flächen zu \(\pi\). Nach Chens Identität sind die Beiträge vollständiger Schleifen in Stufe zwei additiv, weil ihr Inkrement in Stufe eins null ist. In einer von zwei Vektorfeldern getriebenen Gleichung ist der führende Effekt einer Schleife proportional zu ihrer Fläche und zur [Lie-Klammer](lie-bracket) der Felder. Verschiedene Hebungen desselben Grenzpfads können daher verschiedene Lösungsgrenzen ergeben.
+
+### Die Topologie der getriebenen Gleichung
+
+Für \(2<p<3\) besteht ein rauer Pfad der Stufe zwei aus einer ersten Stufe mit endlicher \(p\)-Variation und einer kompatiblen zweiten Stufe mit endlicher \(p/2\)-Variation. Sind die Vektorfelder hinreichend glatt, ist die Lösungsabbildung in der entsprechenden Topologie lokal stetig. Das erweitert die Abhängigkeit von einem glatten Treiber bei [gewöhnlichen Differentialgleichungen](picard-lindelof). Bei der Brownschen Bewegung unterscheiden sich die iterierten Stratonovich- und Itô-Integrale um eine deterministische Korrektur aus der quadratischen Variation. Die Wahl der Hebung bestimmt damit, welche stochastische Gleichung ein Approximationsverfahren auswählt. [Regularitätsstrukturen](adv-regularity-structures) übertragen die Idee zusätzlicher Daten auf Gleichungen mit Ortsvariablen.
+
+## schramm-loewner-evolution-de|Schramm-Loewner-Evolution|schramm,rohdeschramm,lsw,camianewman
+Die chordale Schramm–Loewner-Evolution beschreibt zufällige ebene Grenzkurven mit einem Brownschen Treiber. Ein senkrechter Schlitz macht den Zusammenhang zwischen Geometrie und Kapazitätszeit sichtbar.
+
+### Eine Differentialgleichung für konforme Abbildungen
+
+Sei \(K_t\) eine am Rand der oberen Halbebene wachsende Hülle. Die hydrodynamisch normierte Abbildung \(g_t:\mathbb H\setminus K_t\to\mathbb H\) erfüllt im Unendlichen bei Kapazitätsparametrisierung \(g_t(z)=z+2t/z+O(|z|^{-2})\). Diese [konformen Abbildungen](conformal-maps) entwickeln sich nach der chordalen Loewner-Gleichung.
+
+\[
+\partial_t g_t(z)=\frac{2}{g_t(z)-U_t},\qquad g_0(z)=z .
+\]
+
+Für jeden Punkt löst man die gewöhnliche Differentialgleichung bis zu dem Zeitpunkt, an dem die Hülle ihn verschluckt. Der reelle Treiber \(U_t\) gibt im Bildgebiet die aktuelle Wachstumsstelle am Rand an.
+
+### Die Rechnung für einen senkrechten Schlitz
+
+Für \(U_t=0\) liefert Multiplikation mit \(g_t(z)\) und Integration die Gleichung \(g_t(z)^2=z^2+4t\). Der Zweig folgt aus der Bedingung \(g_t(z)\sim z\) im Unendlichen. Ein Punkt \(iy\) mit \(y>0\) erfüllt \(g_t(iy)^2=4t-y^2\) und wird bei \(t=y^2/4\) verschluckt. Zur Zeit \(t\) ist die Hülle das senkrechte Segment bis zur Höhe \(2\sqrt t\). Daran sieht man, weshalb zur räumlichen Skala \(r\) eine Kapazitätszeit der Größenordnung \(r^2\) gehört.
+
+### Brownsche Treiber und Grenzkurven auf Gittern
+
+Für SLE setzt man \(U_t=\sqrt{\kappa}B_t\) mit einer Standard-Brownschen Bewegung \(B\). Nach der Gebiets-Markov-Eigenschaft hat die Kurve nach Offenlegen eines Anfangsstücks und konformer Rückabbildung des Restgebiets wieder das ursprüngliche Gesetz. Zusammen mit konformer Invarianz und Kapazitätsparametrisierung führt dies auf einen stetigen Treiber mit stationären unabhängigen Inkrementen. Die Brownsche Skalierung liefert die passende Raum-Zeit-Beziehung. Für \(0<\kappa\le4\) ist die Spur einfach. Für \(4<\kappa<8\) hat sie Selbstberührungen und ist nicht raumfüllend. Für \(\kappa\ge8\) ist sie raumfüllend. Der Prozess mit \(\kappa=6\) beschreibt bei entsprechenden Randbedingungen die Skalierungsgrenze der [Explorationskurve kritischer Perkolation](adv-percolation-and-critical-phenomena) auf dem Dreiecksgitter. Die Gebiets-Markov-Eigenschaft ist eine Entsprechung der Markov-Eigenschaft [endlicher Markov-Ketten](markov-chains) für kontinuierliche Zustände.
+
+## perkolation-und-kritische-phaenomene|Perkolation und kritische Phänomene|kesten,smirnov,camianewman
+Perkolation untersucht, wann zufällige Verbindungen bis ins Unendliche reichen. Dualität legt in der Ebene den kritischen Parameter nahe. Kreuzungsabschätzungen verbinden endliche Rechtecke mit unendlichen Clustern.
+
+### Zusammenhang als Phasenübergang
+
+Bei Kantenperkolation auf \(\mathbb Z^2\) ist jede Kante unabhängig mit Wahrscheinlichkeit \(p\) offen. Sei \(\theta(p)=\Pr_p(0\leftrightarrow\infty)\) und setze \(p_c=\inf\{p:\theta(p)>0\}\). Schon eine Wegzählung beweist, dass ein Bereich unterhalb der Schwelle liegt. Vom Ursprung gehen höchstens \(4\cdot3^{n-1}\) selbstmeidende Pfade der Länge \(n\) aus. [Unabhängigkeit](independence) der Kanten und die Vereinigungsabschätzung liefern
+
+\[
+\Pr_p(0\text{ ist Startpunkt eines offenen selbstmeidenden Pfades der Länge }n)
+\le 4\cdot3^{n-1}p^n .
+\]
+
+Für \(3p<1\) geht die Schranke gegen null. Dann kann der Ursprung zu keinem unendlichen offenen Cluster gehören. Die Vereinigungsabschätzung gilt auch bei Abhängigkeit der Ereignisse für verschiedene Pfade.
+
+### Was planare Dualität bestimmt
+
+Kreuze jede ursprüngliche Kante mit ihrer dualen Kante. Die duale Kante sei genau dann offen, wenn die ursprüngliche geschlossen ist. In einem Rechteck sind bei passenden Randkonventionen eine offene ursprüngliche Links-rechts-Kreuzung und eine offene duale Oben-unten-Kreuzung komplementäre Ereignisse. Der duale Parameter ist \(1-p\). Die Symmetrie des Quadratgitters zeichnet somit \(p=1/2\) aus. Für den Beweis von \(p_c=1/2\) braucht man die Schärfe des Phasenübergangs. Auf allen Skalen gültige Kreuzungsschranken und Korrelationen verbinden Fragen in endlichen Rechtecken mit der Existenz unendlicher Cluster.
+
+### Skalierungsgrenzen und Universalität
+
+Eine kritische Kreuzungswahrscheinlichkeit kann bei gegen null gehender Maschenweite eine nichttriviale Grenze besitzen. Für kritische Platzperkolation auf dem Dreiecksgitter bewies Smirnov die Konvergenz gegen konform invariante Kreuzungswahrscheinlichkeiten. Die Explorationskurven mit passenden Randbedingungen konvergieren gegen [SLE₆](adv-schramm-loewner-evolution). Kritische Exponenten beschreiben Potenzgesetze, etwa für die Wahrscheinlichkeit einer Verbindung von einer kleinen Umgebung zu einem großen Kreis. Ihre Universalität zwischen verschiedenen mikroskopischen Gittern erfordert zusätzliche Beweise. Auch in [dünn besetzten Zufallsgraphen](adv-random-graphs-and-graph-limits) kann die Clustergröße einen scharfen Übergang zeigen. Dort führt die lokale Baumgeometrie zu einer anderen Skalierungsanalyse.
+
+## zufallsgraphen-und-graphlimits|Zufallsgraphen und Graphlimits|graphons,benjaminischramm
+Graphons beschreiben dichte Graphen über die Häufigkeit endlicher Muster. Lokale schwache Konvergenz hält Nachbarschaften fest, die im dichten Grenzwert einer Folge dünn besetzter Graphen verloren gehen.
+
+### Musterdichten in dichten Graphen
+
+Im Modell \(G(n,p)\) wird jedes Paar verschiedener Knoten unabhängig mit Wahrscheinlichkeit \(p\) durch eine Kante verbunden. Ein Graphon ist eine symmetrische messbare Funktion \(W:[0,1]^2\to[0,1]\). Für einen endlichen Graphen \(F\) definiert man
+
+\[
+t(F,W)=\int_{[0,1]^{V(F)}}\prod_{\{i,j\}\in E(F)}W(x_i,x_j)
+\prod_{i\in V(F)} dx_i .
+\]
+
+Das Integral entspricht der Häufigkeit von Abbildungen, die Kanten von \(F\) auf Kanten eines dichten Graphen schicken. Es ist unter maßerhaltenden Umbenennungen von \([0,1]\) invariant. Die Benennung der Knoten spielt für den Grenzwert also keine Rolle.
+
+### Dreiecke zählen
+
+Für das konstante Graphon \(W=p\) ist die Dreiecksdichte \(p^3\). In \(G(n,p)\) ist das zugleich der Erwartungswert der normierten injektiven Dreiecksanzahl. Bei festem \(p\) sind die Indikatoren zweier Dreiecke unabhängig, wenn sie keine Kante teilen. Nur \(O(n^4)\) geordnete Paare teilen eine Kante, während das Quadrat der Zahl möglicher Tripel die Größenordnung \(n^6\) hat. Die Varianz ist daher \(O(n^{-2})\). Die [Tschebyscheff-Ungleichung](chebyshev-inequality) ergibt Konvergenz in Wahrscheinlichkeit. Entsprechende Abschätzungen für andere feste Muster erklären den Grenzwert als konstantes Graphon.
+
+### Lokale Grenzwerte dünn besetzter Graphen
+
+Mit \(p=c/n\) geht die Kantendichte gegen null. Der dichte Graphon-Grenzwert ist daher null. Für den lokalen Grenzwert wählt man einen gleichverteilten Knoten und betrachtet seine Umgebung vom Radius \(r\) für jedes feste \(r\). Sein Grad konvergiert nach dem [Poisson-Grenzwertsatz](poisson-limit) gegen \(\operatorname{Poisson}(c)\). Werden in der Exploration nur beschränkt viele Knoten aufgedeckt, geht die Wahrscheinlichkeit einer Kollision gegen null. Durch Abschneiden der Umgebungsgröße und anschließendes Entfernen der Abschneidung erhält man einen Poisson-Galton–Watson-Baum als lokalen schwachen Grenzwert. Er beschreibt typische Nachbarschaften und unterscheidet die Werte von \(c\). Globale Statistiken wie die Größe der größten Komponente erfordern weitere Abschätzungen. Die [extremale Graphentheorie](adv-extremal-combinatorics) verwendet Musterzählungen für Verbote und Optimierungsfragen.
+
+## additive-kombinatorik|Additive Kombinatorik|szemeredi,gowers
+Dreigliedrige arithmetische Progressionen lassen sich durch Fourierkoeffizienten zählen. Eine quadratische Phase zeigt, weshalb längere Progressionen stärkere Gleichmäßigkeitsnormen brauchen.
+
+### Dreigliedrige Progressionen im Fourierraum
+
+Für eine zyklische Gruppe ungerader Primzahlordnung \(p\) sei \(f\) eine beschränkte Funktion auf \(\mathbb F_p\) und \(\widehat f(r)=\mathbb E_x f(x)e^{-2\pi irx/p}\) ihr Fourierkoeffizient. Mittelung des Produkts über dreigliedrige Progressionen und [Fourierorthogonalität](fourier-series) ergeben
+
+\[
+\mathbb E_{x,d} f(x)f(x+d)f(x+2d)
+=\sum_{r\in\mathbb F_p} \widehat f(r)^2\widehat f(-2r).
+\]
+
+Entwickelt man das Produkt und mittelt zuerst über \(x\) und dann über \(d\), erhält man die Bedingungen \(r_0+r_1+r_2=0\) und \(r_1+2r_2=0\). Daraus folgt \(r_0=r_2\). Für die Indikatorfunktion einer Menge ist der Term zur Frequenz null die dritte Potenz ihrer Dichte. Weicht die Progressionsdichte stark davon ab, erzwingen Parseval und die obige Summe einen großen Koeffizienten bei einer von null verschiedenen Frequenz.
+
+### Quadratische Phasen und Gowers-Normen
+
+Gowers-Normen mitteln Produkte über additive Würfel mit alternierender komplexer Konjugation. Bei \(f(x)=e^{2\pi i x^2/p}\) verschwinden alle dritten Differenzen der quadratischen Phase. Jedes Würfelprodukt im \(U^3\)-Mittel ist daher \(1\). Für das Betragsquadrat eines Fourierkoeffizienten setze in der Entwicklung \(x=y+h\). Das Mittel über \(y\) verschwindet für \(2h\ne0\) und lässt \(1/p\) übrig. Also gilt \(\|f\|_{U^3}=1\) und \(\|f\|_{U^2}=p^{-1/4}\). Kleine lineare Fourierkoeffizienten vertragen sich somit mit vollständiger quadratischer Struktur.
+
+### Positive Dichte und kleine Summenmengen
+
+Szemerédis Satz garantiert Progressionen jeder festen Länge in hinreichend großen Intervallen, wenn eine Teilmenge der ganzen Zahlen eine feste positive Dichte darin hat. Gleichmäßigkeitsabschätzungen höherer Ordnung kontrollieren Progressionszahlen in passenden zyklischen Modellen. Dichtesteigerungs- oder Zerlegungsargumente behandeln strukturierte Fälle. Bei Summenmengen lautet eine verwandte Frage, welche progressionsähnliche Menge \(A\) enthalten oder modellieren kann, wenn \(|A+A|\) klein gegenüber \(|A|\) ist. Quantitative Aussagen hängen von der Umgebungsgruppe und der Verdopplungskonstante ab. Die [harmonische Analysis](adv-modern-harmonic-analysis) liefert verwandte Abschätzungen für oszillierende Summen. Die [extremale Kombinatorik](adv-extremal-combinatorics) bietet Beweise mit Hypergraphen.
+
+## extremale-kombinatorik|Extremale Kombinatorik|erdosramsey,rodlschacht
+Extremale Kombinatorik beschränkt die Größe von Objekten, in denen bestimmte Muster verboten sind. Mantels Satz und eine Ramsey-Schranke zeigen zwei Wege zu solchen Aussagen.
+
+### Mantels Schranke für dreiecksfreie Graphen
+
+Ein dreiecksfreier Graph habe \(n\) Knoten, \(m\) Kanten und Knotengrade \(d(v)\). Die Nachbarschaften der Endpunkte \(u,v\) einer Kante sind disjunkt, denn ein gemeinsamer Nachbar würde ein Dreieck bilden. Also gilt \(d(u)+d(v)\le n\). Summation über die Kanten ergibt \(\sum_v d(v)^2\le mn\). Cauchy–Schwarz und \(\sum_v d(v)=2m\) liefern
+
+\[
+4m^2\le n\sum_v d(v)^2\le mn^2 .
+\]
+
+Für \(m>0\) folgt \(m\le\lfloor n^2/4\rfloor\). Der vollständige bipartite Graph mit möglichst gleich großen Teilen erreicht diese Schranke. Turáns Satz verallgemeinert die Konstruktion auf Graphen mit größeren verbotenen Cliquen.
+
+### Existenz durch zufällige Färbung
+
+Färbe jede Kante des vollständigen Graphen auf \(n\) Knoten unabhängig mit gleicher Wahrscheinlichkeit rot oder blau. Die erwartete Zahl einfarbiger \(k\)-Cliquen ist
+
+\[
+\binom{n}{k}\,2^{\,1-\binom{k}{2}} .
+\]
+
+Für \(n=10\) und \(k=5\) ergibt das \(252/512<1\). Weil die Zahl einfarbiger Cliquen eine nichtnegative ganze Zahl ist, muss es eine Färbung ohne solche Cliquen geben. Für dieses Argument genügt die Linearität des Erwartungswerts. Dieselbe Rechnung mit wachsendem \(k\) gibt eine exponentielle untere Schranke für die diagonale Ramsey-Zahl. So beweisen [Zufallsgraphen](adv-random-graphs-and-graph-limits) die Existenz deterministischer Beispiele.
+
+### Regularität in Hypergraphen
+
+Eine reguläre Partition approximiert dichte Graphen durch verhältnismäßig wenige Knotenklassen mit kontrollierten Dichten zwischen den meisten Paaren. In \(3\)-uniformen Hypergraphen kann Paarinformation Abhängigkeiten zwischen Tripeln übersehen. Hypergraphenregularität koordiniert daher Partitionen auf mehreren Ebenen. Zähllemmata gewinnen aus den pseudozufälligen Teilen Anzahlen vorgeschriebener Konfigurationen. So erhält man Entfernungssätze und einen Zugang zu Progressionssätzen der [additiven Kombinatorik](adv-additive-combinatorics). Spektrale Bedingungen [höherdimensionaler Expander](adv-high-dimensional-expanders) untersuchen auf andere Weise das Zusammenspiel mehrerer Dimensionen.
+
+## hoeherdimensionale-expander|Höherdimensionale Expander|oppenheim,kaufman
+Lokale spektrale Expansion kontrolliert die Graphen in Links eines simplizialen Komplexes. Daraus kann schnelles Mischen auf höherdimensionalen Simplizes folgen.
+
+### Link-Graphen und ihre Eigenwerte
+
+Sei \(X\) ein endlicher reiner \(d\)-dimensionaler simplizialer Komplex, gewichtet durch eine Verteilung auf seinen maximalen Simplizes. Für ein Simplex \(\sigma\) enthält der Link die zu \(\sigma\) disjunkten Simplizes \(\tau\) mit \(\sigma\cup\tau\in X\). Sein Eins-Skelett ist ein gewichteter Graph. Eine lokale Spektralbedingung beschränkt die nichttrivialen Eigenwerte der normierten Zufallsbewegung auf den Link-Graphen der geforderten Dimensionen. Der Link des leeren Simplex liefert das ganze Eins-Skelett. Bei einer zweiseitigen Abschätzung verlangt man
+
+\[
+\max_{i\ge2} |\lambda_i(P_\sigma)| \le \lambda,
+\]
+
+Dabei steht der konstante Eigenvektor an erster Stelle, und man betrachtet Links ab Dimension eins. Eine einseitige Abschätzung beschränkt nur den zweitgrößten Eigenwert nach oben. Negative Eigenwerte dürfen bis \(-1\) reichen.
+
+### Ein vollständiger Link als Rechnung
+
+Im vollständigen Simplex ist ein Link mit \(m\ge2\) verbleibenden Ecken der vollständige Graph \(K_m\). Bei gleichmäßigen Gewichten ist sein Übergangsoperator \((J-I)/(m-1)\). Die konstante Funktion besitzt den Eigenwert \(1\). Jede Funktion mit Mittelwert null besitzt den Eigenwert \(-1/(m-1)\). Bei zwei Ecken ist die Bewegung ohne Halteschritt daher periodisch. Das Beispiel zeigt den Unterschied zwischen einseitigen, zweiseitigen und durch Halteschritte modifizierten Schranken. Eine Abwärts-aufwärts-Bewegung auf Simplizes entfernt zuerst eine Ecke und wählt dann eine Erweiterung nach bedingten Gewichten. Lokale Spektralschranken kontrollieren ihr Mischen über mehrere Dimensionen. Die so definierte [Markov-Kette](markov-chains) hat die Simplexgewichte als stationäre Verteilung.
+
+### Spektrale und kohomologische Expansion
+
+Expansion bezüglich des Korandoperators verlangt eine untere Schranke für die Größe von \(\delta f\) einer Kokette \(f\) relativ zu ihrem Abstand vom Unterraum der Koränder im selben Grad. Eine nichttriviale Kohomologieklasse wird von einem Kozykel mit verschwindendem Korand vertreten. Fordert man die Abschätzung für alle Koketten, ist die beste Konstante in diesem Fall null. Kosystolische Varianten unterscheiden den Abstand zu Kozykeln und die Größe nichttrivialer Klassen. Der [Graph-Laplace-Operator](graph-laplacian) kontrolliert die gewöhnliche Zufallsbewegung im Graphen. Link-Spektren, Bewegungen auf größeren Simplizes und [Komplexe zur Berechnung der Kohomologie](chain-complexes) erfassen verschiedene Daten des gesamten Komplexes.
+
+## algebraische-kombinatorik|Algebraische Kombinatorik|macdonald,haiman
+Schur-Funktionen übersetzen Produktkoeffizienten in Tableauzählungen. Modifizierte Macdonald-Polynome verfeinern diese Basis mit zwei Parametern und geometrisch erklärter Positivität.
+
+### Schur-Funktionen und die Produktregel
+
+Für eine Partition \(\lambda\) ist die Schur-Funktion \(s_\lambda\) die Summe der Monome von Young-Tableaux mit schwach wachsenden Zeilen und streng wachsenden Spalten der Form \(\lambda\). Jedes Monom erfasst die Häufigkeit der Einträge. Die Schur-Funktionen bilden eine Basis der symmetrischen Funktionen. Die Littlewood–Richardson-Regel gibt die Koeffizienten in \(s_\lambda s_\mu\) durch Anzahlen von Tableaux mit vorgegebener Schiefgestalt und vorgegebenem Inhalt an. In der [Darstellungstheorie](adv-representation-theory) polynomialer Darstellungen von \(\mathrm{GL}_n\) berechnen diese Produkte Multiplizitäten in Tensorprodukten, sofern die Partitionen höchstens \(n\) Zeilen besitzen.
+
+### Eine Rechnung in Grad zwei
+
+Ein Tableau mit einem Kästchen liefert \(x_i\). Die Zeilenform \((2)\) liefert \(x_ix_j\) für \(i\le j\). Die Spaltenform \((1,1)\) liefert \(x_ix_j\) für \(i<j\). Folglich gilt
+
+\[
+s_{(1)}^2=s_{(2)}+s_{(1,1)}.
+\]
+
+Terme mit gleichen Indizes erscheinen einmal, solche mit verschiedenen Indizes zweimal. Über einem Körper der Charakteristik null erfasst dieselbe Identität die Zerlegung \(V\otimes V=\operatorname{Sym}^2V\oplus\bigwedge^2V\). Die Tableau-Ungleichungen liefern die Charaktere der beiden Eigenräume der Faktorvertauschung.
+
+### Zwei Parameter und geometrische Positivität
+
+Die modifizierten Macdonald-Polynome haben Entwicklungen der Form
+
+\[
+\widetilde H_\mu(x;q,t)=\sum_{\lambda\vdash|\mu|}
+\widetilde K_{\lambda\mu}(q,t)\, s_\lambda(x).
+\]
+
+Haiman bewies die Schur-Positivität dieser Normierung über die Geometrie von Hilbert-Schemata von Punkten in der Ebene. Die Koeffizienten der Polynome \(\widetilde K_{\lambda\mu}\) sind Multiplizitäten in zwei Gradierungen und damit nichtnegative ganze Zahlen. Beide Parameter erfassen somit graduierte Gewichte einer Darstellung. Das verbindet die erzeugenden Reihen der [Partitionskombinatorik](integer-partitions) mit den Konstruktionen der [geometrischen Darstellungstheorie](adv-geometric-representation-theory).

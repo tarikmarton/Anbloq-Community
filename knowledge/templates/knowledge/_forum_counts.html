@@ -1,0 +1,10 @@
+{% load i18n %}
+<ul class="knowledge-forum-counts" role="list">
+  {% if forum.topic_count != forum.article_count %}
+    <li>{% blocktranslate count count=forum.topic_count %}{{ count }} topic{% plural %}{{ count }} topics{% endblocktranslate %}</li>
+  {% endif %}
+  <li>{% blocktranslate count counter=forum.article_count %}{{ counter }} article{% plural %}{{ counter }} articles{% endblocktranslate %}</li>
+  {% if show_languages %}
+    <li>{% for code in forum.content_languages %}<span lang="{{ code }}">{{ code|language_name_local }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</li>
+  {% endif %}
+</ul>

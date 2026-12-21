@@ -1,0 +1,32 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "About" %} · Anbloq{% endblock %}
+
+{% block meta_description %}{% trans "Anbloq is an archive for open discussion. Read our terms for the rules on safety and protecting minors." %}{% endblock %}
+
+{% block content %}
+<div class="narrow-layout legal-layout about-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Platform philosophy" %}</p>
+    <h1 id="about-title">{% icon "info" %}<span>{% trans "About" %}</span></h1>
+  </header>
+
+  {% include "moderation/components/information_nav.html" with policy_key="about" %}
+
+  <article class="policy-body about-page">
+    <section aria-labelledby="about-title">
+      <p class="about-page__statement"><strong>{% trans "Anbloq stands for Anarchy Blog." %}</strong></p>
+      <p>{% trans "Post whatever you want. No opinion is excluded, whether it is unpopular, uncomfortable, or wrong." %}</p>
+      <p>{% trans "Posts must comply with the law in your country and under the law that applies to Anbloq (Germany and the EU). Our terms also set rules for safety and the protection of minors." %} <a href="{% url 'legal' %}#terms">{% trans "Terms of use" %}</a></p>
+      <p>{% trans "Spam, malware, and bot abuse are removed because they break the platform, never because of an opinion." %}</p>
+    </section>
+
+    <section aria-labelledby="about-posts-title">
+      <h2 id="about-posts-title">{% trans "Blogs and traces" %}</h2>
+      <p>{% trans "A blog is a lasting post with its own address and visible history: a discussion, question, opinion, analysis, or news." %}</p>
+      <p>{% trans "Traces are short posts that stay instead of disappearing like stories." %}</p>
+    </section>
+  </article>
+</div>
+{% endblock %}

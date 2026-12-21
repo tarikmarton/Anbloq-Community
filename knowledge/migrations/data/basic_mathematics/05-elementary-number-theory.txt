@@ -1,0 +1,278 @@
+# Number Theory and Congruences|undergrad|conrad
+
+## modular-units|Units Modulo an Integer
+A residue has a multiplicative inverse precisely when its representative is coprime to the modulus. The unit group can be split prime power by prime power.
+
+An inverse \(b\) of \(a\) modulo \(n\) gives \(ab+cn=1\). Conversely the [Bézout identity](euclidean-algorithm) supplies such a \(b\) when \(\gcd(a,n)=1\). The [Chinese remainder theorem](chinese-remainder) is a ring isomorphism and therefore restricts to an isomorphism of unit groups.
+
+\[(\mathbb Z/n\mathbb Z)^\times\simeq\prod_{p^r\parallel n}(\mathbb Z/p^r\mathbb Z)^\times.\]
+
+### When a generator cannot exist
+
+Modulo \(8\), every odd square is \(1\), so the four units form \(C_2\times C_2\). No single element has order four. This is the smallest power of two for which the group of units is noncyclic. The structure directly determines the available [Dirichlet characters](dirichlet-characters).
+
+## euler-totient|Euler’s Totient and the Order of a Unit
+Euler’s totient counts invertible residue classes. It is multiplicative at coprime moduli and gives a bound on each unit’s order.
+
+Modulo \(p^r\), exactly \(p^{r-1}\) residues are divisible by \(p\). The remaining \(p^r-p^{r-1}\) are units. Using [Chinese remaindering](chinese-remainder) yields a product over the prime divisors of \(n\).
+
+\[\varphi(n)=n\prod_{p\mid n}(1-1/p),\qquad a^{\varphi(n)}\equiv1\pmod n\quad(\gcd(a,n)=1).\]
+
+### Group order and element order
+
+Modulo \(15\), \(\varphi(15)=8\), and every unit has fourth power one. The unit groups modulo \(3\) and \(5\) have orders two and four. The group order is an upper bound in the divisibility sense, while the least common exponent is the [group exponent](carmichael-function).
+
+## carmichael-function|The Exponent of the Unit Group
+The Carmichael function is the least positive exponent killing every unit modulo an integer. It can be much smaller than Euler’s totient.
+
+The exponent of a finite group is the least common multiple of its element orders. For the abelian group of units modulo \(n\), it is denoted \(\lambda(n)\). A direct product has exponent equal to the least common multiple of the exponents of its factors.
+
+\[\lambda(n)=\operatorname{lcm}_{p^r\parallel n}\lambda(p^r).\]
+
+### A composite modulus
+
+Modulo \(45=9\cdot5\), the unit groups of the factors are cyclic of orders \(6,4\), so \(\lambda(45)=12\) while \(\varphi(45)=24\). The residue \(2\) has respective orders \(6,4\) and hence order \(12\) modulo \(45\). The odd prime-power cyclicity comes from [primitive roots](primitive-roots).
+
+## primitive-roots|Primitive Roots Modulo Prime Powers
+The multiplicative group over a finite field is cyclic. For odd primes a primitive residue can be chosen to lift to every prime power.
+
+A finite subgroup of a field’s multiplicative group is abelian. If its exponent is \(m\), every element solves \(X^m=1\), so the group has at most \(m\) elements. The finite abelian structure theorem produces an element of order \(m\), hence the whole group is cyclic.
+
+\[\operatorname{ord}_{p^r}(g)=p^{r-1}(p-1)\quad\text{if }g\text{ is primitive mod }p,\ v_p(g^{p-1}-1)=1,\ p\text{ odd}.\]
+
+### Why the lift keeps growing
+
+The binomial expansion shows \(v_p((1+u)^p-1)=v_p(u)+1\) for \(v_p(u)\ge1\) and odd \(p\). Iteration proves the stated order. If an initial primitive root has \(g^{p-1}\equiv1\bmod p^2\), replacing \(g\) by \(g+p\) changes the coefficient of \(p\) by a nonzero residue. These computations use [valuations](valuations).
+
+## legendre-symbol|The Legendre Symbol and Euler’s Criterion
+The Legendre symbol records whether a residue is a square over an odd prime field. Euler’s exponent test evaluates it using the multiplicative group.
+
+For \(a\not\equiv0\bmod p\), write \(a=g^k\) using a [primitive root](primitive-roots). Squareness is equivalent to even \(k\). The element \(g^{(p-1)/2}\) has order two and equals \(-1\), so raising \(a\) to that power gives the sign.
+
+\[\left(\frac ap\right)\equiv a^{(p-1)/2}\pmod p.\]
+
+### A square test at \(13\)
+
+For \(a=5\), \(5^2\equiv-1\bmod 13\), so \(5^6\equiv-1\) and \(5\) is not a square. The rule is multiplicative, making the symbol a [quadratic character](dirichlet-characters). [Quadratic reciprocity](quadratic-reciprocity) relates the signs when the numerator and denominator are both odd primes.
+
+## quadratic-reciprocity|Quadratic Reciprocity
+Quadratic reciprocity converts a square test modulo one odd prime into a square test modulo another, with a sign determined by their residues modulo four.
+
+For distinct odd primes \(p,q\), the sign is negative exactly when both are \(3\bmod4\). A lattice proof counts the integer points in a rectangle of sides \((p-1)/2,(q-1)/2\) on opposite sides of the line of slope \(q/p\). None lie on the line. Gauss’s lemma identifies the two count parities with the Legendre symbols.
+
+\[\left(\frac pq\right)\left(\frac qp\right)=(-1)^{(p-1)(q-1)/4}.\]
+
+### Testing \(11\) modulo \(19\)
+
+Both primes are \(3\bmod4\), so \((11/19)=-(19/11)=-(8/11)\). The nonzero squares modulo \(11\) are \(1,3,4,5,9\), so \((8/11)=-1\) and the answer is \(1\). Such tests govern [splitting of primes in quadratic fields](prime-decomposition-number-fields).
+
+## jacobi-symbol|The Jacobi Symbol at Composite Moduli
+The Jacobi symbol extends the Legendre sign multiplicatively to odd composite denominators. A positive value can occur without a square root.
+
+For positive odd \(n=\prod p^{r_p}\), define the Jacobi symbol by multiplying the [Legendre symbols](legendre-symbol) with the indicated exponents. It is zero exactly when numerator and denominator have a common prime factor.
+
+\[\left(\frac an\right)=\prod_{p\mid n}\left(\frac ap\right)^{r_p}.\]
+
+### A false positive for squareness
+
+Since \(2\) is nonsquare modulo \(3\) and modulo \(5\), \((2/15)=(-1)(-1)=1\). Nevertheless the congruence \(x^2\equiv2\bmod15\) has no solution. By [Chinese remaindering](chinese-remainder), solvability must hold at each prime power. A product of signs can lose exactly that separate information.
+
+## linear-congruences|Linear Congruences with Nonunit Coefficients
+The gcd of a coefficient and modulus controls both solvability and the number of solutions to a linear congruence.
+
+Write \(d=\gcd(a,n)\). If \(ax\equiv b\bmod n\), then \(d\mid b\). When \(d\mid b\), divide the integer equation \(ax-b=kn\) by \(d\). The reduced coefficient is a [unit](modular-units) modulo \(n/d\), so there is one solution modulo \(n/d\) and \(d\) solutions modulo \(n\).
+
+\[ax\equiv b\pmod n\quad\Longleftrightarrow\quad (a/d)x\equiv b/d\pmod{n/d}\quad(d\mid b).\]
+
+### Counting rather than guessing
+
+For \(14x\equiv21\bmod35\), the reduced equation is \(2x\equiv3\bmod5\). Thus \(x\equiv4\bmod5\), with seven representatives modulo \(35\). This is the finite cyclic analogue of a [linear-map fiber](vector-spaces).
+
+## chinese-remainder-shared-moduli|Simultaneous Congruences with Shared Factors
+Two residues at overlapping moduli can be combined precisely when they agree on the overlap. The result is unique modulo the least common multiple.
+
+For \(x\equiv a\bmod m\), write \(x=a+mk\). The second congruence is \(mk\equiv b-a\bmod n\), solvable exactly when \(\gcd(m,n)\mid b-a\) by the rule for [linear congruences](linear-congruences). Any two combined solutions differ by a multiple of both moduli.
+
+\[x\equiv a\pmod m,\quad x\equiv b\pmod n
+\quad\Longrightarrow\quad a\equiv b\pmod{\gcd(m,n)}.\]
+
+### Gluing over a nontrivial overlap
+
+Take \(x\equiv3\bmod6\) and \(x\equiv7\bmod8\). Then \(6k\equiv4\bmod8\), or \(3k\equiv2\bmod4\), so \(k\equiv2\bmod4\). The result is \(x\equiv15\bmod24\). At coprime moduli the overlap condition is automatic, recovering the [usual Chinese remainder theorem](chinese-remainder).
+
+## arithmetic-functions|Multiplicative Arithmetic Functions
+A multiplicative function is determined by its values on prime powers. Ordinary and complete multiplicativity differ at repeated primes.
+
+Assume \(f(1)=1\) and \(f(mn)=f(m)f(n)\) whenever \(\gcd(m,n)=1\). Unique prime factorization then yields a product over prime-power factors. Complete multiplicativity adds the stronger requirement that powers satisfy \(f(p^j)=f(p)^j\).
+
+\[f(n)=\prod_{p^r\parallel n} f(p^r).\]
+
+### Detecting the difference from a square
+
+Let \(d(n)\) count positive divisors. A divisor picks independent exponents at distinct primes, so \(d\) is multiplicative. Yet \(d(p^2)=3\) while \(d(p)^2=4\). [Dirichlet convolution](dirichlet-convolution) constructs \(d\) as the convolution of two constant-one functions.
+
+## dirichlet-convolution|Dirichlet Convolution
+Dirichlet convolution combines arithmetic functions by summing over divisor pairs. It turns multiplication of Dirichlet series into an arithmetic operation.
+
+For arithmetic functions \(f,g\), define their convolution by \((f*g)(n)=\sum_{ab=n} f(a)g(b)\). Associativity follows by indexing both grouped products by the triples \(abc=n\). The convolution is commutative, and the function supported at \(1\) with value one is its identity.
+
+\[(f*g)(p^r)=\sum_{j=0}^r f(p^j)g(p^{r-j}).\]
+
+### A convolution that counts pairs
+
+Taking both functions equal to one gives the divisor-counting function. Its Dirichlet series is \(\zeta(s)^2\) in the region of absolute convergence because the coefficient of \(n^{-s}\) counts factorizations \(ab=n\). The inverse of the one function under convolution is [the Möbius function](moebius-inversion).
+
+## moebius-inversion|Möbius Inversion on Divisors
+Möbius inversion recovers a function from its sums over divisors. The key cancellation is a product over distinct prime factors.
+
+The Möbius function satisfies \(\mu(n)=0\) if a prime square divides \(n\), and \(\mu(n)=(-1)^r\) for a product of \(r\) distinct primes. Therefore \(\sum_{d\mid n}\mu(d)\) equals \((1-1)^r=0\) for \(n>1\), and equals \(1\) at \(n=1\).
+
+\[F(n)=\sum_{d\mid n}f(d)\quad\Longrightarrow\quad f(n)=\sum_{d\mid n}\mu(d)F(n/d).\]
+
+### Recovering the totient
+
+Grouping fractions \(1/n,\ldots,n/n\) by their denominator in lowest terms gives \(\sum_{d\mid n}\varphi(d)=n\). Inverting yields \(\varphi(12)=12-6-4+2=4\). A wider version works on [partially ordered sets](poset-mobius), where \(\mu\) is the inverse of the incidence function.
+
+## multiplicative-orders-orbits|Multiplicative Order and Repeating Expansions
+A repeating expansion in any integer base is a modular orbit. The period is an element order when the denominator is coprime to the base.
+
+In long division of \(1/n\), the remainder after \(j\) steps is \(b^j\bmod n\). If \(\gcd(b,n)=1\), the first return to remainder one occurs exactly at the multiplicative order of \(b\) as a unit.
+
+\[\text{period of }1/n\text{ in base }b=\operatorname{ord}_{(\mathbb Z/n\mathbb Z)^\times}(b).\]
+
+### Computing a period from factors
+
+For \(n=21\), \(10\) has order one modulo \(3\) and order six modulo \(7\). The base-ten expansion therefore repeats with period six. This calculation uses [Chinese remaindering](chinese-remainder). When \(n\) contains factors supported on primes dividing \(b\), removing them produces an eventual period with an initial nonrepeating part.
+
+## gaussian-integers|Gaussian Integers and the Norm
+The Gaussian integers form a Euclidean domain for the squared complex absolute value. Rounding real and imaginary parts gives division with remainder.
+
+For \(z,w\in\mathbb Z[i]\), \(w\ne0\), choose \(q\) by rounding both coordinates of \(z/w\) to nearest integers. Then \(|z/w-q|^2\le1/2\), so the remainder \(z-qw\) has squared absolute value strictly smaller than that of \(w\).
+
+\[N(a+bi)=a^2+b^2,\qquad N(zw)=N(z)N(w).\]
+
+### A factorization of \(13\)
+
+Since \(3^2+2^2=13\), \(13=(3+2i)(3-2i)\). Each factor has prime norm and is irreducible. The Euclidean algorithm proves [unique factorization](unique-factorization) here, unlike in some other [quadratic integer rings](quadratic-integer-bases).
+
+## sums-of-two-squares|Which Integers Are Sums of Two Squares?
+A positive integer is a sum of two integer squares exactly when each prime congruent to three modulo four occurs to even exponent.
+
+For \(p\equiv3\bmod4\), if \(p\mid x^2+y^2\) and \(y\) is a unit modulo \(p\), then \(-1\) is a square, contradicting [Euler’s criterion](legendre-symbol). Thus \(p\) divides both variables, and removing \(p^2\) repeats the argument. For \(p\equiv1\bmod4\), a square root of \(-1\) gives a proper Gaussian factor of \(p\), of norm \(p\).
+
+\[N(zw)=N(z)N(w),\qquad N(a+bi)=a^2+b^2.\]
+
+### Combining prime representations
+
+The prime \(2\) is the norm of \(1+i\), and even powers of primes \(3\bmod4\) are norms of rational integers. Multiplying by the norm factors for other primes proves sufficiency. For instance \(65=N((2+i)(3+2i))=4^2+7^2\).
+
+## binary-quadratic-forms|Binary Quadratic Forms and Discriminant
+The discriminant of a binary quadratic form controls its signature and stays fixed under unimodular integral changes of variables.
+
+Over coefficient rings where two is invertible, the symmetric matrix of the form has entries \(a,c\) on the diagonal and \(b/2\) off it. Its determinant is \(-\Delta/4\). A unimodular substitution changes the matrix by [congruence](bilinear-forms) and therefore leaves \(\Delta\) unchanged.
+
+\[\Delta=b^2-4ac.\]
+
+### The represented values also stay fixed
+
+For \(Q(x,y)=x^2+xy+2y^2\), substitution \(x=u+v,\ y=v\) gives \(u^2+3uv+4v^2\), still of discriminant \(-7\). The substitution bijects integer pairs, so both forms represent the same integers. Proper equivalence classes of primitive positive definite forms for negative fundamental discriminant are related to the [ideal class group](ideal-class-groups).
+
+## polynomial-congruences|Roots of Polynomials Modulo Prime Powers
+A polynomial over a prime field has at most as many roots as its degree when its reduction is nonzero. Repeated roots require care at prime powers.
+
+Over a field, dividing by \(X-a\) peels off a root and induction proves the bound. Over \(\mathbb Z/p^r\), zero divisors invalidate the cancellation step. For \(X^2\), a residue squares to zero precisely when it is divisible by \(p^{\lceil r/2\rceil}\).
+
+\[\#\{x\bmod p^r:x^2\equiv0\}=p^{\lfloor r/2\rfloor}.\]
+
+### Lifting a simple root
+
+If \(f(a)\equiv0\bmod p^r\) and \(f'(a)\) is a unit modulo \(p\), write a lift \(a+tp^r\). Modulo \(p^{r+1}\) only the linear term changes, and a unique \(t\bmod p\) gives another root. Iterating is the simple-root case of [Hensel’s lemma](hensel-lemma).
+
+## continued-fractions|Continued Fractions and Convergents
+Continued fractions approximate a real number by truncating successive integer parts. Adjacent approximants have a determinant of absolute value one.
+
+Write \(x=[a_0;a_1,a_2,\ldots]\) using integer parts and reciprocals. Multiplying the two-by-two matrices with rows \((a_j,1)\) and \((1,0)\) gives the recurrence for the numerators and denominators of convergents. Because each matrix has determinant \(-1\), adjacent numerators and denominators satisfy
+
+\[p_j q_{j-1}-p_{j-1}q_j=(-1)^{j-1}.\]
+
+### An error bound from the unused tail
+
+Writing the remaining tail as \(\alpha_{j+1}>1\) gives \(x=(p_j\alpha_{j+1}+p_{j-1})/(q_j\alpha_{j+1}+q_{j-1})\). Subtracting \(p_j/q_j\) shows the error is less than \(1/q_j^2\). For the converse criterion at error \(1/(2q^2)\), see [Legendre’s approximation theorem](legendre-approximation).
+
+## pell-equation|The Pell Equation and Norm-One Units
+The Pell equation is a norm equation in a real quadratic ring. Its positive solutions are generated by powers of a fundamental solution.
+
+For nonsquare integer \(d>0\), \(x^2-dy^2=1\) means \(x+y\sqrt d\) is a unit of norm one in \(\mathbb Z[\sqrt d]\). Let \(\epsilon>1\) be the least such positive real unit. Dividing any other by an appropriate power of \(\epsilon\) lands in \([1,\epsilon)\). Minimality forces it to be one.
+
+\[(x_n+y_n\sqrt d)=(x_1+y_1\sqrt d)^n.\]
+
+### Computing from the approximants
+
+For \(d=2\), \(1+\sqrt2\) has norm \(-1\), while \(3+2\sqrt2\) is the first unit above one with norm \(1\). Squaring gives \(17+12\sqrt2\). [Continued fractions](continued-fractions) for \(\sqrt d\) supply solutions because their convergents make \(x/y\) exceptionally close to \(\sqrt d\).
+
+## dirichlet-approximation|Dirichlet’s Rational Approximation Theorem
+A pigeonhole argument approximates every irrational number infinitely often with error below the reciprocal of the squared denominator.
+
+Place the fractional parts of \(0,\alpha,\ldots,N\alpha\) in \(N\) intervals of length \(1/N\). Two share an interval. Subtracting their indices and integer parts produces \(p,q\) with \(1\le q\le N\) and \(|q\alpha-p|<1/N\).
+
+\[\left|\alpha-\frac pq\right|<\frac1{qN}\le\frac1{q^2}.\]
+
+### Why denominators grow
+
+If the \(q\)'s remained bounded as \(N\) increased, the distances of their multiples of an irrational \(\alpha\) to integers would have a positive minimum. The bound tends to zero, ruling that out. This provides the basic exponent two used to state the improvements and obstructions in [Diophantine approximation](adv-transcendence).
+
+## legendre-approximation|Legendre’s Criterion for Convergents
+An unusually accurate reduced rational approximation must be a continued-fraction convergent. The constant one half separates it from neighboring fractions.
+
+For an irrational \(\alpha\), if a reduced \(p/q\) satisfies \(|\alpha-p/q|<1/(2q^2)\), then \(p/q\) is a [convergent](continued-fractions). One way to see the threshold is to take a rational \(a/b\ne p/q\) with \(0<b\le q\). Since \(|bp-aq|\ge1\), it follows that \(|b\alpha-a|>1/(2q)\) while \(|q\alpha-p|<1/(2q)\).
+
+\[|b\alpha-a|\ge \frac{1}{q}-b|\alpha-p/q|.\]
+
+### Best approximation of the second kind
+
+The estimate makes \(p/q\) a strict record for \(|q\alpha-p|\) among denominators at most \(q\). The continued-fraction best-approximation theorem identifies such records with convergents. The statement concerns a reduced fraction. A multiple of its numerator and denominator produces the same rational number.
+
+## farey-sequences|Farey Neighbors and the Mediant
+Farey neighbors have a unimodular determinant. Their mediant is the first fraction inserted between them when the denominator bound increases.
+
+Suppose \(a/b<c/d\) are reduced with \(bc-ad=1\). Any rational \(p/q\) strictly between them can be expressed as
+\((p,q)=u(a,b)+v(c,d)\) with positive integers \(u,v\), by the inverse of the determinant-one coordinate change.
+
+\[\frac{a}{b}<\frac{a+c}{b+d}<\frac{c}{d},\qquad q=ub+vd\ge b+d.\]
+
+### Denominator as a stopping rule
+
+Between \(2/5\) and \(1/2\), the mediant \(3/7\) has the smallest possible denominator. No reduced rational lies between them at denominator bound six. Unimodular neighbor relations also appear between successive [continued-fraction convergents](continued-fractions).
+
+## liouville-inequality|Liouville’s Inequality for Algebraic Numbers
+The degree of a real algebraic irrational sets a lower bound on how closely it can be approximated by rationals of a given denominator.
+
+Let \(P\in\mathbb Z[X]\) of degree \(d\) be the minimal polynomial of \(\alpha\) up to scaling. At \(p/q\), the nonzero value \(q^dP(p/q)\) is an integer. In a fixed neighborhood of \(\alpha\), the mean value theorem bounds \(|P(p/q)|\) by \(M|p/q-\alpha|\).
+
+\[\left|\alpha-\frac pq\right|\ge \frac{c(\alpha)}{q^d}\qquad(q>0).\]
+
+### Constructing a number beyond every algebraic degree
+
+The partial sums of \(\sum_{n\ge1}10^{-n!}\) have denominators \(q=10^{N!}\) and tails bounded by \(2q^{-(N+1)}\) for \(N\ge2\). They differ from the number for every \(N\). This violates the inequality for every fixed algebraic degree, proving transcendence. [Roth’s theorem](roth-theorem) improves the exponent for algebraic irrationals.
+
+## valuations-of-factorials|Prime Valuations of Factorials and Binomial Coefficients
+Legendre’s formula counts multiples of successive prime powers inside a factorial. Subtraction gives the valuation of a binomial coefficient.
+
+Each \(j\) from one to \(n\) contributes one for every power \(p^r\) dividing it. Counting by powers rather than terms gives the floor sum, which has only finitely many nonzero terms.
+
+\[v_p(n!)=\sum_{r\ge1}\left\lfloor\frac n{p^r}\right\rfloor.\]
+
+### A binomial coefficient without multiplication
+
+For \(\binom{20}{8}\), \(v_2(20!)=18\), \(v_2(8!)=7\), and \(v_2(12!)=10\). The result has exactly one factor of two. Writing \(n\) in base \(p\) turns the floor sum into \((n-s_p(n))/(p-1)\), where \(s_p\) is the digit sum. This is the [valuation](valuations) regime that controls the denominators of \(p\)-adic power series.
+
+## geometry-of-numbers-lattice|Minkowski’s Convex Body Theorem
+A sufficiently large symmetric convex body contains a nonzero lattice point. The measure threshold is expressed in terms of lattice covolume.
+
+For a full-rank lattice \(\Lambda\subset\mathbb R^n\), two distinct points in any measurable set of volume larger than a fundamental domain can be chosen congruent modulo \(\Lambda\), by partitioning into translates of that domain. Apply this to \(K/2\). Their difference lies in \(K\) by convexity and symmetry.
+
+\[\operatorname{vol}(K)>2^n\operatorname{covol}(\Lambda)\quad\Longrightarrow\quad (K\cap\Lambda)\setminus\{0\}\ne\varnothing.\]
+
+### A square in the integer lattice
+
+The square \([-1.1,1.1]^2\) has area greater than four and contains nonzero integer points. An open square with side two has area exactly four and may fail, as \((-1,1)^2\) does. For number fields the corresponding lattice comes from the [Minkowski embedding](minkowski-embedding).

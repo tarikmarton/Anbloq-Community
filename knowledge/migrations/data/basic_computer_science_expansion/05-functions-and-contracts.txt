@@ -1,0 +1,331 @@
+# Functions and Contracts|undergrad|py-flow,py-execution
+
+## function-contracts|Writing Function Contracts
+A contract states which inputs a function accepts, which outcomes it promises, and which state it may change.
+
+### Describe the allowed call
+
+A mean function can accept a nonempty sequence of numbers and return their arithmetic mean. If empty input is allowed, specify an absent result or documented exception. A [guard clause](guard-clauses) can make this rule visible, but a caller should know it before reading the body.
+
+### Use a distinguishing example
+
+The input 2, 4, 8 gives \(14/3\). An implementation truncating to four violates a contract that promises an unrounded floating result. Include a noninteger mean in [testable inputs](testable-program-inputs) and describe delivery precision where it matters.
+
+## parameters-and-arguments|Parameters and Arguments
+Parameters name inputs in a definition. Arguments supply the values that reach those names at a particular call.
+
+### Bind inputs at the call
+
+If `area` declares `width` and `height`, calling it with 3 and 5 binds width to 3 and height to 5 under ordinary positional rules. This is part of [name binding](names-and-values). The function body can then compute fifteen.
+
+### Make noncommutative inputs clear
+
+The order of width and height is invisible in an area calculation. A subtraction function produces opposite signs when its inputs are swapped. [Keyword arguments](keyword-arguments-by-example) or a call in a test with distinct values can expose the intended roles.
+
+## keyword-arguments-by-example|Using Keyword Arguments to Explain a Call
+A keyword argument supplies a value to a named parameter, making roles and optional settings more visible at the call site.
+
+### Choose clear roles
+
+A call such as `resize(width=120, height=70)` communicates the orientation. It also avoids relying on the reader remembering which length is first. See [parameters and arguments](parameters-and-arguments) for how each input reaches the function body.
+
+### Plan API changes deliberately
+
+Renaming a public keyword parameter can break callers using the old name while positional calls survive. Test a named call for an interface promised to users. The [function contract](function-contracts) should treat a supported keyword as part of the interface.
+
+## returning-multiple-values|Returning Several Related Values
+A function can return one structured result containing several related values so callers receive a coherent observation.
+
+### Share the same calculation
+
+For a division of seventeen items into groups of five, a Python function can return a pair (3, 2). The [quotient and remainder](quotient-and-remainder) describe the same split. Returning them together avoids reevaluating mutable input in two separate calls.
+
+### Make the field order discoverable
+
+Positions in a pair are useful when there are two familiar results. If the result has several counts with the same type, a record with named fields clarifies which one is total or missing. [Unpacking](multiple-assignment-in-python) helps with short, stable pairs.
+
+## mutable-default-arguments|Mutable Default Arguments in Python
+A default argument expression is evaluated when Python executes the function definition. A mutable default is shared across calls that omit the argument.
+
+### Follow two consecutive calls
+
+A function with default `items=[]` that appends an input can return `[3]` on its first omitted-argument call and `[3, 5]` on the next. Both calls used the same list. The behavior follows [object identity and mutation](mutable-values).
+
+### Allocate when the call begins
+
+Use an omitted-argument sentinel and create a list inside the body when the sentinel appears. A regression test needs two calls with no explicit list because the first can appear correct. Choose the [sentinel](missing-values-and-sentinels) so it cannot be mistaken for a deliberate argument.
+
+## pure-functions-by-example|Pure Functions and Predictable Results
+A pure function produces a result determined by its inputs and has no observable effects on the surrounding program.
+
+### Isolate the decision
+
+A price calculation that receives unit price and quantity can compute the total without reading a clock, database, or global discount. For seven times three it always returns twenty-one under ordinary integer arithmetic. This is different work from [emitting output](observing-side-effects), even when the same caller requests both.
+
+### Move variable input outside
+
+If the price depends on an active promotion, supply the promotion as another input. The same function can be tested with or without it. Follow the advice on [reproducing a run](reproducible-program-runs) to identify any other hidden inputs.
+
+## side-effects-in-functions|Functions That Modify Their Inputs
+Some functions update the objects supplied to them. Their contracts should say which objects change and which result the caller can use.
+
+### Track aliases
+
+Passing a list to an append operation changes the shared list. Any other variable holding that object observes the addition. A routine that builds a new list can return the additional element without changing the original. [Names and objects](names-and-values) explain why both outcomes can use the same parameter syntax.
+
+### Check before and after
+
+With an original list of two entries, verify its length as well as the returned list's length. If nested contents may change, a [shallow copy](shallow-container-copies) in the test can share the very object you intended to compare.
+
+## preconditions-in-functions|Function Preconditions
+A precondition describes a property the caller is responsible for supplying when using a function under its stated contract.
+
+### Choose a meaningful assumption
+
+An ordinary median routine may require at least one observation. A binary search may require sorted input. The first can be checked at constant cost for a list. Fully checking the second can cost more than performing a single search. Explain assumptions in the [function contract](function-contracts).
+
+### Run a revealing invalid case
+
+Searching unsorted input can return an answer on some early matches and fail on others. Test the validation boundary that promises sorted data, then reuse that validated collection as intended. This separates [domain validation](validating-parsed-values) from the routine relying on it.
+
+## postconditions-in-functions|Function Postconditions
+A postcondition states what a caller can rely on after a function completes successfully for a valid input.
+
+### Describe both order and contents
+
+A sort function's output should be in ascending order and contain the same values with the same multiplicities. Output 1, 2 is sorted for input 2, 1, 2 but loses a copy of 2. A [contract](function-contracts) needs both conditions when duplication matters.
+
+### Check observable state too
+
+A sorting function can promise a fresh result or an in-place update. Test whether the original sequence kept its elements in their original order and whether a second reference sees a change. [Mutable values](mutable-values) determine what counts as a separate object.
+
+## return-versus-print|Returning a Value Versus Printing It
+A return passes a value to the caller. A print call writes a representation to an output stream.
+
+### Trace the caller's variables
+
+If a Python function prints three and has no explicit return, assigning its result gives `None`. A function returning three can supply a value for a later multiplication without writing to the screen. Trace the [return to the caller](mental-model-for-returning) to locate the value.
+
+### Combine the two at the edge
+
+A report calculation can return a number. A command can decide when and how to print that number, including the unit and display precision. [Representations displayed as text](values-printed-as-text) describe formatting choices separate from the calculation.
+
+## default-arguments-and-policy|Default Arguments and Domain Policy
+A default argument fills in an omitted parameter. The default should represent a documented choice that is appropriate for the function's typical use.
+
+### Choose the missing behavior
+
+A rounding routine might default to two displayed digits. Passing zero then requests a whole-number display. Preserve that choice explicitly rather than relying on [truth testing](truth-values), since zero has a meaningful result.
+
+### Notice behavior across calls
+
+A report default based on today's date should generally compute that date at invocation or receive a date explicitly. In Python, writing the call to get today's date in the parameter declaration captures it when the function is defined. [Mutable defaults](mutable-default-arguments) illustrate the same evaluation timing.
+
+## retrying-a-function-safely|Function Contracts for Retried Operations
+A retry contract identifies whether repeating a call after a partial failure can duplicate an effect.
+
+### Use a concrete write
+
+Setting document 17 to archived can leave it archived if the first attempt succeeded but its response was lost. Appending a new audit line on each call can create duplicates. [Idempotent state transitions](idempotent-state-transitions) describe why these promises differ.
+
+### Try the ambiguous result
+
+Simulate a failure after the write, then call again using the same request identity. Verify both the stored state and the number of observable records. A [bounded retry loop](loop-retry-budget) can govern attempts once the contract identifies which failures are temporary.
+
+## dependency-arguments|Passing a Dependency as an Argument
+An argument can supply an operation or resource a function depends on, making that dependency explicit and replaceable for testing.
+
+### Make time controllable
+
+A reminder check can receive a clock function or a supplied date. A test can return a fixed date without changing the computer's clock. An outer [entry point](script-entry-points) can choose the real dependency for normal execution.
+
+### Choose the smallest interface
+
+If the reminder rule needs one instant, accept that instant. If the function needs multiple time readings, a clock interface may be useful. A [function contract](function-contracts) can define whether readings are captured once or expected to advance during the call.
+
+## callbacks-as-arguments|Passing a Function as a Callback
+A callback is an operation supplied to another procedure to perform a defined part of that procedure's work.
+
+### Separate the traversal from the rule
+
+A collection scan may receive a callback extracting each object's score. Given two records labeled low and high with scores 3 and 9, the same traversal compares the scores without needing to know how they are stored. [Predicate functions](predicate-functions) are a common kind of callback for a selection operation.
+
+### Specify how often it runs
+
+A reporting callback that writes a line behaves differently if a sorting helper invokes it repeatedly. Document call timing and constraints before passing a callback with [side effects](observing-side-effects).
+
+## returning-functions-and-state|Returning a Function with Captured Data
+A returned function can use values from the lexical environment in which it was created, including after the creating call finishes.
+
+### Build a concrete multiplier
+
+Calling a factory with factor three can return a function that multiplies each supplied number by three. A call on four then yields twelve. An independently created multiplier with factor five yields twenty. This is an application of [lexical closures](lexical-closures).
+
+### Check retained mutable data
+
+A returned function reading a captured list may see later mutations to that same list. If it promises a stable preset, store the immutable values needed at the time of construction. [Object identity](object-identity-versus-equality) helps locate what remains shared.
+
+## recursion-versus-repeated-calls|Recursive Calls and Ordinary Repeated Calls
+Recursion happens when executing a function leads to another call to the same function, directly or through other calls.
+
+### Follow a nested computation
+
+To add the numbers from three down to one, a recursive call at three can compute one term and wait for the result at two. Two waits for one. Each return supplies the pending addition, following [ordinary call return behavior](mental-model-for-returning).
+
+### Compare a caller-driven loop
+
+A loop can call an adding helper for 3, 2, and 1. Each call finishes before the next begins, so it keeps one active helper invocation. A [loop accumulator](loop-accumulators) can hold the intermediate sum at each step.
+
+## tracing-nested-calls|Tracing Nested Function Calls
+A nested call has its own parameter bindings and returns a result to a specific pending operation in its caller.
+
+### Use one row per entry and return
+
+For `square(add(2, 5))`, the inner call must return seven before the outer function can square it. The runtime creates the relevant invocation context for each. [Evaluation order](execution-order-and-arguments) explains the nested argument sequence.
+
+### Identify the failing input
+
+Suppose `add` is replaced with a parser and raises on an invalid field. The outer square never begins. Include the actual parser argument in a trace and read the call chain from the [traceback](reading-python-tracebacks) to locate its source.
+
+## composing-two-functions|Composing Two Functions
+Composition applies one function to the result of another. The first result must satisfy the next function's input contract.
+
+### Follow the representations
+
+A parser can turn `"12"` into 12. A percentage computation can map it to 0.12. A resulting string or an omitted value has different behavior, so state the accepted intermediate representation. [Program transformations](code-as-transformations) are easier to debug when the steps have names.
+
+### Check one failure per step
+
+The parser rejects `"x"`, and the percentage rule in this example can reject a numeric value over one hundred. Test both because they stop at different steps. [Preconditions](preconditions-in-functions) explain what each stage is allowed to assume.
+
+## error-results-and-exceptions|Returning an Error Result or Raising an Exception
+A routine can signal failure through a structured result or by raising an exception. The caller needs a clear rule for recognizing and handling that outcome.
+
+### Define normal absence first
+
+Looking up a catalog item by its ID may regularly find nothing. A distinct missing result can represent that outcome, while a storage failure raises or returns a separate error. The distinction between [absent and empty values](unset-empty-zero) helps avoid an ambiguous channel.
+
+### Exercise both paths
+
+Use one absent ID and one unavailable test data source. If both return a bare empty object, callers lose the ability to report the storage failure. [Return values and side effects](observing-side-effects) describe the observations the routine may expose.
+
+## single-responsibility-in-a-helper|Giving a Helper a Focused Responsibility
+A focused helper performs work that can be described, tested, and reused with a small set of inputs.
+
+### Identify a separable calculation
+
+An invoice command may load rows, calculate sales tax, and write a report. A helper can calculate tax from the relevant amount and rate. Tests then cover rounding without accessing files. This keeps the calculation close to a [pure function](pure-functions-by-example).
+
+### Preserve policy names
+
+If a new helper is called `process` and takes six unrelated arguments, its contract is hard to infer. A name such as `tax_for_line` indicates what to supply and what to expect. Add a [contract](function-contracts) for units and rounding.
+
+## writing-function-docstrings|Documenting a Function with a Docstring
+A docstring should tell a caller what the operation means, which inputs are valid, and what result or failure to expect.
+
+### Explain what the signature leaves open
+
+For a function receiving a distance, the docstring can state meters, specify whether zero is allowed, and say whether the result is seconds. Use the normal signature for parameter names. Include [units and rounding choices](values-with-units) that types alone cannot express.
+
+### Choose a small example
+
+A conversion output of 1.5 for 1500 milliseconds shows fractional seconds are preserved. If a different representation is required, update the example and its test together. See [writing function contracts](function-contracts) for recording side effects and ordinary failures too.
+
+## scoping-a-helper-name|Choosing a Scope for a Helper Function
+A helper's scope affects where it can be reused, which data it captures, and how independently it can be checked.
+
+### Choose based on dependency
+
+A routine only meaningful within one report can remain a local helper. If two reports need the same date conversion, a module-level helper receiving the date and time zone can share it explicitly. [Lexical name lookup](local-and-global-lookup) determines which captured values a local helper reads.
+
+### Test the interface people call
+
+An inner helper may be tested through the enclosing operation. An exported conversion should have direct examples and an explicit [function contract](function-contracts) because several callers depend on it.
+
+## variadic-arguments|Functions Accepting a Variable Number of Arguments
+A variadic signature can collect zero or more supplied positional values. Give the empty case a documented meaning.
+
+### Read the collected values
+
+In Python, a definition using `*scores` binds the collected scores as a tuple. A call with 4 and 7 supplies a tuple of length two. That signature differs from one accepting a single list. Read [parameter binding](parameters-and-arguments) to distinguish the two calls.
+
+### Check the mathematical neutral element
+
+A sum over no values can return zero. A maximum needs a missing result or an explicit error. Test the empty case and a two-value case so a caller can rely on the [function contract](function-contracts) rather than infer it from incidental implementation details.
+
+## unpacking-arguments-at-a-call|Unpacking Arguments at a Call Site
+Argument unpacking supplies elements of a sequence as positional arguments or mapping entries as named arguments where the language permits it.
+
+### Trace a small call
+
+With `dimensions = (8, 5)`, calling `area(*dimensions)` supplies two positional values. Calling `area(dimensions)` supplies one tuple. The intended [parameters](parameters-and-arguments) determine which form is legal.
+
+### Check for a repeated keyword
+
+Python raises a type error if an explicit width and an unpacked dictionary entry both supply the same named argument. If defaults and overrides come from settings, merge them under a deliberate precedence rule before the call. See [keyword arguments](keyword-arguments-by-example) for why names are part of a stable interface.
+
+## overloaded-interface-forms|Designing a Function with Multiple Input Forms
+An interface accepting several forms needs an explicit decision about ambiguous values, conversion, and how effects depend on the chosen form.
+
+### Try a string input
+
+A summary routine may accept one label or a collection of labels. Python strings are iterable, so accidentally sending `"yes"` through a generic iterable branch may yield labels y, e, and s. [Types and operations](value-types-and-operations) identify where that assumption enters.
+
+### Normalize once
+
+The routine can wrap a single accepted label in a collection first, then use the normal shared path. Test one label, multiple labels, and an empty list. Document which interpretations are valid in the [function contract](function-contracts).
+
+## public-and-private-helpers|Public Interfaces and Internal Helpers
+A public function forms part of the promise made to callers. An internal helper can change with the implementation as long as that promise holds.
+
+### Identify the stable boundary
+
+A reader API can promise records in file order even if its parser is later replaced. Callers depending on the parser's temporary intermediate shape have taken on a second dependency. [Function postconditions](postconditions-in-functions) specify the stable order.
+
+### Express intent in the module
+
+Python projects commonly use a leading underscore for names intended for internal use. Exported names deserve clear descriptions and examples because refactoring them can affect callers. [Keyword arguments](keyword-arguments-by-example) are one example of a seemingly small public change.
+
+## versioning-a-function-contract|Changing a Function Contract Safely
+A contract change can affect callers even when the function name and return type stay the same.
+
+### Find a behavioral dependency
+
+A routine formerly returned zero for an empty input. Returning `None` now can cause a later addition to fail. Inspect callers and identify whether empty data means a zero amount or a missing measurement. [Unset and zero](unset-empty-zero) serve different domain meanings.
+
+### Preserve a transition path
+
+A separate function or explicit new option can offer the new behavior while existing callers migrate. Test earlier inputs under the default interface and add a case for the new outcome. [Writing a function contract](function-contracts) helps describe both promises for callers.
+
+## result-records-for-decisions|Returning a Decision with Its Reason
+A structured decision can carry both the outcome and a reason a caller can use for display, logging, or a follow-up action.
+
+### Choose a stable reason
+
+A reservation decision may return denied with reason sold out or outside window. Keep the reason in a stable code if another part of the program branches on it. The interface can format messages separately under [parsing and formatting](parse-versus-format).
+
+### Test similar visible outputs
+
+Use one expired booking and one full session. Both may display “Unavailable” in a compact list. Their reason codes should still differ if the next step is different. This is a [postcondition](postconditions-in-functions) that callers can verify without parsing prose.
+
+## input-ownership-in-functions|Who Owns a Function Input
+A caller and function can share an input object, transfer its use by convention, or choose an independent copy. Each choice has observable consequences.
+
+### Define who can mutate
+
+A sorting helper consuming a caller's buffer can reorder it in place if that is promised. Another caller may need the source order for display. A [contract on mutation](side-effects-in-functions) lets the author decide whether to retain a copy first.
+
+### Choose the necessary depth
+
+For sortable rows containing lists of notes, copying the outer collection is enough to reorder rows independently. Editing a notes list requires copying that nested structure as well if it must remain isolated. [Shallow copies](shallow-container-copies) explain the difference.
+
+## tests-for-function-invariants|Testing Function Invariants Across Inputs
+An invariant is a property expected to hold on a class of calls. Testing it checks more than a single example result.
+
+### Pick a necessary relationship
+
+For a line-splitting function on an encoded text record, a stated protocol might require that joining its parts with the separator recovers the original. Test empty fields as well as ordinary ones. State which characters the [input contract](function-contracts) allows inside fields.
+
+### Keep examples with known outcomes
+
+A faulty implementation returning one unchanged part could also satisfy the join property. Keep test cases that check the expected number and values of fields. [Postconditions](postconditions-in-functions) can combine complementary properties to prevent that loophole.

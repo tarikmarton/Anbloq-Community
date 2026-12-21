@@ -1,0 +1,35 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block title %}{% trans "New story" %} · Anbloq{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'discussions/js/post-image-upload.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+  <div class="trace-create">
+    <header class="section-header">
+      <p class="eyebrow">{% trans "24-hour format" %}</p>
+      <h1>{% trans "New story" %}</h1>
+      <p>{% trans "Share photos in a full-screen sequence. Your story disappears from Anbloq after 24 hours." %}</p>
+    </header>
+
+    <aside class="trace-create__lifetime">
+      {% icon "clock" %}
+      <div>
+        <strong>{% trans "Visible for 24 hours" %}</strong>
+        <p>{% trans "Each photo plays as one frame. Viewers can pause, go back, or skip ahead." %}</p>
+      </div>
+    </aside>
+
+    <form class="form-card trace-create__form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "discussions/components/form_fields.html" with form=form %}
+      <div class="trace-create__actions">
+        <a class="button button--secondary" href="{% url 'home' %}">{% trans "Cancel" %}</a>
+        <button class="button button--primary" type="submit">{% icon "plus" %}<span>{% trans "Share story" %}</span></button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,217 @@
+# Complexity Theory and Advanced Algorithms|extreme|shamir,pcp,mipstar
+
+## fine-grained-complexity|Fine-Grained Complexity Theory|orthogonal-vectors,apsp
+Fine-grained reductions track the exponent of a running time. Splitting a SAT assignment into two halves explains why a subquadratic algorithm for Orthogonal Vectors would improve exponential-time SAT.
+
+### Three conjectures at different scales
+
+The Strong Exponential Time Hypothesis (SETH) says that for every fixed positive improvement to the exponent of exhaustive search, some fixed clause width rules that improvement out for deterministic SAT. The 3SUM conjecture concerns an exponent below two for finding three input numbers that sum to zero, under a specified number representation and computation model. The APSP conjecture concerns an exponent below three for all-pairs shortest paths, for example with polynomially bounded integer weights. A logarithmic saving alone is compatible with a conjecture phrased as the absence of a fixed polynomial improvement.
+
+### The split-and-list reduction
+
+Split the variables of a CNF with \(n\) variables and \(m\) clauses into two halves. For a partial assignment, put a one in coordinate \(j\) if the assigned variables fail to satisfy that clause. The full assignment satisfies every clause exactly when the two failure vectors have no common one. Each list has at most \(N=2^{\lceil n/2\rceil}\) vectors. An Orthogonal Vectors algorithm with time \(O(N^{2-\varepsilon}\operatorname{poly}(m))\) would therefore solve SAT in
+
+\[
+O\!\left(2^{(1-\varepsilon/2)n}\operatorname{poly}(m)\right).
+\]
+
+For fixed clause width, the clause count after deduplication is polynomial in the variable count. The saving survives the reduction. An algorithm valid only for constant vector dimension would miss the regime used here.
+
+### What the exponent tells us
+
+An exponent-preserving reduction accounts for dimensions, weight bit lengths and how many oracle calls it makes. For APSP, min-plus matrix products and weighted triangle problems provide examples where this accounting is decisive. Compare reductions measured by a small structural parameter in [parameterized complexity](cs-parameterized-complexity), resource tradeoffs in [communication complexity](cs-communication-complexity), and query budgets in [sublinear algorithms](cs-sublinear-algorithms).
+
+
+## parameterized-complexity|Parameterized Complexity Theory|parameterized
+Parameterized analysis isolates a structural parameter from input length. The vertex-cover branching and kernel arguments show two different ways to exploit a small solution size.
+
+### Separating the parameter from the exponent
+
+For input length \(n\) and parameter \(k\), fixed-parameter tractability (FPT) asks for time \(f(k)n^c\) with a constant \(c\) independent of the parameter. An algorithm in XP may have an exponent depending on the parameter. Enumerating all subsets of \(k\) vertices for Clique gives an XP algorithm. Clique is W[1]-complete under parameterized reductions, which may change the parameter by a computable function of the old parameter but must run in FPT time. An FPT algorithm for Clique would give an FPT algorithm for the whole class.
+
+### Branching on an uncovered edge
+
+For Vertex Cover with budget \(k\), choose an edge \(uv\). Every cover includes at least one endpoint. The two branches remove the chosen vertex and its incident edges, spending one unit of budget. If a branch has no edges left it succeeds, and a branch with edges and zero budget fails. The search tree gives
+
+\[
+T(k)\le 2T(k-1)+\operatorname{poly}(n).
+\]
+
+The resulting exponential dependence is confined to the budget. This argument applies even when the original graph has many vertices of small degree.
+
+### Preprocessing to a bounded instance
+
+In a polynomial-time kernelization, a vertex of degree exceeding \(k\) is forced into the cover because otherwise all its neighbors are needed. Update the budget as forced vertices are removed. With all remaining degrees at most the remaining budget, any set of at most \(k\) vertices covers at most \(k^2\) edges. Reject if there are more and discard isolated vertices. The residual instance has at most \(2k^2\) vertices. This bounds the instance, whereas branching bounds the search. Compare [fine-grained complexity](cs-fine-grained-complexity) for exponent sensitivity and [extremal methods](math-extremal-combinatorics) for degree counting.
+
+
+## circuit-complexity|Circuit Complexity|parity-circuits,switching
+Circuit lower bounds depend on the gate basis, depth and uniformity. Parity provides a concrete separation between bounded-depth AND–OR circuits and threshold circuits.
+
+### Counting depth and connections
+
+AC⁰ permits polynomially many unbounded fan-in AND and OR gates at constant depth, with negations pushed to input literals. TC⁰ includes threshold gates. A nonuniform circuit family has one circuit for each input length. A uniformity condition additionally limits how those circuits can be generated or described. A lower bound against the nonuniform class also holds against any uniform subclass. Depth and gate basis must be fixed before comparing a claimed lower bound.
+
+### How a random restriction simplifies a formula
+
+Leave each variable unset with probability \(p\), otherwise assigning an independent fair bit. A switching lemma bounds the probability that a width-\(w\) DNF under this restriction still needs a decision tree of depth at least \(t\). A typical bound has the form
+
+\[
+\Pr[\text{depth}\ge t]\le (5pw)^t.
+\]
+
+Repeated restrictions and a union bound make successive levels of a polynomial-size, constant-depth circuit simple while retaining many free variables. Restricted parity on those variables still needs a query of every remaining variable on every exact decision-tree path. Flipping an unqueried bit would change the answer. This is the tension exploited by the lower bound for parity in AC⁰.
+
+### The threshold basis changes the problem
+
+Threshold gates can compute the tests \(\mathbf 1[\sum_i x_i\ge j]\) for every possible count. The alternating sum of these tests is one for odd counts and zero for even counts. An output threshold implements this last test, with a constant depth and polynomial size. Parity consequently belongs to TC⁰. The proof highlights why a bound for one gate basis does not settle another. See [randomized complexity](cs-randomized-complexity) for probabilistic arguments and [proof complexity](cs-proof-complexity) for gate restrictions in proof representations.
+
+
+## proof-complexity|Proof Complexity|cook-reckhow,haken,resolution-width
+Proof complexity treats propositional refutations as objects with size and structure. Resolution width explains one way that a small formula can still require a long proof.
+
+### Resolution as a checkable inference
+
+A resolution derivation starts with input clauses. If one clause contains a literal and another contains its complement, combine their remaining parts. Every assignment satisfying the premises satisfies the conclusion. Resolving against unit clauses in \((a\lor b)\wedge\neg a\wedge\neg b\) first yields \(b\), then the empty clause. Refuting a CNF this way certifies unsatisfiability with locally checkable steps. The proof can reuse earlier clauses, so a general resolution proof is a directed acyclic graph.
+
+### How width forces length
+
+The width of a clause is its number of literals. Let \(w_0\) be the maximum input width and \(w\) the minimum possible largest width of a refutation on \(n\) variables. The size–width theorem gives a lower bound of the form
+
+\[
+S\ge \exp\!\left(\Omega((w-w_0)^2/n)\right).
+\]
+
+One strategy therefore proves that deriving the empty clause requires passing through wide intermediate clauses, even if the input clauses are small. Haken’s lower bound for the pigeonhole principle demonstrates that natural unsatisfiable constraints can require exponentially many resolution steps. A concrete width argument must match the encoding, since directly expanding a constraint into one wide input clause changes the premise of the size–width bound.
+
+### Stronger representations and separate lower bounds
+
+Frege proofs use bounded-size inference rules applied to general formulas. Cutting planes manipulates integer inequalities and can round coefficients or right-hand sides under sound arithmetic rules. For an integer variable, \(2x\ge1\) entails \(x\ge1\), although this fails over the reals. A resolution lower bound does not by itself apply to systems with such richer lines. Compare [circuit complexity](cs-circuit-complexity), [automated theorem proving](cs-automated-theorem-proving), and mathematical [proof theory](math-proof-theory).
+
+
+## randomized-complexity|Randomized Complexity Theory|impagliazzo-wigderson,nisan-wigderson
+Randomized polynomial time controls error against every fixed input. Amplification and pseudorandom generation eliminate that error under different resource and hardness assumptions.
+
+### What the probability measures
+
+A BPP decision algorithm returns the correct bit on each input with probability at least \(2/3\), taken over fresh internal random coins. RP permits false negatives but never accepts a no-instance. With \(r\) independent BPP trials and a majority vote, the success indicators concentrate. Hoeffding’s inequality gives
+
+\[
+\Pr[\widehat b\ne b]\le e^{-r/18}.
+\]
+
+The bound follows from a gap of at least \(1/6\) between the expected fraction of correct trials and a tie. Reusing the same random tape would not yield independent samples and gives no such amplification.
+
+### A fixed tape for an entire input length
+
+Choose enough repetitions to make the error less than \(2^{-n}\) per input of length \(n\). A union bound over all inputs then shows that some tuple of random tapes gives the right output on every input of that length. Hardwire that tuple, obtaining polynomial-size circuits and thus BPP contained in P/poly. The existence argument does not specify how to construct these tapes uniformly. It separates circuit advice from an actual deterministic algorithm.
+
+### Hardness can supply explicit pseudorandomness
+
+The Impagliazzo–Wigderson theorem derives P = BPP from an exponential circuit lower bound for a language in \(\mathrm E=\mathrm{DTIME}(2^{O(n)})\). A generator in this program expands short seeds into tapes whose acceptance statistics fool the relevant polynomial-size tests. If a test reliably distinguishes the generator from uniform coins, it yields a circuit for the supposedly hard function through a reconstruction argument. Enumerating logarithmic-length seeds then takes polynomial time. This connection makes [circuit lower bounds](cs-circuit-complexity) relevant to randomization, and complements amplification in [interactive proofs](cs-interactive-proof-systems) and sampling in [sublinear algorithms](cs-sublinear-algorithms).
+
+## interactive-proof-systems|Interactive Proof Systems|shamir,pcp,mipstar
+Interactive proofs use hidden verifier randomness to check algebraic claims. Sum-check shows how one random point can validate each reduction of a large sum.
+
+### The claim that gets smaller in each round
+
+Let a verifier be able to evaluate a polynomial \(g\) in \(n\) variables over a finite field \(\mathbb F_q\). Suppose its degree in each variable is at most \(d\). A prover claims the value of
+
+\[
+S=\sum_{b\in\{0,1\}^n}g(b).
+\]
+
+The first message is a univariate polynomial obtained by leaving the first variable free and summing over the rest. The verifier checks its degree and that the values at zero and one sum to the claimed value. It then samples an independent uniform field element, substitutes it for the first variable, and checks a smaller claim. After all variables are fixed it evaluates the original polynomial directly.
+
+### Soundness comes from polynomial identity testing
+
+If the current claim is false but the check at zero and one passes, the submitted polynomial differs from the correct one. Their difference has at most \(d\) roots. A random substitution preserves the false claim except with probability at most \(d/q\). A union bound gives soundness error at most \(nd/q\). The prover must commit to each polynomial before seeing the substitution point. Arithmetization and related checks on quantified formulas are central to Shamir’s theorem IP = PSPACE.
+
+### Changing the verifier model changes the class
+
+A [PCP verifier](cs-hardness-of-approximation) reads a few positions of a static proof using randomness. It does not wait for an adaptive prover to answer each challenge. In MIP*, provers cannot communicate during the game but may share entanglement. The characterization MIP* = RE refers to classical verifiers in that multiprover model with a constant completeness–soundness gap. This differs from the [single-prover quantum model](cs-quantum-complexity). Across the models, the allowed correlations and the verifier’s [random coins](cs-randomized-complexity) are part of the definition.
+
+## communication-complexity|Communication Complexity|razborov-disjointness,communication
+Communication lower bounds quantify how much information two parties need to exchange. A Hadamard-matrix calculation gives a concrete discrepancy bound for inner product.
+
+### Transcripts cut the input space into rectangles
+
+Alice holds a bit vector \(x\) and Bob holds \(y\). After fixing any public random coins, the pairs giving a particular deterministic transcript form a combinatorial rectangle \(A\times B\). At each message only the speaker’s remaining inputs are restricted, which proves the rectangle property by induction. A protocol using at most \(c\) bits has at most \(2^c\) transcript leaves. Each leaf is assigned an output.
+
+### Bounding the bias of a rectangle
+
+For inner product modulo two on \(n\) bits per party, set \(H_{xy}=(-1)^{x\cdot y}\) and \(N=2^n\). Different rows of this matrix are orthogonal because a nonzero linear character sums to zero. Thus the operator norm is \(\sqrt N\). With indicators of the rectangle, Cauchy–Schwarz gives the uniform discrepancy bound
+
+\[
+\frac{|\mathbf 1_A^\top H\mathbf 1_B|}{N^2}\le N^{-1/2}.
+\]
+
+A randomized protocol with success at least two thirds on every pair also achieves that average under the uniform distribution. Some fixing of its random tape achieves the average. The resulting transcript labels correlate with the sign matrix by at least one third, so adding up the contribution of its rectangles gives \(c\ge n/2-\log_2 3\).
+
+### Disjointness and repeated problems
+
+Set disjointness has a linear bounded-error randomized communication lower bound as well, but useful hard distributions need not be uniform. Razborov’s distributional argument controls rectangles on different kinds of input pairs. A direct-sum question must specify joint success, the communication measure and whether the inputs are independent. One instance’s lower bound alone does not prevent a protocol from sharing messages across instances. Related reductions transfer communication limits to [streaming space](cs-sublinear-algorithms), and randomness in protocols parallels aspects of [interactive verification](cs-interactive-proof-systems).
+
+## quantum-complexity|Quantum Complexity Theory|local-hamiltonian,qpcp,qip
+Quantum complexity distinguishes efficient circuits, quantum witnesses and interaction. The local Hamiltonian problem translates verification into a promise about energy.
+
+### A circuit, a witness, or a conversation
+
+BQP uses a uniform family of polynomial-size quantum circuits with bounded error and classical input. QMA adds a polynomial-size quantum witness. On yes-instances some witness is accepted with high probability. On no-instances every witness is rejected with high probability. The verifier runs its own computation even though it cannot generally copy or classically describe the witness. A quantum interactive proof allows messages in both directions across multiple rounds.
+
+### A verifier can sample one local term
+
+Write \(H=\sum_{j=1}^m H_j\), with \(0\preceq H_j\preceq I\) and each term acting on a bounded number of qubits. Choose a term uniformly and test with rejection effect equal to that term. On a normalized witness \(\lvert\psi\rangle\), the average rejection probability is
+
+\[
+\frac1m\sum_j\langle\psi|H_j|\psi\rangle=\frac{\langle\psi|H|\psi\rangle}{m}.
+\]
+
+The smallest possible expectation is the ground energy. An inverse-polynomial promise gap between low and high energy yields a verification gap, with standard precision and amplification arguments giving constant error. The Hamiltonian completeness proof also runs in the other direction by encoding computation as a history state constrained by local checks.
+
+### Local energy and interactive verification
+
+A quantum PCP formulation asks about QMA hardness with a constant gap in energy normalized by the number of local terms. That is a stronger gap requirement than the usual local Hamiltonian formulation. By contrast, the theorem QIP = PSPACE concerns quantum interaction with a single prover. This connects with [classical interactive proofs](cs-interactive-proof-systems) while using an analysis of quantum strategies. Encoding protected witnesses and manipulating operators use tools from [quantum error correction](cs-quantum-error-correction) and [quantum algorithm design](cs-quantum-algorithm-design).
+
+## hardness-of-approximation|Hardness of Approximation|pcp,unique-games
+Approximation hardness comes from separating two objective values by a provable gap. A PCP verifier turns its possible local checks into constraints.
+
+### Turning random checks into a gap problem
+
+Suppose a verifier uses logarithmically many random bits and reads a constant number of proof positions. Each random tape gives a predicate on the queried entries. Treat the proof bits as variables and include one constraint per tape. The number of constraints is polynomial. A candidate proof assigning the variables satisfies exactly the fraction of constraints equal to the verifier’s acceptance probability. For a perfect-completeness PCP with soundness \(s<1\), the reduction therefore distinguishes
+
+\[
+\operatorname{val}(I)=1
+\qquad\text{versus}\qquad
+\operatorname{val}(I)\le s .
+\]
+
+A maximization algorithm that always returns a feasible solution of value strictly above \(s\operatorname{val}(I)\) would distinguish those cases in polynomial time. The strict comparison matters at the gap endpoint.
+
+### Why gadgets must preserve the gap
+
+Replacing each predicate by a graph or a small collection of clauses can modify the objective by both a scale and an offset. A satisfying input must extend to an assignment of new variables with high score. An unsatisfying assignment must lose a definite amount even after optimizing those extra variables. Checking only that all clauses can be satisfied in one case does not quantify the lost fraction. The objective value is normalized across all gadgets, including any clauses that are always satisfied.
+
+### Unique constraints give a different promise
+
+In Unique Games each edge constraint determines one endpoint’s label from the other by a permutation. The conjecture concerns distinguishing almost satisfiable instances from instances whose maximum satisfiable fraction is small, for alphabets that may depend on the desired gap. This permits reductions to precise approximation thresholds when the conjecture is assumed. It should be distinguished from the unconditional PCP characterization. See [interactive proof systems](cs-interactive-proof-systems), [parameterized complexity](cs-parameterized-complexity), and the gap formulation in [quantum complexity](cs-quantum-complexity).
+
+## sublinear-algorithms|Sublinear Algorithms|property-testing,frequency-moments,communication
+Sublinear algorithms measure what can be learned without reading the entire input or retaining it in memory. The chosen access model determines the lower bound.
+
+### Testing far from a property
+
+Consider an oracle for a bit string. A tester accepts the all-zero string and is required to reject if at least an \(\varepsilon\) fraction of entries are ones. It may answer arbitrarily between these promises. With \(s\) independent uniformly sampled positions, reject upon seeing a one. The miss probability satisfies
+
+\[
+\Pr[\mathrm{miss}]\le (1-\varepsilon)^s\le e^{-\varepsilon s}.
+\]
+
+Thus the sample budget for constant error is independent of input length. The promise creates this possibility. Detecting even one hidden one would require inspecting a linear fraction of the positions for constant success in the worst case.
+
+### A streaming state is a communication message
+
+Suppose a one-pass streaming algorithm tests whether any item repeats. Alice inserts the distinct elements of a subset of an \(n\)-element universe and sends the memory state. Bob appends just his queried index. The final answer reveals whether that index belongs to Alice’s subset. An algorithm with sublinear memory would give a sublinear one-way protocol for INDEX, contradicting its linear randomized communication lower bound. The proof depends on the number of passes and on the requirement to decide exact repetition.
+
+### Sketching a statistic changes the task
+
+For an update stream with frequency vector \(f\), the second moment is \(F_2=\sum_i f_i^2\). With sufficiently independent random signs, the squared signed sum has expectation equal to this moment because cross terms cancel. Independent sketches can reduce the estimation error. The approximate moment admits small sketches even though exact repetition may not. See [communication complexity](cs-communication-complexity) for the reduction and [randomized complexity](cs-randomized-complexity) for the role of fresh randomness.

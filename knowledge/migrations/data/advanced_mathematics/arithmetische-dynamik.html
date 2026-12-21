@@ -1,0 +1,110 @@
+<h2>Rationale Abbildungen und ihre Orbits</h2>
+<p>Die arithmetische Dynamik untersucht wiederholte Anwendungen einer Abbildung auf Punkten mit
+zahlentheoretischen Koordinaten. Sei \(K\) ein Zahlkörper und \(f\) eine rationale Abbildung der
+projektiven Geraden \(\mathbb P^1\) vom Grad \(d\ge2\). Man kann \(f\) durch zwei homogene Polynome
+\(F,G\) vom selben Grad ohne gemeinsame Nullstelle auf \(\mathbb P^1\) darstellen.
+Dann gilt \(f([a:b])=[F(a,b):G(a,b)]\). Die projektive Form erfasst auch Polstellen
+und den Punkt im Unendlichen \([1:0]\). Die \(n\)-fache Iteration \(f^n\) hat Grad \(d^n\).</p>
+<p>Ein Punkt \(P\) ist periodisch, wenn \(f^m(P)=P\) für ein \(m\ge1\) gilt.
+Er ist präperiodisch, wenn sein Vorwärtsorbit endlich ist, also wenn zwei Iterierte
+\(f^n(P)\) und \(f^m(P)\) mit \(0\le m&lt;n\) übereinstimmen. Danach wiederholt
+sich der Orbit, weil \(f\) denselben Punkt immer gleich abbildet.
+Bei \(f(z)=z^2-1\) sieht man alle drei Verhaltensweisen an wenigen Startwerten.
+\[
+ \begin{array}{rcl}
+ 0 &amp;\to&amp; -1\to 0\to -1\to\cdots\\
+ 1 &amp;\to&amp; 0\to -1\to 0\to\cdots\\
+ 2 &amp;\to&amp; 3\to 8\to 63\to\cdots .
+ \end{array}
+\]
+Der Punkt \(0\) hat Periode zwei, \(1\) erreicht den Zweierzyklus nach einem Schritt,
+und die Bahn von \(2\) wächst streng, da \(x^2-1&gt;x\) für ganze \(x\ge2\) gilt.
+Der Punkt im Unendlichen ist als Fixpunkt der polynomialen Abbildung ebenfalls periodisch.</p>
+<figure>
+  <img src="/static/knowledge/figures/iteration-z2-minus-1.webp" width="896" height="688"
+       alt="Spinnwebdiagramm von y = x² − 1 und y = x. Die Pfeile führen von x = 1 zu 0 und dann im Zyklus von 0 zu −1 und zurück.">
+  <figcaption>Ein senkrechter Schritt trifft die Parabel bei \(y=f(x)\). Waagerecht geht es zur
+  Diagonalen, auf der dieser Wert zum nächsten \(x\) wird. Der Startwert \(1\) erreicht so den
+  geschlossenen Umlauf zwischen \(0\) und \(-1\).</figcaption>
+</figure>
+
+<h2>Logarithmische Höhe und ein gleichmäßiger Fehler</h2>
+<p>Für \([a:b]\in\mathbb P^1(\mathbb Q)\) mit teilerfremden ganzen Koordinaten setzt man
+\(h([a:b])=\log\max(|a|,|b|)\). Die Höhe wächst, wenn die reduzierte Bruchdarstellung
+große Zähler oder Nenner benötigt. Über einem Zahlkörper verwendet man alle Stellen:
+\[
+ h([a:b])=\frac{1}{[K:\mathbb Q]}\sum_v [K_v:\mathbb Q_v]\,
+                  \log\max(|a|_v,|b|_v).
+\]
+Dabei bezeichnet \(\mathbb Q_v\) die Vervollständigung von \(\mathbb Q\) an der unter \(v\)
+liegenden Stelle, und die Beträge erweitern die üblichen archimedischen oder \(p\)-adischen Beträge.
+Die Produktformel garantiert, dass eine gemeinsame Skalierung von \(a,b\) den Wert nicht ändert.
+Die lokalen Faktoren sorgen außerdem dafür, dass man dieselbe Höhe erhält, wenn man die Koordinaten in
+einem größeren Zahlkörper misst.</p>
+<p>Die zentrale Abschätzung lautet \(h(f(P))=d\,h(P)+O_f(1)\), gleichmäßig in \(P\).
+Über \(\mathbb Q\) kann man sie nachvollziehen. Für teilerfremde ganze \(a,b\) haben
+\(F(a,b)\) und \(G(a,b)\) höchstens Größe \(C\max(|a|,|b|)^d\), durch Abschätzen der Monome.
+Für die Gegenrichtung hat \(\max(|F|,|G|)\) auf dem kompakten reellen Rand
+\(\max(|a|,|b|)=1\) ein positives Minimum, da beide Polynome keine gemeinsame
+Nullstelle haben. Homogenität gibt die untere Schranke vor dem Kürzen.
+Der gemeinsame Teiler der beiden Bildkoordinaten ist zudem durch eine feste Zahl beschränkt.
+Nach dem Beseitigen der Nenner liefern Bézout-Identitäten mit der Resultante Vielfache von
+Potenzen von \(a\) und \(b\) als Kombinationen von \(F(a,b)\) und \(G(a,b)\).
+Weil \(a,b\) teilerfremd sind, kann jeder gemeinsame Teiler nur die feste
+Resultantenkonstante teilen. Das Kürzen verschiebt den Logarithmus also um einen beschränkten Betrag.</p>
+
+<h2>Kanonische Höhen durch Teleskopieren</h2>
+<p>Der Fehler wird durch Iteration und Skalierung summierbar. Sind
+\(h_j=h(f^j(P))\) und \(|h_{j+1}-dh_j|\le C_f\), so gilt
+\[
+ \left|\frac{h_{j+1}}{d^{j+1}}-\frac{h_j}{d^j}\right|
+ \le \frac{C_f}{d^{j+1}} .
+\]
+Die geometrische Reihe konvergiert. Damit existiert die kanonische Höhe
+\[
+ \widehat h_f(P)=\lim_{n\to\infty}d^{-n}h(f^n(P)),
+ \qquad \widehat h_f(f(P))=d\,\widehat h_f(P).
+\]
+Summiert man die Schranken, so folgt
+\(|\widehat h_f(P)-h(P)|\le C_f/(d-1)\).
+Diese beschränkte Abweichung und die Skalierungsgleichung bestimmen \(\widehat h_f\)
+eindeutig. Die Differenz zweier solcher Funktionen würde wie \(d^n\) mitwachsen, müsste
+aber entlang jedes Orbits beschränkt bleiben. Für \(f(z)=z^d\) gilt über
+\(\mathbb Q\) schon \(h(f(P))=dh(P)\), weil Potenzen teilerfremder Zahlen
+teilerfremd bleiben. Dort ist \(\widehat h_f\) genau die gewöhnliche Höhe.
+<cite data-source-url="https://archive.numdam.org/item/CM_1993__89_2_163_0/" data-source-title="Gregory Call und Joseph Silverman, Canonical heights on varieties with morphisms (1993)"></cite></p>
+
+<h2>Warum Höhe null einen endlichen Orbit bedeutet</h2>
+<p>Ein endlicher Orbit hat beschränkte gewöhnliche Höhe, also kanonische Höhe null.
+Gilt umgekehrt \(\widehat h_f(P)=0\), dann bleibt die kanonische Höhe entlang des Orbits null.
+Alle Iterierten haben damit gewöhnliche Höhe höchstens \(C_f/(d-1)\).
+Außerdem liegen sie im festen Zahlkörper \(K(P)\), da \(f\) über \(K\) definiert ist.
+Northcotts Endlichkeitssatz besagt, dass in einem festen Zahlkörper nur endlich viele
+Punkte der projektiven Geraden mit beschränkter Höhe liegen.
+Über \(\mathbb Q\) sieht man das direkt, weil nur endlich viele reduzierte
+Zahlenpaare in einen festen Größenbereich passen. Der Zahlkörpersatz verallgemeinert die
+Aussage mithilfe von Höhen und beschränktem algebraischem Grad. Folglich wiederholt
+sich ein Punkt des Orbits. Damit ist über Zahlkörpern
+\[
+  P\text{ präperiodisch}\quad\Longleftrightarrow\quad\widehat h_f(P)=0 .
+\]
+Für eine vorgegebene Abbildung kann man sogar den Restfehler der skalierten Höhe
+nach \(n\) Iterationen durch \(C_f/(d^n(d-1))\) beschränken.
+Eine untere Schranke oberhalb von null beweist unendlichen Orbit.</p>
+
+<h2>Lokale Bedingungen und gleichmäßige Schranken</h2>
+<p>An einer Primstelle guter Reduktion behält \(f\) ihren Grad und Reduktion vertauscht mit
+Iteration. Reduziert man einen Punkt exakter Periode \(m\), so teilt die Periode des
+reduzierten Punkts \(m\). Die lokale Bedingung kann Kandidaten ausschließen.
+Umgekehrt werden über dem endlichen Restklassenkörper auch Reduktionen
+unendlicher Orbits präperiodisch. Beispielsweise reduziert der Startwert \(2\) für
+\(z^2-1\) modulo \(3\) auf den Zweierzyklus \(2\to0\to2\).
+Eine lokale Bahn muss deshalb zusammen mit Information über den globalen Punkt ausgewertet werden.</p>
+<p>Northcott liefert für jedes feste \(f\) über jedem festen \(K\) Endlichkeit rationaler
+präperiodischer Punkte. Morton und Silverman vermuteten darüber hinaus eine gleichmäßige
+Schranke. Für \(\mathbb P^1\) soll sie nur von \(d\) und dem Grad \([K:\mathbb Q]\)
+abhängen, auch wenn die Koeffizienten von \(f\) und der Zahlkörper variieren.
+Die Höhenabschätzung für eine einzelne Abbildung reicht dafür nicht aus,
+weil ihre Konstante \(C_f\) von den Koeffizienten abhängt.
+Die Vermutung verlangt also Kontrolle über ganze Familien von Abbildungen.
+<cite data-source-url="https://doi.org/10.1155/S1073792894000127" data-source-title="Patrick Morton und Joseph Silverman, Rational periodic points of rational functions (1994)"></cite></p>

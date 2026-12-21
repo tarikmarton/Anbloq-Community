@@ -1,0 +1,223 @@
+# Formale Methoden und computergestützte Beweise|extreme|iris
+
+## dependent-type-theory|Abhängige Typentheorie|martin-lof,hott-book
+Abhängige Typen können Eigenschaften von Werten ausdrücken. Einführungs- und Eliminationsregeln trennen die Konstruktion eines Programms von den Rechnungen der Typprüfung.
+
+### Typurteile mit abhängigen Variablen
+
+Im Urteil \(\Gamma\vdash t:A\) speichert der Kontext die Variablen, die im Term und seinem Typ vorkommen dürfen. Das abhängige Produkt \(\prod_{x:A}B(x)\) enthält Funktionen, deren Ergebnis in einer vom Argument bestimmten Faser liegt. Die abhängige Summe \(\sum_{x:A}B(x)\) enthält ein Paar aus einem Zeugen und einem Element seiner Faser. Der Typ der zweiten Projektion hängt damit von der ersten ab. Unter Curry–Howard drückt das Produkt eine universelle Aussage aus, während die Summe konstruktive Existenzdaten tragen kann.
+
+### Vektoren mit einem Längeninvariant verketten
+
+Mit \(\mathrm{Vec}(A,n)\) bezeichnen wir Vektoren mit Längenindex. Die Verkettung kann einen Typ erhalten, der die Länge des Ergebnisses ausdrückt.
+
+\[
+\mathrm{append}:\prod_{m,n:\mathbb N}
+  \mathrm{Vec}(A,m)\to\mathrm{Vec}(A,n)\to\mathrm{Vec}(A,m+n).
+\]
+
+Bei Rekursion über den ersten Vektor gibt der leere Zweig den zweiten Vektor zurück. Reduziert die Addition auf dem ersten Argument, vereinfacht sich die geforderte Länge genau zu der des zweiten Vektors. Im nichtleeren Fall erhöht der Konstruktor die Länge des rekursiven Ergebnisses um eins. Ist eine arithmetische Identität unter den gewählten Definitionen nur propositional, kann man entlang eines Beweises explizit zwischen den Typen transportieren.
+
+### Universen und Konversion
+
+In einer prädikativen Hierarchie liegt \(\mathcal U_i\) in \(\mathcal U_{i+1}\). Die Regeln legen fest, in welchem Universum abhängige Produkte liegen und ob man einen kleineren Typ auf einer höheren Stufe verwenden darf. Definitorische Gleichheit ist die Konversionsrelation der Typprüfung. Ein Term eines Identitätstyps ist ein zusätzlicher Beweis, der durch Elimination verwendet werden kann. Das spielt in der [kubischen Typentheorie](cs-homotopy-type-theory), bei [Unifikation und automatischem Beweisen](cs-automated-theorem-proving) und in der [Semantik von Programmiersprachen](cs-programming-language-semantics) eine Rolle.
+
+
+## homotopy-type-theory|Homotopietypentheorie in der Informatik|cubical,hott-book
+Kubische Typentheorie gibt Rechenregeln für Wege, Transport und Univalenz. Damit kann ein Wechsel der Darstellung explizit auf Werte wirken.
+
+### Wege haben Seiten und Komposition
+
+In einem kubischen Modell beschreibt eine Intervalldimension einen Weg mit festgelegten Endpunkten. Setzt man einen Seitenwert ein, erhält man einen Endpunkt. Füll- und Kompositionsoperationen ergänzen verträgliche Teilwürfel und transportieren Werte in Typfamilien. Das Intervall gehört zur kubischen Struktur. Ein gewöhnlicher induktiver Zwei-Elemente-Typ hätte keine solche Dimension und keine entsprechenden Kompositionsregeln.
+
+### Transport bei einem Darstellungswechsel
+
+Zu einer Äquivalenz \(e:A\simeq B\) liefert Univalenz einen Weg zwischen den Typen. Geeignete kubische Systeme konstruieren ihn durch eine Klebeoperation. Der Transport implementiert die zugrunde liegende Abbildung. Welche Rechenregel genau gilt, hängt vom Typsystem ab.
+
+\[
+\operatorname{transport}_{\operatorname{ua}(e)}(a)\simeq e(a).
+\]
+
+Das Symbol zwischen den Werten steht hier für Übereinstimmung bis auf einen Weg. Bei der booleschen Äquivalenz, die beide Werte vertauscht, vertauscht auch der Transport die Werte. Ein Reflexivitätsweg erhält dagegen jeden Wert. Konversionsregeln und propositionale Rechenregeln legen fest, was eine Implementierung schon bei der Typprüfung vereinfachen darf.
+
+### Höhere Erzeuger und Eliminationsregeln
+
+Ein höherer induktiver Kreis besitzt einen Punkt und eine erzeugende Schleife. Seine Elimination benötigt ein Bild des Punkts und einen passenden Weg für die Schleife. Höherdimensionale Erzeuger verlangen entsprechend Randdaten. Die [mathematische Homotopietypentheorie](math-homotopy-type-theory) verwendet das zum Berechnen der Fundamentalgruppe des Kreises. Für eine Implementierung ist entscheidend, welche Ausdrücke normalisieren und wie Kompositionen von Seiten geprüft werden. Das baut auf [abhängigen Typen](cs-dependent-type-theory) und der operativen [Sprachsemantik](cs-programming-language-semantics) auf.
+
+
+## temporal-logic-and-model-checking|Temporale Logik und Model Checking|model-checking,mu-calculus
+Temporale Logiken unterscheiden Eigenschaften einzelner Ausführungen von Aussagen über Verzweigungen. Ein Büchi-Produkt verwandelt Verstöße gegen LTL-Formeln in akzeptierende Zyklen.
+
+### Aussagen über Pfade und Verzweigungen
+
+Eine lineare Anforderung, dass auf jede Anfrage irgendwann eine Freigabe folgt, lautet
+
+\[
+\mathrm G(\mathrm{request}\to\mathrm F\,\mathrm{grant}).
+\]
+
+Auf einer Ausführung muss jede Anfrage später bedient werden. Eine Anfrage mit anschließender Endlosschleife ohne Freigabe liefert ein Gegenbeispiel. In CTL* kann man zusätzlich ausdrücken, dass aus jedem erreichbaren Zustand irgendein Pfad in einen guten Zustand führt. Bei einer Schleife mit Ausgang kann das gelten, obwohl eine Ausführung die Schleife nie verlässt. Dieser Unterschied ist für nichtdeterministische Ablaufplanung wichtig.
+
+### Gegenbeispiele als akzeptierende Zyklen
+
+Übersetze die Negation der LTL-Formel in einen Büchi-Automaten für Folgen von Zustandsbeschriftungen. Bilde dann das synchrone Produkt mit dem Transitionssystem. Eine verletzende Ausführung entspricht einem unendlichen Lauf, der akzeptierende Produktzustände unendlich oft besucht. Im endlichen Graphen gibt es ihn genau dann, wenn von einem Startzustand eine starke Zusammenhangskomponente mit einem akzeptierenden Zustand und einem Zyklus durch ihn erreichbar ist. Die Suche liefert einen Präfix und einen wiederholbaren Zyklus. Bei einer Komponente aus einem Knoten ist dafür eine Selbstkante nötig. Eventuelle Fairnessbedingungen müssen in die Akzeptanz eingehen.
+
+### Fixpunktwechsel und Parität
+
+Der modale μ-Kalkül beschreibt Erreichbarkeit durch einen kleinsten und dauerhaftes Bestehen durch einen größten Fixpunkt. Ihre Verschachtelung kann verschiedene Prioritäten benötigen. Ein Paritätsspiel formuliert Model Checking als Auswahl von Nachfolgern zwischen Syntax- und Systemzuständen. Die wiederkehrenden Prioritäten bestimmen den Gewinner. Fixpunkte verbinden das Thema mit [abstrakter Interpretation](cs-abstract-interpretation), Protokolleigenschaften mit [verteiltem Konsens](cs-distributed-consensus) und Zustandsraumanalyse mit [formaler Hardwareverifikation](cs-formal-hardware-verification).
+
+
+## abstract-interpretation|Abstrakte Interpretation|cousot,polyhedra
+Abstrakte Interpretation berechnet sichere Überapproximationen von Programmverhalten. Widening beendet die Analyse auch dann, wenn genaue Iteration immer neue Schranken erzeugt.
+
+### Korrektheit als Ordnungsbeziehung
+
+Konkrete Zustände werden durch Mengen und abstrakte Zustände durch Elemente einer geordneten Domäne beschrieben. Die Konkretisierung \(\gamma(a)\) gibt die Zustände an, die ein abstrakter Wert darstellt. Bilden Abstraktion und Konkretisierung eine Galois-Verbindung, gilt
+
+\[
+\alpha(S)\sqsubseteq a \quad\Longleftrightarrow\quad S\subseteq\gamma(a).
+\]
+
+Eine abstrakte Transferfunktion ist korrekt, wenn ihre Konkretisierung alle konkreten Folgezustände der alten Konkretisierung enthält. Am Schleifenkopf stellt ein abstrakter Nachfixpunkt, der auch die Eintrittszustände umfasst, eine Invariante dar. Induktion über die Zahl der Durchläufe zeigt, dass er sämtliche erreichbaren Zustände enthält.
+
+### Weshalb einfache Iteration endlos laufen kann
+
+Eine ganzzahlige Variable beginne bei null und werde ohne Wache fortlaufend erhöht. In der Intervalldomäne steigt die obere Schranke von null auf eins, zwei und weiter. Ein Intervall-Widening kann eine wachsende obere Grenze unmittelbar durch unendlich ersetzen. Das Ergebnis ist gröber und unter weiterer Inkrementierung stabil. Bei Schleifen mit Wachen oder Tests kann ein anschließendes Narrowing sichere Schranken zurückgewinnen. Die Konvergenz der Analyse und die Terminierung des Programms sind verschiedene Eigenschaften.
+
+### Relationale Schranken über Zweige hinweg
+
+Beginnen zwei Variablen gleich und wachsen gemeinsam, kann eine konvex-polyedrische Domäne \(x=y\) erhalten, auch wenn beide Einzelbereiche unbeschränkt werden. Intervalle speichern nur getrennte Schranken. Beim Zusammenführen zweier Polyeder kann die konvexe Hülle Zustände enthalten, die in keinem der Zweige liegen. Diese Überapproximation beeinflusst die Auswertung. Dasselbe Problem tritt bei der [eBPF-Verifikation](cs-ebpf-verification), bei [Verifikationsbedingungen](cs-deductive-program-verification) und bei [Erreichbarkeitsanalysen autonomer Systeme](cs-autonomous-system-verification) auf.
+
+
+## separation-logic|Separationslogik|reynolds-separation
+Separationslogik beschreibt disjunkten Besitz von Speicher. Die Frame-Regel überträgt einen lokalen Heap-Beweis auf einen größeren Kontext.
+
+### Die separierende Konjunktion auf Heaps
+
+Modelliere einen Heap als endliche partielle Abbildung von Adressen auf Werte. Eine Points-to-Aussage beschreibt eine Zelle im Besitz des Beweises. Für \(P*R\) muss sich der aktuelle Heap in disjunkte Teile mit den beiden Eigenschaften zerlegen lassen. Die gewöhnliche Konjunktion prüft beide Eigenschaften am selben Heap. Bei exakten Ein-Zellen-Aussagen erzwingt \(x\mapsto v*y\mapsto w\) verschiedene Adressen, da dieselbe Zelle nicht in beiden Teilen der Zerlegung liegen kann.
+
+### Eine Zelle ändern und die andere erhalten
+
+Das Schreiben eines neuen Werts an einer Stelle lässt sich lokal beweisen. Greift das Kommando nur auf die angegebenen Ressourcen zu und ändert es keine im Rahmen frei vorkommende Programmvariable, so ergibt die Frame-Regel
+
+\[
+\frac{\{P\}\ C\ \{Q\}}{\{P*R\}\ C\ \{Q*R\}}.
+\]
+
+Das lokale Tripel sagt für die besessene Zelle, dass der neue Wert den alten ersetzt. Nimmt man die Zelle an der anderen Adresse in den Rahmen auf, bleibt ihr Wert erhalten. Die Regel setzt lokale Semantik voraus, auch für Fehler und Allokation. Gemeinsam genutzte Adressen müssen vor ihrer Anwendung in den Ressourcenaussagen berücksichtigt sein.
+
+### Induktive Prädikate beschreiben die Heap-Form
+
+Ein Listenprädikat lässt sich in einen besessenen Knoten und das davon separierte Prädikat des Rests entfalten. Am Ende steht der leere Heap. Eine Traversierung kann ein Listensegment und den verbleibenden Rest getrennt beschreiben. Nach einem Schritt stellt man durch Zusammenfügen die volle Form wieder her. Shape Analysis approximiert solche Prädikate automatisch, während deduktive Beweise reichere Invarianten angeben können. Gemeinsame Ressourcen zwischen Threads behandelt die [nebenläufige Separationslogik](cs-concurrent-separation-logic). Die zugrunde liegenden Tripel und Approximationen erläutern [deduktive Verifikation](cs-deductive-program-verification) und [abstrakte Interpretation](cs-abstract-interpretation).
+
+## concurrent-separation-logic|Nebenläufige Separationslogik|iris
+Nebenläufige Separationslogik verbindet lokale Thread-Beweise durch Invarianten und Ghost-Ressourcen. Iris macht die Verpflichtungen durch Regeln für die Zusammensetzung von Ressourcen explizit.
+
+### Ghost-Zustand hält Protokollwissen fest
+
+Ressourcen beschreiben physische Heap-Zellen oder logische Fakten ohne Entsprechung im Maschinenspeicher. Bei einem monotonen Zähler repräsentiert ein maßgeblicher Ghost-Wert \(n\) den aktuellen Stand. Ein Fragment \(m\) kann eine untere Schranke festhalten. In einer Ressourcenalgebra, die auf dem Maximum natürlicher Zahlen beruht, vereinigt man verträgliche Fragmente durch das Maximum. Ein gültiges Paar aus maßgeblichem Wert und Fragment erfüllt
+
+\[
+\operatorname{valid}(\bullet n\cdot\circ m)\ \Longrightarrow\ m\le n.
+\]
+
+Erhöht man den maßgeblichen Wert, bleiben alle früher ausgegebenen Schranken gültig. Das ist eine den Rahmen erhaltende Aktualisierung. Sie muss auch zu Ressourcen passen, die andere Threads besitzen und die im lokalen Beweis nicht sichtbar sind.
+
+### Eine Invariante bindet den Ghost-Wert an den Speicher
+
+Die physische Zählerzelle und ihre maßgebliche Ghost-Ressource liegen gemeinsam in einer Invariante. Beim atomaren Inkrement kann ein Thread sie öffnen, den realen Übergang mit der Ghost-Aktualisierung verbinden und die Invariante mit dem neuen Wert wiederherstellen. Ein altes Fragment bleibt als untere Schranke verwendbar. Würde man eine Invariante über beliebige Schritte hinweg offen lassen, könnten sich die Nutzungen gemeinsam verwendeter Ressourcen überschneiden. Masken und Atomaritätsregeln in Iris beschränken daher, wann man die Invariante öffnet und wie man sie schließt.
+
+### Beweisregeln brauchen ein passendes Protokoll
+
+Ein Beweis für ein Schloss, eine Warteschlange oder einen Zähler benötigt eine Invariante passend zur Schnittstelle. Logische Atomarität kann eine Operation aus mehreren Schritten unter einer geeigneten Spezifikation für ihre Aufrufer als atomaren Übergang beschreiben. Das steht mit [Linearisierbarkeit](cs-linearizability-testing) in Verbindung. Die Zerlegung des Heaps stammt aus der [Separationslogik](cs-separation-logic). Die Bedeutung atomarer Zugriffe auf Maschinenebene legt das [Speichermodell](cs-weak-memory-models) fest.
+
+## automated-theorem-proving|Automatisches Beweisen|superposition,miller-patterns,z3
+Beim automatischen Beweisen sucht ein Verfahren nach Herleitungen in einem Kalkül. Superposition, höherstufige Unifikation und SMT lösen dabei verschiedene Suchprobleme.
+
+### Mit Gleichheit weiterfolgern
+
+In der Logik erster Stufe verbindet Superposition Widerlegung durch Resolution mit dem Ersetzen gleicher Terme. Eine zulässige Gleichung wird durch eine Termordnung orientiert und ersetzt nach Unifikation einen passenden Teilterm. Ordnung und Literalauswahl gehören zum Vollständigkeitsargument. Sie begrenzen Schlüsse, die Terme sonst wiederholt in beide Richtungen vergrößern könnten. Ein kleines Grundbeispiel lautet
+
+\[
+f(a)=b,\qquad P(f(a)),\qquad \neg P(b).
+\]
+
+Ersetzt man gleiche Terme, widersprechen sich die beiden Prädikatsliterale. Bei Klauseln mit Variablen muss der Kalkül außerdem Substitutionen und die gewählte Position berücksichtigen.
+
+### Höherstufige Variablen können Funktionen sein
+
+Die Unifikation erster Stufe löst Gleichungen zwischen Termkonstruktoren und Variablen und kann einen allgemeinsten Unifikator berechnen. Höherstufige Variablen können an Funktionspositionen vorkommen. Eine Lösung benötigt dann unter Umständen eine Abstraktion. Für volle höherstufige Unifikation gibt es kein allgemeines Entscheidungsverfahren. In Musterfragmenten darf eine freie Variable zum Beispiel nur auf paarweise verschiedene gebundene Variablen angewandt werden. Das ermöglicht entscheidbare Unifikation und ist für [Elaboration abhängiger Typen](cs-dependent-type-theory) nützlich.
+
+### SMT verbindet boolesche Suche mit Theorien
+
+Ein SMT-Löser kann in einer booleschen Abstraktion suchen und einen Theorielöser fragen, ob die ausgewählten Atome gemeinsam erfüllbar sind. Zum Beispiel ergeben \(x-y\le1\) und \(y-x\le-2\) durch Addition \(0\le-1\). Aus dem Widerspruch lässt sich eine boolesche Konfliktklausel lernen. Arithmetik, Arrays und Bitvektoren benötigen verschiedene Theorieverfahren. Gelernte Klauseln lenken die Suche, während Beweiszertifikate getrennt geprüft werden können. Damit berührt das Verfahren [Beweiskomplexität](cs-proof-complexity) und [deduktive Verifikation](cs-deductive-program-verification).
+
+## refinement-type-systems|Verfeinerungstypsysteme|liquid-types,programming-refinements
+Verfeinerungstypen ergänzen gewöhnliche Typen um logische Prädikate. Subtypisierung wird zur Implikation. Eine beschränkte Prädikatsprache macht die Inferenz berechenbar.
+
+### Subtypisierung als logische Folgerung
+
+Ein Verfeinerungstyp \(\{v:T\mid p(v)\}\) enthält Werte des Grundtyps \(T\), die sein Prädikat erfüllen. Soll der Wert dort verwendet werden, wo das schwächere Prädikat \(q\) verlangt wird, prüft das Typsystem
+
+\[
+\Gamma\land p(v)\quad\Longrightarrow\quad q(v).
+\]
+
+Der Kontext liefert Fakten aus früheren Bindungen und Zweigbedingungen. Ein Löser kann die Implikation durch Unerfüllbarkeit ihrer Voraussetzung zusammen mit der negierten Folgerung prüfen. Die verwendete Arithmetik muss zur Programmsemantik passen. Ein Beweis für unbeschränkte ganze Zahlen deckt modular rechnende Maschinenwerte nicht automatisch ab.
+
+### Eine Array-Schranke aus zwei Voraussetzungen
+
+Der Kontext enthalte \(0\le i\) und \(n\le |a|\). Im wahren Zweig des Tests \(i<n\) folgt durch Transitivität \(0\le i<|a|\). Das ist die Verfeinerung für einen geprüften Zugriff auf das Array. Im falschen Zweig liefern die beiden Angaben ohne die Testbedingung keine strikte obere Schranke. Die Typregel macht sichtbar, welcher Zweig die fehlende Information liefert. Die Länge kann auch als Index an einen Rückgabewert gebunden werden.
+
+### Endliche Vorlagen für die Inferenz
+
+Liquid Types beschränken unbekannte Prädikate auf Kombinationen endlich vieler Vorlagen. Typisierung erzeugt eingeschränkte Implikationen. Unverträgliche Vorlagen können beim Lösen entfernt werden. Die gewählten Vorlagen bestimmen, welche Invarianten sich ausdrücken lassen. Für stärkere Aussagen braucht man zusätzliche Vorlagen oder Annotationen. Die [abstrakte Interpretation](cs-abstract-interpretation) liefert den Gedanken eines Raums von Kandidaten. [Automatisches Beweisen](cs-automated-theorem-proving) prüft die einzelnen Implikationen. Allgemeinere [abhängige Typen](cs-dependent-type-theory) erlauben Spezifikationen jenseits des Löserfragments und benötigen gegebenenfalls explizite Beweise.
+
+## program-synthesis|Programmsynthese|sygus,sketching
+Programmsynthese sucht in einer festgelegten Sprache eine Implementierung für eine Spezifikation. Gegenbeispiele verwandeln universelle Korrektheit schrittweise in Bedingungen für die Suche.
+
+### Grammatik und Semantik bestimmen die Aufgabe
+
+Eine syntaxgeführte Instanz gibt eine Grammatik \(G\) für Programme und eine semantische Relation \(\varphi\) vor. Gesucht ist ein Ergebnis mit
+
+\[
+\exists f\in G\quad\forall x\quad \varphi(f,x).
+\]
+
+Die Grammatik kann eine mathematisch richtige, aber unerwünschte Lösung ausschließen. Sie kann die Spezifikation in der gewählten Sprache auch unerfüllbar machen. Eine Programmskizze legt Teile der Struktur fest und lässt Ausdrücke oder Konstanten als Löcher offen. In beiden Fällen gehört der Suchraum zur Aufgabenstellung.
+
+### Gegenbeispiele entfernen mehrere Kandidaten zugleich
+
+Eine Funktion soll negative ganze Zahlen auf null abbilden und andere unverändert lassen. Die Identität erfüllt alle nichtnegativen Beispiele. Eine negative Eingabe widerlegt sie. Die konstante Nullfunktion besteht dieses Beispiel und scheitert an einer positiven Eingabe. Eine Grammatik mit Vergleich und Fallunterscheidung kann das gewünschte Verhalten ausdrücken. In CEGIS sucht die Synthesephase einen Kandidaten für die aktuelle endliche Stichprobe. Die Verifikation fragt, ob seine Spezifikation bei irgendeiner Eingabe verletzt wird. Eine solche Eingabe erweitert die Stichprobe und schließt jeden Kandidaten aus, der an ihr scheitert.
+
+### Terminierung und Korrektheit haben eigene Voraussetzungen
+
+Bei endlich vielen Kandidaten und exakten Teillösern entfernt jedes neue Gegenbeispiel mindestens einen Kandidaten. Bei einer unbeschränkten Grammatik kann die Suche die Ausdrucksgröße immer weiter erhöhen. Eine endliche Stichprobe genügt erst zusammen mit dem Nachweis, dass die Verifikationsanfrage keine Lösung hat. Quantoren, Theoriefragmente und Bitbreiten entscheiden mit über ihre Schwierigkeit. Der Verifizierer verwendet [deduktive Verifikation](cs-deductive-program-verification) und [SMT](cs-automated-theorem-proving). Suchsprache und Kostenmaß verbinden den Ansatz mit der [Superoptimierung](cs-superoptimization).
+
+## deductive-program-verification|Deduktive Programmverifikation|dijkstra-wp,hoare
+Deduktive Verifikation übersetzt Kontrollfluss in logische Beweisziele. Eine Schleifeninvariante verbindet die Rechnung für einen Schritt mit einer Aussage über alle erreichbaren Endzustände.
+
+### Von der Nachbedingung rückwärts rechnen
+
+Bei einer deterministischen Zuweisung in einer idealisierten Sprache mit totalen Ausdrücken erhält man die schwächste Vorbedingung durch Substitution.
+
+\[
+\operatorname{wp}(x:=e,Q)=Q[e/x].
+\]
+
+Bei einer Folge von Kommandos wendet man die Transformatoren in umgekehrter Reihenfolge an. Eine Verzweigung erzeugt für jeden Pfad Bedingungen unter der passenden Fallannahme. Können Ausdrücke fehlschlagen oder sind Zahlen beschränkt, müssen diese Effekte berücksichtigt werden. Die Substitution darf keine gebundenen Variablen einfangen.
+
+### Erhaltung einer Invariante nachrechnen
+
+Summiert werden die ganzen Zahlen von null bis eins unter der festen Grenze \(n\). Beginne bei \(i=s=0\). Solange der Index kleiner als die Grenze ist, addiert der Schleifenkörper ihn zur Summe und erhöht ihn. Verwende \(2s=i(i-1)\) zusammen mit \(0\le i\le n\) als Invariante. Striche bezeichnen die neuen Werte.
+
+\[
+2s'=2(s+i)=i(i-1)+2i
+=i(i+1)=i'(i'-1).
+\]
+
+Der Anfangszustand erfüllt die Relation. Die Rechnung zeigt ihre Erhaltung. Beim Verlassen erzwingen Schranke und falsche Schleifenbedingung \(i=n\). Für totale Korrektheit zeigt die nichtnegative Variante \(n-i\), die bei jedem ausgeführten Schritt strikt fällt, zusätzlich die Terminierung.
+
+### Beweisziele für einen Löser
+
+Ein Generator von Verifikationsbedingungen trennt Initialisierung, Erhaltung und Nachbedingung beim Austritt. Ein fehlgeschlagener Beweis kann einen echten Gegenbeispielzustand oder eine zu schwache Invariante anzeigen. [Abstrakte Interpretation](cs-abstract-interpretation) kann Invarianten vorschlagen. [SMT](cs-automated-theorem-proving) prüft arithmetische Folgerungen, und [Separationslogik](cs-separation-logic) liefert lokale Spezifikationen für dynamisch allozierten Speicher.

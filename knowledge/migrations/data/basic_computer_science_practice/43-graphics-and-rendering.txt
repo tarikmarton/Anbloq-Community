@@ -1,0 +1,331 @@
+# Graphics and Rendering|undergrad|pbrt
+
+## graphics-points-vectors-and-positions|Points and Vectors in a Graphics Scene
+A point represents a position in a coordinate system. A displacement vector represents a change in position under that same coordinate convention.
+
+### Trace a translation
+
+Moving point \((2,1)\) by \((3,4)\) gives \((5,5)\). Taking the difference between the new and old point recovers the displacement. See [point translation](image-adding-a-displacement-to-a-point).
+
+### Choose the right transformation
+
+A change of origin shifts point coordinates. A free displacement between two points stays the same under a translation. [Coordinate axes](image-row-column-versus-xy) describe how roles should be named before transforming either.
+
+## graphics-using-local-and-world-coordinates|Local and World Coordinates
+An object's local coordinates describe positions relative to that object. World coordinates place the object and its points in the wider scene.
+
+### Trace a simple placement
+
+If an object lies at world position \((10,5)\) with aligned axes, its local point \((2,1)\) has world position \((12,6)\). [Point displacements](image-adding-a-displacement-to-a-point) supply the simple translation.
+
+### Check when axes also rotate
+
+With rotated local axes, a local x direction no longer follows world x. Apply the documented transform before adding placement. [Function composition](function-composition-order) explains why those operations have an order.
+
+## graphics-composing-moves-and-scales|Why Order Matters for Graphics Transforms
+Applying transformations in a different order can change a point's result. This matters when combining scale, translation, or rotation.
+
+### Trace two operations
+
+On one coordinate, doubling then adding three maps 2 to 7. Adding three then doubling gives ten. This is an instance of [composition order](function-composition-order).
+
+### Make the coordinate frame explicit
+
+A scale about a point already placed in the scene differs from scaling around its local origin. Specify where each operation acts. See [scaling about a center](image-scaling-points-about-a-center).
+
+## graphics-rotating-a-point-by-ninety-degrees|Rotating a Point Through Ninety Degrees
+A counterclockwise ninety-degree rotation around the origin in ordinary x-right, y-up coordinates maps \((x,y)\) to \((-y,x)\).
+
+### Trace two points
+
+The unit x point \((1,0)\) becomes \((0,1)\). Point \((2,3)\) becomes \((-3,2)\). The rotation preserves Euclidean length. See [norms and distances](numerics-max-and-euclidean-distance).
+
+### Change the center when needed
+
+Subtract the rotation center, apply the rule, and add the center back. A downward vertical screen axis changes visual interpretation. [Image coordinates](image-row-column-versus-xy) establish that separate convention.
+
+## graphics-using-homogeneous-coordinates|Homogeneous Coordinates for 2D Transforms
+An extra coordinate lets a matrix express translation alongside linear operations in a common representation.
+
+### Trace a translation matrix
+
+With column vectors, \((x,y,1)\) transformed by rows \((1,0,3)\), \((0,1,4)\), and \((0,0,1)\) becomes \((x+3,y+4,1)\). The last row keeps the added coordinate equal to one. See [multiplication by rows](numerics-matrix-vector-product-by-rows).
+
+### Check the displacement form
+
+Using final coordinate zero for a displacement leaves those added translation terms zero. [Points and vectors](graphics-points-vectors-and-positions) explain why positions and differences use different conventions.
+
+## graphics-orthographic-projection-by-example|An Orthographic Projection by Example
+An orthographic projection maps along parallel directions. In an aligned view, image-plane coordinates can depend on x and y without scaling them by depth.
+
+### Trace two positions
+
+Points \((1,2,4)\) and \((1,2,8)\) share projected coordinates \((1,2)\) in a simple projection dropping depth. Their depth can still be used for visibility. See [local and world coordinates](graphics-using-local-and-world-coordinates).
+
+### Choose the camera convention
+
+A practical camera first describes the point in view coordinates. Projection applies after that transform. [Transform order](graphics-composing-moves-and-scales) determines the result.
+
+## graphics-perspective-depth-and-division|Perspective Projection and Depth
+A simple perspective camera divides horizontal and vertical camera coordinates by depth and scales them by focal length.
+
+### Trace two depths
+
+Using \(x'=fx/z\), an x coordinate two at positive depth two produces \(f\). At depth four it produces \(f/2\) under that convention. [Orthographic projection](graphics-orthographic-projection-by-example) gives a model without that depth scaling.
+
+### Check validity of the division
+
+Choose a convention for points in front of the camera and handle the near boundary before projection. The formula is undefined at zero depth. See [guard cases](guard-clauses).
+
+## graphics-view-direction-and-camera-transform|Camera Position and View Coordinates
+A camera transform expresses scene positions relative to its origin and axes. A later projection maps those coordinates into an image model.
+
+### Trace an aligned camera move
+
+Moving a camera right by two changes a fixed object's camera x coordinate by minus two when the axes remain aligned. This follows an inverse placement. See [local and world coordinates](graphics-using-local-and-world-coordinates).
+
+### Check axis orientation as well
+
+Turning the camera changes which direction is forward in view coordinates. Document world-to-view and view-to-world choices. [Inverse mappings](inverse-of-a-bijection) describe the relationship.
+
+## graphics-viewport-map-to-pixels|Mapping Relative Screen Coordinates to Pixels
+A viewport transform maps a coordinate rectangle to an image's dimensions, with a convention for pixel centers and axis direction.
+
+### Trace a normalized range
+
+If x from zero to one maps continuously across width 200, x=0.25 lies at continuous position 50. Picking a pixel index further requires a rounding and boundary rule. See [pixel coordinate conventions](image-row-column-versus-xy).
+
+### Test a boundary
+
+The continuous endpoint at 200 does not itself name an index within a 200-pixel row. [Zero-based indexing](zero-based-indexing) identifies the valid discrete range.
+
+## graphics-triangle-as-three-vertices|A Triangle as Three Ordered Vertices
+A triangle primitive uses three positions. Their order can indicate the orientation of the face under a rendering convention.
+
+### Trace an orientation
+
+With x-right and y-up, \((0,0),(2,0),(0,1)\) form a counterclockwise order. Swapping the last two reverses it. [Orientation predicates](robust-orientation-predicates) compute the corresponding sign.
+
+### Check a degenerate case
+
+Three collinear points define zero area. A renderer can discard that triangle or apply documented special handling. See [boundary-case tests](boundary-test-cases) for exercising such limits.
+
+## graphics-barycentric-vertex-weights-by-example|Inside a Triangle with Three Weights
+Barycentric weights express a point as a combination of three triangle vertices whose coefficients sum to one.
+
+### Trace a simple point
+
+For vertices \((0,0),(2,0),(0,2)\), weights \((1/2,1/4,1/4)\) produce \((0.5,0.5)\). Nonnegative weights here give an interior point. See [weighted means](data-unweighted-means-and-weighted-means).
+
+### Use the weights for attributes
+
+The same weights can combine one assigned value per vertex for linear interpolation. [Triangle interpolation](barycentric-coordinates) gives the derivation and geometric boundary cases.
+
+## graphics-grid-sampling-for-an-edge|Sampling a Geometric Edge on a Pixel Grid
+A rasterizer decides which discrete locations represent a geometric shape. Sampling at a fixed point per pixel can lose subpixel features.
+
+### Trace a narrow shape
+
+A thin stripe can pass between neighboring sample centers, causing a point-sampled result to miss it. [Pixel grids](image-pixel-grid-and-array-shape) distinguish samples from continuous cells.
+
+### Describe coverage separately
+
+A renderer can approximate how much of each cell is covered using more samples or a separate coverage rule. [Pixel area and scale](image-area-by-pixel-count-and-scale) explain what those cells represent.
+
+## graphics-depth-buffer-visible-surface|Choosing a Visible Sample with a Depth Buffer
+A depth buffer keeps a comparison value for a pixel so a nearer covered surface can replace a farther one under the configured convention.
+
+### Trace two fragments
+
+If smaller depth is closer, a stored depth of 0.7 is replaced by a covering fragment at 0.3. A later 0.9 fragment leaves the nearer sample in place. [Ordered thresholds](inclusive-and-exclusive-tests) describe why equality policy matters.
+
+### Check coordinate normalization
+
+The buffer's numeric depth convention can differ across renderers. Use the actual projection and comparison when verifying a fixture. See [perspective depth](graphics-perspective-depth-and-division).
+
+## graphics-clipping-before-projection|Clipping Geometry Before Perspective Division
+Clipping can restrict a primitive to the valid view region before projecting its points. A partially visible edge may need a new boundary vertex.
+
+### Trace one segment
+
+One end lies within the viewing region and another outside. The retained segment can stop where it crosses the boundary. [Segment intersection](segment-intersection) provides the related two-dimensional geometric idea.
+
+### Check the near boundary
+
+A primitive reaching zero depth cannot simply undergo ordinary perspective division at every point. Apply a consistent clip convention. See [perspective depth](graphics-perspective-depth-and-division).
+
+## graphics-orthogonal-normal-and-light|A Normal Vector and the Direction of Light
+A surface normal gives an orientation perpendicular to a local surface. Its relationship to an incident direction can inform simple diffuse shading.
+
+### Trace two directions
+
+With a unit normal aligned to a unit light direction, their dot product is one. With a perpendicular direction it is zero. See [dot product and angles](numerics-dot-product-sign-and-angle).
+
+### Check direction signs
+
+Different lighting formulas may use vectors pointing toward the light or rays traveling from it. Pick the convention and normalize when the intended value is a cosine. See [normalizing vectors](numerics-normalizing-a-nonzero-vector).
+
+## graphics-linearly-mixing-light-and-encoded-colors|Linear Light and Encoded Color Values
+Some color values use a nonlinear transfer curve for storage or display. Mixing those encoded values numerically can differ from mixing light.
+
+### Trace a midpoint
+
+A halfway value between encoded black and white can correspond to less than half linear light for a common display transfer curve. Decode to a linear representation when the intended operation averages light. See [numeric intensity ranges](image-normalizing-byte-intensity).
+
+### Keep scale separate from encoding
+
+Dividing a byte code by 255 changes its numeric range without removing its transfer function. [Representation boundaries](parse-versus-format) clarify which conversion has occurred.
+
+## graphics-opacity-and-source-over|Compositing a Foreground with Opacity
+With an opaque background and compatible linear color values, a foreground of opacity \(\alpha\) contributes fraction \(\alpha\) and the background contributes \(1-\alpha\).
+
+### Trace a grayscale sample
+
+Putting white at opacity one quarter over black gives linear intensity one quarter under that model. [Weighted means](data-unweighted-means-and-weighted-means) describe the arithmetic.
+
+### Check composition order
+
+Swapping which color is the foreground changes the weights applied to each color. For partially transparent layers the output also carries opacity. See [order-sensitive operations](reduction-under-order-sensitive-operations).
+
+## graphics-premultiplied-color-and-alpha|Premultiplied Color with Alpha
+A premultiplied representation stores color components already multiplied by alpha. That choice changes which arithmetic is used when combining samples.
+
+### Trace an example
+
+Red at alpha one half can store the pair of alpha one half and red contribution one half, with other components zero. The corresponding straight red component is one. See [foreground compositing](graphics-opacity-and-source-over).
+
+### Check zero alpha
+
+The premultiplied color contribution is zero when alpha is zero. Recovering a unique straight color by division is then impossible. See [zero handling](unset-empty-zero) for the related interface distinction.
+
+## graphics-texture-coordinate-and-pixel-location|Texture Coordinates and Image Samples
+A texture coordinate maps a surface point to a position in an image or other sampled table. A convention establishes orientation and extent.
+
+### Trace one normalized coordinate
+
+In a simple normalized layout, u=0.5 selects a location halfway across the texture before filtering. It can lie between sample centers. [Nearest-neighbor resampling](image-nearest-neighbor-resampling) describes one selection rule.
+
+### Choose the edge mode
+
+A location outside the unit interval can be clamped, repeated, or handled by a declared border rule. [Remainder arithmetic](quotient-and-remainder) provides the basic wrap idea for repeating discrete patterns.
+
+## graphics-texture-filter-on-four-texels|Filtering a Texture with Four Nearby Samples
+Bilinear texture filtering combines nearby samples according to the location inside their cell, under the texture's coordinate convention.
+
+### Trace halfway between samples
+
+At the center of four linearly encoded values \(1,3,5,7\), the result is four. At a corner the exact selected sample is returned under this interpolation. See [bilinear interpolation](image-bilinear-interpolation-by-example).
+
+### Check wrap and color handling
+
+At a texture edge, the four referenced locations depend on the boundary mode. Mixing encoded colors may have separate constraints. See [linear light](graphics-linearly-mixing-light-and-encoded-colors).
+
+## graphics-simplified-ray-parameter|A Ray as an Origin, Direction, and Parameter
+A ray can be written \(p(t)=o+td\) for origin o, nonzero direction d, and nonnegative parameter t.
+
+### Trace a position
+
+With origin \((1,2)\), direction \((2,0)\), and t=3, the point is \((7,2)\). The travel distance is six because the direction has length two. See [displacement vectors](graphics-points-vectors-and-positions).
+
+### Choose a parameter interpretation
+
+When direction has unit length, the parameter gives distance in scene units. If an algorithm assumes that interpretation, normalize its direction. [Vector normalization](numerics-normalizing-a-nonzero-vector) describes the step.
+
+## graphics-one-ray-plane-intersection|One Ray–Plane Intersection
+An intersection can be found by substituting the ray equation into the plane condition and solving for its parameter.
+
+### Trace a horizontal plane
+
+A ray at \((0,0,5)\) with direction \((1,0,-2)\) meets plane z=1 at \(5-2t=1\), hence t=2 and point \((2,0,1)\). See [ray parameters](graphics-simplified-ray-parameter).
+
+### Check the parallel case
+
+If the z direction is zero, this equation has no unique crossing. It may never reach the plane or lie in it. [Exhaustive cases](exhaustive-conditions) help define both outcomes.
+
+## graphics-nearest-positive-ray-hit|Choosing the Nearest Positive Intersection
+A ray can intersect more than one surface. A visibility query can select the smallest valid positive parameter under the ray's interval convention.
+
+### Trace three candidates
+
+Hit parameters minus one, two, and five give a nearest forward hit at two when positive values are allowed. The negative point lies behind the ray origin. See [the ray equation](graphics-simplified-ray-parameter).
+
+### Document the starting boundary
+
+Some queries require a strictly positive minimum interval. Test a hit exactly at the boundary and one beyond it. [Inclusive and exclusive comparisons](inclusive-and-exclusive-tests) govern that rule.
+
+## graphics-bounding-box-for-early-rejection|Bounding Boxes for Skipping Unneeded Geometry
+A bounding box encloses a set of shapes. If a query misses an enclosing box, it cannot hit the enclosed shapes.
+
+### Trace a simple rejection
+
+A ray restricted to a horizontal line at y=5 misses any box whose greatest y is three. The enclosed primitive tests can be skipped. [Bounding intervals](intervals-as-pairs) supply that spatial range.
+
+### Keep a conservative box
+
+A box intersection does not guarantee a primitive hit. Retest the real contents when the bound permits a result. See [sound pruning](pruning-an-impossible-branch).
+
+## graphics-supersampling-and-coverage|Supersampling a Partly Covered Pixel
+Sampling at several positions within one pixel can approximate the visible contribution of a geometric shape.
+
+### Trace four positions
+
+If a white polygon covers three of four samples on a black background, averaging equally gives three quarters in a simple linear model. [Sample averages](data-unweighted-means-and-weighted-means) supply the result.
+
+### Check patterns and cost
+
+Finite sample patterns can still miss narrow details. More samples require more work. [Edge sampling](graphics-grid-sampling-for-an-edge) explains why coverage depends on which positions are evaluated.
+
+## graphics-indexed-mesh-and-shared-vertices|An Indexed Mesh and Shared Positions
+A mesh can store vertices once and use per-face indices to refer to the positions forming each polygon.
+
+### Trace a two-triangle square
+
+With four corners, triangles using indices (0,1,2) and (0,2,3) share positions zero and two. [Zero-based indexing](zero-based-indexing) gives their table positions.
+
+### Check attributes at seams
+
+A shared position can need different texture coordinates or normals on different faces. Decide how the mesh represents those attribute choices. [Named records](record-fixed-fields) help make the distinction visible.
+
+## graphics-flat-and-interpolated-attributes|Flat and Interpolated Triangle Attributes
+A renderer can keep one attribute constant across a face or compute values from the vertices under an interpolation rule.
+
+### Trace a simple triangle
+
+If vertex intensities are 0, 0, and 1, their equal-weight point has interpolated intensity one third. A flat face assignment could give every point some chosen constant. [Barycentric weights](graphics-barycentric-vertex-weights-by-example) describe the interpolation.
+
+### Account for perspective when applicable
+
+A linear interpolation in projected coordinates may not preserve the intended relation in scene space. Verify texture or attribute values under the renderer's convention. See [perspective projection](graphics-perspective-depth-and-division).
+
+## graphics-coordinate-test-with-an-asymmetric-shape|A Geometry Test with an Asymmetric Shape
+Tests for transformations should include an asymmetric fixture so mirrored, rotated, or transposed results differ visibly.
+
+### Trace an L shape
+
+Three points on one axis and two on a perpendicular axis with unequal arm lengths make rotation and reflection easy to identify. Use distinct corner values. See [checking image transforms](image-checking-coordinate-transform-by-corners).
+
+### Check a numerical coordinate
+
+Compare at least one expected transformed point as well as the appearance. [Tests with distinguishable outcomes](tests-that-separate-bad-outputs) guide the selection.
+
+## graphics-canvas-units-and-physical-pixels|Drawing Coordinates and Backing Pixel Dimensions
+An interface can use logical drawing units while its stored image or screen device uses another number of pixels per displayed unit.
+
+### Trace a scale factor
+
+If one logical unit corresponds to two backing pixels, a logical width of 100 uses 200 backing pixels under that layout. [Physical pixel scale](image-area-by-pixel-count-and-scale) explains why the ratio matters.
+
+### Test visible and stored sizes
+
+An exported image's pixel size can differ from the size at which it is displayed. Record both rather than using an unlabeled size. See [values and units](values-with-units).
+
+## graphics-testing-the-geometry-and-frame-separately|Testing Geometry and Render Output Separately
+A geometry check can verify transformed positions and visibility rules, while a rendered fixture checks how those calculations appear together.
+
+### Trace a projection test
+
+Compare known points at two depths and check their expected projected coordinates. Then verify a small scene image for clipping and visual ordering. See [perspective depth](graphics-perspective-depth-and-division).
+
+### Choose evidence for the update
+
+A pixel reference can legitimately change with a new renderer. Preserve a small independent geometry check alongside any updated output. [Reference-file tests](golden-file-tests) describe reviewing that difference.

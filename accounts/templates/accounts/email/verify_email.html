@@ -1,0 +1,13 @@
+{% extends "accounts/email/base.html" %}
+{% load i18n %}
+{% block email_title %}{% trans "Confirm your Anbloq email address" %}{% endblock %}
+{% block email_content %}
+        <p style="margin:0 0 16px;">{% blocktrans with username=user.username %}Hello {{ username }},{% endblocktrans %}</p>
+        <p style="margin:0 0 24px;">{% trans "Confirm this email address for your Anbloq account by opening the link below:" %}</p>
+        <p style="margin:0 0 24px;">
+          <a href="{{ verification_url }}" style="display:inline-block;padding:10px 18px;background:#161616;color:#ffffff;text-decoration:none;border-radius:4px;">{% trans "Confirm email address" %}</a>
+        </p>
+        <p style="margin:0 0 16px;font-size:13px;color:#555555;word-break:break-all;">{{ verification_url }}</p>
+        <p style="margin:0 0 8px;font-size:13px;color:#555555;">{% blocktrans count days=valid_days %}The link works once and expires after {{ days }} day.{% plural %}The link works once and expires after {{ days }} days.{% endblocktrans %}</p>
+        <p style="margin:0;font-size:13px;color:#555555;">{% trans "If you did not create an Anbloq account, ignore this email. Nothing happens without the link." %}</p>
+{% endblock %}

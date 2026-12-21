@@ -1,0 +1,31 @@
+{% load i18n lucide %}
+<details class="post-actions" data-post-actions>
+  <summary class="post-actions__trigger" aria-label="{% trans 'Blog options' %}" title="{% trans 'Blog options' %}" aria-controls="post-actions-panel">
+    {% icon "ellipsis" %}
+  </summary>
+  <div class="post-actions__panel" id="post-actions-panel">
+    <form method="post" action="{% url 'toggle_save' post.slug %}" data-post-interaction="save">
+      {% csrf_token %}
+      <button class="post-actions__item reaction-button{% if is_saved %} reaction-button--active{% endif %}" type="submit" aria-pressed="{% if is_saved %}true{% else %}false{% endif %}" data-saved-label="{% trans 'Saved' %}" data-save-label="{% trans 'Save' %}">
+        {% icon "bookmark" %}<span data-save-button-label>{% if is_saved %}{% trans "Saved" %}{% else %}{% trans "Save" %}{% endif %}</span>
+      </button>
+    </form>
+    {% if can_manage_posts %}
+      <a class="post-actions__item" href="{% url 'moderate_post' post.pk %}">{% icon "shield-check" %}<span>{% trans "Manage post" %}</span></a>
+    {% endif %}
+    {% if user == post.author %}
+      <a class="post-actions__item" href="{% url 'edit_post' post.slug %}">{% icon "square-pen" %}<span>{% trans "Edit" %}</span></a>
+    {% endif %}
+    <a class="post-actions__item" href="{% url 'post_pdf' post.slug %}">{% icon "download" %}<span>{% trans "PDF" %}</span></a>
+    {% if user != post.author %}
+      <a class="post-actions__item" href="{% url 'report_post' post.slug %}">{% icon "scale" %}<span>{% trans "Report" %}</span></a>
+    {% endif %}
+    {% if user == post.author or can_manage_posts %}
+      {% trans "Delete this blog? It will leave an archive placeholder." as delete_confirm %}
+      <form method="post" action="{% url 'delete_post' post.slug %}" data-confirm="{{ delete_confirm }}">
+        {% csrf_token %}
+        <button class="post-actions__item post-actions__item--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Delete" %}</span></button>
+      </form>
+    {% endif %}
+  </div>
+</details>

@@ -1,0 +1,83 @@
+<h2>How a Galois group acts by matrices</h2>
+<p>The absolute Galois group \(G_K=\operatorname{Gal}(\overline K/K)\) of a number field
+records the symmetries of its finite algebraic extensions. An \(\ell\)-adic Galois representation is
+a continuous homomorphism to \(\mathrm{GL}_n(L)\), where \(L/\mathbb Q_\ell\) is finite.
+Continuity relates the profinite topology on \(G_K\) to the \(\ell\)-adic topology on matrices.
+A stable integral lattice gives compatible finite representations by reducing modulo successive
+powers of the maximal ideal.</p>
+<p>For an elliptic curve \(E/K\), multiplication by \(\ell\) relates the groups of
+\(\ell^m\)-torsion points. Their inverse limit is the Tate module
+\[
+ T_\ell(E)=\varprojlim_m E[\ell^m](\overline K),
+\]
+a free \(\mathbb Z_\ell\)-module of rank two. The Galois group acts on the coordinates
+of the torsion points and hence on the module. The Weil pairing is Galois equivariant and
+pairs the torsion groups into roots of unity. In rank two this identifies the determinant
+of the Tate module with the cyclotomic character.</p>
+
+<h2>Frobenius elements and characteristic polynomials</h2>
+<p>At a finite place \(v\) whose residue field has size \(q_v\), arithmetic Frobenius acts on the
+algebraic closure of the residue field by \(x\mapsto x^{q_v}\). The decomposition group at a choice
+of place above \(v\) maps onto the residue-field Galois group with inertia as its kernel. For an
+unramified representation the image of a Frobenius lift is therefore well defined up to conjugacy.
+Its trace, determinant, and characteristic polynomial can all be compared across constructions.</p>
+<p>For \(\mathbb Q(i)/\mathbb Q\) at an odd prime \(p\), one has \(i^p=i\) when
+\(p\equiv1\bmod4\) and \(i^p=-i\) when \(p\equiv3\bmod4\). The quadratic
+character distinguishes the splitting and inert cases by the values \(+1\) and \(-1\).
+For an elliptic curve at a place of good reduction with residue characteristic different from
+\(\ell\), the arithmetic Frobenius polynomial on \(T_\ell(E)\) is
+\[
+ \det(XI-\rho_{E,\ell}(\operatorname{Frob}_v))
+   =X^2-\bigl(q_v+1-\#E(\mathbb F_{q_v})\bigr)X+q_v.
+\]
+The Chebotarev density theorem and character theory in characteristic zero explain the
+power of such measurements. If two continuous \(\ell\)-adic representations unramified
+outside finitely many places have equal Frobenius traces at almost all places, their
+semisimplifications are isomorphic. Extension classes between irreducible constituents
+can survive in the representations while disappearing in these trace data.</p>
+
+<h2>Deformation rings and the tangent space</h2>
+<p>Fix a finite set \(S\) containing the places above \(\ell\), and let \(G_{K,S}\) be the
+Galois group of the maximal extension unramified outside \(S\). Start with a residual
+representation \(\bar\rho:G_{K,S}\to\mathrm{GL}_n(k)\) over a finite field \(k\).
+Consider its lifts to complete Noetherian local rings \(A\) with residue field \(k\),
+regarded as algebras over the ring of Witt vectors \(W(k)\). Two lifts are strictly equivalent
+if conjugated by a matrix that reduces to the identity. For an absolutely irreducible
+\(\bar\rho\) under Mazur’s finiteness condition, a universal deformation ring \(R_{\bar\rho}\)
+represents the functor. A continuous local map \(R_{\bar\rho}\to A\) specifies a lift up to
+strict equivalence. In representable cases, determinant and local conditions select suitable
+quotients of \(R_{\bar\rho}\).
+<cite data-source-url="https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/a/189/files/2023/01/Deforming-Galois-Representations.pdf" data-source-title="Barry Mazur, Deforming Galois representations (1989)"></cite></p>
+<p>The first-order calculation takes place over the dual numbers \(k[\epsilon]/(\epsilon^2)\).
+Write a lift as \(\rho(g)=(I+\epsilon c(g))\bar\rho(g)\). Multiplicativity forces
+\[
+ c(gh)=c(g)+\bar\rho(g)c(h)\bar\rho(g)^{-1}.
+\]
+This is the \(1\)-cocycle relation in the conjugation module \(\operatorname{ad}\bar\rho\).
+Conjugation by \(I+\epsilon M\) changes \(c\) by a coboundary. The unrestricted tangent space
+is thus \(H^1(G_{K,S},\operatorname{ad}\bar\rho)\). Local conditions restrict this to classes
+whose restrictions lie in specified local tangent spaces. Lifting across small extensions
+introduces obstruction classes in \(H^2\). Cohomology thereby describes the infinitesimal
+parameters and gives information about relations among them.</p>
+
+<h2>Modularity through the comparison R = T</h2>
+<p>Suppose \(\bar\rho\) comes from a modular form. The Hecke algebra \(\mathbb T\)
+localized at its maximal ideal organizes eigenvalue systems of this residual type.
+When the corresponding Galois representation satisfies the chosen local conditions,
+the universal property of the deformation ring produces a homomorphism
+\[
+ R\longrightarrow\mathbb T,\qquad
+ \operatorname{tr}\rho^{\mathrm{univ}}(\operatorname{Frob}_q)\longmapsto T_q
+\]
+at the relevant unramified primes \(q\). If this is an isomorphism, a compatible lift
+obtained from geometry can also be parametrized by the Hecke algebra.
+The Taylor–Wiles method introduces auxiliary primes with controlled congruence properties
+and compares modules over group rings of increasing size. Patching controls the sizes of
+\(R\) and \(\mathbb T\) using data unavailable from equality of residual traces alone.
+<cite data-source-url="https://annals.math.princeton.edu/1995/141-3/p02" data-source-title="Richard Taylor and Andrew Wiles, Ring-theoretic properties of certain Hecke algebras (1995)"></cite></p>
+<p>Wiles and Taylor–Wiles used the method to prove modularity for semistable elliptic curves
+over \(\mathbb Q\). The hypotheses involve residual modularity, irreducibility, and behavior at
+places above \(\ell\). Different local conditions may give different deformation rings.
+An application first identifies the deformation problem containing the geometric representation
+and then verifies that an isomorphism with the corresponding Hecke algebra has been proved.
+<cite data-source-url="https://annals.math.princeton.edu/1995/141-3/p01" data-source-title="Andrew Wiles, Modular elliptic curves and Fermat’s Last Theorem (1995)"></cite></p>

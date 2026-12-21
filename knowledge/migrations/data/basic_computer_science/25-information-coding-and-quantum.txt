@@ -1,0 +1,221 @@
+# Information Theory, Coding, and Quantum Computing|graduate|mackay,watrous
+
+## entropy-and-cross-entropy|Entropy, Surprise, and Expected Code Length|shannon-original,mackay
+Compute entropy as average surprise and compare the cost of coding under the true distribution and a different model.
+
+### Rare outcomes carry more information per observation
+
+For a discrete variable with probabilities \(p_i\), surprise for outcome \(i\) is \(-\log_2 p_i\). Taking the expectation gives entropy in bits. A fair bit has entropy one. A bit that is one with probability one-quarter has entropy about \(0.811\), since some outcomes are expected more strongly. Probabilities of zero contribute zero to the entropy sum by continuity.
+
+### A coding model can spend more on the same outcomes
+
+If code lengths are modeled by \(-\log_2 q_i\) while outcomes follow \(p_i\), the expected ideal length is cross-entropy. Using a fair model for the biased bit costs one ideal bit, exceeding its own entropy. Exact symbol codes need integer lengths, so block or arithmetic methods can approach the ideal rate more closely. [KL divergence](kl-divergence) measures the excess. [Prefix codes](prefix-code-lengths) give the constraint on integer code lengths.
+
+## kl-divergence|KL Divergence and Coding Mismatch|shannon-original,mackay
+Compute the excess expected log loss of a wrong model and identify why support and direction matter.
+
+### The logarithmic ratio compares two descriptions
+
+For discrete distributions, \(D(P\|Q)=\sum_i p_i\log(p_i/q_i)\). If \(Q\) assigns zero probability to an outcome with positive \(P\) probability, the divergence is infinite. When it is finite, it is the expected log-loss difference between announcing \(Q\) and announcing \(P\) on outcomes from \(P\), with units determined by the logarithm base.
+
+### The sign and direction have different meanings
+
+Nonnegativity follows from convexity of minus log applied to \(q_i/p_i\) under \(P\). The expression need not equal \(D(Q\|P)\) because a different distribution determines which errors receive weight. Thus it is a useful discrepancy without being a metric. [Cross-entropy](entropy-and-cross-entropy) measures the total coding cost. [Proper log scoring](proper-scoring-rules) explains why expectation encourages the forecast to match its true distribution.
+
+## mutual-information|Mutual Information and Conditional Uncertainty|shannon-original,mackay
+Measure how much two variables reveal about each other by comparing their joint distribution with independent marginals.
+
+### Compare a joint law to the product law
+
+Mutual information is \(D(P_{XY}\|P_XP_Y)\). Independent variables have zero mutual information. If \(X\) is a uniform bit and \(Y=X\), the joint law puts mass one-half on each of two identical pairs, while their product marginals give one-quarter to each pair. The ratio two on realized pairs gives one bit of mutual information. The deterministic relation removes uncertainty about one bit when the other is known.
+
+### Dependence need not be linear
+
+Mutual information reacts to statistical dependence beyond covariance under its assumptions. In finite data its estimation can be sensitive to grouping or modeling decisions. The identity \(I(X;Y)=H(X)-H(X\mid Y)\) gives a second interpretation. [Conditional probability](conditional-probability) determines the updated law. [Channel capacity](discrete-channel-capacity) optimizes how much such information can cross a channel.
+
+## prefix-code-lengths|Prefix Codes and the Kraft Inequality|mackay,shannon-original
+Use the leaves of a binary tree to constrain possible code lengths and demonstrate an instantaneously decodable example.
+
+### No codeword may be an ancestor of another
+
+In a binary prefix code, interpret each symbol’s bits as a path from the root. Encountering a leaf finishes one symbol without looking ahead. For codewords \(0,10,11\), each word identifies a leaf and no first word is an initial segment of another. The string \(01011\) consequently splits as \(0\), then \(10\), then \(11\).
+
+### A length consumes a fraction of the available tree
+
+A leaf of length \(\ell\) claims fraction \(2^{-\ell}\) of all sufficiently long bit strings as descendants. The fractions of different prefix leaves are disjoint, so their sum is at most one. Lengths \(1,2,2\) fill the whole capacity. Lengths \(1,1,2\) exceed it. [Huffman coding](huffman-coding) chooses lengths that minimize expected length for weighted symbols. [Arithmetic coding](arithmetic-coding) represents complete sequences instead of assigning one fixed word per symbol.
+
+## huffman-coding|Huffman Coding and the Sibling Exchange|huffman-original,mackay
+Prove why the two least-weighted symbols can be combined first and calculate a weighted average length.
+
+### Put rare symbols at deep leaves
+
+An optimal full binary prefix tree can arrange the two least-weighted symbols at a pair of sibling leaves of greatest depth. Start with deepest siblings and exchange their labels with the lightest symbols as needed. Moving a lighter weight deeper and a heavier one shallower does not increase the weighted length. The siblings can then be treated as one combined symbol in a reduced problem.
+
+### Merging adds exactly the combined weight
+
+Expanding the combined leaf adds one bit to both children, increasing cost by their total weight. Repeatedly merge the smallest available pair. Weights \(0.4,0.3,0.2,0.1\) permit lengths \(1,2,3,3\), giving average \(1.9\) bits. Ties can produce other equally good assignments. [Prefix trees](prefix-code-lengths) give the feasibility condition. [Entropy](entropy-and-cross-entropy) provides a lower bound on ideal expected length.
+
+## arithmetic-coding|Arithmetic Coding and Nested Intervals|mackay
+Represent a sequence by narrowing an interval and identify a finite binary prefix wholly contained in its final range.
+
+### Each symbol selects a subinterval
+
+For probabilities \(3/4\) for \(a\) and \(1/4\) for \(b\), begin with \([0,1)\). Symbol \(a\) selects \([0,3/4)\). Within that interval, \(b\) selects its last quarter, giving \([9/16,3/4)\) for sequence \(ab\). Interval length equals the sequence probability under the fixed model. The same subdivisions decode if sender and receiver agree on the model and termination rule.
+
+### A binary tag names a whole interval
+
+Bits \(101\) identify \([5/8,3/4)\), entirely contained in the final interval, so they can specify that range in this toy example with length known. Implementations renormalize and use documented finite precision instead of indefinitely shrinking real intervals. [Entropy and cross-entropy](entropy-and-cross-entropy) describe log probabilities behind the cost. [Huffman coding](huffman-coding) associates an integer word length with each symbol.
+
+## discrete-channel-capacity|Channel Capacity and the Binary Symmetric Channel|shannon-original,mackay
+Compute the information rate of a binary channel with independent flips and distinguish an asymptotic bound from one finite code’s performance.
+
+### The channel has a stated conditional output law
+
+In the binary symmetric model, each input flips with probability \(p\). For uniform input, output is uniform and has entropy one bit. The output’s entropy conditioned on the input is the binary entropy \(H_2(p)\). The mutual information is therefore \(1-H_2(p)\). The conditional entropy is fixed for any input distribution, so uniform output attains the largest possible difference.
+
+### Reliable communication needs a rate and block-length model
+
+At \(p=1/4\), capacity is about \(0.189\) bit per use. Capacity concerns asymptotically reliable codes at an allowed rate under the channel assumptions. One short code can behave differently in error probability and latency. [Mutual information](mutual-information) supplies the rate calculation. [Linear code syndromes](linear-code-syndromes) show a different way to reason about exact errors of bounded weight.
+
+## linear-code-syndromes|Linear Codes, Parity Checks, and Syndromes|mackay
+Compute which constraint an error violates and derive the distance needed for unambiguous worst-case correction.
+
+### The syndrome cancels the transmitted codeword
+
+If valid words satisfy \(Hc=0\), received \(y=c+e\) gives \(Hy=He\). A single changed bit selects the corresponding column of \(H\). For example, if that column is binary \(101\), the syndrome is also \(101\). A nonzero syndrome implies a violated check. A zero syndrome can also arise from a nonzero error that is itself a codeword.
+
+### Minimum distance separates possible explanations
+
+If distinct codewords differ in at least \(d\) coordinates, two of them cannot both be within \(t\) errors of a received word when \(2t<d\). This follows by the triangle inequality and gives a unique-correction radius \(\lfloor(d-1)/2\rfloor\). A code family still needs a decoding algorithm. [Hamming codes](hamming-code-construction) arrange distinct single-bit syndromes. [Advanced coding theory](adv-algebraic-coding-theory) addresses sparse graphs, polarization and list decoding.
+
+## hamming-code-construction|Constructing a Binary Hamming Code|mackay
+Choose a distinct nonzero parity-check column for each coordinate and derive the distance and single-error correction rule.
+
+### Three syndrome bits can label seven single flips
+
+Make a binary matrix \(H\) containing the seven distinct nonzero three-bit columns. Its kernel is a length-seven code. It has dimension four because the columns include the three standard basis vectors, so the matrix has rank three. A single changed bit produces its nonzero column. The decoder can locate that column and invert the affected coordinate when the one-error promise holds.
+
+### Distance follows from dependencies among columns
+
+No weight-one or weight-two pattern lies in the kernel since columns are nonzero and distinct. Three columns such as \(001,010,011\) do sum to zero, so the minimum distance is three. One extra overall parity check yields an extended code with distance four. [Syndromes](linear-code-syndromes) give the general argument. [Memory ECC](reliable-memory-ecc) describes how an extended code can distinguish selected error classes in stored data.
+
+## reed-solomon-codes|Reed–Solomon Codes and Evaluation Distance|reed-solomon,mackay
+Prove the minimum distance of polynomial evaluation codes and calculate how many known erasures they can recover.
+
+### Encode a polynomial by its values at distinct field points
+
+A message determines a polynomial of degree below \(k\) over a field. Evaluate it at \(n\ge k\) distinct points. Two different messages have difference polynomial of degree at most \(k-1\), so their evaluations can agree in at most \(k-1\) positions. The distance is at least \(n-k+1\). A polynomial with zeros at exactly a chosen \(k-1\) of the evaluation points attains it.
+
+### Erasures provide locations while unknown errors do not
+
+If \(k\) correct evaluations remain and their positions are known, [interpolation](polynomial-interpolation) recovers the original message. For \(n=5,k=3\), two erasures are recoverable, while the unique decoding guarantee for unknown errors is one. Algorithms for unknown corruptions must identify inconsistent positions as well as reconstruct values. [Erasure coding](erasure-coding) explains the same distinction in storage systems.
+
+## erasure-coding|Erasure Coding and Storage Repair
+Recover a known missing fragment from parity and compare the cost of reconstruction with the guarantee of a code.
+
+### Parity can solve for one unknown value
+
+Store chunks \(a,b\) and parity \(a\oplus b\). If chunk \(b\) is unavailable and the others are known correct, XOR \(a\) with parity to reconstruct it. The location of missing data is known, so this is an erasure. When a present chunk could instead be wrong, one parity value need not identify which chunk to trust. Integrity checking can supply the erasure information under its own assumptions.
+
+### More fragments change failure domains and repair traffic
+
+An erasure code may reconstruct data from any sufficiently large subset of fragments. The placement must account for correlated device or site outages. Repair can require reading many surviving fragments even when encoding overhead is smaller than full replication. [Reed–Solomon distance](reed-solomon-codes) gives an algebraic reconstruction guarantee. [Replication acknowledgments](replication-acknowledgments) concern when storage redundancy becomes part of a successful write.
+
+## parity-check-graphs|Tanner Graphs and Iterative Decoding|mackay
+Represent parity checks as a bipartite graph and use local messages to combine channel evidence with neighboring constraints.
+
+### Each check sees a small set of symbols
+
+A Tanner graph has variable nodes for codeword coordinates and check nodes for parity equations. An edge means the variable occurs in that equation. If a degree-three check requires \(a\oplus b\oplus c=0\) and the first two bits are known, it suggests \(c=a\oplus b\). With uncertain values, messages summarize probabilities or log-likelihood ratios rather than definitive bits.
+
+### A cycle can return earlier evidence
+
+On a tree, suitably scheduled sum-product messages combine independent subtree information and can recover exact marginals in the model. In graphs with cycles, repeated incoming messages can contain overlapping evidence. Iterative decoding can still be useful, with performance affected by graph structure and the channel. [Parity syndromes](linear-code-syndromes) explain the underlying equations. [Advanced algebraic coding](adv-algebraic-coding-theory) compares sparse codes with polarization and list decoding.
+
+## quantum-circuit-model|Qubits, Unitary Gates, and Circuit Measurement|watrous,watrous-computation
+Track amplitudes through a small gate circuit and distinguish a measured bit from the state used to predict it.
+
+### A qubit is represented by a normalized amplitude vector
+
+Write a pure qubit as \(\alpha|0\rangle+\beta|1\rangle\) with \(|\alpha|^2+|\beta|^2=1\). Measuring in that basis gives the two outcomes with probabilities equal to squared magnitudes. A unitary gate changes the amplitude vector while preserving that norm. A bit-flip unitary exchanges the two computational basis states. Operations between measurements act on the state description, not on a hidden already-sampled outcome.
+
+### A change of basis can expose relative phase
+
+States with amplitudes \((1,1)/\sqrt2\) and \((1,-1)/\sqrt2\) give the same computational measurement probabilities. A Hadamard before measurement maps them to distinct basis states. [Quantum interference](quantum-amplitude-interference) explains how contributions cancel. [Quantum complexity](adv-quantum-complexity) uses uniform circuit families to define resource-bounded classes.
+
+## quantum-amplitude-interference|Quantum Amplitudes and Interference Paths|watrous-computation,watrous
+Add amplitudes across alternatives before squaring and calculate a two-gate example of cancellation.
+
+### Equal measurement probabilities can hide different amplitudes
+
+The Hadamard sends \(|0\rangle\) to \((|0\rangle+|1\rangle)/\sqrt2\). If measured immediately, both outcomes occur with probability one-half. If a second Hadamard is applied first, its contribution to output \(|1\rangle\) through the two intermediate basis components is \(1/2-1/2=0\). The contributions to output \(|0\rangle\) add to one. Thus two Hadamards give back the initial state.
+
+### Earlier measurement changes which alternatives remain coherent
+
+Actually measuring the intermediate basis makes the later experiment a mixture of outcomes rather than one coherent sum. A global phase on a whole state does not change measurement probabilities, while a relative phase between components can affect a later basis change. [Quantum circuits](quantum-circuit-model) supply the gate and measurement conventions. [Density operators](density-operators) distinguish coherent and mixed state descriptions.
+
+## tensor-product-entanglement|Tensor Products and Entangled Qubits|watrous,watrous-computation
+Construct joint amplitudes for two independent states and show why an entangled pair cannot be represented by such a product.
+
+### Product states multiply local amplitudes
+
+For qubits with amplitudes \((a,b)\) and \((c,d)\), the joint computational basis amplitudes are \((ac,ad,bc,bd)\) in the order \(00,01,10,11\). A two-qubit circuit can create states without this factorization. The Bell state \((|00\rangle+|11\rangle)/\sqrt2\) requires nonzero \(ac,bd\) but zero \(ad,bc\). The first two products would force all factors nonzero, so no such factorization exists.
+
+### Each local system can look uncertain while the pair has structure
+
+Measuring either qubit of that pair in the computational basis gives a fair bit. Jointly the two outcomes agree. Local uncertainty therefore does not describe the whole state or other basis choices. [Density operators](density-operators) let us compute reduced states. [Quantum teleportation](quantum-teleportation) uses a shared entangled pair plus classical outcomes.
+
+## density-operators|Density Operators and Reduced States|watrous,watrous-computation
+Represent mixtures with matrices and compute what can be observed on one qubit of an entangled pair.
+
+### A density operator encodes all measurement probabilities
+
+A pure state vector \(|\psi\rangle\) gives matrix \(|\psi\rangle\langle\psi|\). A probabilistic mixture averages those matrices, producing a positive operator of trace one. The equal mixture of \(|0\rangle\) and \(|1\rangle\) has diagonal entries one-half and zero off-diagonal entries. A coherent equal superposition has the same diagonal but nonzero off-diagonal entries, so another measurement basis can distinguish it.
+
+### Taking a partial trace removes the unobserved subsystem
+
+For the Bell pair, tracing out one qubit gives the equal mixture on the other. Terms with different basis states in the traced subsystem contribute zero because those states are orthogonal. This describes local measurement statistics without saying the original pair was a classical mixture. [Entanglement](tensor-product-entanglement) explains the joint constraint. [Interference](quantum-amplitude-interference) exposes the role of off-diagonal terms through a basis change.
+
+## quantum-teleportation|Quantum Teleportation and Classical Correction|watrous-computation,watrous
+Account for the shared entanglement and classical bits needed to transfer an unknown qubit’s state without creating a second copy.
+
+### Measurement selects one of four related states
+
+The sender holds the unknown qubit and one half of a Bell pair. A joint Bell-basis measurement on those qubits produces two classical bits. Conditioned on an outcome, the receiver’s half represents the input up to one of four known Pauli corrections. One outcome may need no correction, while another requires flipping the computational basis. The protocol tells the receiver which operation to apply.
+
+### The receiver cannot infer the input from its local state alone
+
+Before receiving the two bits, averaging over outcomes leaves the receiver without an input-dependent usable state. The Bell measurement also consumes the sender’s original encoding in the protocol. Shared entanglement and ordinary communication have distinct roles. [Entangled states](tensor-product-entanglement) provide the shared resource. [Reduced density operators](density-operators) explain the receiver’s accessible information before correction.
+
+## phase-kickback|Phase Kickback from a Controlled Unitary|watrous-computation
+Turn a controlled operation on an eigenvector into a relative phase on its control and show how a basis change measures that phase.
+
+### The target eigenvector is multiplied by a phase
+
+Let \(U|\psi\rangle=e^{i\theta}|\psi\rangle\). Apply controlled \(U\) with control initially in an equal superposition. The zero branch leaves the target alone. The one branch multiplies it by \(e^{i\theta}\), so the target factors out and the control amplitudes become proportional to \(1,e^{i\theta}\). The phase is relative between the two control branches and can affect a later measurement.
+
+### One interval of evidence has limited resolution
+
+A Hadamard turns this phase into probability \((1+\cos\theta)/2\) of zero. That probability alone leaves a sign ambiguity. Using appropriate basis choices or repeated powers gives other information. [Quantum interference](quantum-amplitude-interference) derives the conversion from phases to probabilities. [Phase estimation](quantum-phase-estimation) organizes several such relative phases into a binary estimate.
+
+## quantum-phase-estimation|Quantum Phase Estimation and Precision Costs|watrous-computation
+Encode an eigenphase across a counting register and identify how controlled powers, measurement resolution, and approximation interact.
+
+### Controlled powers encode coherent phase differences
+
+If a target is an eigenstate of \(U\) with eigenvalue \(e^{2\pi i\varphi}\), a branch indexed by integer \(k\) can acquire phase \(e^{2\pi i k\varphi}\) through controlled applications. An equal superposition over \(2^m\) such branches then carries a discrete frequency. The inverse quantum Fourier transform maps a phase exactly on that grid to its corresponding basis index. Measuring \(m\) bits reads that index.
+
+### Grid resolution is not free
+
+If the phase lies between grid points, the output is a distribution concentrated near the right indices, with precision and success depending on the register and repetition. Implementing large controlled powers can require many calls to \(U\) when no more efficient access is available. [Phase kickback](phase-kickback) explains each relative phase. [Quantum algorithm design](adv-quantum-algorithm-design) compares other ways to access or transform spectral information.
+
+## quantum-error-syndromes|Quantum Error Syndromes Without Reading Logical Data|watrous,watrous-computation
+Use parity measurements on a repetition encoding to detect a bit flip without measuring which logical basis component is present.
+
+### Encode two amplitudes across three positions
+
+Map \(\alpha|0\rangle+\beta|1\rangle\) to \(\alpha|000\rangle+\beta|111\rangle\). Measuring the parity of the first two and last two positions gives equal outcomes for both basis components of a valid code state. A flip of the first bit makes the first parity odd and leaves the second even. A flip of the middle bit changes both, while a flip of the last changes only the second. This identifies one bit flip without reading the encoded amplitudes.
+
+### The promised error set determines the guarantee
+
+A phase error can change the relative sign without changing either computational parity. Correcting general quantum errors requires checks and encoding adapted to both kinds of change, plus treatment of faulty measurements. [Classical syndromes](linear-code-syndromes) give an analogous separation of error information from data. [Quantum error correction](adv-quantum-error-correction) develops stabilizers and fault-tolerant extensions.

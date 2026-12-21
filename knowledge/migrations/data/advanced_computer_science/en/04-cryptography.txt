@@ -1,0 +1,233 @@
+# Cryptography and Cryptographic Protocols|extreme|shamir-secret,frost,dkg
+
+## lattice-based-cryptography|Lattice-Based Cryptography|regev-lwe,ring-lwe
+Lattice-based cryptography builds security arguments from noisy linear samples and short modular relations. The dimension, error distribution and algebraic structure specify the assumption.
+
+### Learning with errors changes the linear system
+
+In a matrix formulation, take a public uniform matrix \(A\), a secret vector \(s\) and a short random error vector \(e\). The displayed samples are
+
+\[
+b=As+e\pmod q.
+\]
+
+The search problem asks for the secret, while the decisional problem asks whether the public samples can be distinguished from uniform independent ones. Each row gives a noisy modular equation. The modular nature matters because closeness of residues is not a usual real least-squares objective. A security theorem refers to a parameter family and a prescribed error distribution rather than just the equation.
+
+### Short relations define a different assumption
+
+For Short Integer Solution, the public matrix is given and the desired result is a nonzero short integer vector \(z\) with \(Az=0\bmod q\). Modularity alone admits many vectors. The norm constraint is the substance of the question. A reduction starts from an algorithm for a specified average-case problem and uses it to solve another lattice problem under precise distribution and parameter assumptions. The reduction’s direction matters when interpreting a hardness claim.
+
+### Rings compress the algebra and change the assumption
+
+Ring-LWE replaces groups of scalar products by multiplication in a polynomial quotient ring. A ring element represents a vector in a chosen basis, and the error distribution must be understood in the embedding used by the proof. This structure can reduce storage and enable efficient multiplication. It also changes the assumption from general LWE. Related designs include [homomorphic encryption](cs-fully-homomorphic-encryption) and [post-quantum signatures](cs-post-quantum-signatures). The computational distinctions behind the assumptions are part of [complexity theory](cs-fine-grained-complexity).
+
+
+## fully-homomorphic-encryption|Fully Homomorphic Encryption|bfv,ckks,gentry
+Fully homomorphic encryption evaluates circuits on ciphertexts. Correctness depends on noise, depth and whether the scheme represents exact or approximate arithmetic.
+
+### A property of evaluating a circuit
+
+Homomorphic evaluation should produce a ciphertext whose decryption agrees with the circuit’s plaintext output. For an exact scheme the intended equation is
+
+\[
+\operatorname{Dec}(\operatorname{Eval}(C,\operatorname{Enc}(m)))=C(m).
+\]
+
+The notation suppresses key data and parameter bounds. BFV provides exact arithmetic modulo a plaintext modulus when its correctness conditions hold. CKKS represents approximate numbers at a scale. Its guarantee is a controlled approximation to the intended arithmetic result. These guarantees require different error analyses.
+
+### Multiplication consumes a budget
+
+If two CKKS values have scale \(\Delta\), their product initially has scale \(\Delta^2\). Rescaling removes part of the ciphertext modulus and restores a usable scale while introducing rounding. Inputs to an addition need compatible levels and scales. The number of multiplication layers therefore matters. Multiplying eight values in a balanced tree has depth three, compared with seven in a serial chain. The arithmetic polynomial can be the same while the ciphertext requirements differ.
+
+### Bootstrapping refreshes a representation
+
+Bootstrapping homomorphically evaluates a suitable decryption circuit using encrypted key-dependent data. Under the scheme’s security and correctness assumptions, it creates a ciphertext with room for further evaluation. The operation itself costs time and can have precision requirements. Circuit privacy, access to evaluation keys and parameter selection need their own protocol arguments. The assumptions connect to [lattice cryptography](cs-lattice-based-cryptography), while [secure multiparty computation](cs-secure-multi-party-computation) uses a different separation of data and computation.
+
+
+## zero-knowledge-snarks|Zero-Knowledge SNARKs|groth16,plonk,kzg
+Zero-knowledge SNARKs turn computation into algebraic constraints and certify their satisfiability with short proofs. Binding the polynomials and hiding the witness are separate obligations.
+
+### A gate becomes an algebraic relation
+
+Represent public inputs and private witnesses by entries of a vector \(w\). A rank-one constraint has the form
+
+\[
+\langle a,w\rangle\langle b,w\rangle=\langle c,w\rangle.
+\]
+
+The linear forms can select existing wire values or combine them. For example, a constraint can require a designated output wire to be the product of two input wires. Linear consistency between reused wires is equally important. Without it, a proof could satisfy individual gates using inconsistent meanings for what should be one value.
+
+### A polynomial opening has a divisibility witness
+
+Suppose a committed polynomial \(f\) is claimed to evaluate to \(y\) at \(z\). The corresponding quotient identity is
+
+\[
+f(X)-y=(X-z)q(X).
+\]
+
+A valid quotient exists exactly when the value claim holds. KZG commitments allow a short proof of such an opening through a pairing check and a prescribed structured setup. The commitment layer provides binding under its assumptions. Hiding private witnesses requires additional blinding in the proof system. Evaluation binding alone does not provide zero knowledge.
+
+### Different systems arrange the constraints differently
+
+Groth16 uses a pairing-based construction with a circuit-specific setup in its usual form. PLONK organizes gates in rows and uses a permutation argument to enforce copies of witness values across rows. Its polynomial commitment assumptions depend on the chosen instantiation. A protocol also has to bind the proof to the intended public statement and field. Compare [STARKs](cs-zero-knowledge-starks), [interactive proofs](cs-interactive-proof-systems), and [anonymous credentials](cs-anonymous-credentials) for different uses of proofs without revealing witnesses.
+
+
+## zero-knowledge-starks|Zero-Knowledge STARKs|stark,fri
+A STARK checks a computation trace through polynomial identities and low-degree proximity. Boundary conditions and transition rules cover different parts of the trace.
+
+### From a trace to a polynomial constraint
+
+Consider a trace whose next state is the square of the previous one plus a public constant. Interpolate the state column on successive powers of a field element \(\omega\), obtaining a polynomial \(f\). On the transition domain, excluding the last row, the constraint polynomial is
+
+\[
+T(X)=f(\omega X)-f(X)^2-c.
+\]
+
+It vanishes on every transition point. Divide by the polynomial vanishing on that domain and require the resulting quotient to have the expected low degree. Boundary constraints separately pin the initial and final values. Otherwise a trace can satisfy every transition while computing from an unintended initial state.
+
+### Low degree is tested through folding
+
+FRI tests proximity of a table to a low-degree Reed–Solomon codeword. Decompose a polynomial into even and odd parts and fold them using a random scalar \(\beta\).
+
+\[
+f(X)=f_e(X^2)+X f_o(X^2),\qquad
+g(Y)=f_e(Y)+\beta f_o(Y).
+\]
+
+A valid low-degree polynomial yields a folded polynomial with roughly half the degree bound. Repeating and checking correlated locations lets the verifier test consistency without reading the whole table. The proof of soundness needs a field, evaluation domains, a distance parameter and enough independent query checks.
+
+### Commitments connect the checks to one trace
+
+Merkle commitments bind oracle tables before challenges are generated. A noninteractive instantiation derives challenges from the transcript under the appropriate model. Low-degree proximity checks alone neither fix public boundary values nor supply zero knowledge. Masking the trace is a further design step. Compare [SNARKs](cs-zero-knowledge-snarks), [interactive verification](cs-interactive-proof-systems), and [algebraic coding theory](cs-algebraic-coding-theory) for the ingredients.
+
+
+## secure-multi-party-computation|Secure Multi-Party Computation|yao,gmw,spdz
+Secure multiparty computation evaluates a shared function while revealing only a specified output and allowed leakage. Secret-shared multiplication illustrates where interaction enters.
+
+### Several ways to represent a circuit privately
+
+In a garbled-circuit approach, wire labels encode possible values and a garbled gate lets the evaluator follow the labels for the actual inputs. Oblivious transfer can deliver one input label without exposing the evaluator’s choice to the sender. In a GMW-style shared-bit computation, XOR gates can be handled locally using XOR shares, while AND needs an interactive primitive. The circuit, communication rounds and adversary model determine which representation is suitable.
+
+### A shared product from a masked opening
+
+In an arithmetic sharing model, begin with a preprocessed shared triple \((a,b,c)\) with \(c=ab\). To multiply shared inputs \(x,y\), open the masks \(d=x-a,\ e=y-b\). The output can be formed from shares of the terms
+
+\[
+xy=c+db+ea+de.
+\]
+
+Algebra gives the identity by expansion, and independent uniform masks make the opened differences hide the inputs in the intended field model. The public term is incorporated once in the sharing. The argument assumes fresh preprocessing and the stipulated sharing and corruption conditions.
+
+### Active security requires consistency checks
+
+A passive analysis assumes parties perform their assigned steps. In an actively secure design, a party may submit inconsistent values. SPDZ uses authenticated shares to check openings under its threat model. Output guarantees such as abort behavior also need to be stated. Protocol-level arguments use the real and ideal distinction of [composable cryptography](cs-universally-composable-cryptography). Preprocessing can use engines related to [homomorphic encryption](cs-fully-homomorphic-encryption), and storing secrets across participants connects to [threshold cryptography](cs-threshold-cryptography).
+
+## threshold-cryptography|Threshold Cryptography|shamir-secret,frost,dkg
+Threshold cryptography distributes control over a key. Interpolation explains the algebra, while distributed generation and signing protocols enforce the operational threshold.
+
+### Interpolation combines enough shares
+
+A Shamir sharing with threshold \(t\) uses a polynomial of degree at most \(t-1\) whose constant term is the secret. A participant receives the polynomial at its distinct nonzero evaluation point. At threshold two, write the polynomial as \(f(X)=s+aX\). From the shares at one and two, interpolation gives
+
+\[
+2f(1)-f(2)=s.
+\]
+
+One share alone is uniform when the slope is uniform in a field with distinct evaluation points. This argument shows information-theoretic secrecy of fewer than the threshold under the sharing model. It does not establish arbitrary active-security properties of the protocols that use the shares.
+
+### Generation distributes the role of a dealer
+
+In distributed key generation, participants contribute shares of secret polynomials and combine their contributions. Verifiable sharing permits checking consistency with public commitments. A protocol also defines complaint handling, which parties can be disqualified, and which public key corresponds to the remaining shares. These details determine whether honest participants end up with shares of the same key, particularly in adversarial or asynchronous settings.
+
+### Threshold signing need not reconstruct the key
+
+FROST is a threshold Schnorr signing protocol. Parties compute contributions bound to the message and participant set, which combine to a signature checked under one group public key. Nonce generation and signing-context binding are requirements of the protocol. Reconstructing the secret in one process would create a different trust boundary. Threshold control also differs from collecting independent signatures from unrelated keys. See [multiparty computation](cs-secure-multi-party-computation), [post-quantum signatures](cs-post-quantum-signatures), and [composable security](cs-universally-composable-cryptography) for related trust models.
+
+## private-information-retrieval|Private Information Retrieval|pir,path-oram
+Private information retrieval conceals which database record a client reads. The protection depends on what observations the servers can combine.
+
+### Two queries can hide one requested index
+
+Take a replicated bit vector \(x\) and two noncolluding servers. For desired index \(i\), the client draws a uniform bit vector \(q\). It sends that vector to one server and the shifted vector \(q+e_i\) to the other, with addition modulo two. Each server returns the inner product with the database. Adding the replies gives
+
+\[
+\langle q,x\rangle+\langle q+e_i,x\rangle=x_i
+\quad\text{in }\mathbb F_2.
+\]
+
+Each query alone is uniformly distributed. Relative to one server, its distribution is independent of the index. The pair jointly reveals which basis vector was added, which explains the noncollusion premise. The simple example has linear query length, so it demonstrates privacy rather than communication efficiency.
+
+### Computational PIR changes the assumptions
+
+More efficient constructions can encode the requested selection in encrypted algebraic data. Single-server computational PIR relies on the server being unable to distinguish the query encodings under the chosen assumption. Answer size, query length and server computation are separate costs. A database’s contents may also require a separate protection policy. Privacy of the index does not by itself guarantee correctness of an untrusted reply.
+
+### ORAM protects sequences of memory accesses
+
+Oblivious RAM targets indistinguishability of physical access patterns for logical access sequences of the same allowed length. A tree-based scheme can access a whole path and reassign positions for future accesses, with client storage and bandwidth included in the cost. Leakage such as timing depends on the full system model. Compare [homomorphic encryption](cs-fully-homomorphic-encryption), [multiparty computation](cs-secure-multi-party-computation), and access boundaries in [disaggregated memory](cs-disaggregated-distributed-computing).
+
+## anonymous-credentials|Anonymous Credential Systems|cl-credentials,bbs
+Anonymous credentials prove that attributes satisfy a policy while minimizing what gets disclosed. The intended privacy property depends on both the proof transcript and its application context.
+
+### What the presentation attests
+
+An issuer signs a collection of attributes associated with a holder. At presentation time the holder can prove possession of a valid signature and selectively disclose attributes or prove a predicate about them. Abstractly, the public input contains the issuer key and the policy, and a proof attests
+
+\[
+\exists \sigma,m:
+\operatorname{Verify}(pk,m,\sigma)=1
+\ \land\ \operatorname{Policy}(m).
+\]
+
+If the policy requires membership in a group and an unexpired date, the proof can establish both without disclosing unrelated entries. A verifier must still trust the issuer and the meaning of the signed attributes.
+
+### Unlinkability applies to a specified view
+
+Repeatedly showing an identical signature would give a stable identifier. Credential protocols can instead use randomized proofs of possession whose transcripts reveal only the promised information. Disclosure choices matter. A rare combination of revealed attributes, a public account identifier or network metadata can link otherwise privacy-preserving proofs. An unlinkability game therefore says what the verifier sees and whether it may cooperate with the issuer or with other verifiers.
+
+### Lifecycle rules are part of the policy
+
+Issuance ties a credential to evidence checked by the issuer. Presentations may bind to a verifier challenge or a domain to resist replay, with that binding included in the privacy analysis. Expiration and revocation introduce new data that may themselves distinguish holders. A secure design states how these signals are verified and what the resulting leakage is. See [zero-knowledge SNARKs](cs-zero-knowledge-snarks), [composable cryptography](cs-universally-composable-cryptography), and formal privacy guarantees in [differential privacy](cs-differential-privacy).
+
+## post-quantum-signatures|Post-Quantum Digital Signatures|fips204,fips205
+Post-quantum signatures use assumptions intended to withstand quantum adversaries. Standardized module-lattice and hash-based designs place authentication costs in different parts of the signature.
+
+### Two foundations for verification
+
+ML-DSA is a module-lattice signature scheme. Its public data relate short secrets to a public modular linear map. Verification checks a relation between an encoded response, the message-dependent challenge and public data, with rounding and norm constraints specified by the algorithm. A security reduction states which search or distinguishing problem would be solved by a forger. Parameter sizes, rejection distributions and the exact challenge representation matter to that argument.
+
+### Authenticate a small key through a hash tree
+
+In hash-based designs, a Merkle tree can commit to many subordinate verification keys. If \(h_i\) is the hash at one level and \(s_i\) its right sibling, the parent calculation has the form
+
+\[
+h_{i+1}=H(h_i\parallel s_i).
+\]
+
+A left sibling reverses the order. Repeating the calculation binds the subordinate key to the public root. In SLH-DSA, multiple hash-based layers and a stateless selection mechanism are combined under a specific parameter set. The public root is short, while the signature carries authentication material for the layers traversed.
+
+### A reduction has a threat model and a cost
+
+A signature property says which signing queries an adversary can make and what counts as a fresh forgery. A classical reduction may require extra reasoning when the adversary can make quantum queries to a modeled hash oracle. Conformance tests, randomness and defensive implementation matter in addition to the mathematical reduction. Compare [lattice-based assumptions](cs-lattice-based-cryptography), public-key control in [threshold cryptography](cs-threshold-cryptography), and the capabilities studied in [quantum complexity](cs-quantum-complexity).
+
+## universally-composable-cryptography|Universally Composable Cryptography|uc
+Universally composable security compares a real protocol to an ideal functionality inside an arbitrary environment. The order of the quantifiers is essential to the guarantee.
+
+### The ideal functionality specifies leakage
+
+An ideal service receives inputs, processes them and releases only the specified outputs or leakage. For a commitment, an ideal service can register a value privately and release it only at opening, subject to the chosen notification and abort rules. A real protocol uses messages instead. A simulator must reproduce the adversary’s apparent view with only the access the ideal model grants. Extra leakage in a real execution must be justified by the specification.
+
+### The environment can coordinate many interactions
+
+At a schematic level the guarantee has the form
+
+\[
+\forall\mathcal A\ \exists\mathcal S\ \forall\mathcal Z:
+\quad \mathrm{Real}_{\mathcal A,\mathcal Z}
+ \approx_c \mathrm{Ideal}_{\mathcal S,\mathcal Z}.
+\]
+
+The same simulator for a real adversary must handle every allowed environment. Exchanging the last two quantifiers could permit a simulator to depend on hidden details of the environment. Concurrency matters because the environment can use outputs of one interaction to form inputs to another. A standalone transcript simulation may not handle that feedback.
+
+### Composition enables modular proofs
+
+Under the composition theorem’s conditions, an ideal subroutine can be replaced by a protocol that realizes it while preserving the outer proof. Models of corruption, session identities and setup need to match. The theorem composes the specified guarantees, so any permitted aborts and leakage remain part of the outer system. This approach applies to [secure multiparty computation](cs-secure-multi-party-computation), key protocols in [threshold cryptography](cs-threshold-cryptography), and selective disclosure in [anonymous credentials](cs-anonymous-credentials).

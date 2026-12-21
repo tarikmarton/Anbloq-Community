@@ -1,0 +1,33 @@
+{% extends "discussions/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Legal" %} · Anbloq{% endblock %}
+{% block meta_description %}{% trans "Terms of use" %} · {% trans "Privacy policy" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="narrow-layout legal-layout">
+  <header class="section-header">
+    <h1>{% trans "Legal" %}</h1>
+  </header>
+
+  {% include "moderation/components/information_nav.html" %}
+
+  <nav class="legal-nav" aria-label="{% trans 'Legal' %}">
+    {% for document in documents %}
+      <a href="#{{ document.key }}">{{ document.title }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="legal-documents">
+    {% for document in documents %}
+      <article id="{{ document.key }}" class="policy-body privacy" aria-labelledby="{{ document.key }}-title">
+        <header class="legal-document-heading">
+          <h2 id="{{ document.key }}-title">{{ document.title }}</h2>
+          <p class="muted">{% blocktrans with date=document.updated|date:"DATE_FORMAT" %}Updated {{ date }}{% endblocktrans %}</p>
+        </header>
+        {% include document.body_template %}
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

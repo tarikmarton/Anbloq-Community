@@ -1,0 +1,6 @@
+{% for preview in previews %}
+<article class="link-preview" data-link-preview data-url="{{ preview.url }}" data-endpoint="{{ preview.endpoint }}" dir="auto">
+  <span class="link-preview__domain">{{ preview.domain }}</span>
+  <a class="link-preview__title" href="{{ preview.url }}" target="_blank" rel="nofollow ugc noopener noreferrer">{{ preview.url }}</a>
+</article>
+{% endfor %}

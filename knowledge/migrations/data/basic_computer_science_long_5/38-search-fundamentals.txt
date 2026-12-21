@@ -1,0 +1,495 @@
+## search-document-and-query
+
+### Match a short user expression to larger stored objects
+
+A document can have title “Bridge Inspection” plus a body discussing the inspection date. A query for “bridge date” may match evidence distributed across both fields. The query guides retrieval without copying an entire document into the request. See [field weights](search-field-weight-for-title-and-body).
+
+```text
+Document A: title Bridge Inspection, body includes date
+Document B: title District Date Guide, no bridge reference
+Query: bridge date
+Intended result depends on term and ranking rules
+```
+
+### Check retrieval and ranking as two decisions
+
+An AND rule may retain only A, whereas an OR rule can retain both and rank them differently. Use expected examples to explain what evidence lets records enter the result and what orders them.
+
+## search-tokenizing-a-phrase
+
+### Compare token boundaries with the user's expectation
+
+A query `rail-map` can produce tokens rail and map if hyphen separates words. An exact identifier field may instead keep the entire value as one token. Apply compatible processing when indexing and querying the same field. See [normalizing search terms](search-normalizing-terms-before-indexing).
+
+```text
+General text policy: rail-map → rail, map
+Exact identifier policy: rail-map → rail-map
+Token positions should refer to the policy used by phrase search
+```
+
+### Test punctuation, whitespace and scripts deliberately
+
+A tokenizer suitable for one language or field may split another poorly. Record examples with apostrophes, punctuation and accents. Compare expected tokens before judging search results.
+
+## search-normalizing-terms-before-indexing
+
+### Run the same query and document term through the same policy
+
+Suppose an index stores uppercase `MAPS` as folded token maps. A query for Maps should produce maps under the compatible rule. Keeping original text available lets the result display the author's spelling even when lookup tokens differ. See [normalization and equality](normalization-and-text-equality).
+
+```text
+Document term MAPS → maps
+Query term Maps → maps
+Display title still uses original spelling
+```
+
+### Decide whether broader equivalence is desired
+
+Accent folding, stemming and case comparison can merge terms with different meanings. Test a case-only pair and a deliberately distinct pair. Rebuild or version the index if the token policy changes.
+
+## search-inverted-index-by-example
+
+### Build postings from distinct document identities
+
+Three documents contain terms {rail,map}, {rail,station} and {map,route}. An inverted index stores one list per term naming documents that contain it. The posting for rail is shorter than scanning all document text in this example. See [dictionary reverse indexes](invert-a-mapping).
+
+```text
+rail → [1,2]
+map → [1,3]
+station → [2]
+route → [3]
+```
+
+### Add extra posting data only for supported features
+
+Frequencies help scoring, and positions help phrase search. Basic membership needs just document identity. Test removing document two and verifying that its old terms no longer return it.
+
+## search-and-query-from-postings
+
+### Walk two sorted lists to identify shared documents
+
+Suppose rail occurs in documents one, three and seven. Map occurs in two, three and six. Comparing current IDs and advancing the smaller discards an ID that cannot appear later in the other list. Document three is the only match. See [front-and-back scan proofs](front-and-back-scans).
+
+```text
+Compare 1 and 2 → advance first
+Compare 3 and 2 → advance second
+Compare 3 and 3 → emit 3
+Remaining lists share nothing
+```
+
+### Handle repeated tokens and absent postings
+
+A repeated search term may be simplified under pure set intersection. A missing term gives an empty AND result. Validate the sorted-posting assumption and test intersecting at the final pair.
+
+## search-or-query-from-postings
+
+### Merge candidates without emitting one item twice
+
+If term A appears in documents one and four, and term B in two and four, their disjunction yields one, two and four. Document four can carry evidence from both terms while remaining one candidate. See [ordinary union](set-union-intersection-difference).
+
+```text
+Postings A: [1,4]
+Postings B: [2,4]
+Union: [1,2,4]
+Track both contributions for document 4 if ranking uses them
+```
+
+### Separate collection order from relevance order
+
+Merging sorted IDs yields ID order. A relevance scorer can reorder candidates afterward. Test disjoint lists, identical lists and an empty list.
+
+## search-phrase-positions-by-example
+
+### Check the positions of adjacent terms
+
+Document one contains “rail map” at positions zero and one. Document two contains “rail route map” with rail at zero and map at two. Both contain the terms, but only the first satisfies an exact adjacent phrase under this tokenization. See [substrings and subsequences](substring-versus-subsequence).
+
+```text
+D1 positions: rail 0, map 1 → exact phrase
+D2 positions: rail 0, map 2 → term match only
+Match condition: some map position equals rail position plus 1
+```
+
+### Keep token removal consistent with phrase semantics
+
+Removing stop words can change adjacency if position increments are compressed. Document how a quoted phrase behaves across such words and field boundaries. Test a phrase near punctuation.
+
+## search-exact-title-and-prefix-in-ranking
+
+### Write a relevance ordering for a query that has several kinds of evidence
+
+For “north bridge,” title North Bridge is an exact match. North Bridge Guide has a title prefix. A third article may mention the phrase only in its body. A documented policy can prefer exact titles for navigational queries. See [title and body weights](search-field-weight-for-title-and-body).
+
+```text
+Candidate A: exact title
+Candidate B: title prefix
+Candidate C: body occurrence
+Expected A before B before C under this example policy
+```
+
+### Test queries where broad evidence matters
+
+A short ambiguous search may need several topic variants visible. Treat the ranking rule as a hypothesis and evaluate on different query types. Decide how normalized title comparison handles punctuation.
+
+## search-field-weight-for-title-and-body
+
+### Compare scores and keep the rule inspectable
+
+In a toy rule, each matching query term in the title contributes three and each body term contributes one, counted at most once per field. A title match for two terms scores six, while two body-only matches score two. See [term frequency and document frequency](search-term-frequency-and-document-frequency).
+
+```text
+Query terms rail and map
+A: both in title → 6
+B: both only in body → 2
+C: one in title and other in body → 4
+```
+
+### Use a counterexample to evaluate heavy weighting
+
+An irrelevant title can contain one broad term and outrank a precise description. Compare weights on judged queries before committing to the rule. Test repeated terms and ties.
+
+## search-term-frequency-and-document-frequency
+
+### Count appearances and documents in separate columns
+
+Term map occurs three times in A and once in B, while C contains none. Collection frequency is four occurrences. Document frequency is two because repeated uses in one document still represent one document with the term. See [inverse document frequency](search-inverse-document-frequency-intuition).
+
+```text
+A: term frequency 3
+B: term frequency 1
+C: term frequency 0
+Collection frequency 4, document frequency 2
+```
+
+### Apply the right unit to ranking statistics
+
+Within-document frequency can express how often a theme occurs in one record. Document frequency helps measure commonness across records. Test a repeated token and a corpus with only one matching document.
+
+## search-inverse-document-frequency-intuition
+
+### Compare two terms using one declared toy weighting formula
+
+In a corpus of one hundred documents, a term appearing in ten has unsmoothed weight \(\log(100/10)=\log 10\). A term in all one hundred has weight zero under this formula. Such weights describe prevalence, not correctness or importance by themselves. See [term and document frequency](search-term-frequency-and-document-frequency).
+
+```text
+df=10 → ln(10) ≈ 2.303
+df=50 → ln(2) ≈ .693
+df=100 → ln(1) = 0
+```
+
+### State how unseen terms and small collections behave
+
+The simple formula is undefined at zero frequency. A retrieval implementation can use smoothing and term-availability rules. Evaluate rare misspellings or noise separately from informative rare terms.
+
+## search-normalizing-document-length
+
+### Compare raw counts with term density
+
+Two documents each contain map three times. One has thirty indexed terms and the other three hundred. A simple length-normalized count gives 0.1 and 0.01. Actual ranking formulas can use other normalization to avoid penalizing long useful material too strongly. See [term frequency](search-term-frequency-and-document-frequency).
+
+```text
+Short document: 3 ÷ 30 = .1
+Long document: 3 ÷ 300 = .01
+Raw term count is 3 for both
+```
+
+### Check variation across article genres
+
+A very short title can rank well with one match, possibly too well for explanatory queries. Test titles and longer documents separately. Define what counts toward indexed length.
+
+## search-trie-for-query-completions
+
+### Follow the prefix, then enumerate allowed descendants
+
+Store rail, rails and rain, all sharing prefix rai. Walking that prefix reaches a node with branches L and N. Continuing with l makes rain unreachable and leaves rail and rails as possible completions. See [trie prefix traversal](trie-prefix-worked-example).
+
+```text
+rai → rail, rails, rain
+rail → rail, rails
+Exact terminal marker keeps rail available although it has a child
+```
+
+### Filter and order suggestions using the public contract
+
+A trie finds prefixes but supplies no built-in relevance policy. Exclude suggestions the current reader may not see. Test a complete term, an empty prefix and a prefix with no descendants.
+
+## search-visible-snippet-from-matched-text
+
+### Reconcile indexed positions with original display text
+
+A document contains “Café guide to maps.” An index might normalize the accented word before matching, while the snippet should display the original text. Track ranges in the source representation or map normalized ranges back to it. See [Unicode positions](character-positions-in-unicode).
+
+```text
+Match token maps
+Display window includes surrounding words
+Highlight source spans using original text offsets
+Keep existing spelling visible
+```
+
+### Test the beginning and end of the source
+
+A window can be clipped to available characters. Keep output safe as text and avoid splitting user-visible text units unnecessarily. Test two occurrences and a result with no match in the displayable field.
+
+## search-edit-distance-one-step
+
+### Follow one character change in each direction
+
+The words map and maps differ by one insertion. Map and mat differ by one substitution. Map and amp require two changes under ordinary Levenshtein distance because a transposition is not an elementary operation there. See [substring and subsequence relations](substring-versus-subsequence).
+
+```text
+map → maps: insert s
+map → mat: substitute t for p
+map → amp: two substitutions or another two-operation path under Levenshtein rules
+```
+
+### Check the matching model before tuning spelling suggestions
+
+Some distances allow a neighboring transposition as one operation. Case and accent rules can also change the compared sequences. Test short ambiguous words so unrelated terms are not broadened without a reason.
+
+## search-synonyms-and-query-expansion
+
+### Inspect which candidates arrived through an added term
+
+Expanding query “bicycle” with “bike” can find articles using the shorter form. It can also retrieve material about motorbikes if tokenization or synonym lists are too broad. Record original and added evidence separately when evaluating the effect. See [evaluating several query types](search-evaluating-several-queries).
+
+```text
+Original term: bicycle
+Expansion: bike, with an explicit weight or relation
+Compare intended relevant results and accidental matches before and after
+```
+
+### Limit expansion in fields requiring exact matches
+
+Identifiers and quoted names can have different rules from general body search. Test a clear synonym case and an ambiguous one. Use judged outcomes because more returned documents can also mean lower precision.
+
+## search-ranking-and-ties-in-a-list
+
+### Break equal scores without changing their relevance evidence
+
+Documents A and B can both score 2.3. A secondary rule using stable IDs can choose a predictable order. This keeps page boundaries and repeat queries easier to interpret for the same index state. See [stable result-list sorting](web-view-selects-a-stable-sort-order).
+
+```text
+Scores: item 9→2.3, item 5→2.3, item 2→1.4
+Descending score and ascending ID gives 5,9,2
+A score tie does not imply identical documents
+```
+
+### Ensure the tie rule matches pagination and metrics
+
+A different order among ties can change precision at a cutoff even when scores are unchanged. Keep the intended deterministic order in evaluation. Test several identical scores near the end of page one.
+
+## search-precision-at-a-cutoff
+
+### Calculate precision for two positions in one ranked list
+
+Suppose relevance flags are true, false, true, true and false. At rank two, precision is one half. At rank four, three of the first four are relevant, so precision is 0.75. Increasing the cutoff does not necessarily move precision in one direction. See [recall in a small collection](search-recall-in-a-small-collection).
+
+```text
+ranks 1–5: relevant, irrelevant, relevant, relevant, irrelevant
+P@2 = 1/2
+P@4 = 3/4
+P@5 = 3/5
+```
+
+### Report how missing judgments and short results enter
+
+A returned item with unknown relevance needs an evaluation convention. State the denominator if fewer than \(k\) results appear. Keep the cutoff aligned with the view readers actually inspect.
+
+## search-recall-in-a-small-collection
+
+### Count relevant items missed by retrieval
+
+A test corpus has five judged relevant documents for a query. A retrieved set of four includes only three of those five. Recall is \(3/5\), while precision on that set is \(3/4\). See [precision at a cutoff](search-precision-at-a-cutoff).
+
+```text
+Relevant set size = 5
+Retrieved set size = 4
+Relevant retrieved = 3
+Missed relevant = 2
+Recall .6, precision .75
+```
+
+### Keep relevance coverage in mind
+
+Recall estimation needs an estimate of the full relevant set. An incomplete judgment set can make comparisons harder. Test whether adding a candidate retrieved a previously missed relevant document or only increased noise.
+
+## search-reciprocal-rank-first-match
+
+### Compute a measure that stops at the first useful hit
+
+If the first relevant result is fourth, reciprocal rank is \(1/4\). Adding a relevant result at rank five leaves this score unchanged. Moving the first relevant result to second raises the score to one half. See [precision at a cutoff](search-precision-at-a-cutoff) to measure more than the first hit.
+
+```text
+Query A: first relevant rank 1 → 1
+Query B: first relevant rank 4 → .25
+Query C: no relevant result observed → 0 under this convention
+Mean across these queries: 5/12
+```
+
+### Use it where quickly finding one answer matters
+
+A researcher seeking all relevant items needs additional metrics. State the inspected rank limit and the convention for missing results. Include navigational and exploratory queries separately.
+
+## search-evaluating-several-queries
+
+### Compare a change on different intents before averaging
+
+An exact title search and an exploratory topic search can respond differently to stronger title weighting. Create judged examples of both, plus queries with spelling variation and genuine no-match cases. Evaluate the same corpus and rank cutoffs before and after. See [title and body weights](search-field-weight-for-title-and-body).
+
+```text
+Case A: known title, target should rank early
+Case B: broad topic, several results matter
+Case C: ordinary variant spelling
+Case D: known absence
+```
+
+### Keep per-query results to explain changes
+
+An aggregate can conceal regressions on a small group. Inspect which results moved and which evidence changed. Record canonical relevant IDs so renames do not invalidate judgments.
+
+## search-missing-query-versus-no-result
+
+### Distinguish entry conditions from a completed search
+
+A blank input can mean no search was requested. A nonempty query may execute successfully and return no matches. A rejected query can have a third status, such as unsupported syntax. Each outcome needs its own treatment. See [empty lists and missing resources](web-empty-list-and-not-found).
+
+```text
+Empty query → default or instruction state
+Valid query with no hits → empty search result
+Invalid query → documented error
+```
+
+### Check normalized emptiness as well as raw input
+
+Text containing only spaces can become empty after trimming. Some tokenization rules remove every term from a nonempty query. Test both cases and verify the behavior the application advertises.
+
+## search-index-update-and-visible-version
+
+### Trace a title change through the search copy
+
+A document changes title from East Map to River Map. Its public page may already show the new text while a separately maintained index still holds the old revision. Index events can carry document identity and revision so out-of-order updates cannot regress it under a version rule. See [event order and revisions](services-event-order-and-record-version).
+
+```text
+Public body v2
+Index temporarily v1
+Apply v2 update → new result title appears
+Late v1 update should not undo v2 under chosen contract
+```
+
+### Verify removal as well as update
+
+Unpublishing needs a removal or visibility change that reaches the index. Test both edit and removal, and read the exact linked document from the public result.
+
+## search-keeping-private-records-out-of-a-public-index
+
+### Test public eligibility before building result material
+
+A draft can have an attractive title matching a query. Public indexing should follow publication policy before storing or exposing titles, snippets and metadata. Filtering only at the click destination can still expose the draft's existence in a result list. See [preview and publication](web-preview-versus-publish-state).
+
+```text
+Public record → eligible for public index
+Draft record → excluded under stated policy
+An unpublish event removes or deactivates public discovery
+```
+
+### Verify isolation from the reader perspective
+
+Use an anonymous client and a permitted editorial client separately. Check titles, snippets, autocomplete and counts as relevant. Test after changing a document from public to private.
+
+## search-language-aware-result-selection
+
+### Keep document language and user intent visible
+
+A catalogue can carry English and German editions of one subject. A search can rank the edition matching the query or explicit language preference. If no edition matches, a fallback may display another language with its label intact. See [query term normalization](search-normalizing-terms-before-indexing).
+
+```text
+Query “graph traversal” with English preference → prioritize English edition
+German-only result remains clearly identified when shown under the fallback policy
+Each edition keeps its own durable URL
+```
+
+### Evaluate searches independently in each supported language
+
+Shared proper names can occur in both corpora. Keep tokenization and ranking decisions scoped appropriately. Test an explicit preference and a query with no result in that language.
+
+## search-vector-similarity-for-documents
+
+### Compute a small cosine comparison
+
+For query vector \((1,1)\), compare A at \((2,2)\) and B at \((2,0)\). Cosine similarity is one with A because their directions agree. For B it is \(1/\sqrt{2}\), about 0.707. See [dot products and angles](numerics-dot-product-sign-and-angle).
+
+```text
+q·A=4, norm product 4 → cosine 1
+q·B=2, norm product 2√2 → cosine about .707
+Positive scaling of one vector leaves cosine unchanged
+```
+
+### Define preprocessing and zero-vector behavior
+
+Different encoders organize signals differently. The zero norm makes cosine undefined. A system can skip the vector comparison for that item and still use lexical evidence if it exists. Test similar wording, unrelated wording and an empty input under the chosen representation.
+
+## search-combining-term-and-vector-evidence
+
+### Inspect both candidate sources before combining them
+
+A phrase search can have one exact keyword hit and another document related by meaning. Taking candidate union keeps both available. A ranking rule must compare or combine signals whose numeric scales can differ. See [vector comparisons](search-vector-similarity-for-documents).
+
+```text
+Term candidates: A,D
+Vector candidates: B,D
+Union A,B,D
+Typed features for D can preserve both sources of evidence
+```
+
+### Validate weights or rank fusion on judged queries
+
+Raw lexical and cosine scores do not necessarily share units. Use a documented transformation or rank-based method. Test exact identifiers and paraphrases separately.
+
+## search-reading-search-result-counts
+
+### Identify the count's population and time
+
+A UI can display twenty rows while the query matches eighty documents. Some search systems estimate or cap match counts. The number on screen should say what it represents, and not imply all matching rows were fetched. See [pagination with offsets](web-loading-results-with-page-offset).
+
+```text
+Match tally: 80 under the stated count policy
+Page size: 20
+Visible results now: 20
+A live update can change later counts
+```
+
+### Apply the same visibility rules to counts and results
+
+Including excluded documents in a total can reveal unintended information and confuse page navigation. Test empty results and an exact multiple of the page size using public fixtures.
+
+## search-dealing-with-spelling-variants-metrics
+
+### Compare corrected coverage and unwanted expansion
+
+A test set includes query “catalogue” and a variant “catalog.” If expansion adds relevant results for one, compare how many unrelated records also appear near the top. Keep judgments for spelling families separate from unrelated typos. See [search precision](search-precision-at-a-cutoff).
+
+```text
+Before: variant query misses expected document
+After: intended hit enters top five
+Verify number of unrelated new hits and effect on exact query
+```
+
+### Tune for the field readers use
+
+A short product code may need exact lookup, while natural-language text can tolerate variants. Test stable IDs and ordinary vocabulary under their respective rules.
+
+## search-links-to-related-concepts
+
+### Choose a link that answers the next question in context
+
+An article explaining ordered search can link “lower bound” to an article deriving its boundary on repeated values. The target gives depth precisely where a reader encounters the term. An unrelated link in the same paragraph can distract without answering that next question. See [binary lower bound with duplicates](binary-lower-bound-with-duplicates).
+
+```text
+Sentence refers to lower bounds as the operation
+Link text identifies the operation
+Target works anonymously at its canonical article URL
+```
+
+### Verify link placement and coverage with real navigation
+
+Follow several links from the reader's view and check that their destination headings match the anchor. Keep public links on published pages and ensure they remain valid after article edits.

@@ -1,0 +1,51 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block extra_head %}
+  <script src="{% static 'discussions/js/profile-image-cropper.js' %}?v=20261101-1" defer></script>
+  <script src="{% static 'discussions/js/profile-preview.js' %}?v=20261025-1" defer></script>
+{% endblock %}
+
+{% block title %}{% trans "Edit profile" %} · Anbloq{% endblock %}
+
+{% block content %}
+{% trans "Your bio will appear here." as empty_bio %}
+<div class="narrow-layout profile-edit-page" data-profile-preview-root>
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Identity" %}</p>
+    <h1>{% trans "Edit profile" %}</h1>
+  </header>
+
+  <div class="profile-edit-layout">
+    <aside class="profile-edit-preview" style="--profile-accent: {{ user.profile.accent_color }}" aria-label="{% trans 'Profile preview' %}">
+      <h2 class="profile-edit-preview__label">{% trans "Profile preview" %}</h2>
+      <div class="profile-edit-preview__banner">
+        {% if user.profile.banner_image_src %}<img src="{{ user.profile.banner_image_src }}" alt="" data-preview-banner>{% else %}<span data-preview-banner-placeholder></span>{% endif %}
+      </div>
+      <div class="profile-edit-preview__identity">
+        {% if user.profile.profile_image_src %}
+          <img src="{{ user.profile.profile_image_src }}" alt="" width="88" height="88" data-preview-avatar>
+        {% else %}
+          <span class="avatar avatar--initials" data-preview-avatar-placeholder>{{ user.username|slice:":1"|upper }}</span>
+        {% endif %}
+        <div>
+          <strong data-preview-name data-fallback="{{ user.username }}">{{ user.profile.display_name|default:user.username }}</strong>
+          <span>@{{ user.username }}</span>
+        </div>
+      </div>
+      <p data-preview-bio data-fallback="{{ empty_bio }}">{{ user.profile.bio|default:empty_bio }}</p>
+      <small>{% trans "Preview updates while you edit. Changes are public only after saving." %}</small>
+    </aside>
+
+    <form class="form-card profile-edit-form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "discussions/components/form_fields.html" with form=form %}
+      <div class="profile-edit-form__actions">
+        <a class="button button--ghost" href="{% url 'profile' user.username %}">{% trans "Cancel" %}</a>
+        <button class="button button--primary" type="submit">{% icon "settings" %}<span>{% trans "Save profile" %}</span></button>
+      </div>
+    </form>
+  </div>
+  {% include "accounts/components/profile_image_cropper.html" %}
+</div>
+{% endblock %}

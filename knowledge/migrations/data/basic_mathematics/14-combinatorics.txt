@@ -1,0 +1,281 @@
+# Combinatorics and Graph Theory|undergrad|combinatorics
+
+## inclusion-exclusion|Inclusion–Exclusion Through Indicator Functions
+Alternating counts of intersections compute a union exactly. Each object contributes a binomial cancellation determined by how many sets contain it.
+
+For an object lying in \(r>0\) of \(m\) finite sets, the alternating sum counts it \(\sum_{k=1}^r(-1)^{k+1}\binom rk=1\). For an object in none of the sets the contribution is zero. This proves the union formula by summing objectwise.
+
+\[\left|\bigcup_{i=1}^m A_i\right|
+ =\sum_{\varnothing\ne J\subseteq[m]}(-1)^{|J|+1}\left|\bigcap_{j\in J} A_j\right|.\]
+
+### Derangements
+
+For permutations of \(n\) labels, let \(A_i\) require a fixed point at \(i\). Requiring \(k\) particular fixed points leaves \((n-k)!\) permutations. Subtracting the union gives \(n!\sum_{k=0}^n(-1)^k/k!\), about \(n!/e\). The divisor version is an [elementary prime sieve](elementary-sieve).
+
+## ordinary-generating-functions|Ordinary Generating Functions and Coefficients
+An ordinary generating function packages a sequence into a formal series. Multiplication combines objects by adding their sizes.
+
+If \(A(x)=\sum a_nx^n\) and \(B(x)=\sum b_nx^n\), the coefficient in \(AB\) at \(n\) is \(\sum_{j=0}^n a_jb_{n-j}\), a finite sum even when the series never converge numerically. This makes algebraic operations valid as formal operations.
+
+\[[x^n](1-x)^{-2}=n+1.\]
+
+### A recurrence that becomes rational
+
+For \(a_n=2a_{n-1}+a_{n-2}\), \(a_0=1,a_1=2\), multiplying the series by \(1-2x-x^2\) cancels all positive-degree coefficients. Thus \(A(x)=1/(1-2x-x^2)\). When labels are distributed among the parts of a construction, [exponential generating functions](exponential-generating-functions) handle the binomial factors.
+
+## exponential-generating-functions|Exponential Generating Functions for Labeled Objects
+Dividing each coefficient by its index factorial makes multiplication account for the ways to split a label set into parts.
+
+If a labeled object splits into an \(A\)-object on \(j\) labels and a \(B\)-object on the rest, there are \(\binom nj a_j b_{n-j}\) ways. The binomial factor is exactly the one from multiplying coefficients \(a_j/j!\) and \(b_{n-j}/(n-j)!\), then multiplying by \(n!\).
+
+\[\sum_{n\ge0}\sum_{j=0}^n\binom nj a_j b_{n-j}\frac{x^n}{n!}=A(x)B(x).\]
+
+### Permutations from cycle sets
+
+There are \((n-1)!\) cycles on \(n\) labels, giving cycle series \(\sum x^n/n=-\log(1-x)\). A permutation is an unordered set of disjoint cycles, so the exponential formula gives \(e^{-\log(1-x)}=1/(1-x)\), recovering \(n!\). Compare [cycle index](cycle-index) for counting under general symmetry.
+
+## catalan-numbers|Catalan Numbers by First Return
+The first return of a Dyck path splits it into two smaller Dyck paths. This decomposition gives a quadratic generating equation.
+
+A Dyck path goes up or down by one, stays nonnegative, and returns to zero. For a nonempty path, decompose it into an up-step, a Dyck path one level above zero, a down-step returning to zero, and a second Dyck path.
+
+\[C(x)=1+xC(x)^2,\qquad C_n=\frac1{n+1}\binom{2n}{n}.\]
+
+### Why a root must be chosen
+
+Solving the quadratic gives the constant-term-one branch \((1-\sqrt{1-4x})/(2x)\). The other sign gives a pole at zero and cannot represent the [formal series](ordinary-generating-functions). The recurrence counts plane binary trees as well by removing the root and keeping its ordered subtrees.
+
+## integer-partitions|Integer Partitions and an Infinite Product
+A partition chooses the multiplicity of each possible part size. Independent choices become a product of geometric series.
+
+The number \(p(n)\) counts unordered sums of positive integers totaling \(n\). For a part of size \(j\), having \(0,1,2,\ldots\) copies gives factor \(1/(1-x^j)\). The infinite product is formal because only finitely many factors affect a fixed coefficient.
+
+\[\sum_{n\ge0}p(n)x^n=\prod_{j\ge1}(1-x^j)^{-1}.\]
+
+### Distinct parts and odd parts
+
+If each size occurs at most once, the factor is \(1+x^j=(1-x^{2j})/(1-x^j)\). Cancellation leaves the reciprocal factors indexed by odd \(j\). Thus the number of partitions into distinct parts equals the number into odd parts. See [ordinary generating functions](ordinary-generating-functions) for the underlying product rule.
+
+## stirling-numbers|Stirling Numbers of the Second Kind
+Stirling numbers count partitions of a labeled set into nonempty blocks. Adding a distinguished label gives their recurrence.
+
+For \(S(n,k)\), isolate the label \(n\). It either occupies its own block, leaving \(S(n-1,k-1)\) partitions, or joins one of \(k\) blocks of a partition of \(n-1\) labels. This yields
+
+\[S(n,k)=S(n-1,k-1)+k S(n-1,k).\]
+
+### Counting functions by the size of their image
+
+Each function from \(n\) labels to \(m\) targets has fibers partitioning the source into \(k\) blocks. Assign distinct targets to those blocks in \((m)_k\) ways. Thus \(m^n=\sum_k S(n,k)(m)_k\), expressing powers in the falling-factorial basis. Surjections can also be counted by [inclusion–exclusion](inclusion-exclusion).
+
+## poset-mobius|Möbius Inversion on Finite Posets
+The Möbius function is the inverse of the incidence function. It inverts summation over all elements below a point of a partially ordered set.
+
+Order the elements by a linear extension. The matrix with entry \(1\) at \((x,y)\) when \(x\le y\) is upper triangular with diagonal ones. Its inverse has entries \(\mu(x,y)\), determined on intervals by requiring the matrix product to be the identity.
+
+\[\mu(x,x)=1,\quad \mu(x,y)=-\sum_{x\le z<y}\mu(x,z).\]
+
+### The Boolean lattice
+
+On the subsets of a finite set, \(\mu(A,B)=(-1)^{|B\setminus A|}\) for \(A\subseteq B\), by the alternating binomial identity. On the divisor poset it instead gives the ordinary number-theoretic \(\mu\), recovering [divisor inversion](moebius-inversion).
+
+## burnside-lemma|Burnside’s Lemma by Double Counting
+The number of orbits is the average number of fixed points. Double counting identifies each orbit’s contribution as exactly the group size.
+
+For finite \(G\) acting on finite \(X\), count pairs \((g,x)\) with \(gx=x\). Summing by \(g\) counts fixed points, while summing by \(x\) gives \(\sum_x|G_x|\). Within one orbit, every stabilizer has the same order and [orbit–stabilizer](orbit-stabilizer) makes their sum \(|G|\).
+
+\[\#(X/G)=\frac1{|G|}\sum_{g\in G}|\operatorname{Fix}(g)|.\]
+
+### Colorings of a triangle up to rotation
+
+With two colors, the identity fixes all eight vertex colorings. Each of the two nontrivial rotations fixes just the two constant colorings. Their average is four, corresponding to zero, one, two, or three vertices of one color. [Cycle indices](cycle-index) extend the calculation to more complicated permutations.
+
+## cycle-index|Cycle Index Polynomials and Colorings
+A cycle index records the cycle structures of all acting permutations. Substitution counts orbits of colorings fixed along those cycles.
+
+For \(G\) acting on \(n\) positions, denote by \(c_j(g)\) the number of \(j\)-cycles. A coloring fixed by \(g\) is constant on each cycle. If there are \(m\) colors, each cycle has \(m\) choices.
+
+\[Z_G(x_1,\ldots,x_n)=\frac1{|G|}\sum_{g\in G}
+ \prod_j x_j^{c_j(g)},\qquad
+ \#\text{coloring orbits}=Z_G(m,\ldots,m).\]
+
+### Four places on a rotating square
+
+The cycle index for the rotations is \((x_1^4+x_2^2+2x_4)/4\). Two colors give \((16+4+4)/4=6\) orbits. Replacing \(x_j\) by a sum of color weights raised to \(j\) keeps track of the number of positions of each color. This refines [Burnside counting](burnside-lemma).
+
+## hall-marriage|Hall’s Marriage Theorem
+A bipartite graph has a matching saturating its left side precisely when every left subset has at least as many neighbors as members.
+
+Necessity follows because distinct matched vertices require distinct neighbors. For sufficiency, take a maximum matching and begin from an unmatched left vertex. Follow paths alternating between unmatched edges to the right and matched edges back to the left. A reachable unmatched right vertex would give an augmenting path.
+
+\[|N(S)|\ge |S|\qquad\text{for every left subset }S.\]
+
+### A violating set from a stalled search
+
+If the search cannot augment, the reached left set contains the initial unmatched vertex and the matched partners of all its right neighbors. Those right neighbors are all matched inside the reached set, so there are fewer of them than left vertices. This contradicts the displayed condition. The same search yields [Kőnig’s theorem](konig-theorem).
+
+## konig-theorem|Kőnig’s Matching and Cover Theorem
+In a finite bipartite graph, maximum matching size equals minimum vertex-cover size.
+
+Every cover must meet each edge of a matching, so its size is at least the matching size. For a maximum matching, let \(Z\) be the vertices reached by alternating paths starting from unmatched left vertices. Choose the unreached left vertices and the reached right vertices.
+
+\[C=(L\setminus Z)\cup(R\cap Z).\]
+
+### Why the construction is optimal
+
+An edge from a reached left vertex must end at a reached right vertex, by the alternating search or because its matched partner was already reached. Thus \(C\) covers all edges. Exactly one endpoint of each matched edge belongs to \(C\), and no unmatched vertex does. Hence its size equals the matching size. Compare [Hall’s criterion](hall-marriage).
+
+## trees-graph-theory|Trees, Unique Paths, and Edge Counts
+A finite connected graph is a tree exactly when there is a unique simple path between each pair of vertices.
+
+If there were two distinct simple paths, their first divergence and subsequent meeting would form a cycle. Conversely a cycle gives two routes between points on it. A tree with at least two vertices has a leaf, obtained by taking an endpoint of a longest simple path.
+
+\[|E(T)|=|V(T)|-1.\]
+
+### Induction by removing a leaf
+
+Removing a leaf preserves connectedness and acyclicity on the remaining vertices. Induction gives the edge count. Deleting cycle edges from any finite connected graph preserves connectivity and eventually produces a spanning tree. The deleted edges index independent [fundamental group generators](fundamental-group-graphs).
+
+## pruefer-codes|Prüfer Codes and Labeled Trees
+Prüfer codes encode a labeled tree by a sequence whose length is two less than the vertex count. Every sequence on those labels is valid.
+
+At each step remove the smallest labeled leaf and record its neighbor. For decoding, the smallest label absent from the remaining sequence is the next leaf. Attach it to the first sequence entry, remove both the leaf from consideration and that entry from the sequence, then continue. Connect the final two vertices.
+
+\[\#\{\text{trees on }[n]\}=n^{n-2}\qquad(n\ge2).\]
+
+### Degrees encoded as frequencies
+
+A vertex appears in the sequence exactly one fewer times than its degree, because each recorded appearance removes one incident edge before its own last edge. A constant sequence therefore gives a star centered at that repeated vertex. [Matrix–tree](matrix-tree-theorem) counts spanning trees when only certain edges are allowed.
+
+## graph-laplacian|The Graph Laplacian and Connected Components
+The Laplacian of an undirected graph measures squared differences along edges. Its kernel consists of functions constant on each component.
+
+Let \(D\) be the degree diagonal matrix and \(A\) the adjacency matrix. Then \(L=D-A\). After choosing an orientation for each edge, form the incidence matrix with a \(+1\) and \(-1\) in that edge’s column. Its product with its transpose is \(L\) because the orientation signs cancel.
+
+\[x^{\mathsf T}Lx=\sum_{\{u,v\}\in E}(x_u-x_v)^2.\]
+
+### Reading connectivity from rank
+
+The quadratic form vanishes precisely when every edge connects equal values. Such functions are constant on each component, yielding nullity equal to the number of components. Deleting one row and column in a connected graph produces the determinant in the [matrix–tree theorem](matrix-tree-theorem).
+
+## matrix-tree-theorem|The Matrix–Tree Theorem
+A principal cofactor of a graph Laplacian counts its spanning trees. Cauchy–Binet turns that determinant into a sum over edge sets.
+
+Delete a vertex row from the oriented incidence matrix to get \(B\). The corresponding [Laplacian](graph-laplacian) minor is \(BB^{\mathsf T}\). By Cauchy–Binet its determinant sums squares of minors using \(n-1\) edges. A cycle gives a column dependence, and a disconnected edge set cannot have full rank.
+
+\[\det L_{\widehat v,\widehat v}=\sum_{|S|=n-1}(\det B_S)^2.\]
+
+### The nonzero terms are one
+
+For a spanning tree, expanding at a leaf other than the deleted vertex reduces the determinant inductively to a sign. Hence each tree contributes one. For a triangle the cofactor is \(\det\begin{pmatrix}2&-1\\-1&2\end{pmatrix}=3\), matching each choice of omitted edge.
+
+## chromatic-polynomial|Chromatic Polynomials by Deletion and Contraction
+The number of proper colorings of a finite graph is a polynomial in the number of colors. Deletion and contraction split the count.
+
+For an edge \(e=\{u,v\}\), colorings of \(G-e\) either give different colors to its endpoints, making a coloring of \(G\), or give them the same color. The latter correspond to colorings of \(G/e\) after identifying the vertices.
+
+\[P_G(q)=P_{G-e}(q)-P_{G/e}(q).\]
+
+### A cycle of length three
+
+For the triangle, deleting one edge leaves a path with \(q(q-1)^2\) colorings. Contracting gives an edge after collapsing the duplicate adjacency, with \(q(q-1)\) colorings. Their difference is \(q(q-1)(q-2)\). The recurrence resembles [inclusion–exclusion](inclusion-exclusion), with the same-color condition represented as an identified vertex.
+
+## planar-euler|Euler’s Formula for Connected Planar Graphs
+For a finite connected plane graph, vertices minus edges plus faces equals two when the outer face is counted.
+
+For a spanning tree, \(E=V-1\) and the complement has one face. Restore each unused edge in its embedded position. Since the endpoints are already connected by edges in the current graph, each restored edge creates a cycle and divides an existing face into two.
+
+\[V-E+F=2.\]
+
+### Why \(K_5\) cannot be planar
+
+In a simple planar graph on at least three vertices, each face border has length at least three, counting a bridge twice in its border walk. Each edge contributes two incidences, so \(3F\le2E\). Combining with Euler gives \(E\le3V-6\). For \(K_5\), ten exceeds nine. The invariant is the sphere’s [Euler characteristic](euler-characteristic).
+
+## extremal-turan|Mantel’s Theorem for Triangle-Free Graphs
+A triangle-free graph has at most a quarter of its squared vertex count in edges. A balanced complete bipartite graph meets the rounded bound.
+
+Adjacent vertices in a triangle-free graph have disjoint neighbor sets, so \(d(u)+d(v)\le n\). Summing this over edges gives \(\sum_v d(v)^2\le nE\). [Cauchy–Schwarz](inner-product-spaces) also gives \(\sum_v d(v)^2\ge(2E)^2/n\).
+
+\[E\le \left\lfloor n^2/4\right\rfloor.\]
+
+### The extremal construction
+
+Split the vertices into parts of sizes \(\lfloor n/2\rfloor\) and \(\lceil n/2\rceil\), with all edges across and none inside. No triangle can occur because two of three vertices lie in one part. Its edge count is the product of the part sizes. Turán’s theorem extends the same extremal pattern to larger forbidden cliques.
+
+## sperner-theorem|Sperner’s Theorem and Boolean Antichains
+An antichain in the subsets of a finite set has at most as many members as its middle layer.
+
+A uniformly random permutation produces a maximal chain by taking its initial segments. A set of size \(k\) appears with probability \(1/\binom nk\). A chain contains at most one antichain member, so the expected number of such members is at most one.
+
+\[\sum_{A\in\mathcal F}\binom n{|A|}^{-1}\le1.\]
+
+### Choosing the most efficient layer
+
+Every term in the sum is at least \(1/\binom n{\lfloor n/2\rfloor}\). This gives the bound, attained by taking all sets of that size. The argument relies on counting chains in a [Boolean poset](poset-mobius), while other posets may require a different chain weighting.
+
+## dilworth-theorem|Dilworth’s Theorem and Chain Decomposition
+The maximum antichain size of a finite poset equals the minimum number of chains that partition it.
+
+Use two copies of the poset as a bipartite graph and add \(x_Ly_R\) when \(x<y\). A matching of size \(m\) selects disjoint predecessor-successor links with no cycles, giving a chain partition into \(n-m\) chains. Conversely a chain partition gives one link between successive pairs in each chain.
+
+\[\text{minimum chains}=n-\text{maximum matching size}.\]
+
+### Producing an antichain
+
+By [Kőnig’s theorem](konig-theorem), a minimum vertex cover has size \(m\). At least \(n-m\) poset elements have neither copy in the cover. No two such elements can be comparable, since their corresponding edge would be uncovered. This provides an antichain matching the chain bound.
+
+## binomial-inversion|Binomial Inversion and Finite Differences
+Binomial inversion recovers a sequence from its binomial sums. It is a weighted version of inclusion–exclusion.
+
+Suppose \(b_n=\sum_{k=0}^n\binom nk a_k\). In the proposed inverse, the coefficient of \(a_j\) contains \(\binom nk\binom kj=\binom nj\binom{n-j}{k-j}\). The remaining signed sum vanishes unless \(j=n\).
+
+\[a_n=\sum_{k=0}^n(-1)^{n-k}\binom nk b_k.\]
+
+### The same coefficients differentiate a sequence discretely
+
+The right side is the \(n\)-th forward difference of \(b\) at zero. Thus polynomial sequences of degree smaller than \(n\) have \(a_n=0\). This is the ordered-size version of [Möbius inversion on subsets](poset-mobius).
+
+## fibonacci-transfer|Transfer Matrices for Local Combinatorial Rules
+A transfer matrix counts sequences by remembering just enough state to apply the next local constraint.
+
+For binary strings with no adjacent ones, keep states for the last digit zero or one. A new zero may follow either state, and a new one may follow only zero. The corresponding counts after \(n\) steps are a vector obtained by powering one fixed matrix.
+
+\[\binom{z_{n+1}}{o_{n+1}}=
+  \begin{pmatrix}1&1\\1&0\end{pmatrix}\binom{z_n}{o_n}.\]
+
+### Where the growth rate comes from
+
+The matrix has characteristic polynomial \(t^2-t-1\), so each component satisfies the Fibonacci recurrence by [Cayley–Hamilton](cayley-hamilton). The dominant root \((1+\sqrt5)/2\) governs exponential growth. The same construction counts walks in a graph by taking its adjacency matrix.
+
+## hook-length-formula|The Hook-Length Formula for Standard Tableaux
+The hook-length formula counts increasing fillings of a Young diagram with the integers from one to its size.
+
+At a cell \(u\), the hook includes the cell, all cells to its right, and all cells below it. Denote the corresponding count by \(h(u)\). A standard tableau has increasing rows and columns. The formula gives the number \(f^\lambda\) for shape \(\lambda\) with \(n\) cells.
+
+\[f^\lambda=\frac{n!}{\prod_{u\in\lambda}h(u)}.\]
+
+### A two-by-two diagram
+
+Its hook lengths are \(3,2,2,1\), so the count is two. The top left must be one and the bottom right four. Two and three can be exchanged on the remaining incomparable cells. This count is also the dimension of the corresponding irreducible [symmetric group representation](symmetric-group-representations).
+
+## lindstrom-gessel-viennot|The Lindström–Gessel–Viennot Determinant
+A determinant of single-path counts becomes a signed count of pairwise vertex-disjoint path families.
+
+In a finite directed acyclic graph, let \(P_{ij}\) be the weighted path count from source \(a_i\) to sink \(b_j\). Expanding the [determinant](determinants) picks a permutation and one path for each of its pairs. For a family with an intersection, choose the first intersection in topological order and a fixed pair there, then exchange their remaining tails.
+
+\[\det(P_{ij})=\sum_{\text{vertex-disjoint families}}\operatorname{sgn}(\sigma)
+     \prod_i \operatorname{weight}(P_i).\]
+
+### Why the exchange is an involution
+
+The exchanged family has the same first intersection and the same total weight, but its sink permutation differs by a transposition. The terms cancel in pairs. In compatible planar arrangements only the identity permutation can be disjoint, and the determinant gives a positive enumerator.
+
+## probabilistic-method|The First Moment Method
+An average count below one proves that some outcome avoids every counted defect.
+
+Let \(X\) count bad events in a random construction. Linearity gives \(\mathbb E X=\sum_i P(E_i)\), independently of dependencies between events. If the expectation is less than one, not every outcome can have \(X\ge1\).
+
+\[\mathbb E X<1\quad\Longrightarrow\quad P(X=0)>0.\]
+
+### A coloring existence estimate
+
+Color vertices red or blue uniformly and independently. For a family of \(m\) specified \(k\)-vertex subsets, each is monochromatic with probability \(2^{1-k}\). If \(m\,2^{1-k}<1\), some coloring makes none of them monochromatic. This uses an [expectation bound](chebyshev-inequality) and needs no independence between the individual bad events.

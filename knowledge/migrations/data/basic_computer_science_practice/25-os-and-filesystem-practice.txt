@@ -1,0 +1,331 @@
+# Operating Systems and Filesystems in Practice|undergrad|ostep
+
+## operating-system-resource-roles|What an Operating System Manages
+An operating system coordinates execution, memory, devices, and persistent data so applications can request those resources under defined interfaces.
+
+### Follow a program reading a file
+
+A program supplies a pathname and reads bytes through an operating-system interface. The filesystem interprets the path and a device or cache supplies the bytes. [File access in binary mode](opening-a-file-in-binary-mode) describes what reaches the application.
+
+### Name separate responsibilities
+
+A job running calculations also needs CPU time and memory. Allocating those resources can involve independent decisions. See [scheduling queues](cpu-scheduling-queues) for how runnable work receives CPU time.
+
+## what-a-system-call-does|A System Call as a Request to the Operating System
+A system call asks the operating system to perform an operation under its protected interface, often through a user-space library wrapper.
+
+### Trace opening a path
+
+A file open operation can require path resolution and a permissions check before giving a process an open handle. The program uses a result or error under that interface. [File errors by stage](file-errors-by-stage) show some possible outcomes.
+
+### Distinguish an ordinary function call
+
+An arithmetic library helper may run entirely within the application. A file operation can cross a privilege boundary even when invoked by similar-looking source syntax. See [privilege modes](kernel-user-mode).
+
+## process-identity-and-lifetime|Identifying a Process Across Its Lifetime
+An operating system can assign a running process an identifier so management and observation tools can refer to that instance.
+
+### Trace repeated launches
+
+Running the same report command twice can create two process instances with different IDs and start times. Both originate from the same program. [Source, programs, and processes](source-program-and-process) explain that distinction.
+
+### Account for reuse
+
+Process identifiers can be recycled after an instance ends. A long-lived observation can also record start time or use a stable handle where provided. [Stable collection identifiers](stable-identifiers-for-collections) describe why an ID's expected scope matters.
+
+## process-ready-running-blocked|Ready, Running, and Blocked Processes
+A process or thread can be runnable, executing on a processor, or waiting for an event. Exact states depend on the operating system.
+
+### Trace a file request
+
+A task running CPU work may request data and block while waiting. Another runnable task can execute. When the data arrives, the original can become ready again before it is scheduled. See [CPU scheduling queues](cpu-scheduling-queues).
+
+### Read what the state does not measure
+
+A blocked task is not necessarily computing during its wait. Its total elapsed time includes that period. [Latency and throughput](instruction-latency-and-throughput) distinguish duration from rate.
+
+## processes-and-threads-by-example|Processes and Threads Through One Shared-State Example
+Threads in one process commonly share its address space while keeping their own execution context. Separate processes often exchange data through explicit interfaces.
+
+### Trace two workers
+
+Two threads updating one in-process list can observe the same object. Starting two ordinary processes holding separate lists produces different local state unless they intentionally share it. [Object identity](object-identity-versus-equality) supplies the relevant question about the list.
+
+### Check the communication mechanism
+
+A pipe sends bytes between endpoints. Shared memory requires coordination to preserve each data structure's state. See [threads and address spaces](threads-and-address-spaces) for the system model.
+
+## process-parent-child-exit|Parent, Child, and Process Exit
+A launcher and a launched process have distinct lifetimes. On many systems the launcher can use a wait operation to collect the child's exit result.
+
+### Trace a command sequence
+
+A parent creates one report process and continues preparing another action. To use that report after it is complete, the parent waits or receives a completion indication. [Waiting for a child](waiting-for-a-child-process) gives the application behavior.
+
+### Record failures separately
+
+A successful launch can lead to an unsuccessful child exit. On Unix-like systems termination information can also include a signal. [Exit outcomes](naming-command-exit-outcomes) describe the portion documented by the command.
+
+## file-handle-and-path|An Open File Handle and Its Pathname
+A pathname locates an entry when resolving it. An open handle identifies the opened object according to the operating system even if the entry later changes.
+
+### Trace a replacement on a supporting system
+
+A reader opens a report. A writer publishes a new report by replacing the name. The older open handle can still refer to the earlier object, while a new open uses the replacement. See [file replacement](atomic-file-replacement-example).
+
+### Use the promised view
+
+To reread the published version, reopen from the named path when appropriate. A long-lived snapshot reader may keep the earlier handle intentionally. [File identity](inode-directory-structure) explains the underlying distinction on Unix-like filesystems.
+
+## filesystem-path-resolution|Following Components of a Filesystem Path
+Resolving a path usually walks directory entries component by component from an appropriate base.
+
+### Trace a short path
+
+Resolving `reports/weekly.txt` first finds reports as a directory, then looks up weekly.txt inside it. A missing first component prevents the second lookup. [Current working directory](shell-working-directory-example) can supply the base for relative paths.
+
+### Check emitted diagnostics
+
+A requester can benefit from knowing that a directory is unavailable separately from a missing final file. See [path construction](path-components-and-joining) for how those components may have been formed.
+
+## filesystem-links-by-comparison|Hard Links and Symbolic Links
+A hard link is an additional directory entry naming the same file identity where supported. A symbolic link stores a path reference interpreted during resolution.
+
+### Trace two views
+
+Removing one hard-link name can leave the other name accessing the same file. Removing the original target of a symbolic link can leave an unresolved link. [Open handles and names](file-handle-and-path) distinguish identity from resolving a path.
+
+### Check scope
+
+Filesystem rules can restrict which targets may have hard links or whether a link spans a filesystem boundary. [Directory entries](directory-entry-types) explain why an enumeration can contain links and ordinary files together.
+
+## directory-traversal-through-links|Traversing a Directory Tree with a Link Policy
+Directory traversal needs a rule for which entries it follows and whether several paths may lead to one underlying directory.
+
+### Trace a benign loop
+
+A subdirectory can contain a symbolic link to its parent. Following every directory link recursively would revisit the same area. [Visited sets](set-of-visited-states) show how an explicit identity can prevent repeated exploration.
+
+### Decide what the result means
+
+A listing can report linked entries while excluding their target descendants. A tool intentionally following links should document its scope and report unresolved targets. [File link types](filesystem-links-by-comparison) explain what an entry might refer to.
+
+## file-permissions-and-operation-kind|Reading File Permission Checks by Operation
+Operating systems can check permissions separately for reading, changing, or executing a file and for traversing its containing directories.
+
+### Trace a directory entry
+
+Knowing a filename and being able to read an ordinary file are separate from listing every name in the containing directory. On Unix-like systems directory permissions distinguish listing, traversing, and editing entries. [Path resolution](filesystem-path-resolution) makes the intermediate checks visible.
+
+### Use an actual operation test
+
+A permission check should be interpreted for the user's process identity and the exact operation. A successfully listed name can still fail to open. [Open, read, and decode failures](file-errors-by-stage) supply distinct diagnostic stages.
+
+## process-resource-limits|Resource Limits on a Running Program
+A platform or supervisor can restrict resources such as open handles, memory, or execution time. A program needs a usable response when it reaches that limit.
+
+### Trace open handles
+
+Opening each file without closing it can eventually prevent another open, even if processing needs one file at a time. [Context-managed file lifetime](with-block-file-lifetime) controls that usage.
+
+### Choose a bounded workload
+
+Process independent work sequentially or with a deliberate concurrency limit when each worker holds resources. Report failure in terms of the resource actually exhausted. [Resource budgets](resource-limits-as-part-of-a-contract) connect this choice to the public interface.
+
+## regular-files-and-pipe-streams|Regular Files and Pipe Streams
+A regular file usually supports retained bytes and positioning. A pipe normally transports bytes in order between current endpoints.
+
+### Trace a reread
+
+A file reader can seek back to a header and reread it. A reader consuming a pipe cannot generally return to earlier bytes once consumed. [Seeking](file-position-and-seeking) explains why some parser interfaces need seekable input.
+
+### Adapt when applicable
+
+If an algorithm must see a prefix twice, retain just the necessary prefix or use a deliberate temporary copy. [Reading fixed-size blocks](reading-a-fixed-size-block) supports an incremental reader that does not expect every byte at once.
+
+## filesystem-cache-and-a-second-read|Why a Second File Read Can Be Faster
+An operating system can cache recently accessed file contents in memory, making demand on the underlying storage depend on earlier reads.
+
+### Compare two observations
+
+The first read of a large data file might wait for the storage device. The next could reuse cached pages. Both calls can return the same bytes with different timing. [The page cache](page-cache-writeback) explains this intermediate layer.
+
+### Measure the intended situation
+
+A repeated benchmark often reflects warm cache behavior. For a useful comparison, record which state the workload represents and keep the operation itself the same. See [empirical scaling](measuring-small-vs-large-cost).
+
+## cached-writes-and-durable-writes|Cached and Durable Writes
+A write can become visible to a subsequent process before it has reached persistent storage. The operating system and storage need explicit guarantees for recovery after a crash.
+
+### Trace a save action
+
+An application can flush its buffered writer and then read the new result. That demonstrates visibility through its chosen interface. It does not by itself show the bytes survive loss of power. See [flushing](buffering-and-flushing-output).
+
+### Check the full update
+
+When replacing a file, the data and the name update may have separate durability concerns. Use the supported platform semantics. [Durable ordering](crash-consistency-ordering) explains why the order matters.
+
+## virtual-memory-per-process-example|Two Processes Can Use the Same Virtual Address
+Virtual addresses are interpreted in a process's address space. The same numeric address can identify different mapped storage in different processes.
+
+### Trace a conceptual pair
+
+Both process A and process B can store a value at virtual position 4096. They need not share that storage. A virtual-to-physical mapping determines the location. See [virtual address translation](virtual-memory-translation).
+
+### Distinguish deliberately shared storage
+
+When two processes intentionally map the same file or shared object, related offsets can expose common bytes. The numeric virtual addresses need not agree. [Memory-mapped files](memory-mapped-files) illustrate that arrangement.
+
+## memory-pages-by-range|Dividing Addresses into Pages and Offsets
+Paging groups addresses into fixed-size ranges. A page number identifies the range, while an offset identifies a position inside it.
+
+### Work a small calculation
+
+With pages of 4096 bytes, virtual address 4100 has page number one and offset four. This follows [quotient and remainder](quotient-and-remainder) with divisor 4096.
+
+### Resolve the page before reading its contents
+
+A mapping translates the page identity under permission and availability rules. The offset locates the byte within the mapped page. See [virtual memory translation](virtual-memory-translation) for a full lookup model.
+
+## page-fault-is-not-necessarily-an-error|A Page Fault Can Be Part of Normal Execution
+A page fault transfers control to the operating system because the memory access needs handling under current mappings or permissions.
+
+### Trace a deferred page
+
+A valid allocated page can be supplied on its first access, after which the instruction can continue. Another access can fail because its address is outside permitted mappings. [Demand paging](demand-paging) explains how normal faults can load data.
+
+### Use context when measuring
+
+A count of page faults alone does not establish a program bug. Look at their types and the observed resource cost. [Page ranges and offsets](memory-pages-by-range) supply the mapping unit involved.
+
+## memory-map-versus-explicit-reading|Memory Mapping and Explicit File Reads
+A memory mapping lets program accesses refer to file-backed pages. Ordinary reads copy bytes through the file interface under its rules.
+
+### Trace a large file index
+
+A lookup may need one region of a file. Reading can seek to that offset, while mapping can expose the region through address accesses. See [file positions](file-position-and-seeking).
+
+### Check update semantics
+
+A mapping can have private or shared modification behavior and platform-specific limits. Confirm what other readers and later opens observe before mixing models. [Memory-mapped files](memory-mapped-files) cover those guarantees.
+
+## working-set-and-active-memory|An Active Memory Working Set
+A working set approximates which memory regions a program will actively reuse over a chosen observation interval.
+
+### Trace two phases
+
+A first phase scans one buffer repeatedly and then switches to another. Recent access history changes with the phase, even if both allocations remain live. [Retained memory](collection-sizes-and-memory) describes a different quantity.
+
+### Read an effect on execution
+
+If the active region fits in fast memory, reuse can reduce storage wait. If important pages repeatedly leave before reuse, performance can suffer. See [working sets and thrashing](memory-working-sets).
+
+## why-a-process-can-wait-with-low-cpu|A Long Wait Can Use Little CPU Time
+Elapsed time includes running and waiting. CPU time estimates execution time charged to the process or its threads under the measurement interface.
+
+### Trace a typical command
+
+A job starts a read, waits 900 milliseconds, then computes for 100 milliseconds. Its total elapsed time can be about a second while CPU use reflects roughly the calculation plus overhead. See [blocked and running states](process-ready-running-blocked).
+
+### Choose the right optimization target
+
+Improving the calculation by half can save only part of the elapsed time if the read still dominates. [Measuring cost](measuring-small-vs-large-cost) can separate these observed components.
+
+## local-execution-time-vs-wait-time|Elapsed Time and CPU Time for Several Threads
+Elapsed time describes the whole observation interval. CPU time for several threads can sum the time each one ran.
+
+### Trace two cores
+
+Two workers running in parallel may each use about one second of CPU during one second of elapsed time. Their aggregate can be about two seconds. [Processes and threads](processes-and-threads-by-example) describe how the workers share an application.
+
+### Account for waiting separately
+
+A worker waiting on I/O can consume little CPU during a long elapsed operation. Check what the operating system's counters include before comparing programs. See [long waits and low CPU](why-a-process-can-wait-with-low-cpu).
+
+## temporary-directory-as-workspace|Using a Temporary Directory as a Work Area
+An operation can create a private temporary directory to contain files whose names and lifetime belong to one run.
+
+### Trace two independent jobs
+
+Both jobs can write `output.csv` inside separate directories without making the same path mutable. Each can remove its own intermediate files during cleanup. [Temporary file ownership](temporary-file-purpose-and-lifetime) motivates that boundary.
+
+### Publish only complete results
+
+If one final artifact must remain, verify it and move or copy it under the documented publication rules. See [atomic replacement](atomic-file-replacement-example) for an operation that uses an appropriate filesystem.
+
+## directory-entry-versus-open-files|Removing a Name While a File Is Open
+On Unix-like systems, removing a directory entry can make future opens by that path fail while an existing handle still accesses the opened file.
+
+### Trace two readers
+
+One process has a file open. A second attempt to open the same pathname after its removal can fail. The first process can still read data through its handle, subject to normal rules. [Open handles and paths](file-handle-and-path) explain why.
+
+### Check the platform
+
+Other systems and modes can restrict removing open files. Test the intended operation on the supported environment. [Integration tests](unit-test-versus-integration) capture this promise at the actual filesystem boundary.
+
+## filesystem-mount-as-part-of-path|A Mount Point Within a Path Hierarchy
+A mounted filesystem can provide the contents visible at a directory location in an operating system's path hierarchy.
+
+### Trace two locations
+
+A report destination may be under a mounted persistent volume even when a neighboring code folder lives elsewhere. Both paths use the same directory syntax. See [path resolution](filesystem-path-resolution).
+
+### Check whether operations cross boundaries
+
+A move across filesystems may need different handling from replacement within one filesystem. Preserve a complete old result until the new one is ready. [Atomic file replacement](atomic-file-replacement-example) states why that boundary matters.
+
+## observing-free-disk-space|Available Disk Space and Successful File Writes
+Available-space measurements are snapshots. Other work, filesystem rules, and allocation overhead can change what an actual write can store.
+
+### Trace a later failure
+
+A job sees remaining space and begins a large export. Another process consumes space before it closes. Handle the result of the write instead of relying only on the first observation. [Partial success](cleanup-on-partial-success) covers what may remain.
+
+### Protect prior output
+
+Write intermediate content in a separately managed location and do not present it as complete on failure. [File replacement after success](atomic-file-replacement-example) shows that publication choice.
+
+## working-directory-and-module-resources|Resolving Resource Files Shipped with a Program
+A bundled resource belongs to the installed package or configured resource location. The caller's working directory may be unrelated.
+
+### Trace a different launch location
+
+A command works from its repository because a relative template file exists there. Starting the same command from another directory makes the template lookup fail. See [working directory rules](shell-working-directory-example).
+
+### Test the installed layout
+
+Run the packaged command from a temporary caller directory and verify the template is found through the intended resource interface. [Validating an artifact](build-validation-before-release) captures the correct boundary.
+
+## coordinating-access-to-a-shared-file|Coordinating Programs Writing One File
+Shared file writes need a policy defining who may update the content and how another reader learns that an update is complete.
+
+### Trace independent edits
+
+Two report generators can both read an old version and prepare distinct changes. The last whole-file replacement can discard the other change. Atomic visibility alone does not merge updates. See [complete file replacement](atomic-file-replacement-example).
+
+### Choose an ownership rule
+
+A single writer, a documented lock protocol, or a storage system with version checks can coordinate the updates. Test two overlapping ordinary writes with the expected contract. [State transitions](state-transition-table) identify which edits are allowed.
+
+## interpreting-a-filesystem-error-by-action|Interpreting an Operating-System Error in Context
+An operating-system error describes an attempted action under particular process and path conditions. Useful diagnostics identify that action and the affected resource.
+
+### Trace two “missing” cases
+
+A configuration file might lack the final component, or its containing directory might be unavailable. Both can prevent an open. [Path resolution](filesystem-path-resolution) gives the sequence to inspect.
+
+### Choose the repair location
+
+A logged source path and application operation can be sufficient without copying private data. Preserve differences between missing, denied, and incomplete when the caller can act on them. See [diagnostic context](diagnostic-logging-context).
+
+## choosing-between-a-process-and-a-thread|Choosing a Process or a Thread for a Local Task
+The choice depends on what state workers must share, how independently they should fail, and how their results are exchanged.
+
+### Compare two workloads
+
+Thread workers can access one in-process work queue. Separate processes can instead pass result messages or use explicitly shared resources. [Thread and process state](processes-and-threads-by-example) describes the arrangement.
+
+### Count lifecycle and transfer costs
+
+Creating workers and sending large results use time and resources. A test should measure the real task and confirm its failure behavior. See [waiting for child processes](waiting-for-a-child-process) for completion across a process boundary.

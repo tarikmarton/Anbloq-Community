@@ -1,0 +1,309 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide post_formatting responsive_images %}
+
+{% block title %}{{ post.title }} · Anbloq{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block canonical_path %}{{ post.get_absolute_url }}{% endblock %}
+{% block meta_description %}{{ post.content|striptags|truncatechars:160 }}{% endblock %}
+{% block og_description %}{{ post.content|striptags|truncatechars:160 }}{% endblock %}
+{% block robots_meta %}{% if post.deleted or post.is_nsfw %}<meta name="robots" content="noindex, follow">{% endif %}{% if post.is_nsfw %}
+<meta name="rating" content="adult">{% endif %}{% endblock %}
+{% block og_image %}
+  {% if post.is_nsfw or post.deleted %}
+    {{ block.super }}
+  {% else %}
+    <meta property="og:image" content="{{ site_url }}{% url 'post_share_image' post.slug %}?v={{ post.updated_at|date:'U' }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ post.title }}">
+  {% endif %}
+{% endblock %}
+
+{% block extra_head %}
+  {% if user.is_authenticated and not post.locked and not email_verification_pending %}
+    <script src="{% static 'discussions/js/post-composer-commands.js' %}" defer></script>
+    <script src="{% static 'discussions/js/post-composer-media.js' %}?v=20261121-1" defer></script>
+    <script src="{% static 'discussions/js/post-image-upload.js' %}?v=20261107-1" defer></script>
+    <script src="{% static 'discussions/js/post-visual-editor.js' %}?v=20261107-1" defer></script>
+    <script src="{% static 'discussions/js/post-composer.js' %}?v=20261121-1" defer></script>
+  {% endif %}
+  <script src="{% static 'discussions/js/post-interactions.js' %}?v=20261109-1" defer></script>
+  <script src="{% static 'discussions/js/post-actions.js' %}" defer></script>
+  <script src="{% static 'discussions/js/quote-reply.js' %}?v=20261121-1" defer></script>
+  <script src="{% static 'discussions/js/comment-replies.js' %}?v=20261121-1" defer></script>
+{% endblock %}
+
+{% block structured_data %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "DiscussionForumPosting",
+          "headline": "{{ post.title|escapejs }}",
+          {% if not post.deleted %}"text": "{{ post.content|striptags|truncatechars:500|escapejs }}",{% endif %}
+          "datePublished": "{{ post.created_at|date:'c' }}",
+          "dateModified": "{{ post.updated_at|date:'c' }}",
+          "url": "{{ site_url }}{{ post.get_absolute_url }}",
+          "mainEntityOfPage": "{{ site_url }}{{ post.get_absolute_url }}",
+          "inLanguage": "{{ CURRENT_LANGUAGE_CODE|default:'en' }}",
+          "articleSection": "{{ post.display_category.localized_name|escapejs }}",
+          {% with cover=post.images.all.0 %}{% if cover %}"image": "{{ site_url }}{{ cover.image.url|escapejs }}",{% endif %}{% endwith %}
+          {% if post.tags.all %}"keywords": "{% for tag in post.tags.all %}{{ tag.name|escapejs }}{% if not forloop.last %}, {% endif %}{% endfor %}",{% endif %}
+          "commentCount": {{ post.visible_comment_count|default:0 }},
+          "interactionStatistic": [
+            {
+              "@type": "InteractionCounter",
+              "interactionType": "https://schema.org/CommentAction",
+              "userInteractionCount": {{ post.visible_comment_count|default:0 }}
+            },
+            {
+              "@type": "InteractionCounter",
+              "interactionType": "https://schema.org/LikeAction",
+              "userInteractionCount": {{ post.upvotes.count }}
+            }
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "{{ post.author.username|escapejs }}",
+            "url": "{{ site_url }}{% url 'profile' post.author.username %}"
+          },
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Anbloq",
+            "url": "{{ site_url }}{% url 'home' %}"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Anbloq",
+              "item": "{{ site_url }}{% url 'home' %}"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "{{ post.display_category.localized_name|escapejs }}",
+              "item": "{{ site_url }}{{ post.display_category.get_absolute_url }}"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "{{ post.title|escapejs }}"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+  <article class="post-detail">
+    <header class="post-card__meta post-detail__header">
+      <div class="post-card__labels">
+        <a class="post-meta-tag post-meta-tag--forum" href="{{ post.display_category.get_absolute_url }}">
+          <span class="sr-only">{% trans "Forum" %}:</span>
+          <span>{{ post.display_category.localized_name }}</span>
+        </a>
+        {% if post.locked %}
+          <span class="state-pill state-pill--locked">{% trans "Locked" %}</span>
+        {% endif %}
+        {% if post.is_nsfw %}
+          <span class="state-pill state-pill--nsfw">{% trans "NSFW" %}</span>
+        {% endif %}
+      </div>
+      <div class="post-card__record post-detail__record">
+        <div class="post-detail__record-primary">
+          <span>#{{ post.id }}</span>
+          <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"DATE_FORMAT" }}</time>
+          {% if post.edited %}
+            <span>{% trans "Edited" %}</span>
+          {% endif %}
+        </div>
+        <div class="post-detail__last-active">
+          <span>{% trans "Last active" %}</span>
+          <time datetime="{{ post.last_active_at|date:'c' }}">{{ post.last_active_at|date:"DATE_FORMAT" }}</time>
+        </div>
+      </div>
+      {% include "discussions/components/post_actions.html" %}
+    </header>
+
+    <h1 dir="auto">{{ post.title }}</h1>
+
+    <div class="author-strip">
+      <span class="member-identity"><a class="author-link" href="{% url 'profile' post.author.username %}">
+        {% if post.author.profile.profile_image_src %}
+          <img class="avatar" src="{{ post.author.profile.profile_image_src|image_width:32 }}" srcset="{{ post.author.profile.profile_image_src|image_width:32 }} 1x, {{ post.author.profile.profile_image_src|image_width:64 }} 2x" alt="" width="32" height="32">
+        {% else %}
+          <span class="avatar avatar--initials" aria-hidden="true">{{ post.author.username|slice:":1"|upper }}</span>
+        {% endif %}
+        {% include "discussions/components/member_name.html" with member=post.author hide_badges=True %}
+      </a>{% include "discussions/components/member_badges.html" with member=post.author %}</span>
+    </div>
+
+    {% if post.locked %}
+      <div class="locked-thread-banner">
+        {% icon "lock-keyhole" %}
+        <span>{% trans "This thread is locked, but it remains readable as part of the archive." %}</span>
+      </div>
+    {% endif %}
+
+    {% if post.is_nsfw %}
+      <div class="locked-thread-banner locked-thread-banner--nsfw">
+        <span>
+          {% if post.nsfw_reason %}
+            {% blocktrans with reason=post.nsfw_reason %}NSFW: {{ reason }}{% endblocktrans %}
+          {% else %}
+            {% trans "This post is marked NSFW." %}
+          {% endif %}
+        </span>
+      </div>
+    {% endif %}
+
+    <div class="post-body" id="post-quote-source" dir="auto">
+      {{ post|content_body }}
+    </div>
+
+
+    {% if poll_view %}
+      {% include "discussions/components/poll.html" %}
+    {% endif %}
+
+    {% if user.is_authenticated and not post.locked %}
+      <button
+        class="quote-action"
+        type="button"
+        data-quote-trigger
+        data-quote-target="post-quote-source"
+        data-quote-author="@{{ post.author.username }}"
+        data-quote-date="{{ post.created_at|date:'Y-m-d' }}"
+      >{% icon "quote" %}<span>{% trans "Quote passage" %}</span></button>
+    {% endif %}
+
+    {% if post.tags.all %}
+      <div class="tag-list" aria-label="{% trans 'Blog tags' %}">
+        {% for tag in post.tags.all %}
+          <a class="tag" href="{% url 'tag_detail' tag.slug %}">{{ tag.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="action-row">
+      <div class="action-row__votes" data-vote-group>
+        <form method="post" action="{% url 'toggle_upvote' post.slug %}" data-post-interaction="vote">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="button button--secondary reaction-button post-vote-button{% if user_post_vote == 'upvote' %} reaction-button--active{% endif %}" type="submit" aria-pressed="{% if user_post_vote == 'upvote' %}true{% else %}false{% endif %}" data-vote-kind="upvote">
+            {% icon "arrow-up" %}<span class="sr-only">{% trans "Upvote" %}</span><span class="post-vote-button__count">{{ post.upvotes.count }}</span>
+          </button>
+        </form>
+        <form method="post" action="{% url 'toggle_downvote' post.slug %}" data-post-interaction="vote">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="button button--secondary reaction-button reaction-button--downvote post-vote-button{% if user_post_vote == 'downvote' %} reaction-button--active{% endif %}" type="submit" aria-pressed="{% if user_post_vote == 'downvote' %}true{% else %}false{% endif %}" data-vote-kind="downvote">
+            {% icon "arrow-down" %}<span class="sr-only">{% trans "Downvote" %}</span><span class="post-vote-button__count">{{ post.downvotes.count }}</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </article>
+
+  <section class="comment-section" aria-labelledby="comments-title">
+    <div class="comment-section__heading">
+      <h2 id="comments-title">{% icon "message-circle" %}<span>{% trans "Discussion" %}</span></h2>
+      <div class="discussion-stats">
+        <span class="discussion-stat">
+          <strong>{{ post.visible_comment_count }}</strong>
+          <span>{% trans "Replies" %}</span>
+        </span>
+        <span class="discussion-stat">
+          <strong>{{ post.visible_participant_count }}</strong>
+          <span>{% trans "Participants" %}</span>
+        </span>
+        <span class="discussion-stat" title="{% trans 'Distinct readers, counted once per day' %}">
+          <strong>{{ post.view_count }}</strong>
+          <span>{% trans "Views" %}</span>
+        </span>
+      </div>
+    </div>
+
+    {% if post.locked %}
+      <div class="empty-state empty-state--compact">
+        <p>{% trans "This discussion is locked. Existing comments remain visible." %}</p>
+      </div>
+    {% elif email_verification_pending %}
+      <div class="empty-state empty-state--compact">
+        <p>{% trans "Confirm your email address to add comments to this discussion." %}</p>
+        <a class="button button--primary" href="{% url 'verify_email_notice' %}">{% icon "mail" %}<span>{% trans "Email confirmation" %}</span></a>
+      </div>
+    {% elif user.is_authenticated %}
+      <details class="comment-composer-panel"{% if comment_form.is_bound or reply_to %} open{% endif %}>
+        <summary class="comment-composer-panel__toggle">
+          {% icon "message-square" %}<span>{% trans "Add comment" %}</span>{% icon "chevron-down" %}
+        </summary>
+      <form class="form-card comment-composer" method="post" enctype="multipart/form-data" id="comment-form">
+        {% csrf_token %}
+        <aside class="reply-composer-preview" data-reply-preview{% if not reply_to %} hidden{% endif %}>
+          <span>{% trans "Replying to" %} <strong data-reply-preview-author>@{{ reply_to.author.username }}</strong></span>
+          <button class="button button--ghost" type="button" data-reply-clear>{% trans "Cancel reply" %}</button>
+        </aside>
+        <aside class="quote-composer-preview" data-quote-preview hidden>
+          <div>
+            <span class="eyebrow">{% trans "Quoted context" %}</span>
+            <blockquote data-quote-preview-text></blockquote>
+            <small data-quote-preview-source></small>
+          </div>
+          <button class="button button--ghost" type="button" data-quote-clear>{% trans "Remove quote" %}</button>
+        </aside>
+        {% include "discussions/components/form_fields.html" with form=comment_form %}
+        <button class="button button--primary" type="submit">{% icon "message-square" %}<span>{% trans "Add comment" %}</span></button>
+      </form>
+      </details>
+    {% else %}
+      <div class="empty-state empty-state--compact">
+        <p>{% trans "Log in to add a labeled contribution to this discussion." %}</p>
+        <a class="button button--primary" href="{% url 'login' %}">{% icon "log-in" %}<span>{% trans "Log in" %}</span></a>
+      </div>
+    {% endif %}
+
+    <div class="comment-list">
+      {% for comment in comments %}
+        {% include "discussions/components/comment_card.html" %}
+      {% empty %}
+        <p class="muted">{% trans "No comments yet." %}</p>
+      {% endfor %}
+    </div>
+    {% if comment_page.has_other_pages %}
+      <nav class="comment-pagination" aria-label="{% trans 'Comment pages' %}">
+        {% if comment_page.has_previous %}<a href="?comment_page={{ comment_page.previous_page_number }}#comments-title">{% trans "Previous" %}</a>{% endif %}
+        <span>{{ comment_page.number }} / {{ comment_page.paginator.num_pages }}</span>
+        {% if comment_page.has_next %}<a href="?comment_page={{ comment_page.next_page_number }}#comments-title">{% trans "Next" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  {% if related_threads %}
+    <section class="related-threads" aria-labelledby="related-threads-title">
+      <h2 id="related-threads-title">{% icon "message-square" %}<span>{% trans "Related threads" %}</span></h2>
+      <ol>
+        {% for related in related_threads %}
+          <li>
+            <a href="{{ related.get_absolute_url }}">{{ related.title }}</a>
+            <span class="related-threads__meta">
+              <span>{{ related.display_category.localized_name }}</span>
+              <time datetime="{{ related.created_at|date:'c' }}">{{ related.created_at|date:"Y-m-d" }}</time>
+              <span>{% blocktrans count counter=related.comment_count %}{{ counter }} reply{% plural %}{{ counter }} replies{% endblocktrans %}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

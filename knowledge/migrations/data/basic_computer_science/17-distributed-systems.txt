@@ -1,0 +1,221 @@
+# Distributed Systems and Fault Tolerance|graduate|mit-distributed
+
+## distributed-failure-models|Timing and Failure Models for Distributed Systems
+Specify which process behavior and message delays a protocol assumes and use those assumptions to interpret a missing reply.
+
+### Failure and delay have separate definitions
+
+A crash-stop process eventually takes no further steps. A crash-recovery process may restart with only its durable state. Byzantine behavior allows arbitrary deviations according to the chosen model. A synchronous model gives bounds on relevant delivery or processing times. An asynchronous model supplies no known bound of that kind. Reliability of channels and recovery of state must be stated separately.
+
+### One timeout can fit more than one execution
+
+A node sending a request and waiting a fixed period can see the same absence of reply from a crashed peer or a delayed live peer. It may use the timeout to take a safe next action, but that observation alone does not distinguish the two histories. [Timeout-based suspicion](timeout-based-suspicion) discusses the practical response. [Distributed impossibility](adv-distributed-impossibility) formalizes what cannot be guaranteed under particular asynchronous assumptions.
+
+## rpc-retry-semantics|Remote Procedure Calls and Ambiguous Outcomes|rpc-original,mit-distributed
+Explain why a missing remote result leaves execution uncertain and design retries around stable application operation identities.
+
+### A timeout may occur before or after execution
+
+A server can commit a request and lose its reply. From the caller’s perspective that history can look like a request that never reached the server. Retrying without an application rule may repeat an effect. A read whose meaning permits repetition and an operation creating an irreversible record need different retry contracts.
+
+### State the guarantee at the effect boundary
+
+An at-most-once effect requires duplicate recognition through failures allowed by the model. A client-supplied operation identity can let a server return the prior outcome from durable state. If duplicate history expires, the promised retry window must agree with retention. Retries also consume deadline and capacity. [Idempotency keys](idempotency-keys) describe how uniqueness and result storage fit one transaction. [Latency budgets](latency-budgets) show how attempts share a total time allowance.
+
+## idempotency-keys|Idempotency Keys and Durable Deduplication|rpc-original,mit-distributed
+Bind a request identity to its exact operation and make duplicate recognition atomic with the durable effect.
+
+### Define the unit that can be repeated
+
+A create operation can receive a unique key within a specified caller and action scope. Repeating the same key and same logical arguments should return the previous result under the contract. Reusing that key with different arguments should be detected. Persist the identity and relevant request fingerprint along with the data needed to reproduce the response. Do not rely solely on a worker’s memory if the retry can reach a different worker.
+
+### Race outcomes need a single decision
+
+If two workers hold the same request, a unique claim in the datastore can let one perform the application change. The idempotency record and the change must agree after crash recovery. For external effects, the receiving component may need to accept the same identity or participate in coordination. [RPC retry semantics](rpc-retry-semantics) explains the ambiguity the identity resolves. [Database transactions](transaction-anomalies) supply a local atomic state contract.
+
+## timeout-based-suspicion|Timeouts as Failure Suspicion
+Use timeouts to trigger retries or leader changes without treating a slow responder as proof of a crash.
+
+### Failure detection is an observation under assumptions
+
+Assume a health message normally arrives within a budget. When it is late, a monitor can suspect the sender and try a defined recovery path. The observable fact is absence of a timely message. Scheduling stalls, network delay and actual failure can all create it. A good protocol specifies which parts of safety still hold if suspicion is wrong.
+
+### Timeouts can adapt without changing the safety rule
+
+A longer timeout reduces some false suspicions but can slow recovery. A quorum or fenced authority can protect state while participants disagree about who is alive. Eventually predictable timing can make retries useful for progress under the protocol’s assumptions. [Failure models](distributed-failure-models) specify those assumptions. [Leader epochs and fencing](leader-epochs-and-fencing) protect actions when an old process resumes after being suspected.
+
+## replication-acknowledgments|Replication Acknowledgments and Durable Copies
+Compare acknowledgment policies by tracing which copies exist at the moment an operation is reported successful.
+
+### Acknowledgment can wait at different points
+
+A leader can acknowledge after local durable logging, after followers receive the entry, or after a required set of followers durably records it. These contracts differ under a leader loss. If only the leader has recorded an update when it fails permanently, a promoted replica may lack it. Waiting for more durable copies can improve that property while making latency and availability depend on replicas.
+
+### A copy must be recognized by recovery
+
+Counting acknowledgments is only part of the design. A recovery protocol must select a history containing committed updates under the stated failure model. It must know which replicas were eligible, what their acknowledgments meant and how order is established. [Quorum intersection](quorum-intersection) gives an overlap condition. [Replicated state machines](replicated-state-machines) connect the acknowledged history to deterministic state changes.
+
+## primary-backup-failover|Primary–Backup Replication and Failover
+Transfer service to a replica while preserving the agreed point in the operation history and the authority to accept new writes.
+
+### A backup follows the primary’s ordered changes
+
+The primary sends operations or state updates in order. A backup can acknowledge their receipt or durable recording according to the system’s promise. A new backup may start from a snapshot, then apply changes after that snapshot’s identified log position. If the snapshot and offset do not describe the same state, replay can skip or duplicate updates.
+
+### Promotion changes membership and write authority
+
+If a backup takes over, it must know which acknowledged updates belong to its chosen history. It also needs a rule ensuring the old primary cannot continue making conflicting changes. A timeout alone does not supply that rule. [Replication acknowledgments](replication-acknowledgments) explain what prior clients were promised. [Fencing](leader-epochs-and-fencing) uses authority versions at the resource boundary.
+
+## quorum-intersection|Quorum Intersection and Overlapping Evidence
+Derive when a read set intersects a completed write set and distinguish overlap from the full ordering protocol.
+
+### Count available positions in the union
+
+In a fixed set of \(N\) replicas, a read set \(R\) and write set \(W\) satisfy \(|R\cap W|\ge |R|+|W|-N\). With five replicas and three in each set, they overlap in at least one position. The proof follows by counting members in the union. An overlap can let a reader encounter evidence of a previously acknowledged write, if the write actually recorded its evidence at those members.
+
+### Use the overlap according to a version rule
+
+An intersection does not decide which of multiple values is committed, nor how incomplete or concurrent writes should be interpreted. Membership changes also invalidate the simple fixed-set count unless the protocol relates old and new configurations. [Replication acknowledgments](replication-acknowledgments) state which evidence is stored. [Consensus](adv-distributed-consensus) uses quorum intersection together with persistent decision and leadership rules.
+
+## leader-epochs-and-fencing|Leadership Epochs and Fencing Tokens
+Order grants of authority and ensure the protected component can reject work authorized by an obsolete leader.
+
+### A lease or election result needs enforcement beyond the leader
+
+A process may pause while another obtains leadership, then resume with local state describing the old grant. A protected service can insist that each operation carry a monotonically increasing epoch. Once the service has accepted an epoch \(7\), a request carrying epoch \(6\) is stale under that rule, regardless of which worker sends it.
+
+### Store the decision at the resource boundary
+
+The comparison and the protected effect must agree under concurrency and recovery. An issuer also needs a consistent way to allocate epochs and define who can obtain them. Epochs do not themselves guarantee that a particular operation is applied only once. [Timeout suspicion](timeout-based-suspicion) explains why the older leader may be alive. [Idempotency keys](idempotency-keys) handle duplicate operations within a valid authority period.
+
+## replicated-state-machines|Replicated State Machines and Deterministic Logs|raft-paper,mit-distributed
+Reconstruct replica agreement from an ordered operation log and identify which nondeterministic choices belong in that log.
+
+### Deterministic execution preserves equality by induction
+
+Replicas begin from equivalent state and apply the same committed operations in the same order. If applying an operation is deterministic for that state and input, equal states yield equal next states. Thus application state agrees through every common log prefix. It is possible for one replica to have applied a shorter prefix without disagreeing about committed order.
+
+### Give nondeterministic data an agreed representation
+
+For an operation that needs to choose a timestamp or an identifier, agree on that value as part of the operation or define it deterministically from replicated state. Local clocks and random choices can otherwise make the replicas diverge. Snapshots need a log position describing which operations have been incorporated. [Consensus properties](consensus-properties) describe the agreement contract used for log entries. [Primary–backup failover](primary-backup-failover) applies related concerns when leadership changes.
+
+## consensus-properties|Consensus Safety, Validity, and Termination|raft-paper,mit-distributed
+State a single-decision consensus problem and distinguish an execution with no decisions from one with conflicting decisions.
+
+### Agreement constrains any completed decisions
+
+In the ordinary single-value task, no two qualifying participants may decide different values, and a decided value must meet the protocol’s validity condition, commonly tied to proposals. If no one decides, agreement is vacuously true. Termination is the separate progress promise specifying which processes decide and under what timing and failure conditions.
+
+### Preserve safety when progress is temporarily impossible
+
+A network partition can prevent a participant from getting the evidence required to decide. Refusing to decide during that interval can preserve agreement while reducing service availability. Once communication assumptions return, the protocol’s liveness argument governs progress. [Quorum intersection](quorum-intersection) supports shared evidence. [Distributed impossibility](adv-distributed-impossibility) shows why a termination promise needs careful timing assumptions.
+
+## lamport-clocks|Lamport Clocks and the Happened-Before Relation|distributed-time
+Assign logical timestamps to local and message events and prove the one-way implication from causality to clock order.
+
+### Update when information arrives
+
+A process advances its scalar counter on a local event and includes the value when sending a message. On receipt of timestamp \(t\), it sets its counter to \(\max(c,t)+1\). If a sender’s clock is five and the receiver’s is already eight, the receive event receives nine. Its timestamp exceeds both the earlier local event and the send event.
+
+### Increasing timestamps are a necessary condition for causality
+
+Every local or send-to-receive edge increases the clock, so any causal chain also increases it. Two completely independent events can nevertheless receive one and two. Scalar timestamps alone cannot distinguish that case. Adding process identifiers as tie-breakers imposes a total order compatible with causal edges but introduces an arbitrary order among concurrent events. [Vector clocks](vector-clocks) encode richer information. [Consistent snapshots](consistent-snapshots) reason about which events can be included together.
+
+## vector-clocks|Vector Clocks and Detecting Concurrency|distributed-time,dynamo-original
+Compare componentwise knowledge across events and use incomparable vectors to identify concurrent observations.
+
+### One coordinate represents each process
+
+Under the standard fixed-participant scheme, a process increments its own coordinate for an event. A received message is incorporated by taking componentwise maxima with its timestamp, then incrementing the receiver coordinate for the receive event. If clock \((3,1)\) receives \((2,4)\) at the first process, it becomes \((4,4)\). The maxima combine knowledge of events seen through different paths.
+
+### Strict componentwise comparison captures causal order in the model
+
+If \(u\) is at most \(v\) in all positions and strictly smaller in one, the represented event order is causal under the scheme’s assumptions. Vectors \((3,1)\) and \((2,4)\) are incomparable. This costs state proportional to participants and requires conventions for membership changes. [Lamport clocks](lamport-clocks) are more compact but cannot identify concurrency by comparison alone. [Causal replication](causal-delivery) uses this information to delay a dependent update until its prerequisites can be seen.
+
+## consistent-snapshots|Consistent Cuts and Distributed Snapshots|distributed-snapshots,distributed-time
+Capture process and channel state without stopping the whole system, and explain why messages in flight belong to the recorded result.
+
+### A cut must be closed under causal predecessors
+
+Choose a prefix of each process’s local events. If the cut contains a receive, it must contain the corresponding send. A sent message whose receive is outside is in transit at that cut. For a transferred token, counting only local balances can appear to lose it if the transfer is recorded halfway. Including the channel state restores the chosen global invariant.
+
+### Markers separate earlier traffic on FIFO channels
+
+In the Chandy–Lamport model, a process records its local state and sends markers on outgoing channels before sending further ordinary messages. Upon the first incoming marker a process records if it has not done so. For other incoming channels, it records ordinary messages between its local snapshot and that channel’s marker as in-flight state. FIFO delivery is part of this proof. [Lamport clocks](lamport-clocks) describe the causal order. [Stream checkpoints](stream-checkpoint-barriers) extend snapshot reasoning to processing operators.
+
+## causal-delivery|Causal Delivery and Dependency Checks|distributed-time,dynamo-original
+Delay an update until its required predecessors can be observed while allowing independent updates to arrive in different orders.
+
+### A dependent record carries information about its prerequisites
+
+Suppose a comment is created only after reading a published document revision. A replica offering causal visibility must not show that comment to a reader while withholding the revision it depends on. A dependency representation can include version data describing what the writer had seen before producing the new record. Replicas wait until their local view covers those dependencies, or obtain missing state under the protocol.
+
+### Concurrent updates need a separate application rule
+
+Two users working independently may create changes without an ordering edge. Causal delivery can permit either order for those changes. If they modify the same object, convergence and conflict handling still need semantics. [Vector clocks](vector-clocks) help tell such cases apart. [Causal distributed storage](adv-causal-distributed-storage) examines richer dependency tracking and its relationship to replica visibility.
+
+## eventual-consistency-and-sessions|Eventual Consistency and Session Guarantees|dynamo-original,mit-distributed
+Separate convergence in the absence of new updates from what one client expects during a sequence of requests.
+
+### Eventual convergence describes a family of executions
+
+In a model where delivered updates eventually reach all applicable replicas and merge rules agree, replicas can converge after writes stop. Until then, different readers can see different states. A client writing to one replica and immediately reading another may observe an older value. That can be compatible with eventual convergence yet violate the client’s expectation.
+
+### Carry the session’s observed progress
+
+A read-your-writes contract may route a later read to a replica known to include that session’s write or wait until the chosen replica catches up. Monotonic reads similarly prevent a session from moving backward in a defined version order. The required metadata and available choices depend on replication semantics. [Causal delivery](causal-delivery) enforces broader dependency relationships. [Reconciliation](anti-entropy-reconciliation) repairs differences in the background.
+
+## crdt-join-semilattices|Join-Semilattices for Convergent Replication|crdt-overview
+Derive why repeatable state merges converge and identify the assumptions that make a mathematical join appropriate for replica state.
+
+### A merge is the least state covering both inputs
+
+For a grow-only set, use subset inclusion as order and union as join. Each local update adds an element. Merging \(\{a,b\}\) with \(\{b,c\}\) yields \(\{a,b,c\}\). Union is associative, commutative and idempotent. Reordering deliveries or applying an identical state repeatedly therefore does not change the final union once the same information is available.
+
+### Model operations that need negative information carefully
+
+Ordinary removal is not monotone under subset inclusion. A set supporting removal can carry additional version information and represent which insertions were removed. Simply deleting an element from one replica’s set and then merging by union can bring it back. [Conflict-free replicated types](adv-conflict-free-replicated-data-types) develop specific semantics for those cases. [Anti-entropy](anti-entropy-reconciliation) supplies eventual state exchange under its own assumptions.
+
+## consistent-hashing|Consistent Hashing and Membership Changes|dynamo-original
+Place keys and storage nodes on a ring and estimate which assignments change when serving membership changes.
+
+### A node covers an interval in hash space
+
+Map nodes and keys to a circular order. Assign each key to the first node clockwise after its position. Inserting a node splits its successor’s interval, so only the part newly covered by the inserted node moves in this simple ownership rule. Removing a node transfers its interval to its successor. Reassigning by a simple modulus of node count generally changes many more keys when that count changes.
+
+### Balance requires more than correct reassignment
+
+Uniform independently placed nodes can have unequal interval lengths. Virtual positions per server can spread that variance and let a capacity-aware policy assign several ranges. A frequent key can still concentrate traffic on its owning replicas. [Load balancing](replica-load-balancing) distinguishes request skew from partition size. [Quorum intersection](quorum-intersection) requires care when placement changes which replicas may answer.
+
+## replica-load-balancing|Replica Load Balancing with Delayed Feedback|dynamo-original,mit-distributed
+Compare a uniform request rule with sampling current load and explain how delayed measurements affect admission.
+
+### Equal destinations need not see equal work
+
+Choose a replica uniformly for each independent request. Counts can vary by chance and request costs can vary even at equal counts. A policy sampling two replicas and selecting the one with a shorter observed queue can avoid some local buildup. Its decision depends on how accurate that observation is and whether requests are comparable enough for queue length to predict delay.
+
+### Capacity and freshness can conflict
+
+If many dispatchers use the same stale measurement, all may favor a server that was briefly idle. Fresh bounded feedback, randomized selection and admission limits can reduce this synchronization. A replica also needs to be eligible for the requested data version. [Consistent hashing](consistent-hashing) organizes membership and partition ownership. [Little’s law](little-law) relates mean load and time for the measured boundary.
+
+## anti-entropy-reconciliation|Anti-Entropy and Replica Reconciliation|dynamo-original,crdt-overview
+Detect missing or different replica state through summary comparison and merge according to the chosen version semantics.
+
+### Compare progressively smaller regions
+
+Replicas can periodically compare summaries of equivalent key ranges. If a range digest agrees under the hash assumptions, avoid visiting every key there. If it differs, compare smaller ranges until identifying records needing exchange. A Merkle tree represents this hierarchy, but matching roots first requires an agreed partition, ordering and interpretation of records.
+
+### Detecting a difference does not select its resolution
+
+An older value, new value and deletion marker can all have distinct meaning. Use the application’s version semantics to decide which to retain or merge. Discarding deletion information too early can let an older copy reappear after repair. [Join-semilattice merging](crdt-join-semilattices) provides one convergent rule. [Merkle proofs](merkle-tree-inclusion) explain hierarchical hashes, and [epidemic protocols](adv-gossip-and-epidemic-protocols) address repair dissemination.
+
+## two-phase-commit|Two-Phase Commit and Prepared State|paxos-commit
+Trace the votes and durable decision in an atomic commit protocol and explain why a prepared participant can remain blocked.
+
+### Prepare collects the promises required for commit
+
+A coordinator requests votes. A participant voting yes puts its operations in a prepared state that it can later commit under the protocol. A commit decision requires all required yes votes. A no vote permits abort. The coordinator communicates the decision, with durable records ensuring recovery is consistent with what was already announced.
+
+### A yes voter must learn the decision before releasing its promise
+
+After voting yes, a participant missing the decision cannot generally infer whether another participant received commit. Unilaterally aborting might disagree with a committed outcome elsewhere. Recovery and replication of decision state can reduce the blocking under specific models. [Write-ahead logging](write-ahead-log) addresses local records needed for such persistence. [Distributed transactions](adv-distributed-transactions) compare commit coordination with other consistency guarantees.

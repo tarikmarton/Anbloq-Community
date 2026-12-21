@@ -1,0 +1,331 @@
+# Theoretical Computer Science through Examples|undergrad|sipser
+
+## theory-strings-in-a-formal-language|A Formal Language as a Set of Strings
+A formal language is a set of finite strings over a chosen alphabet. It can include the empty string, regardless of whether longer strings are present.
+
+### Trace a small membership rule
+
+Over symbols 0 and 1, strings ending in one include 1 and 101 and exclude 10. The empty string has no final symbol and is also excluded. See [sets described by rules](sets-by-listing-and-rule).
+
+### Keep alphabet and language separate
+
+An alphabet of two symbols permits arbitrarily many finite strings. The language selects a subset of those strings. [Counting finite-length strings](counting-strings-with-limited-symbols) shows the effect of selecting only one length.
+
+## theory-empty-word-and-empty-language|The Empty Word and the Empty Language
+The empty word is one string of length zero. The empty language is a set containing no strings.
+
+### Trace two membership results
+
+A language containing only the empty word has one member. Testing empty input succeeds there and fails for the empty language. See [strings as formal language members](theory-strings-in-a-formal-language).
+
+### Check concatenation behavior
+
+Appending the empty word to a string leaves the string unchanged. Concatenating any language with the empty language gives no possible pairs. [Cartesian products](cartesian-products-as-pairs) explain that absence of pairs.
+
+## theory-word-concatenation-and-length|Concatenating Two Formal Words
+Concatenation joins strings in order and adds their lengths. Changing word order can change the resulting sequence.
+
+### Trace two small words
+
+Joining ab and ba in that order gives abba. Reversing them gives baab. Both results have length four. See [order-sensitive reduction](reduction-under-order-sensitive-operations).
+
+### State the separator rule
+
+Formal word concatenation itself adds no delimiter. A practical format needing to recover original fields may supply boundaries. [Escaping and delimiters](delimiters-and-escaping) describe that additional representation work.
+
+## theory-language-union-and-concatenation|Union and Concatenation for Languages
+Language union keeps words accepted by either input set. Language concatenation uses all pairs to create joined words.
+
+### Trace two finite languages
+
+For \(A=\{a,b\}\) and \(B=\{b\}\), the union is \(\{a,b\}\). Concatenating A then B gives \(\{ab,bb\}\). See [set union](set-union-intersection-difference).
+
+### Check a duplicate join
+
+Different word pairs can sometimes produce the same concatenated word. A language records membership, so that output appears once. [Concatenation of words](theory-word-concatenation-and-length) gives the underlying operation.
+
+## theory-kleene-star-by-short-lengths|Kleene Star on a Small Language
+The Kleene star contains all concatenations of zero or more words from its input language.
+
+### Trace one repeated unit
+
+Starting with the language containing ab, star produces empty, ab, abab, and longer repetitions. Taking zero units gives [the empty word](theory-empty-word-and-empty-language).
+
+### Check the input unit carefully
+
+The star of the language containing a and b includes all binary-alphabet strings written with those two symbols. Repeating ab as one unit gives a stricter language. See [language concatenation](theory-language-union-and-concatenation).
+
+## theory-dfa-running-one-word-by-hand|Running a Deterministic Automaton by Hand
+A deterministic finite automaton starts in a designated state, reads one symbol at a time, and accepts when the final state is designated accepting.
+
+### Trace a two-state machine
+
+Use states even and odd, start at even, toggle on symbol 1, and stay on symbol 0. Word 101 ends at even because it contains two ones. See [finite-state transitions](state-transition-table).
+
+### Check the empty input
+
+No transition occurs when reading the empty word. Its result is acceptance exactly when the start state accepts. See [DFA recognizers](dfa-recognizers) for the formal definition.
+
+## theory-dfa-state-remembers-a-parity|A Finite State Remembers Parity Without a Count
+A machine can retain just enough information about earlier symbols to decide later behavior. For parity, two states summarize all possible counts.
+
+### Trace a bit string
+
+For 1101, the remembered parity goes odd, even, even, odd if ones toggle it. Counts one and three end in the same state. See [a DFA by hand](theory-dfa-running-one-word-by-hand).
+
+### Choose which property the machine represents
+
+If the task later needs the exact count, these states are insufficient for arbitrarily long input. [Stored state and input history](input-state-and-output) explain the difference.
+
+## theory-dfa-remembers-a-final-symbol|Tracking the Last Symbol with a Finite State
+A small automaton can recognize words ending in a specified symbol by updating its retained state on every step.
+
+### Trace a binary rule
+
+Start in nonaccepting state. Reading 1 moves to accepting, while reading 0 moves to nonaccepting, from either state. Word 1010 ends nonaccepting. See [states while reading a word](theory-dfa-running-one-word-by-hand).
+
+### Check earlier occurrences
+
+A word can contain 1 and still end with 0. An automaton recognizing occurrence anywhere would make its found state persist. [Sticky transitions](theory-automaton-detects-a-pattern-once) show that alternative state meaning.
+
+## theory-automaton-detects-a-pattern-once|Remembering That a Pattern Has Occurred
+An automaton recognizing whether a substring occurred can preserve a found state after the first detection.
+
+### Trace a pattern of two ones
+
+Before detection, retain whether the preceding bit was one. Two consecutive ones move into found. Every later input can stay in found. See [substrings and subsequences](substring-versus-subsequence).
+
+### Check the ending separately
+
+The input 110 contains 11 but no longer ends with it. Use this case to distinguish the machines in a test. [Tracking a final symbol](theory-dfa-remembers-a-final-symbol) shows how a test about the end can reject a word containing the symbol earlier.
+
+## theory-complete-dfa-and-a-dead-state|A Dead State for Unsupported Prefixes
+A complete deterministic automaton defines a transition for every state and alphabet symbol. A dead state can preserve rejection when no future extension can repair a prefix.
+
+### Trace a simple language
+
+For the language containing only ab, reading b first can enter a rejecting dead state. Every following symbol still rejects. See [DFA transitions](theory-dfa-running-one-word-by-hand).
+
+### Check complementing a machine
+
+Swapping accepting and rejecting states gives a complement under a complete deterministic machine and unchanged alphabet. [Complements and the universe](set-complements-and-universe) explain that scope.
+
+## theory-two-automata-in-a-pair-of-states|Running Two Automata in a Product State
+A product automaton can track two machines over the same input by storing their current states as an ordered pair.
+
+### Trace two tests
+
+One machine can remember parity of ones and another whether the final bit is one. After 101, the product records even and ends-in-one. [Cartesian pairs](cartesian-products-as-pairs) describe the combined state.
+
+### Choose acceptance from the two properties
+
+Require both state conditions for an intersection or either for a union. The [truth table](boolean-truth-tables) for that predicate determines which product states accept.
+
+## theory-nondeterminism-with-two-paths|Two Possible Paths in a Nondeterministic Automaton
+A nondeterministic automaton can allow several next states for one input. A word is accepted if at least one valid complete path accepts.
+
+### Trace a small branch
+
+On a symbol a, one branch can guess that a required suffix starts here while another continues searching. If the guessed suffix fails, another path can still accept. See [backtracking choice points](backtracking-and-choice-points).
+
+### Track possible states together
+
+Representing all current possibilities by a set yields a deterministic update of that set. [Subset construction](nfa-subset-construction) details this conversion.
+
+## theory-regex-alternation-concatenation-and-star|Reading Three Regular Expression Operations
+Alternation selects either pattern. Concatenation places matches one after another. Star repeats a pattern zero or more times.
+
+### Trace a short expression
+
+In formal notation \((a\mid b)c^*\) accepts a, ac, bcc, and similar words, but not abc. The first choice consumes a or b and the remainder consumes only copies of c. See [Kleene star](theory-kleene-star-by-short-lengths).
+
+### Keep implementation features separate
+
+A formal expression describes a language. Some programming engines add operations with other semantics. [Regular expressions and automata](regex-automata) give the standard formal correspondence.
+
+## theory-matching-whole-words-or-substrings|Whole-Input and Substring Matching
+A whole-input match asks whether a complete string belongs to a language. A substring search asks whether some contiguous portion belongs.
+
+### Trace a small input
+
+If a pattern recognizes the single word ab, xabx has a matching substring and is not itself a member. See [substring rules](substring-versus-subsequence).
+
+### Check input with extra content
+
+A validation example should include valid-looking text surrounded by unexpected characters. A search may intentionally report an occurrence's position instead. [Language membership](theory-strings-in-a-formal-language) gives the whole-input question.
+
+## theory-lexical-token-and-literal-spelling|Token Kinds and Their Source Spellings
+A lexer can classify spans into token kinds while keeping their original spellings or parsed values for later stages.
+
+### Trace a short expression
+
+Text 12 + 5 can produce numeric token, plus token, and numeric token. The two numeric tokens share a kind and carry different values. See [tokenizing text](search-tokenizing-a-phrase) for why a boundary rule matters.
+
+### Check how tokens compete
+
+When a language permits several token matches from the same position, its specification needs a selection rule. [Longest matching prefixes](lexical-maximal-munch) explain one common convention.
+
+## theory-balanced-parentheses-by-a-counter|Recognizing One Kind of Balanced Parenthesis
+For a single bracket kind, a count of currently open brackets can track whether a prefix can still be extended to a balanced string.
+
+### Trace two words
+
+For (()), the counts after each symbol are one, two, one, zero. For )(, the first count is negative and the prefix has no matching opener. See [loop counts](loop-counters).
+
+### Check multiple kinds separately
+
+A single count cannot distinguish ([)] from correctly nested variants. A [delimiter stack](matching-delimiters-with-a-stack) retains each opener's kind.
+
+## theory-grammar-for-two-distinct-forms|One Grammar with Two Alternative Forms
+A grammar production specifies replacements for a category of strings. Alternatives can describe different valid forms under one name.
+
+### Trace a finite example
+
+Let S produce ab or ba. The grammar generates exactly those two words because each alternative contains only terminal symbols. The generated language is a [set of words](theory-strings-in-a-formal-language).
+
+### Add a recursive rule deliberately
+
+Adding a choice that wraps S with a and b permits arbitrarily long words. [Reading recursive grammars](recursive-grammar-examples) explains how a base alternative still ends the derivation.
+
+## theory-terminal-versus-nonterminal-by-example|Terminals and Nonterminals in a Grammar
+Terminal symbols form the final words. Nonterminals represent categories that a production may replace during derivation.
+
+### Trace one substitution
+
+For \(S\to aB\) and \(B\to b\), replacing B yields terminal word ab. The intermediate aB is a sentential form. See [grammar alternatives](theory-grammar-for-two-distinct-forms).
+
+### Check the result of recursive expansion
+
+A sequence still containing B is not a finished word. A generator needs a rule deciding when expansion ends. [Recursive base cases](recursion-base-case) explain the corresponding algorithmic condition.
+
+## theory-two-parses-of-one-input|Ambiguity Through Two Parse Trees
+A grammar is ambiguous when one terminal string has more than one distinct parse tree under that grammar.
+
+### Trace repeated pieces
+
+With a rule splitting S into two S symbols and an alternative terminal a, aaa can group its first two leaves or its last two. See [context-free grammar ambiguity](context-free-grammars).
+
+### Distinguish derivation order
+
+Expanding two independent subtrees in a different order can describe the same tree. Compare parent-child structure when giving an ambiguity witness. [Tree shapes](reading-a-tree-as-a-graph) provide the representation.
+
+## theory-syntax-tree-and-associativity|Associativity in an Expression Tree
+Associativity rules can decide which repeated operator binds first when an expression has no grouping parentheses.
+
+### Trace a subtraction
+
+For 8 minus 3 minus 2, a left-grouped tree gives \((8-3)-2=3\). A right-grouped tree gives \(8-(3-2)=7\). See [operator precedence](reading-operator-precedence) for the related question of different operators.
+
+### Test a nonassociative example
+
+Addition alone may conceal a tree grouping change under exact arithmetic. Select an expression with different expected results under each parser rule. [Fold grouping](fold-left-and-fold-right) gives another witness.
+
+## theory-model-with-unbounded-tape|A Tape as Abstract Read–Write Storage
+A Turing machine can store symbols on a tape, observe the current cell, and use its finite control to choose a write and movement.
+
+### Trace two local steps
+
+A simple rule can replace the current symbol with a mark and move to its neighbor. Its next action can depend on the symbol found there. See [machine states](state-transition-table).
+
+### Name the modeling purpose
+
+The unbounded tape is idealized memory for studying computation independent of a particular hardware capacity. [The Turing machine model](turing-machine-model) states the formal transition structure.
+
+## theory-what-it-means-to-decide-a-language|What It Means to Decide a Language
+A decider halts on every allowed input and gives the correct yes or no answer to membership.
+
+### Trace a simple decision
+
+A loop counting ones modulo two reads a finite word, then reports whether the count parity is even. Its loop stops after the input ends. See [DFA parity](theory-dfa-state-remembers-a-parity).
+
+### Keep running forever distinct
+
+A recognizer can have different behavior on nonmembers. A particular procedure returning no answer on some inputs fails the decider's termination condition. [Decidability and recognizability](decidability-and-recognizability) develop this difference.
+
+## theory-recognizer-that-can-keep-searching|Recognition by Searching for a Witness
+Some recognizers answer yes once they find acceptable evidence but may keep searching when none exists.
+
+### Trace a conceptual search
+
+Enumerate candidate evidence in a documented order and validate each example. If a correct witness eventually appears, the procedure accepts. See [decision and witness](search-witness-and-decision).
+
+### Check how absence is handled
+
+If the search space has no finite bound and the witness does not exist, failure to find it yet cannot establish no. [Decidability](theory-what-it-means-to-decide-a-language) requires an answer in both cases.
+
+## theory-certificate-for-a-checkable-answer|A Certificate for an Efficiently Checkable Yes Answer
+A certificate supplies information a verifier can inspect along with an input to establish an affirmative instance under a defined problem.
+
+### Trace a graph route
+
+For a proposed path between A and D, the certificate can list vertices A, B, D. Verify the endpoints and each allowed edge. [Path witnesses](graph-predecessor-path-recovery) explain the same observable evidence.
+
+### Account for size and time
+
+A useful complexity claim specifies how certificate length and verification cost grow. See [NP and certificates](certificates-and-np) for the formal conditions.
+
+## theory-finding-versus-checking-a-witness|Finding a Witness and Checking a Supplied Witness
+A search procedure must obtain evidence satisfying the condition. A verifier can start from already supplied evidence and test it.
+
+### Trace a numerical example
+
+For a list and target total, a verifier given two positions can read and add their entries, checking that positions differ. A search without them needs another procedure. See [two-pointer search](two-pointer-sum-trace).
+
+### Keep the exact task explicit
+
+Returning yes, returning a pair, and listing every pair have different output contracts. [Decision and witness](search-witness-and-decision) describe that distinction.
+
+## theory-reduction-preserves-yes-and-no|Checking a Reduction in Both Directions
+A many-one reduction translates an instance so its yes or no answer agrees with that of the original instance.
+
+### Trace a miniature translation
+
+Checking whether a list contains x can be translated to whether the list contains a zero after subtracting x from every value under exact arithmetic. Both directions follow from \(a-x=0\) exactly when \(a=x\). See [mapping each item](map-transform-loop).
+
+### Check transformation cost
+
+A reduction useful for complexity also needs a bound on constructing the translated input. [Reduction correctness](reduction-correctness) identifies both the semantic and cost obligations.
+
+## theory-reduction-direction-by-a-question|The Direction of a Problem Reduction
+Reducing problem A to B gives a way to use a solver for B when answering inputs of A, under the reduction's conditions.
+
+### Trace a solver pipeline
+
+An input of A enters a transformation, whose output is passed to the B solver. Its answer is interpreted as the original result. [Composition](composing-two-functions) explains the direction.
+
+### Check a hardness argument
+
+If A is hard under a chosen notion, the reduction can transfer that constraint to B. A fast solver for A alone gives no such pipeline for B. See [both directions of correctness](theory-reduction-preserves-yes-and-no).
+
+## theory-input-encoding-and-numeric-magnitude|Encoded Input Length and Numeric Magnitude
+A numeric value can be much larger than the number of bits needed to write it. Complexity claims depend on the chosen input encoding.
+
+### Trace a doubling
+
+The value \(2^{10}\) is 1024 but needs eleven binary digits. Counting one step for each integer up to it grows exponentially in the bit-length parameter. See [binary notation](writing-integers-in-base-two).
+
+### Name which measure is varied
+
+An algorithm polynomial in a numeric amount is not automatically polynomial in the length of its encoding. [Pseudopolynomial dynamic programming](pseudopolynomial-dynamic-programming) provides a concrete family.
+
+## theory-finite-model-state-space-by-count|Why a Small State Description Can Have Many Configurations
+A state made from several independent fields has a number of possible combinations given by the product of their possible values.
+
+### Trace three Boolean fields
+
+Three independent bits have eight combinations. Adding one doubles the count to sixteen. See [finite bit patterns](powerset-and-bit-patterns).
+
+### Distinguish representable and reachable states
+
+Some combinations may never arise from the initial state under the transitions. Searching reachable configurations can visit fewer than the full product. [Reachability](reachable-vertices-by-example) formalizes that smaller set.
+
+## theory-decision-problem-threshold-form|Turning an Optimization Question into a Threshold Decision
+An optimization task seeks the best feasible value. A threshold version asks whether any feasible result reaches a specified limit.
+
+### Trace a route cost
+
+The optimization question asks for the shortest route length. A decision can ask whether a route of cost at most ten exists. See [weighted route costs](edge-weights-and-route-cost).
+
+### Check monotonicity under the limit
+
+If the answer is yes at ten, increasing the allowed cost cannot remove that witness. [First true boundary search](monotone-boundary-search) can exploit this relation on a suitable ordered discrete domain.

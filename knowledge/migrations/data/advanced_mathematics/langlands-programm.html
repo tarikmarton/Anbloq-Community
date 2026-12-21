@@ -1,0 +1,92 @@
+<h2>Eine Primzahl, zwei Berechnungen</h2>
+<p>Die elliptische Kurve \(E\) mit Gleichung \(y^2=x^3-x\) lässt sich modulo jeder ungeraden Primzahl \(p\) betrachten.
+Ihre Punktzahl über dem endlichen Körper \(\mathbb F_p\) liefert die ganze Zahl
+\(a_p=p+1-\#E(\mathbb F_p)\). Für \(p=5\) nimmt \(x^3-x\) bei \(x=0,1,2,3,4\) die Werte \(0,0,1,4,0\) an.
+Das ergibt sieben affine Punkte und einen Punkt im Unendlichen, also \(a_5=-2\).
+Ganz woanders entsteht dieselbe Zahl als Koeffizient einer holomorphen Modulform vom Gewicht zwei und Niveau \(32\).</p>
+<p>Mit \(q=e^{2\pi iz}\) und der Dedekindschen Etafunktion
+\(\eta(z)=q^{1/24}\prod_{n\ge 1}(1-q^n)\) lautet die Form
+\[
+ f(z)=\eta(4z)^2\eta(8z)^2=q-2q^5-3q^9+6q^{13}+\cdots.
+\]
+Der Koeffizient bei \(q^5\) stammt unmittelbar vom Term \(-2q^4\) im Produkt nach Ausklammern von \(q\).
+Der Modularitätssatz erklärt die Gleichheit der Koeffizienten mit den Punktzählungen für alle Primzahlen guter Reduktion.
+Die Zahl \(-2\) ist ein nachrechenbares Beispiel für eine Korrespondenz ganzer Systeme von Invarianten.
+<cite data-source-url="https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/32/2/a/a/" data-source-title="LMFDB, holomorphe Neuform 32.2.a.a"></cite>
+<cite data-source-url="https://doi.org/10.1090/S0894-0347-01-00370-8" data-source-title="Breuil, Conrad, Diamond und Taylor, On the modularity of elliptic curves over Q (2001)"></cite></p>
+
+<h2>Automorphe Darstellungen und Hecke-Daten</h2>
+<p>Sei \(F\) ein globaler Körper, also ein Zahlkörper oder ein globaler Funktionenkörper.
+Der Adelring \(\mathbb A_F\) sammelt die Vervollständigungen \(F_v\) an allen Stellen \(v\) in einem restringierten Produkt.
+An fast allen endlichen Stellen müssen die Komponenten ganz sein. Ein automorpher Raum besteht aus Funktionen auf
+\(G(F)\backslash G(\mathbb A_F)\) mit geeigneten Regularitäts- und Wachstumsbedingungen.
+Rechtstranslation durch \(G(\mathbb A_F)\) macht diesen Raum zu einer Darstellung.
+Der kuspidale Teil wird durch die Nullbedingung für die konstanten Terme entlang echter parabolischer Untergruppen ausgeschnitten.
+Bei klassischen Modulformen spiegelt sich das im Verschwinden an den Spitzen.</p>
+<p>Eine irreduzible kuspidale automorphe Darstellung \(\pi\) zerfällt als restringiertes Tensorprodukt lokaler Darstellungen \(\pi_v\).
+Für \(G=\mathrm{GL}_n\) besitzt \(\pi_v\) an fast allen endlichen Stellen einen \(\mathrm{GL}_n(\mathcal O_v)\)-invarianten Vektor.
+Diese sphärische Gerade ist eindimensional. Die sphärische Hecke-Algebra wirkt darauf durch Eigenwerte, die sich als
+halbeinfache Konjugationsklasse \(s_v(\pi)\) in \(\mathrm{GL}_n(\mathbb C)\) zusammenfassen lassen.
+Diese Satake-Klasse definiert in der gewählten Normalisierung den lokalen Standardfaktor
+\[
+ L_v(s,\pi)=\det\bigl(I-s_v(\pi)q_v^{-s}\bigr)^{-1},
+\]
+wobei \(q_v\) die Kardinalität des Restklassenkörpers bezeichnet.
+Die determinantische Schreibweise lässt erkennen, dass ein Eigenwertsystem als Polynom gespeichert werden kann.
+Beim Vergleich mit einer Modulform muss die Normalisierung übereinstimmen. Bei Gewicht \(k\) unterscheiden sich die
+klassischen Frobenius-Eigenwerte und die unitär normalisierten Satake-Eigenwerte um den Faktor \(p^{(k-1)/2}\).</p>
+
+<h2>Galois-Darstellungen und Reziprozität</h2>
+<p>Auf der arithmetischen Seite steht die absolute Galois-Gruppe \(G_F=\operatorname{Gal}(\overline F/F)\).
+Eine stetige \(\ell\)-adische Darstellung \(\rho\) macht ihre Wirkung durch Matrizen messbar.
+Wo \(\rho\) unverzweigt ist, wirkt die Trägheitsgruppe trivial, und ein Frobenius-Element liefert eine wohldefinierte
+Konjugationsklasse von Matrizen. Beim Tate-Modul einer elliptischen Kurve ist ihr charakteristisches Polynom
+in der Konvention des arithmetischen Frobenius
+\[
+ \det(XI-\rho(\operatorname{Frob}_p))=X^2-a_pX+p,\qquad p\ne \ell
+\]
+an Primzahlen guter Reduktion. Übereinstimmende lokale Polynome ergeben hier die Identität der guten Euler-Faktoren.
+Bei \(p=5\) ist der Faktor unseres Beispiels \((1+2\cdot5^{-s}+5^{1-2s})^{-1}\).</p>
+<p>Reziprozität in Rang eins ist die Klassenkörpertheorie. Sie verknüpft Charaktere der abelschen Galois-Gruppe
+mit Charakteren der Idelklassengruppe, deren lokale Werte durch die Reziprozitätsabbildung zusammenhängen.
+Das Langlands-Programm erweitert diese Sicht auf höherdimensionale Parameter und auf weitere reduktive Gruppen.
+Welche Galois-Darstellungen für einen Vergleich in Frage kommen, hängt vom Körper und den lokalen Bedingungen ab.
+Über Zahlkörpern spielen algebraische automorphe Darstellungen und geometrische \(\ell\)-adische Darstellungen eine besondere Rolle.
+Die Übereinstimmung fast aller lokalen Faktoren ist eine überprüfbare Vorhersage, sobald beide Seiten konstruiert sind.
+<cite data-source-url="https://publications.ias.edu/sites/default/files/letter-to-weil-1967-01_rpl_5.pdf" data-source-title="Robert Langlands, Brief an André Weil (1967)"></cite></p>
+
+<h2>Lokale Korrespondenz</h2>
+<p>Über einem nichtarchimedischen lokalen Körper \(F_v\) ordnet die lokale Langlands-Korrespondenz für \(\mathrm{GL}_n\)
+irreduziblen glatten komplexen Darstellungen \(n\)-dimensionale Frobenius-halbeinfache Weil–Deligne-Parameter zu.
+Der Parameter wird als Paar \((r,N)\) aus einer Darstellung der Weil-Gruppe und einem nilpotenten Monodromieoperator beschrieben.
+Der lokale Faktor liest den Frobenius auf \((\ker N)^{I_v}\) ab, wobei \(I_v\) die Trägheitsgruppe ist.
+Im unverzweigten Fall mit \(N=0\) erhält man genau den determinantischen Faktor auf dem ganzen Parameterraum.
+Der lokale Satz liefert auch die Zuordnung dort, wo das Ablesen allein aus sphärischen Hecke-Operatoren nicht möglich ist.
+Die passenden lokalen Faktoren für Paare von Darstellungen bilden eine stärkere Kompatibilitätsbedingung als der Standardfaktor allein.
+<cite data-source-url="https://arxiv.org/abs/math/0304324" data-source-title="Michael Harris, On the local Langlands correspondence (2003)"></cite></p>
+
+<h2>Funktorialität am symmetrischen Quadrat</h2>
+<p>Die Langlands-duale Gruppe \(\widehat G\) wird durch das duale Wurzeldatum bestimmt.
+Die \(L\)-Gruppe \({}^LG\) enthält zusätzlich die Galois- oder Weil-Wirkung auf diesem Datum.
+Ein geeigneter Homomorphismus \({}^LH\to{}^LG\) soll automorphe Daten von \(H\) nach \(G\) übertragen.
+An den unverzweigten Stellen lässt sich die vorgeschriebene Übertragung direkt ausrechnen.
+Beim symmetrischen Quadrat wirken die diagonalen Eigenwerte \(\alpha,\beta\) auf den Monomen
+\(e_1^2,e_1e_2,e_2^2\) mit den Faktoren
+\[
+  \alpha^2,\qquad \alpha\beta,\qquad \beta^2 .
+\]
+Ein zweidimensionaler Parameter bestimmt damit einen Euler-Faktor dritten Grades. Der Satz von Gelbart und Jacquet realisiert
+den Transfer von \(\mathrm{GL}_2\) nach \(\mathrm{GL}_3\). Eine dihedrale Ausgangsdarstellung kann dabei einen nichtkuspidalen Lift ergeben.
+Die eigentliche Aussage der Funktorialität ist die Existenz einer automorphen Darstellung mit diesen lokalen Daten.
+Die punktweise Rechnung legt die Daten fest. Sie konstruiert für sich allein noch keinen globalen Lift.
+<cite data-source-url="https://www.numdam.org/articles/10.24033/asens.1355/" data-source-title="Stephen Gelbart und Hervé Jacquet, A relation between automorphic representations of GL(2) and GL(3) (1978)"></cite></p>
+
+<h2>Was globale Sätze leisten</h2>
+<p>Über Funktionenkörpern beweist Laurent Lafforgue die globale Korrespondenz für \(\mathrm{GL}_n\) im Fall von
+kuspidalen Darstellungen mit endlichem Zentralcharakter und irreduziblen \(\ell\)-adischen Darstellungen mit endlicher Determinante.
+Die Kohomologie von Modulräumen sogenannter Shtukas trägt dort beide Arten von Symmetrien.
+Über \(\mathbb Q\) liefert die Modularität elliptischer Kurven den konkreten Rang-zwei-Fall vom Anfang.
+Allgemeine globale Reziprozität über Zahlkörpern und Funktorialität für beliebige geeignete \(L\)-Homomorphismen umfassen weitere offene Fälle.
+Bei einer behaupteten Korrespondenz lohnt es sich daher, den Körper, die Gruppe, die Koeffizienten und die verlangte lokale
+Kompatibilität festzuhalten. Diese Angaben entscheiden, ob ein bekannter Satz greift und welche Invarianten er überträgt.
+<cite data-source-url="https://arxiv.org/abs/math/0212399" data-source-title="Laurent Lafforgue, Chtoucas de Drinfeld, formule des traces d’Arthur-Selberg et correspondance de Langlands (2002)"></cite></p>

@@ -1,0 +1,331 @@
+# Distributed Service Foundations|undergrad|google-sre
+
+## services-local-call-versus-network-call|Local Calls and Network Service Calls
+A local call shares the caller's runtime context. A network call adds a transport, another process, and additional ways to wait or fail.
+
+### Trace a lookup
+
+A local catalogue function can access in-memory records. A remote service can accept the same conceptual query, but its response must cross a network. [Client and server roles](networking-client-and-server) define the endpoints.
+
+### Design for an incomplete observation
+
+The caller can stop waiting without learning whether remote work finished. [Remote call and retry semantics](rpc-retry-semantics) explain why a local function's assumptions may fail across that boundary.
+
+## services-work-accepted-vs-completed|Accepted Work and Completed Work
+A service can acknowledge receipt of work before producing its final result. Give callers separate evidence for those states.
+
+### Trace a conversion job
+
+Submitting a report may return a job ID immediately. A status request can show queued, running, and complete as results become available. See [state transition tables](state-transition-table).
+
+### Choose the promised acknowledgement
+
+Receipt can mean the job was recorded or simply accepted under a weaker contract. State what survives failure. [Writing a state and pending intent](sql-writing-a-state-and-notification-intent) gives an example of a durable handoff.
+
+## services-deadline-budget-for-dependencies|Dividing a Deadline Among Service Calls
+A request deadline can be budgeted across local work and dependencies so each operation respects the work still possible.
+
+### Calculate a simple split
+
+With a 100-millisecond goal and 20 already spent, at most 80 remain. Reserve final response time before making another attempt. [Retry budget and deadlines](retry-delay-and-total-deadline) apply the arithmetic.
+
+### Propagate the correct limit
+
+A dependency receiving a new full timeout may continue after its caller cannot use the result. [Latency budgets](latency-budgets) detail how serial work and measurements interact.
+
+## services-why-timeout-is-not-proof-of-failure|What a Timeout Tells the Caller
+A timeout signals that a response was not observed before a limit. It can result from slow work, slow communication, or other problems.
+
+### Trace two delays
+
+A busy service may eventually send a reply. A temporarily disconnected network may deliver none. The caller observes the same timeout in both cases. [Unknown outcomes](timeouts-when-outcome-is-unknown) distinguish observed response and remote effects.
+
+### Choose cautious recovery
+
+Record enough context to determine which stage waited. See [timeout-based suspicion](timeout-based-suspicion) when considering how time limits support a broader decision.
+
+## services-stable-request-ids-for-retries|Stable Request IDs Across Retry Attempts
+A stable request ID can refer to one intended operation across several deliveries or attempts.
+
+### Trace an accepted write
+
+A service records the intent, and the caller does not receive its response. A subsequent request using the same ID can retrieve the existing result under the protocol. [Durable request identity](sql-durable-identity-for-repeated-submission) explains one persistence design.
+
+### Distinguish correlation and deduplication
+
+Logging one ID across attempts makes them easier to trace. Deduplication also requires an enforced state rule under concurrency. See [idempotency keys](idempotency-keys).
+
+## services-bounded-retry-on-slow-dependency|Bounded Retries When a Dependency Is Slow
+Retrying consumes capacity and remaining time. Limit attempts and choose when a retry is permitted under the operation's semantics.
+
+### Trace a traffic increase
+
+If every original request makes two more attempts during a delay, the dependency can see up to three times the submitted work. [The attempt count](loop-retry-budget) defines that multiplier.
+
+### Use both a time and an effect contract
+
+A request already near its deadline may have no useful time for another attempt. A write with a lost response needs an appropriate repeat policy. See [retry deadlines](retry-delay-and-total-deadline).
+
+## services-backpressure-on-an-input-queue|Backpressure on a Service Queue
+Backpressure lets upstream work producers observe limited downstream capacity and reduce or delay submissions.
+
+### Trace a growing queue
+
+If ten jobs arrive each second and six finish, an unbounded queue grows by about four jobs per second under those sustained rates. [Bounded queue policies](bounded-queue-overflow-policy) define what a fixed capacity can expose.
+
+### Choose a feedback mechanism
+
+A service can reject or defer fresh work according to its public contract. Callers need a deliberate policy to avoid immediately repeating the same demand. See [bounded retries](services-bounded-retry-on-slow-dependency).
+
+## services-throughput-and-arrival-rate|Arrival Rate and Service Throughput
+The rate of incoming work and the rate processed determine whether a queue can absorb expected demand over time.
+
+### Trace an ordinary workload
+
+If a worker finishes eight jobs each second while twelve arrive, pending jobs increase by four per second in a simplified steady interval. [Event rates](data-counts-versus-per-unit-time) describe the common units.
+
+### Check a short burst separately
+
+A queue can absorb a temporary surplus and drain when demand falls. Sustained surplus needs a capacity or admission decision. [Backpressure](services-backpressure-on-an-input-queue) can make that decision visible upstream.
+
+## services-kinds-of-replica-reads|Reading from a Replica After a Write
+A replica can serve data copied from another service instance. Whether it sees a newly committed write depends on the replication and read policy.
+
+### Trace an immediate read
+
+A write changes a display name on a primary. A different replica may still hold the prior name when the next lookup arrives. See [session consistency](eventual-consistency-and-sessions).
+
+### State the reader's guarantee
+
+A feature needing immediate confirmation can choose a documented route or carry version information. Check when reads see the change under the actual [acknowledgement contract](replication-acknowledgments).
+
+## services-primary-and-copy-duties|Roles of a Primary and a Replica
+A service can designate an instance to accept writes and other instances to copy state, according to a defined protocol.
+
+### Trace one update
+
+The primary can record a new catalogue entry and later propagate it. A replica can serve an older snapshot until that copy catches up. [Replica reads](services-kinds-of-replica-reads) describe what a caller can observe.
+
+### Handle the transition of responsibility
+
+If the primary is unavailable, choosing a replacement requires knowledge of replicated progress and which instance may accept writes. See [primary–backup failover](primary-backup-failover).
+
+## services-caching-catalogue-reads|A Service Cache in Front of a Catalogue
+Caching can avoid repeated reading or rendering for requests with the same relevant inputs, according to a freshness contract.
+
+### Trace one detail request
+
+After rendering article 27 in one language, later requests of the same public representation can reuse it. [Result caches](using-a-map-for-caching) explain the role of input keys.
+
+### Account for changes
+
+Publishing a new version may require invalidation or a newly versioned key. Include personalization in the cache scope where appropriate. [Private content cache policy](protective-cache-keys-and-private-content) explains that dependency.
+
+## services-cache-invalidation-after-write|Invalidating a Service Cache After a Data Change
+A data change can make a cached representation stale. Invalidation identifies which keys or versions should no longer serve as current.
+
+### Trace a moved article
+
+An edit can change an article detail and the subject list showing its title. Invalidating the detail alone leaves the list view stale. See [collection and detail page links](web-readable-list-and-detail-links).
+
+### Check the order of events
+
+An invalidation sent before the write is visible can allow the old value to be cached again. Verify the chosen commit and invalidation boundary. [Committing state before rendering](sql-persisting-state-before-rendering) provides related reasoning.
+
+## services-live-and-ready-health-signals|Signals for a Running or Ready Service
+A running process may not yet be ready to accept ordinary traffic. Separate observations can indicate whether it exists and whether it can handle work.
+
+### Trace startup
+
+A service can start its process and still need configuration or a data migration. Sending requests immediately can reach a page before its data exists. See [process identity and lifetime](process-identity-and-lifetime).
+
+### Verify the user-visible operation
+
+A readiness signal should reflect the supported readiness boundary. A release check can also request a representative resource and verify its content. [Release artifact validation](build-validation-before-release) covers that additional confirmation.
+
+## services-structured-request-correlation|Correlating One Request Across Service Logs
+A correlation identifier can connect diagnostic events from cooperating components, letting a maintainer reconstruct relevant parts of a request.
+
+### Trace multiple actions
+
+A query arrives at a catalogue service and asks a search component to load results. Each can record the same request label and its own timing. [Diagnostic context](diagnostic-logging-context) determines relevant fields.
+
+### Record observation scopes
+
+Correlation identifies related events. Time skew and parallel calls affect their apparent order. [Remote calls](services-local-call-versus-network-call) help distinguish which dependencies actually ran.
+
+## services-latency-of-parallel-dependencies|Waiting for Parallel Dependencies
+An operation asking several independent services can wait for all results or for a policy-defined subset. The elapsed time depends on the slowest needed result plus overhead.
+
+### Trace two simplified calls
+
+If one reply takes 20 milliseconds and another 70, sequential calls take roughly 90 before other work. Starting together and needing both waits roughly 70. See [total deadlines](services-deadline-budget-for-dependencies).
+
+### Check which outputs are optional
+
+A partial result can be useful when an optional service times out if the response says what is missing. [Signaled degradation](fallbacks-with-signaled-degradation) defines that promise.
+
+## services-fanout-and-aggregate-result|Fan-Out and Combining Results
+Fan-out sends work to several recipients. A combining step defines how their results form one observation for the caller.
+
+### Trace a partitioned search
+
+A query may request matches from three collections and merge their individually ordered results. Every collection's total can contribute to a combined count. See [merging sorted sequences](merging-sorted-halves).
+
+### Define missing partitions
+
+If one collection fails, a complete result may be unavailable. Clearly mark partial results when returned and identify the corresponding source. [Partial failure](cleanup-on-partial-success) covers this design choice.
+
+## services-publishing-an-event-after-a-write|Publishing an Event After a Committed Change
+An event can describe a stored change to other components. Its publication contract should say how the event corresponds to the committed data.
+
+### Trace a saved article
+
+After a title change commits, a search indexer can consume a recorded update event. An event sent before commit could describe a change that later aborts. See [state and event intent](sql-writing-a-state-and-notification-intent).
+
+### Make reruns safe
+
+If two deliveries describe one saved version, the consumer can verify the event identity and version. [Handling repeated events](handling-duplicate-events) distinguishes delivery from effect.
+
+## services-event-order-and-record-version|Event Order and Versions of a Record
+Services can receive events in a different order from the changes they describe. A version rule can help a consumer choose which update to apply.
+
+### Trace a late delivery
+
+Updates produce versions four and five. An index consumer receives five, then four. Replacing the indexed value by every arrival would restore older content. [Version-checked writes](sql-conditional-update-by-version) show the value of stored version checks.
+
+### Name ordering scope
+
+A version for one record need not order work on other records. Choose the relevant identity and ordering relation. See [ordering events](sequences-of-events).
+
+## services-durable-pending-and-confirmed-work|Pending and Confirmed Work as Durable States
+A service can track work as pending until it receives the confirmation its contract requires. These state changes support recovery after interruption.
+
+### Trace two jobs
+
+One job completes and records its outcome. Another is accepted but its worker stops before confirmation. Store the difference so a replacement worker can pick the appropriate task. [Queue invariants](defensive-invariants-on-work-queues) explain the retained identity.
+
+### Check what confirmation means
+
+A delivery acknowledgement can differ from committed application work. [Transport and application meaning](network-transport-versus-meaning) distinguish those boundaries.
+
+## services-sharding-by-a-stable-key|Assigning Records to Shards by a Key
+A shard rule chooses a partition for a record. Use the same routing basis for writes and reads under a compatible layout.
+
+### Trace a simple partition
+
+With four shards, an illustrative modulo rule sends ID nine to shard one. Increasing the count can change placement for old IDs, so repartitioning needs a strategy. [Modulo arithmetic](quotient-and-remainder) supplies the rule.
+
+### Plan queries crossing partitions
+
+A filter by another field can need results from several shards unless there is a suitable index. See [shard routing](database-shard-routing).
+
+## services-partition-and-replica-roles|Partitioning Data and Replicating Data
+Partitioning divides data across storage roles. Replication keeps several copies of selected data for another purpose.
+
+### Trace a small catalogue
+
+You might place IDs 1 through 100 in one partition and 101 through 200 in another. Each partition can then hold a primary and an additional copy. [Sharding by key](services-sharding-by-a-stable-key) identifies the partition.
+
+### Keep failure implications distinct
+
+Losing a partition can remove a subset of data from queries. Losing one replica can still allow alternatives depending on their state. See [replica roles](services-primary-and-copy-duties).
+
+## services-overloaded-vs-failed|Overload and Service Unavailability
+A busy service can run and still fail to respond in time. A failed service may stop accepting work. Observations should guide the distinction.
+
+### Trace a rising delay
+
+As a work queue grows, requests wait longer even while the worker continues completing jobs. A timeout by itself cannot distinguish this from outage. See [timeout observations](services-why-timeout-is-not-proof-of-failure).
+
+### Inspect several measures
+
+Look at arrival, completions, and queue size under the relevant time window. [Arrival and throughput](services-throughput-and-arrival-rate) connect those statistics.
+
+## services-sample-availability-as-a-ratio|Measuring Successful Requests as a Fraction
+An availability measure can describe the fraction of eligible requests meeting a specified success rule over an observation interval.
+
+### Trace a tiny period
+
+If 98 of 100 eligible read requests succeed, this request-based rate is 98 percent. Excluding invalid requests changes the denominator. See [rates and their counts](data-showing-rates-and-their-counts).
+
+### Define which success counts
+
+A response that arrives too late may fail the feature's service objective even if its status is successful. State both correctness and timing criteria. [Deadline budgets](services-deadline-budget-for-dependencies) give one relevant limit.
+
+## services-success-criteria-for-a-release|Checking a Service Release from the Public Boundary
+A release can finish building before the public service begins returning the intended new behavior. Verify the actual consuming endpoint.
+
+### Trace a new catalogue entry
+
+A Git update can trigger a build, deployment, database migration, and finally a public route. Check one known new entry and the expected version. See [deployment identities](git-identifying-the-deployed-version).
+
+### Test downstream discovery
+
+If the entry should be discoverable through search and a sitemap, request both directly. [Links and sitemaps](web-html-links-and-sitemaps) give complementary evidence for that contract.
+
+## services-progressive-rollout-with-a-version|Observing Versions During a Progressive Rollout
+A rollout can serve requests from more than one software version during a transition. The application and data format may need to work across that overlap.
+
+### Trace two view versions
+
+An earlier version reads a record with fewer optional fields than the newer one. New writes should keep the required interpretation available to both until the transition is complete. [Record versioning](record-serialization-and-version) explains this compatibility.
+
+### Verify which version answered
+
+A safe identifying marker or observable feature can let checks detect which version handled a request. See [verifying service endpoints](network-checking-the-right-endpoint).
+
+## services-coordinating-jobs-with-time-leases|A Time-Limited Claim for Background Work
+A lease can assign a job to a worker for a bounded period. The protocol must address what happens if the old worker continues past expiry.
+
+### Trace an expired claim
+
+Worker A takes a job but stalls. Worker B claims it after A's lease expires. A later wake-up by A still cannot prove its result should be accepted. See [queue claims](sql-acquiring-stable-work-from-a-shared-queue).
+
+### Validate the current claim
+
+A storage boundary can check a token or version attached to the active claim. [Leadership fencing](leader-epochs-and-fencing) explains a related protection for older owners.
+
+## services-no-common-clock-assumption|Choosing a Clock for Local Durations and Distributed Events
+Elapsed-time measurements and event timestamps have different requirements. Clocks on different hosts may disagree.
+
+### Trace send and receive timestamps
+
+A received message can appear to have an earlier wall-clock stamp than its send event due to clock differences. Message order still relates those observations. See [Lamport clock order](lamport-clocks).
+
+### Measure durations locally when possible
+
+Use an appropriate elapsed-time clock within the process for time budgets. Important cross-host ordering can use protocol evidence. [Timestamp and duration storage](relative-and-absolute-timestamps-in-data) describe their separate meanings.
+
+## services-dependency-ready-before-traffic|Checking a Required Dependency Before Serving Work
+Starting a service process does not establish that every dependency needed for ordinary requests is ready.
+
+### Trace an index-backed API
+
+The application may be listening while its search index is still unavailable. If search is an essential feature, readiness should account for it under the intended policy. See [running and ready signals](services-live-and-ready-health-signals).
+
+### Check optional roles separately
+
+A nonessential suggestion service can fail without blocking article reads when the core response remains useful and reports degradation where necessary. [Fallback behavior](fallbacks-with-signaled-degradation) covers this design.
+
+## services-queue-delay-and-processing-time|Queue Delay and Actual Processing Time
+A job's elapsed time can include waiting for a worker and the worker's own processing interval.
+
+### Trace a loaded run
+
+A task waits 300 milliseconds and then runs for 100. Its combined time is 400 before other overhead. Improving only the computation has a limited effect under this workload. See [long elapsed waits and CPU](why-a-process-can-wait-with-low-cpu).
+
+### Record separate timestamps
+
+Track enqueue, start, and finish events so queues and processing can be compared independently. [Event timing and units](relative-and-absolute-timestamps-in-data) define what each stamp describes.
+
+## services-testing-one-dependent-failure|Testing a Failure of One Service Dependency
+A controlled dependency failure can verify what the caller returns, which work is retained, and whether other features remain available.
+
+### Trace a safe test case
+
+A fake search backend may report temporary unavailability while the article catalogue still reads its stored pages. Verify the distinct response for the failed search and successful read. See [slow service versus an empty list](web-distinguishing-a-slow-service-from-an-empty-list).
+
+### Check effects and limits
+
+If retries are enabled, count them and verify deadline handling. [Ordinary failure injection](ordinary-failure-injection-in-tests) explains how to isolate the tested condition.

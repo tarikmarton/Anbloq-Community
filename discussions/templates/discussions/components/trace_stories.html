@@ -1,0 +1,37 @@
+{% load i18n lucide responsive_images %}
+
+{% if trace_groups %}
+  <section class="trace-tray" aria-labelledby="trace-tray-title">
+    <header class="trace-tray__header">
+      <div>
+        <h2 id="trace-tray-title">{% trans "Stories" %}</h2>
+        <span>{% trans "Live for 24 hours" %}</span>
+      </div>
+    </header>
+
+    <div class="trace-tray__scroller" role="list">
+      {% for group in trace_groups %}
+        <span class="trace-tray__item" role="listitem">
+          <button
+            class="trace-bubble{% if group.is_seen %} trace-bubble--seen{% endif %}"
+            type="button"
+            data-story-trigger
+            data-story-group-index="{{ forloop.counter0 }}"
+            aria-label="{% blocktrans with username=group.author.username %}Open {{ username }}'s story{% endblocktrans %}"
+          >
+            <span class="trace-bubble__ring">
+              {% if group.author.profile.profile_image_src %}
+                <img src="{{ group.author.profile.profile_image_src|image_width:128 }}" srcset="{{ group.author.profile.profile_image_src|image_width:128 }} 1x, {{ group.author.profile.profile_image_src|image_width:256 }} 2x" alt="" width="68" height="68" loading="lazy" decoding="async">
+              {% else %}
+                <span class="trace-bubble__initials" aria-hidden="true">{{ group.author.username|slice:":1"|upper }}</span>
+              {% endif %}
+            </span>
+            <span>{% if group.is_owner %}{% trans "You" %}{% else %}{{ group.author.username }}{% endif %}</span>
+          </button>
+        </span>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% include "discussions/components/trace_viewer.html" with viewer_trace_groups=trace_groups %}
+{% endif %}

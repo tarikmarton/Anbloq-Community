@@ -1,0 +1,25 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Account restricted" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="safety-gate">
+  <section class="safety-panel safety-panel--restricted" aria-labelledby="ban-title">
+    <p class="eyebrow">{% trans "Account restricted" %}</p>
+    <h1 id="ban-title">{% trans "This account is banned" %}</h1>
+    <p>{% blocktrans with reason=safety_status.ban_label %}Reason: {{ reason }}{% endblocktrans %}</p>
+    {% if safety_status.banned_until %}
+      <p>{% blocktrans with date=safety_status.banned_until|date:"DATETIME_FORMAT" %}This ban is scheduled to end on {{ date }}.{% endblocktrans %}</p>
+    {% else %}
+      <p>{% trans "This ban has no scheduled end date." %}</p>
+    {% endif %}
+    <div class="safety-actions">
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button class="button button--primary" type="submit">{% icon "log-out" %}<span>{% trans "Log out" %}</span></button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

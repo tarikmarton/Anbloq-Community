@@ -1,0 +1,331 @@
+# Data Modeling and SQL|undergrad|postgres-ddl,postgres-tutorial
+
+## sql-table-row-and-column|Tables, Rows, and Columns in SQL
+A table organizes rows around named columns. Each row describes one occurrence or relationship under the table's design.
+
+### Trace a small catalogue
+
+A books table can hold a book ID, title, and publication year per row. Two books may share a title and have different IDs. This is a stored version of [records with named fields](record-fixed-fields).
+
+### Choose one row meaning
+
+If a book can have many authors, a separate author relationship can retain one row per pairing. Give each table a clear unit of observation. [Binary relations](binary-relation-as-pairs) explain the pair model.
+
+## sql-primary-key-and-display-name|Primary Keys and Display Names
+A primary key identifies rows uniquely and excludes null components under SQL primary-key semantics. A display name may be shared or change.
+
+### Trace a title change
+
+An article with ID 12 can gain a revised title while records referring to ID 12 still point to the same row. [Stable identifiers](stable-identifiers-for-collections) explain that continuity.
+
+### Choose the matching rule
+
+If title text is unique only under a restricted policy, keep that validation separate from identity. See [relational keys](relational-keys) for how candidate keys depend on the data rules.
+
+## sql-foreign-key-by-reference|Foreign Keys as References Between Tables
+A foreign key checks that a referenced value has a corresponding key under the declared relational constraint, with rules for nulls and changes.
+
+### Trace an order row
+
+An order carrying customer ID 4 can reference an existing customer row. A supplied ID with no match fails the relevant constraint at its checking time. Compare [in-memory keyed joins](maps-and-sets-for-joins) for a lookup over two collections.
+
+### Choose deletion behavior
+
+If a customer row is removed, policy can restrict the action or define how related rows change. List this effect with the [relationship contract](function-contracts) and verify a customer with dependent rows.
+
+## sql-composite-key-by-example|A Composite Key in a Table
+A composite key identifies a row through several columns together. Each individual column can repeat when the full combination must remain unique.
+
+### Trace a pair of fields
+
+A table of room bookings may use room ID and start slot as a key. Slot 3 can appear in two rooms, and room A can have several slots. The pair room A, slot 3 can occur once. See [composite dictionary keys](composite-dictionary-keys).
+
+### Choose the true uniqueness constraint
+
+If bookings can span more than one slot, unique starts alone do not prevent overlaps. Model the additional [interval rule](intervals-as-pairs) separately.
+
+## sql-column-type-and-domain-rule|Column Types and Business Rules
+A column type controls representable values. A domain constraint can restrict values further according to what the application means.
+
+### Trace a quantity
+
+An integer column can represent minus one. A quantity with a rule of at least zero needs a separate condition. [Structural and domain validation](structural-versus-domain-validation) distinguish these checks at a service boundary too.
+
+### Think about shared writes
+
+Apply a durable database rule when several writers need to preserve it. Add tests that cover zero, a positive value, and minus one. [Boundary cases](boundary-test-cases) verify the precise limits.
+
+## sql-null-versus-zero-and-empty|Null, Zero, and Empty Text in SQL
+SQL null indicates missing or unknown data under the applicable operation. Zero and empty text can be present values with distinct meanings.
+
+### Trace a rating
+
+A null rating may mean unrated. A numeric rating of zero can be a submitted score. An empty text comment can mean the sender supplied no visible words. See [unset, empty, and zero](unset-empty-zero).
+
+### Choose a predicate
+
+A null check is a dedicated operation, such as `IS NULL`. Ordinary comparison can yield unknown when null participates. [SQL three-valued logic](sql-three-valued-logic) explains why null comparisons need care.
+
+## sql-not-null-constraint|Requiring a Present Column Value
+A not-null constraint requires a column value to be present. It does not by itself require a nonempty string or a value in a particular interval.
+
+### Trace a required title
+
+An omitted title may use a default if one applies. A supplied null fails a not-null requirement. In PostgreSQL an empty string is a present value and needs another rule if it is unacceptable. See [SQL absence and emptiness](sql-null-versus-zero-and-empty).
+
+### Check user-facing validation too
+
+The storage constraint keeps unsupported writes from committing. A form can explain the requirement before saving. [Form validation](web-server-validation-of-form-fields) gives users an earlier repair path.
+
+## sql-default-column-values|Defaults for Omitted Column Values
+A column default supplies a value under the database's insertion rules when the caller requests a default or omits that column.
+
+### Trace a created record
+
+A new draft can use status draft when the insert leaves status omitted. Explicitly specifying null is a different assignment and may fail another constraint. [Optional fields](records-with-optional-fields) explain the same omission distinction in input records.
+
+### Verify explicit values
+
+Test create with an omitted status, with an allowed explicit status, and with unsupported null under the database contract. See [required values](sql-not-null-constraint).
+
+## sql-unique-column-by-example|Uniqueness for a Column or Combination
+A uniqueness constraint gives the database responsibility for rejecting duplicate keys according to its rules.
+
+### Trace a slug
+
+Two articles may have different identifiers and the same proposed slug. Uniqueness can reject the duplicate public path while leaving titles unconstrained. [Stable address design](web-canonical-address-for-one-page) explains why the slug has a distinct role.
+
+### Check null and multiple fields
+
+Several SQL dialects or options treat nulls in unique keys differently. Tests should match the target database. See [composite keys](sql-composite-key-by-example) when the constraint covers a pair rather than one column.
+
+## sql-check-constraint-concrete|Checking an Explicit Row Condition
+A check constraint can enforce a Boolean condition over a row's values according to the database's constraint evaluation rules.
+
+### Trace a measured interval
+
+An interval row can require end at least start. A row storing 8 then 6 violates it. [Range representation](intervals-as-pairs) defines what the values mean before the check.
+
+### Consider unknown values
+
+In PostgreSQL a check is satisfied by true or by a null result. If both endpoints are required, use an appropriate presence constraint as well. [SQL three-valued logic](sql-three-valued-logic) explains why the condition alone may permit missing inputs.
+
+## sql-one-to-many-relationship|One-to-Many Relationships in Tables
+A one-to-many relationship allows several rows to reference one parent while each child row uses a single reference for that role.
+
+### Trace a category
+
+A category row can be referenced by three articles. Each article records its category ID under the chosen design. The [foreign key](sql-foreign-key-by-reference) controls valid referenced IDs.
+
+### Choose what multiplicity means
+
+A category with no articles can exist if the domain permits it. A list can still show that category as an empty collection. [Empty collections and missing records](web-empty-list-and-not-found) provide separate presentation outcomes.
+
+## sql-many-to-many-with-a-link-table|Many-to-Many Relationships with a Link Table
+A link table stores each relationship as a separate row, allowing each side to occur in several pairs.
+
+### Trace an article tag
+
+Article 7 can have tags 2 and 9. Tag 2 can also be attached to article 10. The resulting rows are (7,2), (7,9), and (10,2). See [relations as ordered pairs](binary-relation-as-pairs).
+
+### Keep duplicate links meaningful
+
+If membership is unique, constrain the column pair. If repeated events matter, each event can have its own identity and time. [Composite keys](sql-composite-key-by-example) express the first policy.
+
+## sql-one-to-one-with-unique-reference|One-to-One Relationships with a Unique Reference
+A foreign key with a uniqueness constraint can limit the number of rows pointing at a parent to at most one.
+
+### Trace optional profile data
+
+An account may have one profile settings row identified by its account ID. An account can still have none unless another rule ensures existence. See [foreign keys](sql-foreign-key-by-reference) and [uniqueness constraints](sql-unique-column-by-example).
+
+### Choose the row layout from use
+
+If the fields always exist and share one lifecycle, they may fit in one table. A separate table can model optional data with its own visibility or operational boundary.
+
+## sql-row-granularity-in-design|Choosing What One Table Row Represents
+Row granularity says what one observation or entity in a table means. Measures and keys depend on that choice.
+
+### Compare booking and booking line
+
+A booking row can store an overall status. A booking line can store one item and quantity. Summing a booking total after duplicating it onto each line may inflate the result. See [join cardinality](join-cardinality).
+
+### Write the grain as a sentence
+
+For each table, state “one row per” and then name the identifying fields. [Primary keys and display names](sql-primary-key-and-display-name) explain why that choice deserves a stable key.
+
+## sql-splitting-a-repeated-attribute|Moving a Repeated Attribute into a Related Table
+A separate table can keep repeated facts in one authoritative location and let several rows refer to them.
+
+### Trace a venue rename
+
+If every booking stores the venue's current display name separately, a rename may require many edits. Giving the venue a row and storing its ID in bookings makes one canonical name available. [One-to-many relationships](sql-one-to-many-relationship) describe this arrangement.
+
+### Keep intentional snapshots
+
+A historical booking may need the venue name it actually displayed when accepted. Treat that saved fact as a snapshot rather than current venue metadata. [Entity identity across edits](entity-identity-across-edits) names the distinction.
+
+## sql-identifiers-generated-or-domain-keys|Generated IDs and Domain Keys
+A generated ID can supply durable row identity. A domain key represents a naturally occurring uniqueness rule in the application.
+
+### Trace two constraints
+
+A library can generate a row ID and also require a catalogue code unique within a collection. These prevent different problems. [Relational keys](relational-keys) discuss candidate identity choices.
+
+### Check mutable identifiers
+
+If an external code can change, generated identity can preserve references during replacement. Test losing or changing the domain code under the relevant contract. See [stable record identifiers](stable-identifiers-for-collections).
+
+## sql-identity-sequences-and-gaps|Why Generated Row Numbers Can Have Gaps
+A sequence or identity mechanism can supply distinct values without promising that every integer appears in saved rows.
+
+### Trace an unsuccessful insertion
+
+A database can allocate number 12 before an insertion fails. Another row then uses 13. Allocation and successfully committed rows are different observations. [Partial success and failure](cleanup-on-partial-success) explain the general distinction.
+
+### Use a count for totals
+
+The highest ID does not reliably count rows because of gaps, deletions, and alternate insertions. [Row granularity](sql-row-granularity-in-design) identifies which population should be counted.
+
+## sql-storing-units-in-a-table|Units and Scales in Database Columns
+A column name or companion field can specify what stored numeric values measure. Conversions belong at documented interfaces.
+
+### Trace a measured time span
+
+A numeric value 1500 in a duration column needs a scale. A column called duration_ms or an explicit unit field makes it a meaningful quantity. [Values with units](values-with-units) explain the conversion to seconds.
+
+### Check mixed-unit sources
+
+If an import receives values in milliseconds and seconds, convert both before combining them or store their source units. [Typed parser records](typed-input-records) can retain that context.
+
+## sql-storing-money-with-scale|Saving Decimal Amounts with a Currency and Scale
+A monetary value needs a currency, a scale, and a rounding contract. A fixed-scale decimal or lowest-unit integer can serve different domains.
+
+### Trace a unit boundary
+
+Value 125 as integer cents represents 1.25 in an appropriate currency. The amount 125 in a whole-unit column has a different meaning. [Decimal representation](decimal-input-and-money) describes storage and distribution implications.
+
+### Validate amounts when writing
+
+For supported currencies, agree which precision the database keeps and verify one fractional and one boundary value. [Column and domain rules](sql-column-type-and-domain-rule) can enforce supported ranges.
+
+## sql-instant-versus-local-date|Storing an Instant or a Local Calendar Date
+A timestamp used for ordering observations and a date used for a local policy encode different information. Column choice should match that intent.
+
+### Trace an opening deadline
+
+A registration policy may close at a local date and time under a named time zone. An audit event instead records when an action occurred. [Timestamps and durations](relative-and-absolute-timestamps-in-data) explain why such fields need distinct interpretation.
+
+### Test near midnight
+
+One instant can correspond to different local dates. Test a conversion near that boundary instead of selecting a convenient midday value. See [date conditions](weekday-and-date-conditions).
+
+## sql-enum-or-reference-table|Enumerated Status Values and Reference Tables
+A small fixed status set can be constrained directly. A reference table can give allowed statuses additional data and an independent lifecycle.
+
+### Trace status metadata
+
+Draft, published, and archived may have stable codes. If statuses also have human labels and configurable order, a row for each code can store that metadata. [Exhaustive branches](exhaustive-conditions) describe handling supported codes.
+
+### Separate status from transitions
+
+Declaring published a valid value does not say that every row can immediately move there. Keep [transition policy](state-transition-table) explicit when history matters.
+
+## sql-deleting-a-parent-with-references|Deletion Policies for Referenced Rows
+A relationship constraint defines what happens to referencing rows when someone removes a referenced row.
+
+### Trace two possible policies
+
+A session containing bookings may refuse deletion until they are handled. A private record with dependent settings may use cascading deletion according to its lifecycle. [Foreign keys](sql-foreign-key-by-reference) express these relationships.
+
+### Verify the full effect
+
+Use an isolated fixture with a parent and several children, then verify all expected rows and separate histories. [Function postconditions](postconditions-in-functions) help define the resulting state.
+
+## sql-creating-two-related-rows|Creating Related Rows as One Unit of Work
+An operation creating a parent and children can make their changes succeed or fail together when the application promises a complete result.
+
+### Trace an incomplete order
+
+An order insert succeeds and a line insert fails its quantity rule. The application can roll back the entire transaction. A [row constraint](sql-check-constraint-concrete) explains why the second change was rejected.
+
+### Test the failure after the first write
+
+After failure, check the order as well as the rejected line. [Partial success](cleanup-on-partial-success) describes why response status alone cannot establish the final state.
+
+## sql-changing-schema-with-older-rows|Introducing a Database Column for Existing Rows
+A schema change must account for data created before the new column existed and for writes occurring during rollout.
+
+### Trace a new unit field
+
+A duration previously stored only as milliseconds can add an explicit unit field. Existing rows need a valid default or a careful backfill. [Column defaults](sql-default-column-values) govern later writes separately.
+
+### Verify compatibility deliberately
+
+Read records saved before and after the change using the intended application versions. [Serialized record versioning](record-serialization-and-version) illustrates the same concern across file formats.
+
+## sql-migrating-a-new-unique-rule|Adding a Uniqueness Rule to Existing Data
+Before enforcing uniqueness, examine which current rows would share a key and decide which changes preserve the domain's relationships.
+
+### Trace two repeated codes
+
+Two catalogue records assigned code A could be separate entities or unintended duplicates. Compare their identity and related rows before correcting the code. See [entity identity](entity-identity-across-edits).
+
+### Retain a repeatable procedure
+
+Verify old records, update relationships consistently where needed, and confirm the new constraint accepts intended writes. [Uniqueness constraints](sql-unique-column-by-example) define the resulting policy.
+
+## sql-changes-with-a-target-predicate|Selecting the Intended Rows for an Update
+A database update uses a predicate to choose which rows to change. The predicate should express the operation's exact scope.
+
+### Trace a scoped update
+
+Setting one task complete can match both its stable identifier and current state if the transition requires pending. Verify any result that reports zero matching rows. [Stable identifiers](stable-identifiers-for-collections) support the identity part.
+
+### Check surrounding rows
+
+Use a fixture with a relevant row and another similar row in the same collection. Assert that only the selected row changed and that its new state meets the [transition contract](state-transition-table).
+
+## sql-row-snapshot-versus-event-history|Current Rows and Historical Events
+A current row can record the latest state. An event table can retain selected transitions when the history itself matters.
+
+### Trace an article state
+
+A draft can become published and later archived. The current status is archived, while two meaningful transitions remain available in history. See [reducing events to state](event-reducer-as-a-function).
+
+### Keep the event identity
+
+If events are processed more than once, use distinct IDs and a deliberate repeat policy. [Handling duplicate events](handling-duplicate-events) explains why two deliveries can still describe one action.
+
+## sql-reference-code-and-human-label|Reference Codes and Human Labels in Tables
+A reference record can carry a stable code used by software and one or more labels used for display.
+
+### Trace a wording update
+
+A status code open can stay the same after its label changes to Available. Queries filtering by code keep the same semantics. [Stable codes and messages](keeping-error-messages-and-codes-separate) apply a similar split at an interface.
+
+### Check exported meanings
+
+A public export can include both fields or document which one it provides. Use a [record contract](record-fixed-fields) so callers know which value may change with language.
+
+## sql-default-and-check-in-combination|Combining Column Defaults and Checks
+A default supplies a value under its rules. A check enforces a condition when candidate rows are stored. Choose them to agree at the insertion boundary.
+
+### Trace an interval default
+
+A quantity default of one should pass a constraint requiring 1 through 10. Changing the default to zero would break inserts omitting quantity. See [default column values](sql-default-column-values).
+
+### Test multiple insertion paths
+
+Insert with omission, explicit boundary values, and an explicit invalid value. Keep null behavior explicit if it is allowed. [Check constraints](sql-check-constraint-concrete) describe how that result is evaluated.
+
+## sql-table-design-from-query-needs|Designing Tables from the Questions They Need to Answer
+A usable schema records enough identity, relationships, and measurement detail to answer representative queries accurately.
+
+### Trace a catalogue question
+
+“Which authors wrote each title” requires retaining author-to-book relationships. Storing one concatenated string can lose reliable lookup and rename behavior. [Many-to-many relations](sql-many-to-many-with-a-link-table) preserve each pair.
+
+### Test with a counterexample
+
+Use one book with several authors and an author associated with several books. [Testable inputs](testable-program-inputs) distinguish designs that appear equivalent on a single one-to-one record.

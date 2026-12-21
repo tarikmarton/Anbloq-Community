@@ -1,0 +1,110 @@
+# zahlentheorie-und-langlands-programm	Zahlentheorie und Langlands-Programm
+1	Langlands-Programm	Automorphe Darstellungen, Galois-Darstellungen, Funktorialität	Extrem
+2	Geometrisches Langlands-Programm	Hecke-Eigensheaves, geometrische Satake-Äquivalenz, duale Gruppen	Extrem
+3	p-adisches Langlands-Programm	p-adische Darstellungen, Fontaine-Theorie, lokale Korrespondenzen	Extrem
+4	Theorie automorpher Formen	Modulformen, Maass-Formen, automorphe L-Funktionen	Extrem
+5	Galois-Darstellungstheorie	Deformationsringe, Modularität, Frobenius-Elemente	Extrem
+6	Analytische Zahlentheorie	Riemannsche Zetafunktion, L-Funktionen, Siebmethoden	Sehr hoch
+7	Iwasawa-Theorie	Selmergruppen, p-adische L-Funktionen, Hauptvermutungen	Extrem
+8	Transzendenztheorie und diophantische Approximation	Baker-Theorie, Roths Satz, Perioden und Transzendenz	Sehr hoch
+9	Arithmetische Statistik	Cohen-Lenstra-Heuristiken, Klassengruppen, Zahlkörperverteilungen	Extrem
+10	Arithmetische Dynamik	Iteration rationaler Abbildungen, kanonische Höhen, präperiodische Punkte	Extrem
+# arithmetische-und-algebraische-geometrie	Arithmetische und algebraische Geometrie
+11	Arithmetische Geometrie	Elliptische Kurven, Schemata, rationale Punkte	Extrem
+12	Diophantische Geometrie	Mordell-Vermutung, Faltings-Theorie, Höhenfunktionen	Extrem
+13	Arakelov-Geometrie	Arithmetische Schnittzahlen, metrische Geradenbündel, Höhenpaarungen	Extrem
+14	p-adische Hodge-Theorie	Periodenringe, kristalline Darstellungen, Hodge-Tate-Zerlegung	Extrem
+15	Perfectoid-Geometrie	Perfectoid Spaces, Tilting-Äquivalenz, Almost Mathematics	Extrem
+16	Prismatische Kohomologie	Prismen, δ-Ringe, Bhatt-Scholze-Theorie	Extrem
+17	Étale Kohomologie	Étale Topologie, Weil-Vermutungen, ℓ-adische Garben	Extrem
+18	Kristalline Kohomologie	Kristalline Sites, Frobenius-Strukturen, de-Rham-Witt-Komplexe	Extrem
+19	Anabelsche Geometrie	Grothendiecks anabelsche Vermutungen, étale Fundamentalgruppen, Rekonstruktion	Extrem
+20	Theorie der Motive	Chow-Motive, motivische Kohomologie, Standardvermutungen	Extrem
+# moderne-algebraische-geometrie	Moderne algebraische Geometrie
+21	Abgeleitete algebraische Geometrie	Abgeleitete Schemata, Cotangentialkomplexe, derived Stacks	Extrem
+22	Kategorientheorie höherer Ordnung	∞-Kategorien, höhere Funktoren, höhere Adjunktionen	Extrem
+23	Modulräume und algebraische Stacks	Deligne-Mumford-Stacks, Artin-Stacks, Moduli-Funktoren	Extrem
+24	Birationale Geometrie	Minimal Model Program, Mori-Theorie, Flip-Operationen	Extrem
+25	Algebraische Singularitätentheorie	Auflösung von Singularitäten, Multiplier-Ideale, log-kanonische Singularitäten	Extrem
+26	Tropische Geometrie	Tropische Varietäten, Bewertungsringe, Berkovich-Skelette	Sehr hoch
+27	Nichtarchimedische analytische Geometrie	Rigid-analytische Räume, Berkovich-Räume, adische Räume	Extrem
+28	Hodge-Theorie	Hodge-Zerlegung, gemischte Hodge-Strukturen, Periodenabbildungen	Extrem
+29	Spiegelsymmetrie	Homological Mirror Symmetry, Calabi-Yau-Mannigfaltigkeiten, Gromov-Witten-Invarianten	Extrem
+30	Enumerative algebraische Geometrie	Virtuelle Fundamentalklassen, Donaldson-Thomas-Invarianten, Zählprobleme	Extrem
+# homotopietheorie-und-hohere-topologie	Homotopietheorie und höhere Topologie
+31	Homotopietheorie	Homotopiegruppen, CW-Komplexe, Faserungen	Sehr hoch
+32	Stabile Homotopietheorie	Spektren, stabile Homotopiegruppen, Adams-Spektralsequenz	Extrem
+33	Chromatische Homotopietheorie	Morava-K-Theorien, formale Gruppen, chromatische Filtration	Extrem
+34	Motivische Homotopietheorie	A¹-Homotopie, motivische Spektren, Morel-Voevodsky-Theorie	Extrem
+35	∞-Topostheorie	∞-Topoi, Hyperdeszendenz, höhere Garbentheorie	Extrem
+36	Stabile ∞-Kategorien	Exakte ∞-Kategorien, t-Strukturen, Spektral-Anreicherung	Extrem
+37	Algebraische K-Theorie	Quillen-K-Theorie, Waldhausen-Konstruktionen, K-Gruppen	Extrem
+38	Topologische zyklische Homologie	THH, TC, Cyclotomic Spectra, Spurabbildungen	Extrem
+39	Kobordismentheorie	Thom-Spektren, Bordismusringe, orientierte Kohomologietheorien	Extrem
+40	Äquivariante Homotopietheorie	G-Spektren, Mackey-Funktoren, Genuine Equivariant Homotopy	Extrem
+# darstellungstheorie-und-abstrakte-algebra	Darstellungstheorie und abstrakte Algebra
+41	Darstellungstheorie	Lie-Algebren, algebraische Gruppen, Charaktertheorie	Sehr hoch
+42	Geometrische Darstellungstheorie	Perverse Garben, Springer-Korrespondenz, geometrische Satake-Theorie	Extrem
+43	Kategorische Darstellungstheorie	2-Darstellungen, Kategorifizierung, KLR-Algebren	Extrem
+44	Tannaka-Dualität und Tensorkategorien	Tannaka-Rekonstruktion, Faserfunktoren, symmetrische Tensorkategorien	Extrem
+45	D-Modul-Theorie	Holonome D-Moduln, Riemann-Hilbert-Korrespondenz, charakteristische Varietäten	Extrem
+46	Quantengruppen	Drinfeld-Jimbo-Algebren, universelle R-Matrizen, Yang-Baxter-Gleichung	Extrem
+47	Hecke-Algebren	Iwahori-Hecke-Algebren, affine Hecke-Algebren, Kazhdan-Lusztig-Polynome	Extrem
+48	Hall-Algebren	Quiver-Darstellungen, Ringel-Hall-Algebren, CoHA	Extrem
+49	Operadentheorie	Eₙ-Operaden, Koszul-Dualität, homotopische Algebra	Extrem
+50	A∞- und dg-Kategorien	Höhere Multiplikationen, dg-Funktoren, Morita-Äquivalenz	Extrem
+# differentialgeometrie-und-geometrische-topologie	Differentialgeometrie und geometrische Topologie
+51	Symplektische Geometrie	Symplektische Mannigfaltigkeiten, Hamiltonsche Flüsse, Gromov-Nichtquetschung	Sehr hoch
+52	Floer-Homologie	Pseudoholomorphe Kurven, Floer-Komplexe, symplektische Invarianten	Extrem
+53	Fukaya-Kategorien	Lagrangesche Unterräume, A∞-Strukturen, Homological Mirror Symmetry	Extrem
+54	Eichtheorie und Moduli	Yang-Mills-Gleichungen, Instantonen, Seiberg-Witten-Invarianten	Extrem
+55	Geometrische Flüsse	Ricci-Fluss, Mean Curvature Flow, geometrische Singularitäten	Sehr hoch
+56	Geometrische Maßtheorie	Currents, varifolds, minimale Flächen, Regularität	Sehr hoch
+57	Kähler-Geometrie	Kähler-Metriken, Calabi-Vermutung, Kähler-Einstein-Metriken	Extrem
+58	Kontaktgeometrie	Legendresche Knoten, Reeb-Dynamik, Kontakt-Homologie	Extrem
+59	Teichmüller-Theorie	Modulräume Riemannscher Flächen, quasikonforme Abbildungen, Weil-Petersson-Geometrie	Extrem
+60	Knotenhomologien	Khovanov-Homologie, Knot Floer Homology, HOMFLY-Homologie	Extrem
+# funktionalanalysis-und-partielle-differentialgleichungen	Funktionalanalysis und partielle Differentialgleichungen
+61	Spektraltheorie	Unbeschränkte Operatoren, Spektralmaße, Resolventen	Sehr hoch
+62	Mikrolokale Analysis	Wellenfrontmengen, Fourier-Integraloperatoren, Singularitätenausbreitung	Extrem
+63	Semiklassische Analysis	WKB-Methode, semiklassische Maße, Quantenergodizität	Extrem
+64	Pseudodifferentialoperatoren	Symbolklassen, elliptische Parametrix, Hörmander-Kalkül	Extrem
+65	Nichtlineare partielle Differentialgleichungen	Blow-up, schwache Lösungen, Regularitätstheorie	Sehr hoch
+66	Dispersive PDE-Theorie	Schrödinger-Gleichungen, Strichartz-Abschätzungen, Streutheorie	Extrem
+67	Inverse Probleme	Calderón-Problem, inverse Spektraltheorie, Tomographie	Extrem
+68	Moderne harmonische Analysis	Restriction Conjecture, Kakeya-Problem, Decoupling-Theorie	Extrem
+69	Variationsrechnung und geometrische PDEs	Γ-Konvergenz, Euler-Lagrange-Gleichungen, Regularität von Minimierern	Extrem
+70	Integrierbare Systeme	KdV-Gleichung, Lax-Paare, inverse Streutransformation	Sehr hoch
+# mathematische-physik-und-quantenmathematik	Mathematische Physik und Quantenmathematik
+71	Operatoralgebren	C*-Algebren, von-Neumann-Algebren, Tomita-Takesaki-Theorie	Extrem
+72	Nichtkommutative Geometrie	Spektraltripel, zyklische Kohomologie, Connes-Theorie	Extrem
+73	Algebraische Quantenfeldtheorie	Haag-Kastler-Axiome, lokale Observablen, modulare Theorie	Extrem
+74	Topologische Quantenfeldtheorie	Atiyah-Segal-Axiome, Kobordismuskategorien, erweiterte TQFTs	Extrem
+75	Konforme Feldtheorie	Virasoro-Algebra, Vertexoperatoralgebren, modulare Tensorkategorien	Extrem
+76	Mathematische Renormierungstheorie	BPHZ-Verfahren, Hopf-Algebren, renormierte Feynman-Integrale	Extrem
+77	Quantentopologie	Reshetikhin-Turaev-Invarianten, Skein-Module, Quantuminvarianten	Extrem
+78	Zufallsmatrixtheorie	Wigner-Matrizen, Tracy-Widom-Verteilungen, Universality	Sehr hoch
+79	Mathematische Relativitätstheorie	Einstein-Gleichungen, Penrose-Ungleichung, Stabilität schwarzer Löcher	Extrem
+80	Supersymmetrische Eichtheorien	Seiberg-Witten-Theorie, supersymmetrische Lokalisierung, Dualitäten	Extrem
+# mathematische-logik-und-grundlagenforschung	Mathematische Logik und Grundlagenforschung
+81	Mathematische Logik	Vollständigkeitssätze, Unvollständigkeit, formale Theorien	Sehr hoch
+82	Theorie großer Kardinalzahlen	Messbare Kardinalzahlen, superkompakte Kardinalzahlen, elementare Einbettungen	Extrem
+83	Forcing und Unabhängigkeitsbeweise	Cohen-Forcing, iteriertes Forcing, Kontinuumshypothese	Extrem
+84	Theorie innerer Modelle	Konstruktibles Universum L, Core Models, Fine Structure	Extrem
+85	Deskriptive Mengenlehre	Projektive Hierarchie, Determiniertheit, Borel-Äquivalenzrelationen	Extrem
+86	Modelltheorie	Stabilitätstheorie, einfache Theorien, NIP-Theorien	Extrem
+87	O-minimale Strukturen	Definierbare Mengen, Tame Geometry, Pila-Wilkie-Satz	Extrem
+88	Beweistheorie	Ordinalanalyse, Schnittelimination, Proof-Theoretic Strength	Extrem
+89	Homotopietypentheorie	Univalence-Axiom, höhere induktive Typen, synthetische Homotopietheorie	Extrem
+90	Formalisierung mathematischer Beweise	Lean 4, dependent type theory, Mathlib, maschinengeprüfte Theoreme	Sehr hoch
+# wahrscheinlichkeit-kombinatorik-und-moderne-diskrete-mathematik	Wahrscheinlichkeit, Kombinatorik und moderne diskrete Mathematik
+91	Stochastische partielle Differentialgleichungen	Stochastische Wärmegleichung, KPZ-Gleichung, singuläre SPDEs	Extrem
+92	Regularity Structures	Hairer-Theorie, Renormierung, singuläre Zufallsfelder	Extrem
+93	Rough Path Theory	Lyons-Theorie, iterierte Integrale, stochastische Differentialgleichungen	Extrem
+94	Schramm-Loewner-Evolution	SLE-Prozesse, konforme Invarianz, zufällige Kurven	Extrem
+95	Perkolation und kritische Phänomene	Kritische Exponenten, Skalierungsgrenzen, Universalität	Extrem
+96	Zufallsgraphen und Graphlimits	Erdős-Rényi-Modelle, Graphons, lokale schwache Konvergenz	Sehr hoch
+97	Additive Kombinatorik	Szemerédi-Theorem, Gowers-Normen, Sumset-Theorie	Extrem
+98	Extremale Kombinatorik	Hypergraphenregularität, Turán-Probleme, probabilistische Methode	Sehr hoch
+99	Höherdimensionale Expander	Simplicial Complexes, lokale Spektralexpansion, High-Dimensional Expanders	Extrem
+100	Algebraische Kombinatorik	Symmetrische Funktionen, Schur-Funktionen, Macdonald-Polynome	Sehr hoch

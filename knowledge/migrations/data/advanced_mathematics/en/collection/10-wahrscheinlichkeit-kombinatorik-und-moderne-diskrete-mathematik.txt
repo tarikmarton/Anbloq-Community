@@ -1,0 +1,218 @@
+# Probability, Combinatorics, and Modern Discrete Mathematics|extreme|graphons
+
+## stochastic-partial-differential-equations|Stochastic Partial Differential Equations|walsh,kpz
+The stochastic heat equation turns white noise into a random field in one space dimension. Its variance calculation identifies the singularity that obstructs this construction in higher dimensions.
+
+### Heat flow driven by space-time noise
+
+Let \(\xi\) be space-time white noise and \(G_t(x)=(4\pi t)^{-1/2}\exp(-x^2/(4t))\) the heat kernel on \(\mathbb R\). The equation \(\partial_t u=\partial_x^2u+\xi\) with zero initial data has the mild solution
+\[
+u(t,x)=\int_0^t\int_{\mathbb R} G_{t-s}(x-y)\,W(ds,dy).
+\]
+Here \(W\) is the Gaussian random measure associated with white noise. In this linear example the integrand is deterministic. The stochastic integral is a centered Gaussian defined by completing the integrals of simple functions using the \(L^2\) isometry.
+
+### A finite variance and a dimension threshold
+
+By the isometry and the convolution identity for the heat kernel,
+\[
+\mathbb E|u(t,x)|^2=\int_0^t \|G_s\|_2^2\,ds
+=\int_0^t(8\pi s)^{-1/2}\,ds
+=\sqrt{\frac{t}{2\pi}} .
+\]
+In \(d\) dimensions the same integrand becomes \((8\pi s)^{-d/2}\), which is integrable at zero only for \(d<2\). Thus the same construction in higher dimensions gives a solution as a random [distribution](distributions-analysis) after testing against spatial functions, but the formal pointwise variance is infinite. The issue is the behavior immediately before the observation time, when there has been too little heat smoothing.
+
+### The KPZ nonlinearity
+
+In the one-dimensional KPZ equation the formal term \((\partial_x h)^2\) attempts to multiply rough distributions. One precise normalization on a suitable domain uses \(Z\) solving \(\partial_t Z=\partial_x^2Z+Z\xi\) in the Itô sense with positive initial data, and defines \(h=\log Z\). This is the Cole–Hopf solution of the renormalized KPZ equation in this scale convention. Smooth approximations require a diverging correction to the drift. [Regularity structures](adv-regularity-structures) give a local expansion and reconstruction framework for singular nonlinear equations. The mild formulation still uses heat smoothing as in deterministic [nonlinear PDE](adv-nonlinear-partial-differential-equations), but closing a stochastic product calls for additional information about the noise.
+
+## regularity-structures|Regularity Structures|hairer
+Regularity structures replace Taylor monomials with symbols adapted to a singular equation. A model interprets the symbols, and reconstruction assembles their local expansions into distributions.
+
+### Model data and local expansions
+
+For an ordinary smooth function a Taylor polynomial describes behavior near a base point \(x\). Singular stochastic equations require symbols such as a stochastic convolution and its renormalized powers. A regularity structure organizes symbols by homogeneity and equips them with a group of changes of base point. A model assigns a distribution \(\Pi_x\tau\) to each symbol \(\tau\), together with reexpansions \(\Gamma_{xy}\) satisfying
+\[
+\Pi_y=\Pi_x\Gamma_{xy},\qquad \Gamma_{xz}=\Gamma_{xy}\Gamma_{yz}.
+\]
+The model bounds say that testing a symbol of homogeneity \(\alpha\) at scale \(\lambda\) near \(x\) gives size at most a constant times \(\lambda^\alpha\), with the chosen scaling of time and space.
+
+### Why subtract a constant from a random square
+
+Take a smooth centered Gaussian field \(X_\varepsilon\) with covariance \(C_\varepsilon(x,y)\). The renormalized square is \(Y_\varepsilon(x)=X_\varepsilon(x)^2-C_\varepsilon(x,x)\). For two points, the Gaussian fourth-moment formula pairs the four factors. Subtracting the variances cancels the pairing internal to the two squares and gives
+\[
+\mathbb E[Y_\varepsilon(x)Y_\varepsilon(y)] = 2 C_\varepsilon(x,y)^2 .
+\]
+If the squared covariance has an integrable singularity and converges under testing, this cancellation can turn a divergent square into a distributional limit. For example, an off-diagonal bound of order \(|x-y|^{-\beta}\) yields a locally integrable squared bound in \(d\) dimensions when \(2\beta<d\). The random field can still be singular point by point.
+
+### From a modelled product to a solution
+
+A modelled distribution specifies local coefficients that agree to a quantified order under \(\Gamma_{xy}\). The reconstruction theorem for positive regularity recovers a unique [distribution](distributions-analysis) from these coefficients and their model interpretations. One solves a fixed-point problem at the level of these local expansions, then reconstructs the result. This approach treats subcritical [singular SPDEs](adv-stochastic-partial-differential-equations), where the scaling leaves finitely many relevant singular symbols for the problem. It shares the use of counterterms with [mathematical renormalization](adv-mathematical-renormalization) and the need for extra path data with [rough path theory](adv-rough-path-theory).
+
+## rough-path-theory|Rough Path Theory|lyons,frizhairer
+A rough path retains iterated integrals that uniform convergence can lose. The second level is enough to explain how small loops can produce a finite response in a differential equation.
+
+### The second level and Chen’s identity
+
+For smooth \(X\), write \(X_{s,t}=X_t-X_s\) and
+\[
+\mathbb X_{s,t}=\int_s^t (X_r-X_s)\otimes dX_r .
+\]
+Splitting the integral at \(u\) yields Chen’s identity
+\[
+\mathbb X_{s,t}
+=\mathbb X_{s,u}+\mathbb X_{u,t}+X_{s,u}\otimes X_{u,t}.
+\]
+In one dimension the ordinary chain rule gives \(\mathbb X_{s,t}=\tfrac12(X_{s,t})^2\). In two dimensions the antisymmetric part records signed area that cannot be recovered from the increment alone.
+
+### Loops disappearing from the first level
+
+On a fixed time interval, run \(n\) positively oriented smooth loops of radius \(n^{-1/2}\), each based at the origin. The paths converge uniformly to zero and have zero net displacement. Each loop encloses area \(\pi/n\), so their signed areas after \(n\) loops add to \(\pi\). Chen’s identity makes the second-level increments of the full loops additive because each first-level increment vanishes. For an equation driven by two vector fields, a loop has a leading effect proportional to their [Lie bracket](lie-bracket) and its area. Different lifts of an apparently identical limiting path can therefore lead to different solution limits.
+
+### A topology that controls the equation
+
+For \(2<p<3\), a step-two rough driver consists of a first level with finite \(p\)-variation and a compatible second level with finite \(p/2\)-variation. Under sufficient smoothness of the vector fields, the solution map is locally continuous in the corresponding rough path topology. This extends the usual dependence on a smooth driver in [ordinary differential equations](picard-lindelof). For Brownian motion, the Stratonovich and Itô iterated integrals differ by a deterministic quadratic-variation correction. The choice of model data explains which stochastic equation the approximation selects. [Regularity structures](adv-regularity-structures) extend the idea of enhancing singular input to equations with spatial variables.
+
+## schramm-loewner-evolution|Schramm–Loewner Evolution|schramm,rohdeschramm,lsw,camianewman
+Chordal SLE describes a random planar interface by a Brownian driving function. A vertical-slit calculation connects the conformal maps to the geometry of the growing hull.
+
+### A differential equation for a conformal map
+
+Let \(K_t\) be a growing hull from the boundary of the upper half-plane. The hydrodynamically normalized map \(g_t:\mathbb H\setminus K_t\to\mathbb H\) satisfies \(g_t(z)=z+2t/z+O(|z|^{-2})\) near infinity in capacity time. These [conformal maps](conformal-maps) evolve by the chordal Loewner equation.
+\[
+\partial_t g_t(z)=\frac{2}{g_t(z)-U_t},\qquad g_0(z)=z .
+\]
+The ordinary differential equation is solved for each point up to its swallowing time. The real driver \(U_t\) records the current boundary location of growth in the mapped domain.
+
+### The vertical slit
+
+When \(U_t=0\), multiplication by \(g_t(z)\) and integration give \(g_t(z)^2=z^2+4t\). The branch is chosen by \(g_t(z)\sim z\) at infinity. A point \(iy\) for \(y>0\) satisfies \(g_t(iy)^2=4t-y^2\) and is swallowed at \(t=y^2/4\). The hull at time \(t\) is the vertical segment up to height \(2\sqrt t\). This deterministic case shows why a spatial scale \(r\) corresponds to a capacity time of order \(r^2\).
+
+### Brownian drivers and lattice interfaces
+
+For SLE, set \(U_t=\sqrt{\kappa}B_t\), with \(B\) a standard Brownian motion. The domain Markov property says that after revealing an initial segment and mapping the remainder back to the reference domain, the new curve has the original law. Together with conformal invariance and the capacity parametrization, this motivates a continuous driving process with stationary independent increments. Brownian scaling gives the required space-time relation. For \(0<\kappa\le4\) the trace is simple, for \(4<\kappa<8\) it has self-contacts without filling the domain, and for \(\kappa\ge8\) it is space-filling. The \(\kappa=6\) process describes a critical triangular-lattice [percolation exploration interface](adv-percolation-and-critical-phenomena) in the scaling limit under the corresponding boundary conditions. The reset in the mapped domain is the continuous-state counterpart of the Markov property in [finite Markov chains](markov-chains).
+
+## percolation-and-critical-phenomena|Percolation and Critical Phenomena|kesten,smirnov,camianewman
+Percolation asks when random connections persist to infinity. Planar duality gives a candidate for the critical point, and crossing estimates explain what must be proved beyond that symmetry.
+
+### Connectivity as a phase transition
+
+In bond percolation on \(\mathbb Z^2\), each edge is independently open with probability \(p\). Let \(\theta(p)=\Pr_p(0\leftrightarrow\infty)\), and set \(p_c=\inf\{p:\theta(p)>0\}\). An elementary path count shows a genuinely subcritical regime. From the origin there are at most \(4\cdot3^{n-1}\) self-avoiding paths of length \(n\). By [independence](independence) and a union bound,
+\[
+\Pr_p(0\text{ starts an open self-avoiding path of length }n)
+\le 4\cdot3^{n-1}p^n .
+\]
+If \(3p<1\), this tends to zero, ruling out an infinite open cluster at the origin. The bound does not require independence between the events for different paths.
+
+### What planar duality tells us
+
+Draw a dual edge across each primal edge and call it open precisely when the primal edge is closed. In a rectangular box a primal open left-to-right crossing and a dual open top-to-bottom crossing are complementary events with appropriate boundary choices. The dual parameter is \(1-p\), so the square lattice singles out \(p=1/2\). Turning that balance into \(p_c=1/2\) takes a sharp transition argument. Scale-uniform crossing bounds and control of correlations connect finite boxes to the existence or absence of infinite clusters.
+
+### Scaling limits and universality
+
+A critical crossing probability can have a nontrivial limit as the lattice mesh tends to zero. For critical site percolation on the triangular lattice, Smirnov proved convergence to conformally invariant crossing probabilities. The exploration interfaces with the appropriate boundary conditions converge to [SLE₆](adv-schramm-loewner-evolution). Critical exponents describe polynomial scale dependence of observables, such as the probability of connecting a small neighborhood to a large circle. Their universality across different microscopic planar models requires additional results. A sparse [random graph](adv-random-graphs-and-graph-limits) can also exhibit a sharp change in cluster size, but local tree geometry leads to a different scaling analysis.
+
+## random-graphs-and-graph-limits|Random Graphs and Graph Limits|graphons,benjaminischramm
+Graphons describe dense graphs through finite pattern densities. Local weak convergence preserves rooted neighborhoods that disappear in the dense limit of a sparse sequence.
+
+### Dense pattern densities
+
+In the model \(G(n,p)\), each pair of distinct vertices is joined independently with probability \(p\). A graphon is a symmetric measurable function \(W:[0,1]^2\to[0,1]\). For a finite graph \(F\), define
+\[
+t(F,W)=\int_{[0,1]^{V(F)}}\prod_{\{i,j\}\in E(F)}W(x_i,x_j)
+\prod_{i\in V(F)} dx_i .
+\]
+This is the graphon version of the frequency of maps sending edges of \(F\) to edges of a dense graph. It is invariant under a measure-preserving relabeling of \([0,1]\), as required for a limit that ignores labels.
+
+### Counting triangles
+
+For the constant graphon \(W=p\), the triangle density is \(p^3\). In \(G(n,p)\), the same value is the expectation of the normalized injective triangle count. To see concentration at fixed \(p\), pairs of triangles sharing no edge have independent indicators. Only \(O(n^4)\) ordered pairs share an edge, while the square of the number of possible triples has order \(n^6\). The variance is therefore \(O(n^{-2})\). [Chebyshev’s inequality](chebyshev-inequality) turns this into convergence in probability. The analogous estimates for other fixed patterns explain how the sequence approaches a constant graphon.
+
+### Rooted limits of sparse graphs
+
+With \(p=c/n\), the edge density tends to zero, so the ordinary dense graphon limit is zero. Choose instead a uniformly random vertex and examine its radius-\(r\) neighborhood for each fixed \(r\). Its degree converges to \(\operatorname{Poisson}(c)\) by the [Poisson limit](poisson-limit). During a fixed-radius exploration the chance of a collision among a fixed bounded number of exposed vertices tends to zero. Truncating the neighborhood size and then removing the truncation gives the Poisson Galton–Watson tree as a local weak limit. This local limit describes typical neighborhoods and distinguishes different values of \(c\). Global statistics such as the size of the largest component require further estimates. [Extremal graph theory](adv-extremal-combinatorics) uses pattern counts in complementary questions about restrictions and optimization.
+
+## additive-combinatorics|Additive Combinatorics|szemeredi,gowers
+Progression counts detect different kinds of additive structure at different lengths. Fourier coefficients suffice for the three-term count, while quadratic structure first becomes visible at a higher uniformity norm.
+
+### Three-term progressions and Fourier coefficients
+
+For a finite cyclic group of odd prime order \(p\), let \(f\) be a bounded function on \(\mathbb F_p\), and define \(\widehat f(r)=\mathbb E_x f(x)e^{-2\pi irx/p}\). Averaging a product over three-term progressions and using [Fourier orthogonality](fourier-series) gives
+\[
+\mathbb E_{x,d} f(x)f(x+d)f(x+2d)
+=\sum_{r\in\mathbb F_p} \widehat f(r)^2\widehat f(-2r).
+\]
+Indeed, expanding the product and averaging first in \(x\) and then in \(d\) imposes \(r_0+r_1+r_2=0\) and \(r_1+2r_2=0\), so \(r_0=r_2\). For an indicator function, the constant-frequency term is the cube of its density. If the count differs substantially from this, Parseval’s identity and the displayed sum force at least one nonzero coefficient to be large.
+
+### A phase that linear Fourier analysis misses
+
+Gowers norms average products over additive cubes, using alternating conjugations. For \(f(x)=e^{2\pi i x^2/p}\), all third differences of the quadratic phase vanish, so every cube product in the \(U^3\)-average equals \(1\). Meanwhile the square of a Fourier coefficient can be computed by writing \(x=y+h\) in its absolute-square expansion. The average over \(y\) vanishes when \(2h\ne0\), leaving \(1/p\). Thus \(\|f\|_{U^3}=1\) and \(\|f\|_{U^2}=p^{-1/4}\). Small linear Fourier coefficients coexist with perfect quadratic structure.
+
+### Density and sumsets
+
+Szemerédi’s theorem guarantees progressions of each fixed length in sufficiently large integer sets of fixed positive density in an interval. Higher-order uniformity estimates control progression counts in suitable cyclic models, and density-increment or decomposition arguments handle the structured case. Sumset questions ask a complementary structural question. If \(|A+A|\) is small compared with \(|A|\), what progression-like set can contain or model \(A\)? Quantitative versions require hypotheses on the ambient group and doubling constant. [Modern harmonic analysis](adv-modern-harmonic-analysis) supplies related estimates for oscillatory sums, while [extremal combinatorics](adv-extremal-combinatorics) gives alternate proofs through hypergraph methods.
+
+## extremal-combinatorics|Extremal Combinatorics|erdosramsey,rodlschacht
+Extremal combinatorics bounds how large an object can be under a forbidden-pattern constraint. A sharp edge bound and a probabilistic Ramsey estimate illustrate two complementary methods.
+
+### Mantel’s triangle-free bound
+
+Let a triangle-free graph have \(n\) vertices, \(m\) edges, and degrees \(d(v)\). The neighbor sets of endpoints \(u,v\) of any edge are disjoint because a common neighbor completes a triangle. Thus \(d(u)+d(v)\le n\). Summing over edges gives \(\sum_v d(v)^2\le mn\). Cauchy–Schwarz and \(\sum_v d(v)=2m\) yield
+\[
+4m^2\le n\sum_v d(v)^2\le mn^2 .
+\]
+For \(m>0\) this gives \(m\le\lfloor n^2/4\rfloor\), a bound attained by the complete bipartite graph with parts as equal as possible. Turán’s theorem generalizes the extremal construction to graphs forbidding larger cliques.
+
+### Existence by a random coloring
+
+Color each edge of the complete graph on \(n\) vertices independently red or blue with equal probabilities. The expected number of monochromatic \(k\)-cliques is
+\[
+\binom{n}{k}\,2^{\,1-\binom{k}{2}} .
+\]
+For \(n=10\) and \(k=5\) this is \(252/512<1\). Since the number of monochromatic cliques is a nonnegative integer, some coloring contains none. One does not need independent events for the different cliques. Linearity of expectation suffices. The same calculation with growing \(k\) gives an exponential lower bound on the diagonal Ramsey number, illustrating how [random graphs](adv-random-graphs-and-graph-limits) prove deterministic existence.
+
+### When pairwise regularity is insufficient
+
+A regular partition approximates dense graphs by relatively few vertex classes with controlled densities between most pairs. For \(3\)-uniform hypergraphs, that kind of vertex-pair information can miss correlations among triples. Hypergraph regularity therefore coordinates partitions at several levels, together with counting lemmas that turn pseudorandom pieces into counts of prescribed configurations. This approach yields removal theorems and supplies another route to progression results in [additive combinatorics](adv-additive-combinatorics). The higher-order data play a different role from the spectral conditions in [high-dimensional expanders](adv-high-dimensional-expanders).
+
+## high-dimensional-expanders|High-Dimensional Expanders|oppenheim,kaufman
+Local spectral expansion controls the graphs in links of a simplicial complex. It can force rapid mixing on larger faces, with separate hypotheses needed for cohomological expansion.
+
+### Link graphs and a spectral condition
+
+Let \(X\) be a finite pure \(d\)-dimensional simplicial complex equipped with weights induced by a distribution on its maximal faces. For a face \(\sigma\), the link contains those \(\tau\) disjoint from \(\sigma\) with \(\sigma\cup\tau\in X\). Its one-skeleton is a weighted graph. A local spectral condition bounds the nontrivial eigenvalues of the normalized walk on link graphs of the specified dimensions, including the empty face when a bound is required for the whole one-skeleton. In a two-sided formulation, one asks for
+\[
+\max_{i\ge2} |\lambda_i(P_\sigma)| \le \lambda,
+\]
+with the constant eigenvector indexed first and the links of dimension at least one. A one-sided formulation instead bounds the second largest eigenvalue without bounding negative eigenvalues away from \(-1\).
+
+### A link computation and a walk on faces
+
+In a full simplex, a link on \(m\ge2\) remaining vertices is the complete graph \(K_m\). Under uniform weights its walk operator is \((J-I)/(m-1)\). The constant function has eigenvalue \(1\), and every mean-zero function has eigenvalue \(-1/(m-1)\). In particular, a link with only two vertices has a periodic nonlazy walk. This illustrates the need to state whether an estimate is one-sided, two-sided, or for a lazy operator. Down-up walks on faces first remove one vertex and then choose a new extension according to the conditional face weights. Their mixing estimates use local spectral bounds through decompositions across face dimensions. Conditional face sampling gives a [Markov chain](markov-chains) with the face weights as its stationary distribution.
+
+### Spectral and cohomological questions
+
+Coboundary expansion asks for a lower bound on the size of \(\delta f\) for a cochain \(f\), relative to its distance from the subspace of coboundaries in its own dimension. A nontrivial cohomology class represented by a cocycle forces the corresponding unqualified bound to vanish. Cosystolic formulations distinguish the distance to cocycles and the size of nontrivial classes. The [graph Laplacian](graph-laplacian) controls the ordinary one-dimensional walk, while spectral graph links, higher walks, and the [chain complexes](chain-complexes) computing cohomology capture different structures of the higher-dimensional complex.
+
+## algebraic-combinatorics|Algebraic Combinatorics|macdonald,haiman
+Schur functions turn multiplication into a count of tableaux. Macdonald polynomials refine this basis through two parameters and encode geometry in the positivity of their modified Schur coefficients.
+
+### Schur functions and a product rule
+
+For a partition \(\lambda\), the Schur function \(s_\lambda\) is the sum of the monomials of semistandard Young tableaux of shape \(\lambda\). The monomial records the multiplicity of each entry. The functions form a basis of symmetric functions, and the Littlewood–Richardson rule expresses the coefficients of \(s_\lambda s_\mu\) as counts of tableaux of specified skew shape and content. In the [representation theory](adv-representation-theory) of polynomial representations of \(\mathrm{GL}_n\), these products compute tensor product multiplicities when the partitions fit in \(n\) rows.
+
+### A degree-two calculation
+
+A one-box tableau contributes \(x_i\), a tableau of shape \((2)\) contributes \(x_ix_j\) with \(i\le j\), and one of shape \((1,1)\) contributes \(x_ix_j\) with \(i<j\). Consequently
+\[
+s_{(1)}^2=s_{(2)}+s_{(1,1)}.
+\]
+The terms with equal indices appear once, whereas those with unequal indices appear twice. The same identity records the decomposition \(V\otimes V=\operatorname{Sym}^2V\oplus\bigwedge^2V\) over a field of characteristic zero. The tableau inequalities and the two eigenspaces of the factor-swap have exactly the required characters.
+
+### Two parameters and geometric positivity
+
+For the modified Macdonald basis, write
+\[
+\widetilde H_\mu(x;q,t)=\sum_{\lambda\vdash|\mu|}
+\widetilde K_{\lambda\mu}(q,t)\, s_\lambda(x).
+\]
+Haiman proved the Schur-positivity statement for this normalization by relating the coefficients to bigraded multiplicities using the geometry of Hilbert schemes of points in the plane. Graded dimensions explain why the coefficients of the polynomials \(\widetilde K_{\lambda\mu}\) are nonnegative integers. The geometry reveals more than integrality of a change-of-basis matrix. It identifies a representation whose weights remember both gradings. This is a typical bridge from the series in [partition combinatorics](integer-partitions) to the geometric constructions of [representation theory](adv-geometric-representation-theory).

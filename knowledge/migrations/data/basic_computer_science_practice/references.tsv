@@ -1,0 +1,48 @@
+deep-learning-book	Ian Goodfellow, Yoshua Bengio and Aaron Courville, Deep Learning	https://www.deeplearningbook.org/
+fncbook	Tobin A. Driscoll and Richard J. Braun, Fundamentals of Numerical Computation	https://fncbook.com/
+google-sre	Google, Site Reliability Engineering	https://sre.google/sre-book/table-of-contents/
+higham	Nicholas J. Higham, Accuracy and Stability of Numerical Algorithms	https://nhigham.com/accuracy-and-stability-of-numerical-algorithms/
+html-forms	WHATWG, HTML Living Standard: Forms	https://html.spec.whatwg.org/multipage/forms.html
+http-cache-rfc	IETF, RFC 9111: HTTP Caching	https://www.rfc-editor.org/rfc/rfc9111.html
+http-problem-details	IETF, RFC 9457: Problem Details for HTTP APIs	https://www.rfc-editor.org/rfc/rfc9457.html
+http-semantics	IETF, RFC 9110: HTTP Semantics	https://www.rfc-editor.org/rfc/rfc9110.html
+huffman-original	David A. Huffman, A Method for the Construction of Minimum-Redundancy Codes	https://doi.org/10.1109/JRPROC.1952.273898
+ibm-quantum-basics	John Watrous, IBM Quantum Learning: Basics of Quantum Information	https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information
+ir-book	Christopher D. Manning, Prabhakar Raghavan and Hinrich Schütze, Introduction to Information Retrieval	https://www.cis.uni-muenchen.de/publikationen/introduction-to-information-retrieval.html
+isl	Gareth James et al., An Introduction to Statistical Learning	https://www.statlearning.com/
+mackay	David J. C. MacKay, Information Theory, Inference, and Learning Algorithms	https://www.inference.org.uk/mackay/itila/book.html
+mit-ode-numerical	MIT OpenCourseWare, Differential Equations: Numerical Methods	https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-i-first-order-differential-equations/numerical-methods/
+mit-signals	MIT OpenCourseWare, 6.003 Signals and Systems	https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/
+modern-robotics	Kevin M. Lynch and Frank C. Park, Modern Robotics: Mechanics, Planning, and Control	https://modernrobotics.northwestern.edu/nu-gm-book-resource/
+mpl-chart-types	Matplotlib Development Team, Plot Types	https://matplotlib.org/stable/plot_types/index.html
+networking-book	Larry Peterson and Bruce Davie, Computer Networks: A Systems Approach	https://book.systemsapproach.org/
+nist-authn	NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management	https://pages.nist.gov/800-63-4/sp800-63b.html
+nist-histogram	NIST/SEMATECH Engineering Statistics Handbook, Histogram	https://www.itl.nist.gov/div898/handbook/eda/section3/eda33e.htm
+nist-ssdf	NIST SP 800-218, Secure Software Development Framework	https://csrc.nist.gov/pubs/sp/800/218/final
+openmp-spec	OpenMP Architecture Review Board, OpenMP API Specifications	https://www.openmp.org/specifications/
+ostep	Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau, Operating Systems: Three Easy Pieces	https://pages.cs.wisc.edu/~remzi/OSTEP/
+owasp-authorization	OWASP Cheat Sheet Series, Authorization Cheat Sheet	https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+owasp-logging	OWASP Cheat Sheet Series, Logging Cheat Sheet	https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+parnas	David L. Parnas, On the Criteria to Be Used in Decomposing Systems into Modules, CMU-CS-71-101	https://prl.khoury.northeastern.edu/img/p-tr-1971.pdf
+pbrt	Matt Pharr, Wenzel Jakob and Greg Humphreys, Physically Based Rendering	https://pbr-book.org/4ed/contents
+posix-shell	The Open Group, POSIX Shell Command Language	https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html
+postgres-aggregates	PostgreSQL Global Development Group, Aggregate Functions	https://www.postgresql.org/docs/current/functions-aggregate.html
+postgres-concurrency	PostgreSQL Global Development Group, Concurrency Control	https://www.postgresql.org/docs/current/mvcc.html
+postgres-ddl	PostgreSQL Global Development Group, Data Definition	https://www.postgresql.org/docs/current/ddl.html
+postgres-isolation	PostgreSQL Global Development Group, Transaction Isolation	https://www.postgresql.org/docs/current/transaction-iso.html
+postgres-queries	PostgreSQL Global Development Group, Queries	https://www.postgresql.org/docs/current/queries.html
+postgres-tutorial	PostgreSQL Global Development Group, SQL Language Tutorial	https://www.postgresql.org/docs/current/tutorial-sql.html
+postgres-window	PostgreSQL Global Development Group, Window Functions Tutorial	https://www.postgresql.org/docs/current/tutorial-window.html
+py-classes	Python Software Foundation, Python Tutorial: Classes	https://docs.python.org/3/tutorial/classes.html
+py-exceptions	Python Software Foundation, Python Tutorial: Errors and Exceptions	https://docs.python.org/3/tutorial/errors.html
+py-functional	Python Software Foundation, Functional Programming HOWTO	https://docs.python.org/3/howto/functional.html
+scikit-array	scikit-image Contributors, NumPy Images and Coordinate Conventions	https://scikit-image.org/docs/stable/user_guide/numpy_images.html
+scikit-dtypes	scikit-image Contributors, Image Data Types and Representable Values	https://scikit-image.org/docs/stable/user_guide/data_types.html
+shannon	Claude E. Shannon, A Mathematical Theory of Communication	https://web.mit.edu/6.441/spring05/reading/shannon1948.pdf
+sipser	Michael Sipser, Introduction to the Theory of Computation	https://math.mit.edu/~sipser/book
+sklearn-evaluation	scikit-learn Developers, Metrics and Scoring: Quantifying the Quality of Predictions	https://scikit-learn.org/stable/modules/model_evaluation.html
+software-foundations	Benjamin C. Pierce et al., Software Foundations	https://softwarefoundations.cis.upenn.edu/
+tidy-data	Hadley Wickham, Tidy Data	https://www.jstatsoft.org/article/view/v059i10
+wai-forms	W3C Web Accessibility Initiative, Forms Tutorial	https://www.w3.org/WAI/tutorials/forms/
+wai-wcag	W3C, Web Content Accessibility Guidelines 2.2	https://www.w3.org/TR/WCAG22/
+watrous	John Watrous, The Theory of Quantum Information	https://cs.uwaterloo.ca/~watrous/TQI/

@@ -1,0 +1,23 @@
+c11	ISO WG14, Draft C11 Standard N1570, section 6.8.4.2	https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf
+csv-format	IETF, RFC 4180: Common Format and MIME Type for CSV Files	https://www.rfc-editor.org/rfc/rfc4180.html
+erickson	Jeff Erickson, Algorithms	https://jeffe.cs.illinois.edu/teaching/algorithms/
+gnu-make	Free Software Foundation, GNU Make Manual	https://www.gnu.org/software/make/manual/
+hypothesis-guide	Hypothesis Contributors, Introduction to Hypothesis	https://hypothesis.readthedocs.io/en/latest/tutorial/introduction.html
+json-standard	IETF, RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format	https://www.rfc-editor.org/rfc/rfc8259.html
+mcs	Eric Lehman, F. Thomson Leighton and Albert R. Meyer, Mathematics for Computer Science	https://courses.csail.mit.edu/6.042/spring18/
+nand2tetris	Noam Nisan and Shimon Schocken, From Nand to Tetris: Course Projects	https://www.nand2tetris.org/course
+pro-git	Scott Chacon and Ben Straub, Pro Git	https://git-scm.com/book/en/v2
+py-builtins	Python Software Foundation, Built-in Functions	https://docs.python.org/3/library/functions.html
+py-debugger	Python Software Foundation, pdb: The Python Debugger	https://docs.python.org/3/library/pdb.html
+py-errors	Python Software Foundation, Python Tutorial: Errors and Exceptions	https://docs.python.org/3/tutorial/errors.html
+py-execution	Python Software Foundation, Python Language Reference: Execution Model	https://docs.python.org/3/reference/executionmodel.html
+py-expr	Python Software Foundation, Python Language Reference: Expressions	https://docs.python.org/3/reference/expressions.html
+py-float	Python Software Foundation, Python Tutorial: Floating-Point Arithmetic	https://docs.python.org/3/tutorial/floatingpoint.html
+py-flow	Python Software Foundation, Python Tutorial: Control Flow	https://docs.python.org/3/tutorial/controlflow.html
+py-io	Python Software Foundation, io: Core Tools for Working with Streams	https://docs.python.org/3/library/io.html
+py-sys	Python Software Foundation, sys: System-Specific Parameters and Functions	https://docs.python.org/3/library/sys.html
+py-testing	Python Software Foundation, unittest: Unit Testing Framework	https://docs.python.org/3/library/unittest.html
+py-types	Python Software Foundation, Python Standard Library: Built-in Types	https://docs.python.org/3/library/stdtypes.html
+unicode-normalization	Unicode Consortium, Unicode Standard Annex 15: Unicode Normalization Forms	https://www.unicode.org/reports/tr15/
+unicode-segmentation	Unicode Consortium, Unicode Standard Annex 29: Unicode Text Segmentation	https://www.unicode.org/reports/tr29/
+utf8	IETF, RFC 3629: UTF-8, a Transformation Format of ISO 10646	https://www.rfc-editor.org/rfc/rfc3629.html

@@ -1,0 +1,28 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Pages" %} · Anbloq{% endblock %}
+{% block meta_description %}{% trans "Reference pages on Anbloq that give long-running discussions durable facts and context." %}{% endblock %}
+
+{% block extra_head %}
+  {% include "knowledge/_katex.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Pages" %}</p>
+    <h1>{% icon "book-open" %}<span>{% trans "Reference pages" %}</span></h1>
+    <p>{% trans "Stored reference entries for subjects that need durable context before debate." %}</p>
+  </header>
+
+  {% if pages %}
+    {% include "knowledge/_page_index.html" %}
+  {% else %}
+    <section class="empty-state">
+      <h2>{% trans "No pages are published yet" %}</h2>
+      <p>{% trans "Published reference pages will appear here." %}</p>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

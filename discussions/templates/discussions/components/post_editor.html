@@ -1,0 +1,82 @@
+{% load i18n lucide form_accessibility post_formatting %}
+<div class="post-composer{% if form.is_comment_editor %} post-composer--comment{% endif %}" data-post-composer
+  data-link-preview-url="{% url 'editor_link_preview' %}"
+  data-hide-link-preview="{% trans 'Hide preview' %}"
+  data-show-link-preview="{% trans 'Show preview' %}"
+  data-media-config-url="{% url 'editor_media_config' %}"
+  data-limit-error="{% trans 'Text limit reached.' %}"
+  data-upload-reselect="{% trans 'The new image order could not be read. Select the images again.' %}"
+  data-format-message="{% trans 'Formatting applied.' %}"
+  data-text-placeholder="{% trans 'Text' %}"
+  data-code-placeholder="{% trans 'Code' %}"
+  data-invalid-link="{% trans 'Enter an http or https address.' %}">
+  <div class="post-composer__toolbar" data-editor-toolbar role="toolbar" aria-label="{% trans 'Formatting' %}" hidden>
+    {% if not form.is_comment_editor %}
+    <div class="post-composer__group">
+      <button type="button" data-editor-action="heading" class="post-composer__tool" aria-label="{% trans 'Heading' %} 1">H1</button>
+      <button type="button" data-editor-action="subheading" class="post-composer__tool" aria-label="{% trans 'Heading' %} 2">H2</button>
+      <button type="button" data-editor-action="smallheading" class="post-composer__tool" aria-label="{% trans 'Heading' %} 3">H3</button>
+    </div>
+    {% endif %}
+    <div class="post-composer__group">
+      <button type="button" data-editor-action="bold" data-shortcut="B" class="post-composer__tool" aria-label="{% trans 'Bold' %}"><strong aria-hidden="true">B</strong></button>
+      <button type="button" data-editor-action="italic" data-shortcut="I" class="post-composer__tool" aria-label="{% trans 'Italic' %}"><em aria-hidden="true">I</em></button>
+      <button type="button" data-editor-action="strike" class="post-composer__tool" aria-label="{% trans 'Strikethrough' %}"><s aria-hidden="true">S</s></button>
+    </div>
+    <div class="post-composer__group">
+      <button type="button" data-editor-action="quote" class="post-composer__tool post-composer__quote" aria-label="{% trans 'Quote' %}"><span aria-hidden="true">“</span></button>
+      {% if not form.is_comment_editor %}
+      <button type="button" data-editor-action="list" class="post-composer__tool" aria-label="{% trans 'Bulleted list' %}">{% icon "list" %}</button>
+      <button type="button" data-editor-action="ordered" class="post-composer__tool" aria-label="{% trans 'Numbered list' %}"><span aria-hidden="true">1.</span></button>
+      {% endif %}
+    </div>
+    {% if not form.is_comment_editor %}
+    <div class="post-composer__group">
+      <button type="button" data-editor-action="code" class="post-composer__tool" aria-label="{% trans 'Inline code' %}">{% icon "code-2" %}</button>
+      <button type="button" data-editor-action="codeblock" class="post-composer__tool" aria-label="{% trans 'Code block' %}"><span aria-hidden="true">{ }</span></button>
+      <button type="button" data-editor-action="rule" class="post-composer__tool" aria-label="{% trans 'Horizontal rule' %}">{% icon "minus" %}</button>
+    </div>
+    {% endif %}
+    <div class="post-composer__group">
+      {% if form.images %}
+      <button type="button" data-editor-action="images" class="post-composer__tool" aria-label="{% trans 'Choose images' %}">{% icon "image-plus" %}</button>
+      {% endif %}
+      {% if form.sources_text %}
+      <button type="button" data-editor-action="sources" class="post-composer__tool" aria-label="{% trans 'Sources' %}" aria-expanded="false" aria-controls="{{ field.id_for_label }}-source">{% icon "library" %}</button>
+      {% endif %}
+      <button type="button" data-editor-action="gif" class="post-composer__tool" aria-label="{% trans 'Insert GIF' %}" aria-expanded="false" aria-controls="{{ field.id_for_label }}-media">GIF</button>
+      <button type="button" data-editor-action="emote" class="post-composer__tool" aria-label="{% trans 'Insert emote' %}" aria-expanded="false" aria-controls="{{ field.id_for_label }}-media">{% icon "smile" %}</button>
+    </div>
+    <div class="post-composer__group post-composer__history">
+      <button type="button" data-editor-action="undo" class="post-composer__tool" aria-label="{% trans 'Undo' %}" disabled><span aria-hidden="true">&#8630;</span></button>
+      <button type="button" data-editor-action="redo" class="post-composer__tool" aria-label="{% trans 'Redo' %}" disabled><span aria-hidden="true">&#8631;</span></button>
+    </div>
+  </div>
+  {% include "discussions/components/inline_source_picker.html" %}
+  {% include "discussions/components/post_media_picker.html" %}
+  {{ field|accessible_widget }}
+  <template data-editor-initial>{{ field.value|post_format }}</template>
+  <div class="post-composer__visual post-body" data-editor-visual hidden></div>
+  <p id="{{ field.id_for_label }}-visual-error" class="post-composer__validation field-error" data-editor-validation hidden></p>
+  {% if form.show_link_previews %}
+  <p class="post-composer__link-hint">{% trans "Paste links into your text. They become clickable automatically." %}</p>
+  <div class="post-composer__link-options">
+    {{ form.show_link_previews }}
+    <label for="{{ form.show_link_previews.id_for_label }}">{% trans "Show link previews" %}</label>
+  </div>
+  <div class="post-composer__link-previews" data-composer-link-previews></div>
+  {% endif %}
+  <p class="post-composer__upload-status" data-editor-upload-status role="status" hidden></p>
+  {% if form.images.errors %}<div class="field-errors" role="alert">{{ form.images.errors }}</div>{% endif %}
+  {% if form.sources_text.errors %}<div class="field-errors" role="alert">{{ form.sources_text.errors }}</div>{% endif %}
+  {% if form.library_sources.errors %}<div class="field-errors" role="alert">{{ form.library_sources.errors }}</div>{% endif %}
+  <div class="post-composer__assets" data-inline-assets hidden>
+    {% if form.images %}{% include "discussions/components/post_image_field.html" with field=form.images form=form %}{% endif %}
+    {% if form.sources_text %}{% include "discussions/components/source_editor.html" with field=form.sources_text form=form %}{% endif %}
+  </div>
+  <div class="post-composer__footer" data-editor-controls hidden>
+    <span class="post-composer__hint">{% trans "Select text to format it." %}</span>
+    <output data-editor-count aria-label="{% trans 'Characters' %}" aria-live="off"></output>
+  </div>
+  <p class="post-composer__status sr-only" data-editor-status role="status" aria-live="polite"></p>
+</div>

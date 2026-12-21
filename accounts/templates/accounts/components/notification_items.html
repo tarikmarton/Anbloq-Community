@@ -1,0 +1,30 @@
+{% load i18n lucide %}
+<ul class="notification-list">
+  {% for notification in notifications %}
+    <li class="notification-item{% if not notification.read_at %} notification-item--unread{% endif %}">
+      <form method="post" action="{% url 'open_notification' notification.pk %}">
+        {% csrf_token %}
+        <button class="notification-item__open" type="submit">
+          <span class="notification-item__icon" aria-hidden="true">{% if notification.kind == 'follow' %}{% icon "user-plus" %}{% else %}{% icon "message-square" %}{% endif %}</span>
+          <span class="notification-item__body">
+            <span class="notification-item__heading">
+              <strong>{{ notification.actor.profile }}</strong>
+              {% if notification.kind == 'follow' %}{% trans "started following you." %}
+              {% elif notification.kind == 'reply' %}{% trans "replied to your comment." %}
+              {% elif notification.kind == 'saved' %}{% trans "commented on a saved discussion." %}
+              {% else %}{% trans "commented on your blog." %}{% endif %}
+            </span>
+            {% if notification.post %}
+              <span class="notification-item__title" dir="auto">{{ notification.post.title }}</span>
+              {% if not compact and notification.comment.content %}<span class="notification-item__preview" dir="auto">{{ notification.comment.content|striptags|truncatechars:160 }}</span>{% endif %}
+            {% endif %}
+            <span class="notification-item__meta">
+              <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"DATETIME_FORMAT" }}</time>
+              {% if not notification.read_at %}<span class="notification-item__unread">{% trans "Unread" %}</span>{% endif %}
+            </span>
+          </span>
+        </button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>

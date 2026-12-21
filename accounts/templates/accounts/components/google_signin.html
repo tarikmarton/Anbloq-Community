@@ -1,0 +1,63 @@
+{% load i18n static %}
+
+{% if google_identity_enabled or github_identity_enabled %}
+  <section class="google-signin external-signin" aria-label="{% trans 'External sign-in' %}">
+    <div class="auth-divider"><span>{% trans "Or continue with" %}</span></div>
+    <div class="external-signin__providers">
+    {% if google_identity_enabled %}
+    <button
+      class="button button--secondary google-signin__load"
+      type="button"
+      data-google-signin-load
+      data-script-src="https://accounts.google.com/gsi/client?hl={{ CURRENT_LANGUAGE_CODE }}"
+      data-loading-text="{% trans 'Loading Google…' %}"
+      data-error-text="{% trans 'Google could not be loaded. Try again.' %}"
+    >
+      <span class="google-signin__mark" aria-hidden="true">G</span>
+      <span data-google-signin-label>{% trans "Continue with Google" %}</span>
+    </button>
+    <div class="google-signin__panel" data-google-signin-panel hidden>
+    <div
+      id="g_id_onload"
+      data-client_id="{{ google_identity_client_id }}"
+      data-login_uri="{{ google_identity_login_uri }}"
+      data-context="signin"
+      data-ux_mode="{% if guest_auth_dialog %}redirect{% else %}popup{% endif %}"
+      data-auto_prompt="{% if guest_auth_dialog or google_identity_return_path %}false{% else %}true{% endif %}"
+      data-itp_support="true"
+      data-use_fedcm_for_button="true"
+    ></div>
+    <div class="google-signin__button">
+      <div
+        class="g_id_signin"
+        data-type="standard"
+        data-theme="outline"
+        data-size="large"
+        data-text="signin_with"
+        data-shape="rectangular"
+        data-logo_alignment="left"
+        data-width="320"
+        data-locale="{{ CURRENT_LANGUAGE_CODE }}"
+        {% if google_identity_return_path %}data-state="{{ google_identity_return_path }}"{% endif %}
+      ></div>
+    </div>
+    </div>
+    <script src="{% static 'discussions/js/google-signin.js' %}?v=20261107-1" defer></script>
+    {% endif %}
+    {% if github_identity_enabled %}
+      <a class="button button--secondary github-signin" href="{{ github_identity_login_uri }}">
+        <span class="github-signin__mark" aria-hidden="true">GH</span>
+        <span>{% trans "Continue with GitHub" %}</span>
+      </a>
+    {% endif %}
+    </div>
+    {% if guest_auth_dialog or request.resolver_match.url_name == "login" %}
+      <p>{% trans "You must be at least 16 to create an account." %} {% url 'terms' as terms_url %}{% url 'privacy' as privacy_url %}{% blocktrans %}By creating an account you accept the <a href="{{ terms_url }}">terms of use</a>. Read how Anbloq processes your data in the <a href="{{ privacy_url }}">privacy policy</a>.{% endblocktrans %}</p>
+    {% else %}
+      <p>{% trans "The provider verifies your identity. Your public Anbloq name remains pseudonymous, and no repository access is requested." %}</p>
+    {% endif %}
+    {% if google_identity_enabled %}
+      <p>{% url 'privacy' as privacy_url %}{% blocktrans %}Google's script only loads after you click the Google button; Google then receives your IP address. Details in the <a href="{{ privacy_url }}">privacy policy</a>.{% endblocktrans %}</p>
+    {% endif %}
+  </section>
+{% endif %}

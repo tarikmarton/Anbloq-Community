@@ -1,0 +1,200 @@
+# Homotopietheorie und höhere Topologie|extreme|hatcher
+
+
+## homotopietheorie|Homotopietheorie|hatcher,millertop
+Homotopiegruppen klassifizieren Abbildungen von Sphären bis auf Homotopie. Die Hopf-Faserung zeigt, wie eine exakte Sequenz eine höhere Homotopiegruppe berechenbar macht.
+
+### Von Schleifen zu höheren Homotopiegruppen
+
+Für einen punktierten Raum \((X,x_0)\) besteht \(\pi_n(X,x_0)\) aus basierten Abbildungen von \(S^n\) modulo basierter Homotopie. Das Zusammendrücken eines Äquators von \(S^n\) liefert die Verknüpfung. Für \(n\ge2\) kann man in zwei unabhängigen Koordinatenrichtungen verketten. Beide Verkettungen haben dasselbe neutrale Element und genügen einem Vertauschungsgesetz. Daraus folgt die Kommutativität. Bei \(n=1\) erhält man die Multiplikation der gewöhnlichen [Fundamentalgruppe](fundamental-group), die auch nichtkommutativ sein kann.
+
+### Eine Rechnung mit der Hopf-Faserung
+
+Komplexe Skalare vom Betrag eins wirken auf \(S^3\subset\mathbb C^2\). Der Quotient ist \(\mathbb P^1(\mathbb C)\simeq S^2\) und die Faser ist \(S^1\). In der exakten Homotopiesequenz stehen damit die Gruppen
+
+\[\pi_3(S^1)\longrightarrow\pi_3(S^3)\longrightarrow
+ \pi_3(S^2)\longrightarrow\pi_2(S^1).\]
+
+Die äußeren Gruppen verschwinden, weil \(S^1\) eine kontrahierbare universelle Überlagerung besitzt. Der Abbildungsgrad identifiziert \(\pi_3(S^3)\) mit \(\mathbb Z\). Also gilt \(\pi_3(S^2)\cong\mathbb Z\), erzeugt durch die Projektion der Faserung. Die Exaktheit folgt aus der Homotopiehebungseigenschaft. Sie ist zusätzliche Information über die Abbildung und ihre Fasern.
+
+### Räume aus Zellen aufbauen
+
+Ein CW-Komplex entsteht, indem man abgeschlossene Bälle nacheinander entlang ihrer Ränder anklebt. Die Anheftungsabbildungen enthalten mehr Information als die Zahl der Zellen. Eine schwache Homotopieäquivalenz zwischen CW-Komplexen induziert Isomorphismen der Homotopiegruppen für alle Basispunkte und eine Bijektion der Wegkomponenten. Nach dem Satz von Whitehead ist sie eine [Homotopieäquivalenz](topological-homotopy). Die [zelluläre Homologie](cellular-homology) erfasst bestimmte Grade der Anheftungsabbildungen. Die Homotopietheorie behält auch Phänomene wie die Hopf-Abbildung. Nach wiederholter Suspension gelangt man zur [stabilen Homotopietheorie](adv-stable-homotopy-theory).
+
+## stabile-homotopietheorie|Stabile Homotopietheorie|ravenelmu,millertop
+Spektren machen die Suspension invertierbar. Die Adams-Spektralsequenz organisiert stabile Abbildungen zwischen Sphären anhand einer Filtration.
+
+### Eine Homotopiegruppe stabilisieren
+
+Die Suspension liefert Abbildungen \(\pi_{k+n}(S^n)\to\pi_{k+n+1}(S^{n+1})\). Für festes \(k\) sind sie nach dem Suspensionssatz von Freudenthal für hinreichend großes \(n\) Isomorphismen. Ihr Kolimes definiert den \(k\)-ten stabilen Stamm. Ein Spektrum erfasst verträgliche Iterationen des Schleifenraums in umgekehrter Richtung. Dadurch sind Schleifenbildung und Suspension in der stabilen Kategorie inverse Äquivalenzen. Das Sphärenspektrum ist das Suspensionsspektrum der punktierten \(0\)-Sphäre.
+
+\[\pi_k^{\mathrm S}=\varinjlim_n\pi_{k+n}(S^n)
+ =[\Sigma^k\mathbb S,\mathbb S].\]
+
+Eine gewöhnliche reduzierte Kohomologietheorie wird durch ein Spektrum repräsentiert. Ihre Gruppen bestehen aus stabilen Abbildungen in entsprechende Verschiebungen des repräsentierenden Spektrums.
+
+### Kohomologie modulo zwei und die Adams-Spektralsequenz
+
+Man versieht das Spektrum mithilfe einer Auflösung durch Eilenberg–Mac-Lane-Spektren modulo zwei mit einer Filtration. Die Kohomologieoperationen in dieser Auflösung liefern Moduln über der Steenrod-Algebra \(\mathcal A\) modulo zwei. Für das Sphärenspektrum ergibt sich
+
+\[E_2^{s,t}=\operatorname{Ext}_{\mathcal A}^{s,t}(\mathbb F_2,\mathbb F_2)
+ \quad\Longrightarrow\quad(\pi_{t-s}^{\mathrm S})^\wedge_2.\]
+
+Die Differenz \(t-s\) gibt den Stamm an, \(s\) den Filtrationsgrad. Höhere Differentiale entscheiden, welche Klassen den Grenzterm erreichen. Erweiterungsprobleme bestimmen anschließend, wie die zugehörigen Filtrationsquotienten zusammengesetzt werden.
+
+### Die stabile Klasse der Hopf-Abbildung
+
+Die Hopf-Abbildung \(S^3\to S^2\) ergibt die Klasse \(\eta\) im ersten stabilen Stamm. In der Adams-Spektralsequenz modulo zwei wird sie durch \(h_1\) an der Stelle \((s,t)=(1,2)\) erkannt. Die stabile Gruppe im ersten Stamm ist \(\mathbb Z/2\), während die unstabile Gruppe \(\pi_3(S^2)\) unendlich zyklisch ist. Die Stabilisierung bildet den Erzeuger auf die nichttriviale Klasse ab. Gerade Vielfache verschwinden. Die unstabile Rechnung steht in der [Homotopietheorie](adv-homotopy-theory). Die algebraische Konstruktion erläutert der Artikel über [Ext](ext). Für längere periodische Familien ist die [chromatische Homotopietheorie](adv-chromatic-homotopy-theory) zuständig.
+
+## chromatische-homotopietheorie|Chromatische Homotopietheorie|ravenelnil,ravenelmu
+Bei fester Primzahl ordnen Höhen formaler Gruppen stabile Phänomene. Morava-K-Theorien unterscheiden die einzelnen chromatischen Schichten.
+
+### Höhe einer formalen Gruppe
+
+Eine komplexe Orientierung drückt die erste Chern-Klasse eines Tensorprodukts von Geradenbündeln durch eine formale Potenzreihe \(F(x,y)\) in den beiden Chern-Klassen aus. Addiert man eine Koordinate \(p\)-mal nach dem Gesetz \(F\) in [Charakteristik p](finite-fields), erhält man die \(p\)-Reihe \([p]_F(x)\). Über einem Körper der Charakteristik \(p\) hat der erste von null verschiedene Term Grad \(p^n\). Dabei heißt \(n\) die Höhe. Für das additive Gesetz verschwindet die \(p\)-Reihe und die Höhe ist unendlich. Bei \(F(x,y)=x+y+xy\) entsteht das Gesetz aus dem Produkt von \(1+x\) und \(1+y\).
+
+\[[p]_F(x)=(1+x)^p-1=x^p\quad\text{in Charakteristik }p.\]
+
+Die multiplikative formale Gruppe hat damit Höhe eins. Die universelle komplexe Orientierung verbindet formale Gruppen mit dem [komplexen Bordismus](adv-cobordism-theory).
+
+### Eine Höhe durch Morava-K-Theorie erkennen
+
+Für \(n\ge1\) ist \(K(n)_*=\mathbb F_p[v_n^{\pm1}]\) mit \(|v_n|=2(p^n-1)\) ein graduierter Körper. Das Smashprodukt mit \(K(n)\) erkennt, ob ein Spektrum von null verschiedene \(K(n)\)-Homologie hat. Für \(n=0\) verwendet man rationale Homologie. Ein endliches \(p\)-lokales Spektrum vom Typ \(n\) hat verschwindende \(K(i)\)-Homologie für \(i<n\) und nichtverschwindende \(K(n)\)-Homologie. Die Kofaser von \(p:\mathbb S\to\mathbb S\) hat etwa verschwindende rationale Homologie. Die Multiplikation mit \(p\) ist auf den Koeffizienten von \(K(1)\) null, sodass ihre \(K(1)\)-Homologie nicht verschwindet. Die Kofaser hat also Typ eins.
+
+### Periodizität auf einer chromatischen Schicht
+
+Für geeignete endliche Spektren vom Typ \(n\) gibt der Periodizitätssatz eine Selbstabbildung, die auf \(K(n)\)-Homologie invertierbar ist und in anderen Höhen nilpotent wirkt. Ihre Abbildungsteleskope zeigen wiederkehrende Klassen. Lokalisierung nach Kombinationen von Höhen organisiert diese Daten in einem Turm. Für konkrete stabile Sphärenabbildungen können auch die Erweiterungen zwischen den Schichten erforderlich sein. Das ergänzt die Filtrationen der [stabilen Homotopietheorie](adv-stable-homotopy-theory).
+
+## motivische-homotopietheorie|Motivische Homotopietheorie|morelvoevodsky,dag
+Die motivische Homotopietheorie kombiniert algebraische Homotopien entlang der affinen Geraden mit Nisnevich-Abstieg. So erhält sie Invarianten von Schemata mit einer zusätzlichen Gewichtsgraduierung.
+
+### Die affine Gerade als Intervall
+
+Über einem Körper beginnt man mit Prägarben von Räumen auf glatten Schemata. Nisnevich-Abstieg fordert Verklebung entlang étaler Überdeckungen, bei denen jeder Punkt eine Hebung mit gleichem Restklassenkörper besitzt. Anschließend erklärt man die Projektionen \(X\times\mathbb A^1\to X\) zu Äquivalenzen. Der Parameter \(t\) auf der affinen Geraden besitzt die beiden Endabschnitte \(t=0,1\). Der [étale Situs](adv-etale-cohomology) verwendet eine andere Überdeckungsbedingung. Die Wahl der Nisnevich-Topologie ist daher Teil der Konstruktion.
+
+\[H(x,t)=tx,\qquad H(x,0)=0,\quad H(x,1)=x.\]
+
+Die Multiplikation mit dem Parameter kontrahiert \(\mathbb A^n\) in der lokalisierten Kategorie auf den Ursprung. Dieselbe Homotopie funktioniert faserweise für Vektorbündel.
+
+### Zwei Graduierungen der Suspension
+
+Zur Verfügung stehen der simpliziale Kreis \(S^1\) und die punktierte multiplikative Gruppe \((\mathbb G_m,1)\). Vor der Stabilisierung schreibt man \(S^{p,q}=(S^1)^{\wedge(p-q)}\wedge\mathbb G_m^{\wedge q}\) für \(p\ge q\ge0\). Die punktierte projektive Gerade ist zu \(S^{2,1}\) äquivalent. Ihre beiden affinen Karten mit Überlappung \(\mathbb G_m\) machen den algebraischen Kreis sichtbar. Stabilisiert man bezüglich \(\mathbb P^1\), erhält man motivische Spektren. Über \(\mathbb C\) hat \(\mathbb G_m(\mathbb C)\) unter der komplexen Realisierung den Homotopietyp eines Kreises. Also realisiert \(S^{p,q}\) als \(S^p\). Dabei geht das Gewicht \(q\) verloren.
+
+### Kohomologie mit Gewichtsgraduierung
+
+Motivische Spektren repräsentieren motivische Kohomologie und in geeigneter periodischer Form algebraische K-Theorie. Die zusätzliche Graduierung unterscheidet Tate-Drehungen, die bei der topologischen Realisierung zusammenfallen können. Die \(\mathbb A^1\)-Homotopie behält damit algebraische Information jenseits der komplexen Punkte. Sie verbindet [motivische Kohomologie](adv-theory-of-motives) mit [algebraischer K-Theorie](adv-algebraic-k-theory) und liefert ein geometrisches Anwendungsbeispiel für [höhere Garbentheorie](adv-infinity-topos-theory).
+
+## infty-topostheorie|∞-Topostheorie|htt,higheralgebra
+Ein ∞-Topos organisiert Garben von Räumen und ihre kohärenten Verklebungen. Hyperabstieg verschärft die Verklebungsbedingung auf allen Stufen.
+
+### Verklebung mit kohärenten Homotopien
+
+Eine Mengengarbe erfüllt für eine Überdeckung eine Egalisatorbedingung. Bei Garben von Räumen verlangt man einen Limes über das Čech-Diagramm. Ein Punkt dieses Limes umfasst lokale Schnitte, Wege über den paarweisen Durchschnitten, Homotopien auf dreifachen Durchschnitten und alle weiteren Verträglichkeiten. Ein bloßer Gleichheitstest zwischen Repräsentanten würde diese Daten verlieren. Abstrakt ist ein \(\infty\)-Topos eine zugängliche linksexakte Lokalisierung einer Prägarben-\(\infty\)-Kategorie.
+
+\[\mathcal F(U)\simeq
+ \varprojlim_{[n]\in\Delta}\mathcal F(U^{[n]})\]
+
+Dabei bezeichnet \(U^{[n]}\) das iterierte Faserprodukt einer effektiven Überdeckung im Čech-Diagramm. Die Auswertung an darstellbaren Objekten erfolgt über Abbildungsräume.
+
+### Hauptfaserbündel als Beispiel
+
+Betrachte das Gruppoid der \(G\)-Hauptfaserbündel auf einem Raum für eine diskrete Gruppe \(G\). Lokale Trivialisierungen liefern auf Überlappungen Abbildungen \(g_{ij}\) nach \(G\) mit \(g_{ij}g_{jk}=g_{ik}\). Trivialisierungswechsel werden durch \(0\)-Koketten beschrieben. Auch nach Wechsel der Trivialisierungen kann ein Bündel Automorphismen haben. Die Menge lokaler Isomorphieklassen identifiziert alle lokal trivialisierten Stücke. Die Verklebung im Gruppoid speichert, wie daraus das globale Bündel entsteht. Dahinter stehen die [Übergangsfunktionen von Bündeln](vector-bundles) mitsamt ihren Isomorphismen.
+
+### Hyperüberdeckungen verfeinern die Verklebung
+
+Eine Hyperüberdeckung erlaubt auf jeder Stufe neue Überdeckungen der bereits vorgegebenen Randdaten. Beim Čech-Nerv entstehen die höheren Stufen durch iterierte Faserprodukte der ursprünglichen Überdeckung. Hyperabstieg fordert die Limesbedingung für jede Hyperüberdeckung. Abgeschnittene Objekte in einem \(\infty\)-Topos erfüllen sie automatisch. Die Hypervervollständigung lokalisiert nach Abbildungen, die in allen endlichen Abschneidungen Äquivalenzen sind. Relevant wird der Unterschied also für Objekte mit Daten in beliebig hohen Graden. Ausgangspunkte sind [gewöhnliche Garben](sheaves) und [höhere Kategorien](adv-higher-category-theory). In der [motivischen Homotopietheorie](adv-motivic-homotopy-theory) beeinflussen der Situs und die anschließende Lokalisierung das Ergebnis.
+
+## stabile-infty-kategorien|Stabile ∞-Kategorien|higheralgebra
+In einer stabilen ∞-Kategorie fallen kartesische und kokartesische Quadrate zusammen. Abbildungsspektren bewahren die daraus entstehenden höheren Erweiterungsdaten.
+
+### Fasern und Kofasern in einem Dreieck
+
+Eine stabile \(\infty\)-Kategorie ist punktiert und besitzt endliche Limites und Kolimites. Ihre kokartesischen Quadrate sind genau ihre kartesischen Quadrate. Die Kofaser von \(f:X\to Y\) ist die Fasersumme \(Y\amalg_X0\). Die Faser ist das Faserprodukt \(X\times_Y0\). Stabilität identifiziert die Kofaser mit der Suspension der Faser. Suspension und Schleifenbildung sind inverse Äquivalenzen.
+
+\[\operatorname{cofib}(f)\simeq\Sigma\operatorname{fib}(f).\]
+
+Kofasersequenzen liefern ausgezeichnete Dreiecke in der Homotopiekategorie. Die höhere Kategorie bewahrt auch die Abbildungen und Kohärenzen, aus denen diese Dreiecke entstehen. Ein exakter Funktor zwischen stabilen \(\infty\)-Kategorien bewahrt endliche Limites, äquivalent dazu endliche Kolimites.
+
+### Die Kohomologie eines Abbildungskegels
+
+In der abgeleiteten Kategorie eines kommutativen Rings sei \(f\) die Multiplikation mit \(r\) auf \(R\) in Grad null. Der Kegel ist der Komplex \(R\xrightarrow{r}R\) in den Graden \(-1,0\). Ist \(r\) ein Nichtnullteiler, ist der Kegel quasi-isomorph zu \(R/(r)\) in Grad null. Annihiliert \(r\) ein von null verschiedenes Element, trägt auch der Kern in Grad \(-1\) zur Kohomologie bei. [Komplexe](chain-complexes) erfassen Kern und Kokern der ursprünglichen Abbildung in getrennten Graden.
+
+### Abbildungsspektren und t-Strukturen
+
+In einer stabilen Kategorie gehören die Abbildungsräume zu Abbildungsspektren mit Gruppen \(\pi_n\operatorname{map}(X,Y)=[\Sigma^nX,Y]\). Eine \(t\)-Struktur liefert Abschneidefunktoren und ein Herz. In der abgeleiteten Kategorie von Moduln ist das Standardherz die gewöhnliche Modulkategorie. Das Abbildungsspektrum zwischen Herzobjekten erfasst dennoch höhere [Erweiterungsgruppen](ext). Die Wahl einer \(t\)-Struktur ist ein zusätzliches Datum. Das ist nützlich beim Übergang von [dg-Kategorien](adv-a-infinity-and-dg-categories) zu stabilen Kategorien und in der [algebraischen K-Theorie](adv-algebraic-k-theory) exakter Funktoren und Sequenzen.
+
+## algebraische-k-theorie|Algebraische K-Theorie|quillen,waldhausen
+Algebraische K-Theorie organisiert exakte Sequenzen und Automorphismen in einem Spektrum. Über endlichen Körpern lassen sich höhere K-Gruppen explizit berechnen.
+
+### Von exakten Sequenzen zur Homotopie
+
+Sei \(\mathcal E\) die exakte Kategorie der endlich erzeugten projektiven Moduln. Die Gruppe \(K_0\) hat projektive Moduln als Erzeuger mit der Relation \([P]=[P']+[P'']\) für kurze exakte Sequenzen. Solche Sequenzen spalten bei projektiven Moduln. Daher ist \(K_0\) die Gruppenvervollständigung bezüglich direkter Summe. \(K_1\) erfasst stabile Automorphismen. Über einem Körper identifiziert die Determinante \(K_1\) mit der Einheitengruppe, weil elementare Matrizen die stabile spezielle lineare Gruppe erzeugen.
+
+\[K_0(k)\simeq\mathbb Z,\qquad K_1(k)\simeq k^\times\quad(k\text{ ein Körper}).\]
+
+Quillens \(Q\)-Konstruktion verwendet zulässige Epi- und Monomorphismen für eine Kategorie, deren klassifizierender Raum die Gruppen \(K_n(\mathcal E)=\pi_{n+1}(BQ\mathcal E)\) liefert.
+
+### Eine Rechnung über endlichen Körpern
+
+Für einen endlichen Körper \(\mathbb F_q\) berechnete Quillen \(K_{2i-1}(\mathbb F_q)\cong\mathbb Z/(q^i-1)\) und \(K_{2i}(\mathbb F_q)=0\) für \(i\ge1\). Der Fall \(i=1\) liefert die zyklische Einheitengruppe. Der Fall \(i=2\) liefert bereits neue Information. Beispielsweise gilt \(K_1(\mathbb F_2)=0\) und \(K_3(\mathbb F_2)\cong\mathbb Z/3\mathbb Z\). Die zweite dieser Gruppen entzieht sich der Messung durch Rang und Determinante.
+
+### Filtrierte Objekte und Spurabbildungen
+
+Waldhausens \(S_\bullet\)-Konstruktion arbeitet mit Kofaserungen und schwachen Äquivalenzen. Ihre simplizialen Stufen beschreiben filtrierte Objekte und verträgliche Quotienten. Damit lässt sich K-Theorie auch für Räume und Komplexe definieren. Beispiele liefern Modelle perfekter Komplexe in [stabilen Kategorien](adv-stable-infinity-categories) und [projektive Moduln](projective-modules). Für relative Rechnungen helfen Spurabbildungen von der K-Theorie in die [topologische zyklische Homologie](adv-topological-cyclic-homology), wenn sich der Zielterm leichter bestimmen lässt.
+
+## topologische-zyklische-homologie|Topologische zyklische Homologie|nikolausscholze,bms
+Der zyklotomische Frobenius verfeinert die Kreiswirkung auf topologischer Hochschild-Homologie. Daraus entsteht die topologische zyklische Homologie als Ziel der Spur aus der K-Theorie.
+
+### Kreiswirkung und Frobenius
+
+Für ein Ringspektrum \(A\) besitzt die topologische Hochschild-Homologie \(\mathrm{THH}(A)\) ein zyklisches Bar-Modell mit einer Kreiswirkung. Eine zyklotomische Struktur ergänzt für Primzahlen \(p\) Abbildungen \(\varphi_p:X\to X^{tC_p}\). Auf dem Ziel wirkt der verbleibende Kreisquotient. In der Tate-Konstruktion führt die Normabbildung von den Homotopieorbits zu den Homotopiefixpunkten. Ihre Kofaser sind die Tate-Fixpunkte. Diese Sequenz setzt die drei Konstruktionen zueinander in Beziehung.
+
+### Eine Faserformel nach Vervollständigung
+
+Für ein nach unten beschränktes zyklotomisches Spektrum im \(p\)-vollständigen Rahmen verwendet man \(\mathrm{TC}^-=X^{h\mathbb T}\) und \(\mathrm{TP}=X^{t\mathbb T}\) mit den entsprechenden \(p\)-Vervollständigungen. Der zyklotomische Vergleich bringt zwei Abbildungen in dasselbe Ziel.
+
+\[\mathrm{TC}(X;p)\simeq\operatorname{fib}
+ \bigl(\mathrm{can}-\varphi:\mathrm{TC}^-(X)\to\mathrm{TP}(X)\bigr).\]
+
+Die erste Abbildung geht kanonisch von Homotopie- zu Tate-Fixpunkten. Die zweite verwendet den zyklotomischen Frobenius und anschließend Fixpunkte für die Restwirkung. Die lange exakte Sequenz der Faser verknüpft Kerne in einem Grad mit Kokernen im nächsten.
+
+### Ein endlicher Körper als Test
+
+Die gewöhnliche relative Hochschild-Homologie des Körpers \(\mathbb F_p\) über sich selbst verschwindet in positiven Graden. Bökstedt berechnete \(\pi_*\mathrm{THH}(\mathbb F_p)\cong\mathbb F_p[\sigma]\) mit \(|\sigma|=2\). Der Unterschied entsteht durch die Basis der Konstruktion. Die Smashprodukte der absoluten topologischen Hochschild-Homologie werden über dem Sphärenspektrum gebildet und bewahren stabile topologische Information. Die zyklotomische Spur \(K(A)\to\mathrm{TC}(A)\) nutzt diese Struktur. Verwandte Konstruktionen sind [algebraische K-Theorie](adv-algebraic-k-theory), [Spektren](adv-stable-homotopy-theory) und Filtrationen in der [ganzzahligen p-adischen Kohomologie](adv-prismatic-cohomology).
+
+## kobordismentheorie|Kobordismentheorie|millercobordism,ravenelmu
+Kobordismus vergleicht Mannigfaltigkeiten als Ränder. Die Pontrjagin–Thom-Konstruktion übersetzt ihre Bordismusklassen in Homotopiegruppen von Thom-Spektren.
+
+### Bordismus mit zusätzlicher Tangentialstruktur
+
+Zwei geschlossene \(n\)-Mannigfaltigkeiten sind bordant, wenn sie gemeinsam den Rand einer \((n+1)\)-Mannigfaltigkeit mit passender Struktur bilden. In der orientierten Theorie erhält der auslaufende Teil seine vorgegebene Orientierung und der einlaufende Teil die entgegengesetzte. Disjunkte Vereinigung addiert Klassen, das kartesische Produkt multipliziert sie. Die Wahl einer stabil komplexen Struktur führt zu einem eigenen Bordismusring.
+
+### Eine Tubenumgebung kollabieren
+
+Bette eine geschlossene \(n\)-Mannigfaltigkeit \(M\) in einen hinreichend großen euklidischen Raum ein. Ihr Normalenbündel habe Rang \(r\). Kollabiere das Komplement einer Tubenumgebung zu einem Punkt. So entsteht aus der Einpunktkompaktifizierung \(S^{n+r}\) eine Abbildung in den Thom-Raum des Normalenbündels. Komposition mit der universellen Klassifizierungsabbildung des Normalenbündels und Stabilisierung ergeben eine Klasse im Thom-Spektrum. Umgekehrt gewinnt man durch Transversalität eine eingebettete Mannigfaltigkeit zurück.
+
+\[\Omega_n^{\mathrm O}\cong\pi_n(MO),\qquad
+ \Omega_n^{\mathrm U}\cong\pi_n(MU).\]
+
+### Eine Invariante des unorientierten Bordismus
+
+Für \(\mathbb R P^2\) ist \(w_1(T\mathbb R P^2)\) der von null verschiedene Erzeuger von \(H^1(\mathbb R P^2;\mathbb F_2)\). Sein Quadrat wertet sich auf der Fundamentalklasse zu eins aus. Stiefel–Whitney-Zahlen verschwinden auf Rändern. Deshalb ist die unorientierte Bordismusklasse dieser Fläche von null verschieden. Der Test verwendet intrinsische charakteristische Klassen und die Fundamentalklasse. In komplex orientierten Theorien liefert die Thom-Klasse des universellen Geradenbündels über Tensorprodukte ein formales Gruppengesetz. Das führt zur [chromatischen Homotopietheorie](adv-chromatic-homotopy-theory). Die geometrischen und homotopischen Grundlagen sind der [Abbildungsgrad](topological-degree), die [Orientierung von Mannigfaltigkeiten](orientations) und [stabile Homotopie](adv-stable-homotopy-theory).
+
+## aequivariante-homotopietheorie|Äquivariante Homotopietheorie|schwede
+Genuine äquivariante Spektren erfassen Fixpunkte für alle Untergruppen. Suspensionen nach Darstellungen und Transferabbildungen ergänzen die gewöhnlichen stabilen Invarianten.
+
+### Fixpunkte einer Darstellungssphäre
+
+Sei \(G=C_2\) und \(\sigma\) die reelle Vorzeichendarstellung. Ihre Einpunktkompaktifizierung \(S^\sigma\) ist als Raum ein Kreis. Die ganze Gruppe \(C_2\) fixiert Ursprung und Unendlichkeit und liefert so \(S^0\). Allgemeiner bilden die Fixpunkte von \(S^V\) bezüglich \(H\le G\) die Sphäre \(S^{V^H}\). Die Stabilisierung invertiert Suspensionen nach allen Darstellungssphären und berücksichtigt dadurch die gewählte Gruppenwirkung.
+
+\[(S^\sigma)^{C_2}=S^0,\qquad (S^\sigma)^{\{1\}}=S^1.\]
+
+Genuine Spektren für endliche Gruppen lassen sich in einem vollständigen Darstellungsuniversum indizieren. Ihre Homotopiegruppen tragen eine Graduierung nach virtuellen Darstellungen in \(RO(G)\).
+
+### Restriktion und Transfer auf endlichen Mengen
+
+Ein Mackey-Funktor besitzt für Untergruppeninklusionen Restriktions- und Transferabbildungen. Beim Burnside-Mackey-Funktor ist der Wert an \(H\) die Gruppenvervollständigung der endlichen \(H\)-Mengen. Restriktion vergisst einen Teil der Gruppenwirkung. Der Transfer von der trivialen Untergruppe nach \(C_2\) schickt einen Punkt durch Induktion auf einen freien Orbit mit zwei Elementen. Restriktion dieses Orbits liefert zwei Punkte, sodass die Komposition Multiplikation mit zwei ist. Bei anderen Inklusionen berechnet man die Komposition mit der Doppelnebenklassenformel.
+
+### Geometrische Fixpunkte und Isotropie
+
+Bei einem genuinen Spektrum entfernen geometrische \(H\)-Fixpunkte durch Lokalisierung zuerst die Beiträge mit echter Untergruppenisotropie und bilden danach Fixpunkte. Für Suspensionsspektren punktierter \(G\)-Räume ergibt das das Suspensionsspektrum des Fixpunktraums. Auf diese Weise lassen sich Äquivalenzen über sämtliche Untergruppen prüfen. Die Ausgangspunkte sind [Gruppenwirkungen](group-actions), [induzierte Darstellungen](induced-representations) und [stabile Homotopie](adv-stable-homotopy-theory).

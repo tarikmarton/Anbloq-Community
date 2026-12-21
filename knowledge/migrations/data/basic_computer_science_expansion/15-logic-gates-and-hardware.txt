@@ -1,0 +1,331 @@
+# Logic Gates and Hardware|undergrad|nand2tetris
+
+## representing-booleans-as-signals|Representing Logical Values as Signals
+A digital circuit interprets ranges of physical signal values as logic levels so gates can compose reliably.
+
+### Name the abstraction
+
+For a common positive logic convention, a low valid level represents zero and a high valid level represents one. The accepted voltage ranges depend on the hardware. An abstract [truth table](boolean-truth-tables) can use bits without describing those voltages.
+
+### Check compatibility at a boundary
+
+A circuit output high has to satisfy the next device's input requirements. Two devices may both use Boolean logic and have different electrical limits. The [interface contract](function-contracts) idea applies to hardware boundaries too.
+
+## reading-gate-truth-tables|Reading a Logic Gate's Truth Table
+A gate truth table gives the steady-state output for each possible combination of Boolean input levels.
+
+### Work an AND gate
+
+For two inputs there are four rows. AND is high only when both inputs are high. Feeding it (1,0) yields zero. [Bitwise AND](bitwise-and-for-a-mask) applies that same Boolean rule at many bit positions in parallel.
+
+### Read the table as a test plan
+
+Verify the output for both mixed cases as well as all low and all high. A mistaken gate that forwards its first input agrees with two or more examples. [Test cases that distinguish outcomes](tests-that-separate-bad-outputs) show why the full table is useful.
+
+## building-or-with-nand|Building an OR Gate from NAND
+A NAND gate can act as an inverter with its inputs tied together. Applying that operation to both inputs lets another NAND produce OR.
+
+### Derive the relation
+
+An inverter made from NAND computes \(\neg(A\land A)=\neg A\). NAND on the two inverted inputs therefore yields \(\neg(\neg A\land\neg B)=A\lor B\) by [De Morgan's law](de-morgan-in-code).
+
+### Check a mixed input
+
+With A one and B zero, the inverted inputs are zero and one. Their NAND is one. With both originally zero, both inverted inputs are one and NAND is zero. Verify the other rows with a [gate truth table](reading-gate-truth-tables).
+
+## exclusive-or-gate-and-inequality|XOR as a One-Bit Inequality Test
+An exclusive-or gate outputs one when exactly one input is one. With two single bits, this is the condition that they differ.
+
+### Read the mixed and tied rows
+
+Inputs 0 and 1 yield one. Inputs 1 and 1 yield zero. Applying the same gate independently across two words produces a [bitwise XOR](bitwise-xor-to-toggle) indicating each changed position.
+
+### Build a word-level check
+
+If several positions feed XOR outputs, OR-ing those outputs yields one when any position disagrees. This is a circuit example of a [Boolean reduction](folding-boolean-results) using existential logic.
+
+## half-adder-by-example|A Half Adder for Two Bits
+A half adder emits a sum bit and carry bit for adding two single-bit inputs with no incoming carry.
+
+### Make the outputs tangible
+
+For inputs 1 and 1, the total is binary 10. The sum output is zero and the carry output is one. For inputs 1 and 0, the sum is one and the carry zero. [Binary carrying](binary-carry-by-columns) explains the weights.
+
+### Derive gates
+
+The sum is XOR because exactly one set input yields odd parity. The carry is AND because both bits must be one to reach two. [Gate truth tables](reading-gate-truth-tables) verify those functions on the remaining cases.
+
+## full-adder-by-example|A Full Adder with an Incoming Carry
+A full adder combines two operand bits with an incoming carry from a lower position and produces a sum and outgoing carry.
+
+### Check the total
+
+For operand bits one and zero and carry one, the sum is two. The output bit is zero and outgoing carry one. A [half adder](half-adder-by-example) would have no input for the incoming carry.
+
+### Read the three-input rule
+
+The sum is one when an odd number of the three inputs are one. The carry is one if at least two are one. At three ones, the output represents binary 11. [Truth tables](boolean-truth-tables) can list all eight rows.
+
+## ripple-carry-delay-by-example|Following a Carry Through an Adder
+Connecting full adders lets each position's carry feed the next higher position. A carry may need to traverse several gate stages before the result settles.
+
+### Trace a long propagation
+
+Adding one to 0111 can generate a carry from the units column through the next two ones before creating 1000. [Binary columns](binary-carry-by-columns) show which stages depend on preceding stages.
+
+### Distinguish logical result and timing
+
+A circuit can implement the correct arithmetic truth table and still need a specified interval before sampling. Arranging carry logic differently can reduce the longest serial path. See [full adders](full-adder-by-example) for the individual stages.
+
+## multiplexer-selects-a-value|Selecting an Input with a Multiplexer
+A multiplexer connects one selected data input to a shared output. Select lines encode which input the logic delivers.
+
+### Trace a two-input mux
+
+Suppose input A is zero and B is one. A selector of zero can choose A, giving zero. A selector of one chooses B, giving one. This is a hardware analogue of a [conditional expression](conditional-expression-results).
+
+### Keep control and data separate
+
+Changing the selector may change the output even when both data inputs remain fixed. If A and B both equal one, changing the selector changes no steady-state output. [A truth table](reading-gate-truth-tables) can verify both select settings with differing data.
+
+## decoder-selects-one-output|Decoding a Binary Choice to One Output
+A decoder maps an input code to a signal on one selected output line when enabled.
+
+### Read two input bits
+
+With active-high output convention, input 10 to a two-to-four decoder activates output line two. Line numbering follows the unsigned [binary numeral](writing-integers-in-base-two). Other lines are low in this enabled state.
+
+### Check the enable input
+
+When disabled, many decoder designs keep every output inactive. This creates an all-zero state separate from ordinary selection. [One-hot encoding](one-hot-state-encoding) describes the enabled pattern, and polarity determines which level counts as active.
+
+## combining-gates-into-combinational-logic|Combinational Logic and Its Inputs
+A combinational network produces outputs determined by current input values once signals settle, independent of earlier states.
+
+### Connect two operations
+
+A circuit can compute XOR of A and B and then OR that result with C. For inputs 1, 1, and 0 the XOR is zero and final output zero. [Gate output tables](reading-gate-truth-tables) let you compose the computation.
+
+### Observe a settling delay
+
+Changing A may affect the XOR first and the OR later. Draw the dependency path before testing the output at a clock edge. [Carry propagation](ripple-carry-delay-by-example) is a longer example of a combinational dependency.
+
+## sequential-logic-and-history|Sequential Logic Remembers State
+A sequential circuit's outputs or next state can depend on retained bits as well as current inputs.
+
+### Use a one-bit example
+
+A register may hold one from a previous clock edge even while its data input is zero. The next permitted update can change the held value to zero. The difference resembles the program distinction between [input and state](input-state-and-output).
+
+### State which transition is allowed
+
+A circuit can keep the previous value when an enable signal is absent. A table using current state, input, and enable can describe all next states. See [state transition tables](state-transition-table) for that modeling technique.
+
+## latch-and-flip-flop-timing|Latches and Edge-Triggered Flip-Flops
+A level-sensitive latch may follow its input while enabled. An edge-triggered flip-flop updates according to a selected clock transition.
+
+### Trace an interval
+
+While an active-high latch is enabled, a data transition can appear at its output after propagation. When the latch closes it retains the last valid value. A flip-flop can instead store the value observed at the rising edge. [Sequential state](sequential-logic-and-history) explains what remains visible afterward.
+
+### Check the timing conditions
+
+Signals must satisfy the particular device's timing constraints. A transition near the sampling event can make the captured result unreliable. See [setup and hold](setup-and-hold-in-simple-terms).
+
+## register-load-and-hold|Loading or Holding a Register
+A register groups state bits so an update can store one multibit value together under a common control rule.
+
+### Trace load decisions
+
+A four-bit register holding 0101 sees input 1100. If load is disabled at the relevant edge, it retains 0101. If enabled at a later valid edge, it stores 1100. [Sequential logic](sequential-logic-and-history) supplies the prior state for the hold case.
+
+### Build a conceptual input path
+
+A [multiplexer](multiplexer-selects-a-value) can select between the previous value and the new input before the storage inputs. The selector then directly encodes whether the pending update uses new data.
+
+## binary-counter-as-a-circuit|A Binary Counter as a State Machine
+A clocked counter stores a bit pattern and replaces it with the next pattern under its enable and reset rules.
+
+### Work the wrap
+
+A three-bit up-counter can take states 110, 111, 000, and 001 on consecutive enabled updates. The arithmetic follows [wraparound counters](wrapping-integer-counters), while the circuit stores the present state.
+
+### Define reset precedence
+
+The specification should say what happens on an edge when enable and reset are both asserted. A two-row conflict test can verify whether reset sets the initial value or an increment occurs first. See [decision tables](decision-tables-for-rules) for documenting that precedence.
+
+## reading-a-finite-state-circuit|Reading a Finite-State Circuit
+A finite-state circuit stores a coded state and maps that state and current inputs to a next state and outputs.
+
+### Trace a signal detector
+
+A two-state detector remembers whether the preceding sampled bit is one. On a new one, it can report adjacent ones if that prior state is set, then store the current bit as new state. [Adjacent pair iteration](adjacent-pair-iteration) models the same dependence.
+
+### Check the startup rule
+
+Initial prior state depends on reset or another initialization. For sequence 0, 1, 1, a reset to zero gives outputs 0, 0, 1. Write a [transition table](state-transition-table) before selecting bit codes.
+
+## mealy-and-moore-output-rules|Mealy and Moore Output Rules
+A Moore model gives outputs from retained state. A Mealy model can also use the current input in the output function.
+
+### Trace a two-input situation
+
+In a remembered-ready state, a Mealy output can acknowledge only when a request is present. A Moore model can use a separate acknowledging state after observing the request. [Finite-state circuits](reading-a-finite-state-circuit) give the structure common to both.
+
+### Specify observation time
+
+If readers compare cycle-by-cycle traces, state when input is sampled and when outputs are read. Output timing and state assignment determine whether two models report the same external sequence. A [hand trace](tracing-program-state) helps separate them.
+
+## setup-and-hold-in-simple-terms|Setup and Hold Around a Sampling Edge
+Setup and hold describe required stable input intervals before and after a storage element's sampling event.
+
+### Read a conceptual timeline
+
+Suppose a data input must settle two time units before an edge and stay stable one unit after it. A transition half a unit before the edge violates setup. Exactly which units and constraints are real are device-specific. See [latch and flip-flop timing](latch-and-flip-flop-timing).
+
+### Find the preceding logic delay
+
+If the source updates at one edge and the receiver samples at the next, intermediate gates consume some available interval. A [ripple carry path](ripple-carry-delay-by-example) can be a path whose settling delay matters.
+
+## synchronizing-a-single-control-bit|Receiving a Single Asynchronous Control Bit
+A digital input arriving independently of a receiver's clock can change near a sampling edge, so crossing that boundary needs a deliberate circuit.
+
+### Identify the timing problem
+
+An asynchronous ready signal can violate a receiver's [setup and hold requirements](setup-and-hold-in-simple-terms), creating a metastability risk at the first sampling element. A common single-bit synchronizer gives a sampled value more time to settle before ordinary logic uses it.
+
+### Keep transferred information coherent
+
+A short pulse can disappear between receiver edges, and independent synchronization of several data bits does not guarantee a coherent word. Use a protocol suited to the data transfer. A [register load rule](register-load-and-hold) describes which snapshot is supposed to be visible.
+
+## clock-period-and-frequency|Clock Period and Clock Frequency
+Period measures time per clock cycle, and frequency measures cycles per unit time. They are reciprocals for a regular clock.
+
+### Convert a small example
+
+A period of 10 nanoseconds corresponds to \(10^8\) cycles per second, or 100 MHz. That arithmetic requires the [unit scale](values-with-units) to be explicit.
+
+### Connect cycles to elapsed time
+
+A computation taking five such cycles occupies fifty nanoseconds from its first to fifth-cycle interval under that model. Raising frequency alone does not guarantee the circuit settles in time. [Setup and hold](setup-and-hold-in-simple-terms) are part of that constraint.
+
+## addressing-a-byte-array|Byte Addresses and Word-Sized Values
+A byte-addressed memory assigns each byte its own address. A multibyte value occupies several consecutive addresses.
+
+### Trace a short layout
+
+A two-byte value starting at address 20 occupies 20 and 21. A following packed value can start at 22. The [byte order](reading-byte-order) determines which address holds the more significant byte.
+
+### Explain alignment separately
+
+An architecture or data layout may require certain values to start at address multiples of their size or other boundaries. An array of four-byte values starting at zero might start its elements at 0, 4, and 8. [Row-major indexing](flattening-row-major-grid) uses the same stride reasoning.
+
+## address-bits-and-memory-size|Address Width and Addressable Positions
+An address field of \(w\) bits can select at most \(2^w\) distinguishable positions in its address space.
+
+### Use a tiny capacity
+
+With eight address bits, there are 256 patterns from 0 to 255. If positions each address one byte, that is 256 bytes of addressable positions. [Unsigned fields](unsigned-range-for-width) supply the possible code range.
+
+### Account for the addressed unit
+
+If each address selects a two-byte word, the same address count instead names 512 bytes of word storage. Real systems can reserve addresses or omit devices. Compare [byte addresses](addressing-a-byte-array) before converting a field width to capacity.
+
+## ram-read-write-address|Reading and Writing an Addressed Memory Cell
+An addressed memory interface uses address, data, and control information to select which stored value to observe or modify.
+
+### Trace two cells
+
+Suppose addresses one and two hold 6 and 9. Writing 5 at address one changes the first result to 5 and leaves the second at 9. An [addressing convention](addressing-a-byte-array) names the location without changing what the stored value means.
+
+### Check read timing
+
+Some designs return selected data combinationally, while others supply it after a clocked operation. Use the particular interface timing. A [function contract](function-contracts) similarly describes when a caller can rely on a result.
+
+## register-versus-memory-roles|Registers and Addressed Memory
+Registers hold values directly used by a circuit's local operations. A memory array stores a larger collection selected by an address.
+
+### Walk a data movement
+
+A computation might read a quantity from address 20 into a register, add one, and write a result to address 21. The retained register and the two memory cells are separate state. [Addressed memory](ram-read-write-address) explains what is changed by the write.
+
+### Keep the route visible
+
+Drawing the transfers helps distinguish receiving a new operand from modifying storage. [Input, state, and output](input-state-and-output) can be annotated at the level of each component.
+
+## fetch-decode-execute-by-example|Fetch, Decode, and Execute in a Simple Processor
+A basic processor reads an instruction from an address, interprets its fields, and performs the operation specified by those fields.
+
+### Trace a stored instruction
+
+If the current instruction selects the addition operation and a source register containing 4, its execution can add that value to a destination holding 3. The observed result is 7. An [instruction field layout](instruction-fields-in-a-toy-processor) determines which operand register is named.
+
+### Keep program position explicit
+
+Ordinary sequential execution advances to the next instruction address. A branch can select another position. Follow [program-counter updates](program-counter-and-branch-target) when tracing code with decisions.
+
+## instruction-fields-in-a-toy-processor|Reading Fields of a Toy Instruction
+An instruction format assigns bit fields to its operation and operands. Their meanings depend on that instruction set.
+
+### Decode one layout
+
+Suppose an eight-bit toy instruction uses a three-bit opcode and two register numbers in the remaining fields, one of width two and one of width three. The pattern 10110111 splits as 101, 10, 111. [Bit field extraction](extracting-a-bit-field) reads those numeric codes.
+
+### Check a range limit
+
+A two-bit register field can name four choices, even though the other field can name eight. A documented layout explains which roles have each set. The [unsigned range](unsigned-range-for-width) gives the bounds.
+
+## program-counter-and-branch-target|The Program Counter and Branch Targets
+A program counter identifies which instruction is fetched under a processor's execution model. Branches can change the next chosen address.
+
+### Trace two paths
+
+In an example with four-byte instructions at addresses 12, 16, and 20, sequential execution after 12 fetches 16. A taken branch to 20 skips 16. [Fetch and execute](fetch-decode-execute-by-example) locates when that address changes.
+
+### Clarify relative offsets
+
+Some instruction sets express a target relative to a specified base and scale. A stored offset of two might count instructions instead of bytes. A [unit-aware interface](values-with-units) prevents mixing those interpretations.
+
+## instruction-latency-and-throughput|Instruction Latency and Throughput
+Latency measures the time from one operation's start to its result. Throughput measures how often results can be completed under a sustained workload.
+
+### Use a simple pipeline
+
+A three-stage ideal pipeline can take three cycles for one input and still finish one per cycle after filling if all stages have independent work. A [clock period](clock-period-and-frequency) converts either cycle count to elapsed time.
+
+### Account for a dependency
+
+If each operation needs the previous result before starting, the same pipeline may not sustain that throughput on this task. [Pending-operation traces](execution-order-and-arguments) show why result availability can constrain the schedule.
+
+## pipeline-data-dependency|A Data Dependency in a Processor Pipeline
+One instruction depends on another when it needs a value the earlier instruction has yet to produce.
+
+### Show a two-instruction dependency
+
+An addition writes register R. The very next instruction reads R for a comparison. Issuing both operations does not make the updated R immediately available. The [register](register-load-and-hold) stores one visible version under the processor's update rules.
+
+### Preserve the intended value
+
+A design may forward the result directly between stages or stall until it can be read safely. [Latency and throughput](instruction-latency-and-throughput) distinguish the time to produce that value from the ideal rate for unrelated instructions.
+
+## memory-address-aliases|When Two Addresses Refer to the Same Resource
+A memory map can expose one resource through more than one address. Such aliases differ from two independent storage locations.
+
+### Trace a conceptual register
+
+Suppose two addresses both select a shared device setting. Writing five through one can make the other read five. This resembles [object identity](object-identity-versus-equality) because two references denote one underlying entity.
+
+### Check the address map
+
+Two numerically different addresses in a simple RAM may refer to different cells. Device maps and translations define any exceptions. A [memory read and write contract](ram-read-write-address) should identify which addressing rules apply.
+
+## verifying-a-small-logic-network|Verifying a Small Logic Circuit with Examples
+For a combinational circuit with few input bits, exhaustive input enumeration can compare its settled outputs with a specification.
+
+### Use a two-bit function
+
+To verify a one-bit XOR made of several gates, test 00, 01, 10, and 11 as input pairs. Expected outputs are zero, one, one, zero. [Exclusive-or truth behavior](exclusive-or-gate-and-inequality) gives the independent reference.
+
+### Check a different property separately
+
+A match in each steady-state row establishes the Boolean function on those two inputs. Timing and transient behavior require their own observations. See [gate propagation](ripple-carry-delay-by-example) for why settling cannot be read from the truth table alone.

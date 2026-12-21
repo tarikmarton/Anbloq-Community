@@ -1,0 +1,31 @@
+{% load i18n %}
+
+<nav
+  class="feed-pagination"
+  aria-label="{% trans 'More feed results' %}"
+  data-feed-pagination
+  data-loading-text="{% trans 'Loading more blogs...' %}"
+  data-loaded-text="{% trans 'More blogs loaded.' %}"
+  data-error-text="{% trans 'More blogs could not be loaded. Try again.' %}"
+>
+  {% if feed_page.has_previous %}
+    <a class="button button--ghost" href="{{ feed_page.previous_url }}" data-feed-previous>
+      {% trans "Newer blogs" %}
+    </a>
+  {% endif %}
+
+  {% if feed_page.has_next %}
+    <a
+      class="button button--secondary"
+      href="{{ feed_page.next_url }}"
+      aria-controls="public-feed-list"
+      data-feed-next
+    >
+      {% trans "Load more blogs" %}
+    </a>
+  {% else %}
+    <p class="feed-pagination__end" data-feed-end>{% trans "You have reached the end of this feed." %}</p>
+  {% endif %}
+
+  <p class="feed-pagination__status" aria-live="polite" data-feed-status></p>
+</nav>

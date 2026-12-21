@@ -1,0 +1,340 @@
+# Reading and Running Code|undergrad|py-execution,py-expr
+
+## tracing-program-state|Tracing Program State by Hand
+A trace records the values that change as a program runs. Follow a few assignments to find the first step where the actual result differs from your expectation.
+
+### What to record
+
+Give each step a row and each relevant name a column. Execute one statement at a time using the values in the preceding row. At a decision, write down which branch ran. If two names refer to the same mutable object, record that object once and draw both references to it. The rules for [name binding](names-and-values) tell you which values are available at each step.
+
+### Find the old value
+
+Start with `boxes = 3` and `items = 8`. After `items = items + boxes`, there are eleven items. After `boxes = boxes + 1`, there are four boxes and still eleven items. A predicted result of twelve assumes the increment happened first. Use the same method for an [accumulating loop](loop-accumulators), keeping one row per iteration until the first disagreement.
+
+## expressions-and-statements|Expressions and Statements
+A readable program makes it clear which constructs compute values and which steps change the state or direction of the computation.
+
+### Follow the value
+
+An expression can appear where a value is expected. In `fee = 7 + rate * units`, the arithmetic expression produces the value assigned to `fee`. A statement supplies a step in the enclosing block. Python permits certain expressions as standalone statements, so `log(fee)` can be evaluated and its result discarded. Evaluating a call may also cause [side effects](observing-side-effects).
+
+### The missing assignment
+
+Suppose `total` starts at ten. Evaluating `total + 1` as a line in a script leaves the binding at ten. In an interactive interpreter the same expression usually displays eleven. The statement `total = total + 1` computes eleven and then changes the binding. When reproducing a surprising result, copy the assignment as well as the expression into your [execution trace](tracing-program-state).
+
+## names-and-values|Names, Objects, and Bindings
+Understand what assignment changes, when two names share an object, and why update order matters in everyday programming.
+
+### Bind and rebind
+
+Python assignment associates a name with an object. The right-hand [expression](expressions-and-statements) is evaluated before that target is bound. If `a = 5` is followed by `b = a` and then `a = 9`, the binding of `b` still refers to five. A familiar mathematical equality is symmetric. An assignment has a direction and a particular time in the program.
+
+### When sharing becomes visible
+
+Start with `first = [5]` and `second = first`. Appending nine to `first` makes `second` show `[5, 9]` too because both bindings still reference the same list. Assigning `first = [0]` afterward leaves `second` pointing at the earlier list. Record list mutations separately from rebindings when [tracing a program](tracing-program-state).
+
+## source-program-and-process|Source Code, Programs, and Running Processes
+A saved program can produce several independent executions, each with its own input, state, output, and lifetime.
+
+### Identify the thing that changed
+
+Source code is a description stored in one or more files. A running process is an instance managed by the operating system. It has resources such as memory and open files. A language runtime may interpret, translate, or load parts of the program on the way to executing it. [Script and module entry points](script-entry-points) specify which initialization happens first.
+
+### Two runs from the same file
+
+Consider a script that reads a ticket count, adds one, and prints the result. Running it twice with inputs 7 and 20 can produce 8 and 21 independently. The in-memory count from the first run vanishes with that process. If both runs write the same filename, the file provides shared state outside either run. When explaining a [side effect](observing-side-effects), name the resource it changes.
+
+## syntax-and-runtime-failures|Syntax Errors and Runtime Failures|py-errors
+Locate a failure by asking whether the language can parse the source and whether evaluation reaches a valid operation.
+
+### Parsing comes first
+
+A missing closing parenthesis can prevent a whole Python file from running. The diagnostic points to where parsing became impossible or where the parser expected more input. Start by inspecting the line above the reported location and checking pairs of delimiters. This follows the same distinction that guides [reading a traceback](reading-python-tracebacks).
+
+### When valid code fails
+
+The statement `cost = 12 / count` is syntactically valid. If execution reaches it with `count` equal to zero, Python raises `ZeroDivisionError`. The same line works with `count = 3`. It may be skipped entirely under a condition. Record the value of `count` and the branch that ran in an [execution trace](tracing-program-state) before changing the arithmetic.
+
+## reading-python-tracebacks|Reading a Python Traceback|py-errors,py-debugger
+Use the exception type, reported line, and chain of calls to find the inputs behind a failed operation.
+
+### Start at the failing call
+
+Read the exception type and message near the end. The nearest listed frame in that traceback usually identifies the operation that raised the exception. Earlier frames show the calling path. When exceptions are chained, inspect both tracebacks and their messages. [Syntax and runtime failures](syntax-and-runtime-failures) have different starting points for investigation.
+
+### Work backward from the value
+
+Suppose a program fails on `prices["milk"]` inside `charge(order)`. A `KeyError` tells you the requested key is absent from that mapping. Look at the call and learn whether the input used `"Milk"`, whether the catalog was incomplete, or whether the caller chose the wrong mapping. A [trace of program state](tracing-program-state) that includes the actual key and the map at that call can distinguish these possibilities.
+
+## script-entry-points|Script and Module Entry Points
+Separate definitions from the action that starts a program so that importing a tool for testing does not accidentally run it.
+
+### Recognize top-level execution
+
+Python executes top-level statements when a module is first successfully imported in a process under its usual module name. That work can include setting constants, defining functions, and evaluating imports. In an ordinary direct script run, Python sets `__name__` to `"__main__"`. Code inside a [conditional branch](if-else-branches) checking that value runs as the entry action of a script.
+
+### Keep an import safe to try
+
+A reporting module can expose a function that returns a string from a supplied list. A separate `main()` reads the filename and prints that string. Put `main()` under the entry-point check. A test can then import the report function without reading the current directory or emitting [output as a side effect](observing-side-effects).
+
+## observing-side-effects|Return Values and Observable Side Effects
+Identify the result delivered to the caller and the changes a call makes to its surroundings.
+
+### Follow both outcomes
+
+A call can yield a value, modify an object, or interact with an external resource. Printing a line changes the output stream. Assigning the result of `print("ready")` gives the receiving name the value `None` in Python. [Expressions and statements](expressions-and-statements) help explain why a call can be used for its effect even when its return value is discarded.
+
+### Split a useful calculation from presentation
+
+A receipt formatter can receive two prices and return the string `"Total: 14"`. The caller can compare that result in a test, return it to another caller, or print it. If the formatter prints internally, tests have to capture the output and other callers have less choice. Specify which behavior matters in the [function contract](function-contracts).
+
+## reading-operator-precedence|Reading Operator Precedence
+Group an expression according to the language's rules, then use parentheses to make the intended calculation visible to a reader.
+
+### Compute from the tree
+
+With `8 + 4 * 3`, multiplication has higher precedence than addition in Python. The main operation is addition, and its right operand evaluates to twelve. The result is twenty. With `(8 + 4) * 3`, the main operation is multiplication and the result is thirty-six. [Expression evaluation](expressions-and-statements) follows the grouping established by the grammar.
+
+### Make the boundary obvious
+
+Suppose a workshop offers a discount of two credits per ticket. For three tickets at eight credits each, `(8 - 2) * 3` gives eighteen. The expression `8 - 2 * 3` gives two and describes a different calculation. Include a case with several tickets in [tests around input boundaries](boundary-test-cases), so a one-ticket case cannot hide the grouping mistake.
+
+## execution-order-and-arguments|Evaluation Order and Function Arguments
+Evaluation order matters when a function argument performs work, shares state, or may raise an exception before the call.
+
+### Separate grouping from execution
+
+[Operator precedence](reading-operator-precedence) determines which expressions belong together. Evaluation order determines when those expressions run. Python evaluates the relevant argument expressions before entering an ordinary call. For two positional arguments written as `combine(read_left(), read_right())`, the left call is evaluated first. A failure there prevents the later expression and the enclosing call from running.
+
+### Two reads from one source
+
+Suppose `read()` removes and returns the first item from a queue containing A followed by B. The call `pair(read(), read())` receives A first and B second. The queue is already empty when `pair` begins. To make both [side effects](observing-side-effects) evident, bind the values in two statements before calling `pair`. If reading the second entry can fail, decide what happens to the first consumed item.
+
+## naming-units-and-meanings|Naming Variables with Units and Meaning
+Names carry information about units, expected state, and domain meaning that the underlying numeric or text value cannot express alone.
+
+### Keep units visible
+
+The number 3000 could represent milliseconds, seconds, or bytes. A name such as `timeout_ms` lets the reader check it before passing it to a call expecting seconds. Test the conversion with a value far from zero. Three thousand milliseconds should become three seconds. Bind [intermediate results](local-intermediate-values) at the point where the unit changes.
+
+### Preserve meaning at an API boundary
+
+A counter called `size` is ambiguous in an upload routine. `byte_count` distinguishes encoded length from the number of characters. An input of é has length one in Python as a string and encodes to two bytes in UTF-8. A [function contract](function-contracts) can put that distinction in the parameter description so every caller uses the same unit.
+
+## local-intermediate-values|Naming Intermediate Results
+An intermediate binding can reveal the source, unit, or invariant of a value and make errors easier to locate.
+
+### Name a meaningful step
+
+Imagine a parcel fee of four credits plus two credits per started kilogram. For 1.4 kilograms, the charge is eight. Split the computation into a step named `billable_kg` and one named `fee_credits`. When a test observes six credits, you can inspect whether the first step returned one or the second used the wrong rate. Choose [names that express units](naming-units-and-meanings).
+
+### Account for the lifetime of the value
+
+A value captured from a clock or read from a stream describes one moment. Calling the source again may produce a fresh value. Saving the result before making two related calculations ties those calculations to the same reading. Refer to [evaluation order](execution-order-and-arguments) when choosing where that binding should happen.
+
+## comments-that-explain-why|Comments That Explain a Decision
+A useful comment records a domain rule or a reason a reader could not recover by following the control flow alone.
+
+### Preserve the original constraint
+
+A maximum retry delay of 28 seconds may look arbitrary. A useful comment can explain that the surrounding request has a 30-second deadline and requires two seconds to report a failure. Readers can derive that the code clamps a value by reading the expression. The relation to the enclosing budget belongs with the [function contract](function-contracts) or the decision itself.
+
+### Pass a change test
+
+Suppose a service raises its deadline to 45 seconds. A comment with the old numbers becomes a maintenance liability if the source never reads those settings. Where possible, derive the maximum from named values and comment on why time is reserved. [Names with units](naming-units-and-meanings) keep the arithmetic understandable when the settings change.
+
+## reading-sample-input-output|Reading Sample Inputs and Outputs
+A sample reveals how a program represents data, chooses its boundaries, and formats its result. Interpret it before generalizing.
+
+### Locate the input boundary
+
+For an input consisting of a header `3` followed by three temperatures, decide whether the header is data or a count. A mean computed over all four numbers answers a different problem. Writing the parsed list in a [hand trace](tracing-program-state) lets you compare the actual records with the intended ones before touching the calculation.
+
+### Vary a single assumption
+
+If the sample temperatures are 10, 20, and 30 and the displayed answer is 20, that sample cannot tell you how noninteger means are rounded. A second example using 10 and 11 distinguishes a result of 10.5 from several integer conventions. Treat the expected formatting as part of the [function contract](function-contracts) or command's output specification.
+
+## reading-pseudocode|Reading and Writing Pseudocode
+Pseudocode describes a procedure in terms of observable steps. Explicit indexing, mutation, and stopping rules make it precise enough to implement.
+
+### Give operations one meaning
+
+Suppose instructions say to visit all pairs. Are pairs ordered, may an item pair with itself, and can equal values at different indices be used? A concrete specification can say to visit positions \(i,j\) with \(0 \le i < j < n\). Then a three-element list has exactly three visits. This depends on [zero-based indexing](zero-based-indexing).
+
+### Try a record-sized example
+
+To find two prices summing to ten in 3, 7, and 7, tracing index pairs produces both \( (0,1) \) and \( (0,2) \). The output might require the first witness or all witnesses. Add that rule before translating the pseudocode to a loop. A [sample input and output](reading-sample-input-output) can show whether witnesses refer to values or positions.
+
+## testable-program-inputs|Choosing Testable Program Inputs
+An example becomes more useful when changing one input can distinguish between two plausible implementations.
+
+### Separate competing formulas
+
+Suppose a program charges two credits per copy plus five credits per job. With one copy, charging seven per copy happens to agree. With three copies, the correct result is eleven and the other formula gives twenty-one. A [sample with a stated output](reading-sample-input-output) can reveal this difference without requiring the reader to inspect code.
+
+### Choose a case for each boundary
+
+Try a zero-copy order if it is allowed. Should the job charge still apply, or is a zero quantity rejected? An example after the limit can be equally informative when quantities are capped. Document the decision in a [function contract](function-contracts) before making either behavior an expected test result.
+
+## input-state-and-output|Input, State, and Output in a Program
+Distinguish information supplied to a run from the state retained during it and the observations it emits along the way.
+
+### Draw the boundaries
+
+A temperature report may read five values, maintain the current maximum, and then display a number. The five supplied values are input. The retained maximum is state. The printed number is output. A [trace](tracing-program-state) can omit temperatures already processed if the current maximum is the only remembered information relevant to the rest of the run.
+
+### Predict two observations
+
+Give one run temperatures 3 and 8, and another run 8 and 3. Both final maxima are 8. If the program prints whenever the maximum rises, the output sequences differ. Decide which observations belong to the public behavior before changing the implementation. In particular, returning the answer and printing each update expose different [observable effects](observing-side-effects).
+
+## source-lines-and-logical-blocks|Logical Blocks and Indentation
+Indentation represents control structure in Python. A one-line change in indentation can decide whether work happens once or repeatedly.
+
+### Read the owner of a block
+
+A loop header introduces a suite. Each directly indented line in that suite belongs to the loop body. A conditional inside the suite can introduce a further nested block. Identify the enclosing [decision](if-else-branches) for each statement before following a complicated trace.
+
+### Print the result at the intended time
+
+A total starts at zero. A loop processes 2, 5, and 1 and adds each number. Printing directly after the addition inside the body emits 2, then 7, then 8. Moving the print to the outer indentation emits only 8. With an empty list the former emits nothing and the latter emits zero. Track those two cases when checking [program output and state](input-state-and-output).
+
+## local-and-global-lookup|Local and Module-Level Name Lookup
+Python resolves names using the function's lexical context. An assignment can alter which binding an earlier read in the same function uses.
+
+### Read from the selected scope
+
+A function may read a module-level `unit_price` if its body does not create that name locally. A plain assignment to `unit_price` anywhere in the function body makes it local throughout that body, subject to declarations and nested scopes. Reading it before assignment can raise `UnboundLocalError`. Check [the binding rules](names-and-values) before assuming the global value will be used.
+
+### Let the call state what it needs
+
+A subtotal routine can receive `unit_price` and `quantity` as parameters. Calling it with 4 and 3 always computes 12 if the only operation is multiplication. A module setting can still provide the first argument. This separates a stable calculation from its [script entry point](script-entry-points) and lets tests pass meaningful prices.
+
+## reproducible-program-runs|Reproducing a Program Run
+Record the parts of the environment that supply input even when they are absent from the command line.
+
+### Identify invisible inputs
+
+A report may depend on the current working directory, a local date, the selected locale, or a file modified by another process. Capture the smallest relevant combination. A [running process](source-program-and-process) can have different defaults on two computers that share the same source code.
+
+### Test a daily cutoff without a clock
+
+Suppose a reminder is due on 8 May and a nightly job checks it at midnight. Pass the reference date into the core function and test 7 May, 8 May, and 9 May explicitly. Then one ordinary execution can read the clock once and supply the date. Describe what time zone defines that date when a second deployment uses another locale. [Intermediate bindings](local-intermediate-values) help keep multiple checks on the same reading.
+
+## exit-status-and-output|Exit Status and Command Output|py-sys
+Programs can report a successful run separately from whatever they write to an output stream. Callers use the exit status to decide whether to continue.
+
+### Recognize independent observations
+
+A command can produce an empty file list because it searched an empty directory successfully. It can also produce no records because opening the directory failed. On common command-line systems, exit status zero indicates success and documented nonzero statuses convey other outcomes. Diagnostics may go to a separate stream. These observations all belong to the [program's input and output](input-state-and-output).
+
+### Preserve an upstream failure
+
+Imagine a job that exports a CSV and then archives the result. An archive can be created from a partial export, so the presence of an archive does not establish the export succeeded. Check the export process result before publishing the artifact. A [function contract](function-contracts) serves the same purpose within one program.
+
+## values-printed-as-text|Displaying Values as Text
+A display representation can hide distinctions that matter during troubleshooting, including whitespace, types, and precision.
+
+### Inspect the representation
+
+In Python, printing a string with an initial space may make it look like the same category label as its trimmed form. The representation returned by `repr` makes delimiters and escape sequences visible for many built-in types. Keep the original [program state](tracing-program-state) available until you have found which representation changed.
+
+### Keep storage and display separate
+
+A score of 0.996 displayed to two decimal places can appear as 1.00. A test against the original number and a test against that label answer separate questions. Use a formatter at the output boundary and preserve the more precise value for sorting or comparison. This choice should be explicit in [sample inputs and outputs](reading-sample-input-output) when two scores display identically.
+
+## import-time-bindings|Imports and Bound Names
+An import can bind a module object or a name drawn from it. That choice affects what another module observes after a subsequent assignment.
+
+### Read the import as a binding
+
+`import settings` places the module under the name `settings`. A later read of `settings.limit` looks up the current attribute. `from settings import limit` binds the exported object to the local name `limit` at import time. A later reassignment of the module attribute leaves that local [name binding](names-and-values) as it was. Mutating a shared object is a separate operation.
+
+### Try a two-module counterexample
+
+Assume the module starts with a limit of four. A consumer imports both forms and the module later assigns its limit to seven. The qualified read gives seven, and the imported number remains four. Make program configuration explicit at the [entry point](script-entry-points) if consumers ought to share a stable snapshot.
+
+## command-arguments-as-strings|Command-Line Arguments Start as Text|py-sys
+Each command-line argument reaches an ordinary Python program as a string. A command's argument parser supplies types and reports invalid values.
+
+### Identify the shell's work
+
+In a usual shell invocation, quoting can keep a filename with a space in one argument. A symbolic argument such as `007` remains text in `sys.argv`. Whether leading zeros are meaningful depends on the program. A badge identifier may preserve them and a copy count may be parsed into the integer seven. [Names and meaning](naming-units-and-meanings) help convey which interpretation the code uses.
+
+### Give invalid input an outcome
+
+A report command requiring a positive count can reject `0` and the text `three` with a short diagnostic. Treat malformed input and an unreadable source file as distinct cases when designing [exit status and output](exit-status-and-output). That distinction lets a caller repair the command without an interactive traceback.
+
+## literal-values-and-computation|Literals, Calculated Values, and Domain Constants
+A literal supplies a concrete value in the source. A well-named constant records a policy, unit conversion, or invariant shared across calculations.
+
+### Keep stable rules at one location
+
+A fixed conversion of 60 seconds per minute can be expressed with a name when the unit is otherwise unclear. A business rule such as a fourteen-day return window deserves a named definition because changing the policy should affect all callers consistently. Use [comments explaining decisions](comments-that-explain-why) to document where the value comes from.
+
+### Retain the relationship
+
+A 14-day window converted to hours gives 336. Defining both 14 and 336 independently permits one to change without the other. Compute the hours from the days when a caller needs that unit. Verify the result using [intermediate values](local-intermediate-values) or a small test that exercises the shared definition.
+
+## python-repl-experiments|Small Experiments in the Python Interpreter
+An interactive interpreter helps isolate an expression or check a language rule. Keep enough context to replay the experiment in a fresh session.
+
+### Start with a clean binding
+
+Typing `values = [4, 7]` creates a list whose later changes persist in the session. After experimenting with appending an item, a new test using the same name has extra input unless you initialize it again. Replaying an [execution trace](tracing-program-state) from a fresh session makes those hidden dependencies visible.
+
+### Distinguish display from program output
+
+At the interpreter prompt, an expression such as `len([4, 7])` is normally displayed as two. The same expression as a statement in a file produces no visible result unless some code writes it. This follows the distinction between [computing a value and emitting output](observing-side-effects). Save the initialization and the assertion together once the experiment explains the behavior.
+
+## code-as-transformations|Reading a Program as a Chain of Transformations
+A program that changes data through several representations is easier to inspect when each stage has a named input and output.
+
+### Track the representation at each step
+
+Suppose a program reads `"3,10"`, splits it into strings, parses two numbers, and sums them. Joining the strings yields `"310"`. Converting them first gives thirteen. The critical change is the move from text to numeric values. The rules behind [sample input](reading-sample-input-output) determine how to handle empty fields or separators.
+
+### Show a failed intermediate stage
+
+An input of `"3,x"` produces two strings successfully and then fails during conversion. Report the field and expected kind of value at that stage. A small [function contract](function-contracts) for each stage makes it clear which caller can repair the error and which stage can assume numeric data.
+
+## equality-checking-and-updating|Reading Equality Checks and Updates
+An assignment changes a binding. An equality expression produces a truth value that can guide a later decision.
+
+### Use both operations in context
+
+With `count = 3`, evaluating `count == 3` gives `True` and leaves the binding as it was. Evaluating `count == 4` gives `False`. A language may allow assignment and comparison in related syntactic positions, so inspect the actual operator. A [program trace](tracing-program-state) can put truth values in a separate column from the updated data.
+
+### Follow the expected state transition
+
+A retry counter equal to two becomes three after incrementing. Comparing it with three before the increment reports false, and comparing it afterward reports true. Choose which check expresses the intended rule about trying again, and cover that point with a [boundary test](boundary-test-cases).
+
+## mental-model-for-returning|Returning from a Function Call
+When a function returns, its caller resumes at a pending expression or statement and can use the delivered value.
+
+### Mark the suspended work
+
+For `total = 1 + next_score()`, the caller waits for the function call before completing the addition. If the function returns six, the addition yields seven and assignment follows. This is visible in the [evaluation order](execution-order-and-arguments) even when the called function is several lines long. An exception can abandon the pending work.
+
+### Distinguish early return from completion of a loop
+
+A search function that returns at its first match ends the whole call. With entries A, B, C and a match at B, C is never examined. If the caller expects all matches, the loop should build a collection and return after it. State whether the [function contract](function-contracts) calls for one result or every result.
+
+## annotated-worked-program|A Worked Python Program from Input to Result
+Calculate the cost of three orders from compact text records and use the result to practice tracking intermediate state and validation.
+
+### Read the records
+
+Each row contains a quantity and a unit price as integers separated by a comma. The total is the sum of the individual products. With rows `2,7`, `1,5` and `3,4`, the products are fourteen, five, and twelve. A [running accumulator](loop-accumulators) visits totals fourteen, nineteen, and thirty-one.
+
+### Check the representation and assumptions
+
+```python
+rows = ["2,7", "1,5", "3,4"]
+total = 0
+for row in rows:
+    quantity_text, price_text = row.split(",")
+    total += int(quantity_text) * int(price_text)
+print(total)
+```
+
+The example expects exactly two valid fields per row. A row with three fields fails during unpacking. A row of `2,six` unpacks and then fails during conversion. A [testable set of inputs](testable-program-inputs) covers successful data and those two failure stages independently.

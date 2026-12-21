@@ -1,0 +1,39 @@
+{% load i18n lucide %}
+<section id="{{ field.id_for_label }}-media" class="post-media-picker" data-editor-media-panel hidden
+  aria-label="{% trans 'Insert media' %}"
+  data-loading="{% trans 'Loading…' %}"
+  data-error="{% trans 'Media could not be loaded. Try again.' %}"
+  data-empty="{% trans 'No results. Try another search.' %}"
+  data-results="{% trans 'Results: {count}' %}"
+  data-gif-unavailable="{% trans 'GIF search is not available yet. You can insert a GIF link below.' %}"
+  data-invalid-url="{% trans 'Use a direct GIF link from GIPHY.' %}"
+  data-inserted="{% trans 'Media inserted.' %}"
+  data-search-gifs="{% trans 'Search GIFs' %}"
+  data-search-emotes="{% trans 'Search emotes' %}">
+  <div class="post-media-picker__header">
+    <div class="post-media-picker__types" role="group" aria-label="{% trans 'Media type' %}">
+      <button type="button" data-media-provider="gif" aria-pressed="true">GIFs</button>
+      <button type="button" data-media-provider="emote" aria-pressed="false">{% trans "Emotes" %} <span>7TV</span></button>
+    </div>
+    <button type="button" class="post-composer__tool" data-media-close aria-label="{% trans 'Close' %}">{% icon "x" %}</button>
+  </div>
+  <div class="post-media-picker__search">
+    <label class="sr-only" for="{{ field.id_for_label }}-media-search">{% trans "Search GIFs or emotes" %}</label>
+    <input type="search" id="{{ field.id_for_label }}-media-search" data-media-search maxlength="50" autocomplete="off" disabled>
+    <button type="button" class="button button--secondary" data-media-search-button>{% icon "search" %}{% trans "Search" %}</button>
+  </div>
+  <p class="post-media-picker__status" data-media-status role="status" aria-live="polite"></p>
+  <div class="post-media-picker__results" data-media-results role="group" aria-label="{% trans 'Search results' %}"></div>
+  <button type="button" class="button button--secondary" data-media-more hidden>{% trans "Load more" %}</button>
+  <div class="post-media-picker__footer">
+    <a href="https://giphy.com/" target="_blank" rel="noopener noreferrer" data-media-credit-gif>Powered By <strong>GIPHY</strong></a>
+    <a href="https://7tv.app/" target="_blank" rel="noopener noreferrer" data-media-credit-emote hidden>{% trans "Emotes from 7TV" %}</a>
+  </div>
+  <div class="post-media-picker__direct" data-media-direct>
+    <label for="{{ field.id_for_label }}-gif-link">{% trans "GIF link" %}</label>
+    <div class="post-composer__link-row">
+      <input type="url" id="{{ field.id_for_label }}-gif-link" data-media-url placeholder="https://media.giphy.com/…" dir="ltr" disabled>
+      <button type="button" class="button button--secondary" data-media-insert-url>{% trans "Insert" %}</button>
+    </div>
+  </div>
+</section>

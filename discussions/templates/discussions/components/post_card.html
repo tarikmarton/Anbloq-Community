@@ -1,0 +1,135 @@
+{% load i18n lucide responsive_images post_formatting %}
+
+<article class="post-card{% if not post.deleted %} post-card--clickable{% endif %}{% if post.deleted %} post-card--removed{% endif %}{% if post.locked %} post-card--locked{% endif %}{% if post.post_type == 'trace' %} post-card--trace{% endif %}">
+  <header class="post-card__meta">
+    <div class="post-card__labels">
+      <a class="post-meta-tag post-meta-tag--forum" href="{{ post.display_category.get_absolute_url }}">
+        <span class="sr-only">{% trans "Forum" %}:</span>
+        <span>{{ post.display_category.localized_name }}</span>
+      </a>
+      {% if post.post_type == "trace" %}
+        <span class="trace-persistence">{% icon "archive" %}{% trans "Permanent" %}</span>
+      {% endif %}
+      {% if post.post_type == "poll" %}
+        <span class="state-pill state-pill--poll">{% icon "vote" %}<span>{% trans "Poll" %}</span></span>
+      {% endif %}
+      {% if post.locked %}
+        <span class="state-pill state-pill--locked">{% trans "Locked" %}</span>
+      {% endif %}
+      {% if post.is_nsfw %}
+        <span class="state-pill state-pill--nsfw">{% trans "NSFW" %}</span>
+      {% endif %}
+      {% if post.deleted %}
+        <span class="state-pill state-pill--removed">{% trans "Removed" %}</span>
+      {% endif %}
+    </div>
+    <div class="post-card__record">
+      <span>#{{ post.id }}</span>
+      <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"DATE_FORMAT" }}</time>
+      {% if post.edited %}
+        <span>{% trans "Edited" %}</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <h2 class="post-card__title" dir="auto">
+    {% if post.deleted %}
+      <span>{{ post.title }}</span>
+    {% else %}
+      <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+    {% endif %}
+  </h2>
+
+  {% if post.deleted %}
+    <p class="removed-placeholder">{% blocktrans with reason=post.removed_label %}[removed: {{ reason }}]{% endblocktrans %}</p>
+  {% else %}
+    {% feed_preview post.content as preview %}
+    {% if preview.html %}<div class="post-card__excerpt post-body" dir="auto">{{ preview.html|with_link_previews:post }}</div>{% endif %}
+    {% if preview.hidden_gifs %}
+      <a class="post-card__more-media" href="{{ post.get_absolute_url }}#post-quote-source">{% trans "Read more" %}</a>
+    {% endif %}
+  {% endif %}
+
+  {% if not post.deleted %}
+    {% with cover=post.images.all.0 image_count=post.images.all|length %}
+      {% if cover %}
+        <div class="post-card__media">
+          <img
+            src="{{ cover.thumbnail.url }}"
+            srcset="{% feed_image_sources cover %}"
+            sizes="{% feed_image_sizes cover %}"
+            alt="{{ cover.alt_text }}"
+            width="{{ cover.width }}"
+            height="{{ cover.height }}"
+            {% if not defer_feed_images and forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            decoding="async"
+          >
+          {% if image_count > 1 %}
+            <span>{% blocktrans count counter=image_count %}{{ counter }} image{% plural %}{{ counter }} images{% endblocktrans %}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+
+  {% if post.tags.all %}
+    <div class="tag-list" aria-label="{% trans 'Blog tags' %}">
+      {% for tag in post.tags.all %}
+        <a class="tag" href="{% url 'tag_detail' tag.slug %}">{{ tag.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if post.sources.all and not post.deleted %}
+    <div class="post-card__sources" aria-label="{% trans 'Post sources' %}">
+      {% for source in post.sources.all|slice:":3" %}
+        <a href="{{ source.source_url }}" target="_blank" rel="noopener noreferrer">
+          {% icon "link" %}
+          <span>{% if source.title %}{{ source.title }}{% else %}{{ source.source_platform|default:source.source_url }}{% endif %}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <footer class="post-card__footer">
+    <span class="member-identity"><a class="author-link" href="{% url 'profile' post.author.username %}">
+      {% if post.author.profile.profile_image_src %}
+        <img class="avatar" src="{{ post.author.profile.profile_image_src|image_width:32 }}" srcset="{{ post.author.profile.profile_image_src|image_width:32 }} 1x, {{ post.author.profile.profile_image_src|image_width:64 }} 2x" alt="" width="32" height="32" loading="lazy" decoding="async">
+      {% else %}
+        <span class="avatar avatar--initials" aria-hidden="true">{{ post.author.username|slice:":1"|upper }}</span>
+      {% endif %}
+      {% include "discussions/components/member_name.html" with member=post.author hide_badges=True %}
+    </a>{% include "discussions/components/member_badges.html" with member=post.author %}</span>
+    {# Icon and number only; the full wording stays available as tooltip and for screen readers. #}
+    <span class="post-card__stats">
+      {% blocktrans count counter=post.view_count asvar view_label %}{{ counter }} view{% plural %}{{ counter }} views{% endblocktrans %}
+      <span class="post-card__footer-stat" title="{{ view_label }}">
+        {% icon "eye" %}<span aria-hidden="true">{{ post.view_count }}</span><span class="sr-only">{{ view_label }}</span>
+      </span>
+      {% blocktrans count counter=post.visible_comment_count asvar comment_label %}{{ counter }} comment{% plural %}{{ counter }} comments{% endblocktrans %}
+      <span class="post-card__footer-stat" title="{{ comment_label }}">
+        {% icon "message-circle" %}<span aria-hidden="true">{{ post.visible_comment_count }}</span><span class="sr-only">{{ comment_label }}</span>
+      </span>
+      {% if post.sources.all %}
+        {% blocktrans count counter=post.sources.all|length asvar source_label %}{{ counter }} source{% plural %}{{ counter }} sources{% endblocktrans %}
+        <span class="post-card__footer-stat" title="{{ source_label }}">
+          {% icon "link" %}<span aria-hidden="true">{{ post.sources.all|length }}</span><span class="sr-only">{{ source_label }}</span>
+        </span>
+      {% endif %}
+      {% blocktrans count counter=post.visible_upvote_count asvar upvote_label %}{{ counter }} positive vote{% plural %}{{ counter }} positive votes{% endblocktrans %}
+      <span class="post-card__footer-stat" title="{{ upvote_label }}">
+        {% icon "arrow-up" %}<span aria-hidden="true">{{ post.visible_upvote_count }}</span><span class="sr-only">{{ upvote_label }}</span>
+      </span>
+      {% blocktrans count counter=post.visible_downvote_count asvar downvote_label %}{{ counter }} negative vote{% plural %}{{ counter }} negative votes{% endblocktrans %}
+      <span class="post-card__footer-stat" title="{{ downvote_label }}">
+        {% icon "arrow-down" %}<span aria-hidden="true">{{ post.visible_downvote_count }}</span><span class="sr-only">{{ downvote_label }}</span>
+      </span>
+      {% if post.revival_count %}
+        {% blocktrans count counter=post.revival_count asvar revival_label %}Revived {{ counter }} time{% plural %}Revived {{ counter }} times{% endblocktrans %}
+        <span class="post-card__footer-stat" title="{{ revival_label }}">
+          {% icon "activity" %}<span aria-hidden="true">{{ post.revival_count }}</span><span class="sr-only">{{ revival_label }}</span>
+        </span>
+      {% endif %}
+    </span>
+  </footer>
+</article>

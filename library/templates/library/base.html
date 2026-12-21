@@ -1,0 +1,35 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block page_shell_class %}library-page-shell{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'library/css/library.css' %}?v=notes-20261109-1">
+  {% block library_extra_head %}{% endblock %}
+{% endblock %}
+
+{% block header_identity %}
+  <a class="brand brand--product" href="{% url 'library:index' %}" aria-label="{% trans 'Anbloq Library' %}">
+    <img class="brand__logo" src="{% static 'discussions/img/icon.png' %}" width="32" height="32" alt="" decoding="async">
+    <span class="brand__text">Anbloq</span>
+    <span class="brand__product">{% trans "Library" %}</span>
+  </a>
+{% endblock %}
+
+{% block desktop_navigation %}
+  <nav class="desktop-nav desktop-nav--product" aria-label="{% trans 'Library' %}">
+    <a href="{% url 'library:index' %}" aria-current="page">{% icon "folder" %}<span>{% trans "Library" %}</span></a>
+    {% if user_has_premium %}<a href="{% url 'premium_library' %}">{% icon "bookmark" %}<span>{% trans "Notes" %}</span></a>{% endif %}
+  </nav>
+{% endblock %}
+
+{% block mobile_navigation %}
+  {% if user.is_authenticated %}
+    <nav class="mobile-tabbar mobile-tabbar--library" aria-label="{% trans 'Library sections' %}">
+      <a href="{% url 'home' %}">{% icon "arrow-left" %}<span>Anbloq</span></a>
+      <a href="{% url 'library:index' %}" {% if selected_scope == "mine" or not selected_scope %}aria-current="page"{% endif %}>{% icon "folder" %}<span>{% trans "My files" %}</span></a>
+      <a href="{% url 'library:index' %}?scope=recent" {% if selected_scope == "recent" %}aria-current="page"{% endif %}>{% icon "clock" %}<span>{% trans "Recent" %}</span></a>
+      <a href="{% url 'library:index' %}?scope=shared" {% if selected_scope == "shared" %}aria-current="page"{% endif %}>{% icon "users" %}<span>{% trans "Shared with me" %}</span></a>
+    </nav>
+  {% endif %}
+{% endblock %}

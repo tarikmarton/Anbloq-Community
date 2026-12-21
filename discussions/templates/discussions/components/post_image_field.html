@@ -1,0 +1,108 @@
+{% load i18n lucide form_accessibility %}
+
+<div
+  class="form-field post-image-picker"
+  data-image-uploader
+  data-max-count="{{ form.image_max_count }}"
+  data-max-bytes="{{ form.image_max_bytes }}"
+  data-total-bytes="{{ form.image_total_bytes }}"
+  data-too-many="{% blocktrans with count=form.image_max_count %}You can add up to {{ count }} images.{% endblocktrans %}"
+  data-too-large="{% blocktrans with size=form.image_max_size_mb %}Each image must be {{ size }} MB or smaller.{% endblocktrans %}"
+  data-total-too-large="{% blocktrans with size=form.image_total_size_mb %}Keep the combined image upload below {{ size }} MB.{% endblocktrans %}"
+  data-wrong-type="{% trans 'Choose JPEG, PNG, WebP, or GIF images.' %}"
+  data-added-one="{% trans '1 image ready.' %}"
+  data-added-many="{% trans '{count} images ready.' %}"
+  data-move-earlier="{% trans 'Move image earlier' %}"
+  data-move-later="{% trans 'Move image later' %}"
+  data-remove="{% trans 'Remove image' %}"
+  data-restore="{% trans 'Keep image' %}"
+  data-alt-label="{% trans 'Alternative text' %}"
+  data-alt-help="{% trans 'Describe meaningful content. Leave empty if the image is decorative.' %}"
+>
+  <details class="composer-section composer-section--images"{% if field.errors or form.existing_images %} open{% endif %}>
+    <summary class="composer-section__heading">
+      {% icon "image" %}<span>{{ field.label }}</span>
+      <span class="composer-section__hint">{% blocktrans with count=form.image_max_count %}Up to {{ count }} images{% endblocktrans %}</span>
+      {% icon "chevron-down" %}
+    </summary>
+    <div class="composer-section__body">
+  <label class="sr-only" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <p class="help-text" id="{{ field.id_for_label }}-help">{{ field.help_text }}</p>
+
+  <div class="post-image-picker__dropzone" data-image-dropzone>
+    <div class="post-image-picker__intro">
+      {% icon "image-plus" %}
+      <div>
+        <strong>{% trans "Drop images here" %}</strong>
+        <span>{% trans "or choose them from your device" %}</span>
+      </div>
+    </div>
+    {{ field|accessible_widget }}
+    <label class="button button--secondary post-image-picker__choose" for="{{ field.id_for_label }}">{% icon "plus" %}<span>{% trans "Choose images" %}</span></label>
+    <small>
+      {% blocktrans with size=form.image_total_size_mb %}JPEG, PNG, WebP, or GIF · {{ size }} MB combined upload limit{% endblocktrans %}
+    </small>
+  </div>
+
+  <p class="post-image-picker__status" data-image-status aria-live="polite"></p>
+  <input type="hidden" name="image_order" value="{{ form.image_order_value }}" data-image-order>
+
+  <ol class="post-image-previews" data-image-list{% if not form.existing_images %} hidden{% endif %}>
+    {% for post_image in form.existing_images %}
+      <li
+        class="post-image-preview{% if post_image.pending_remove %} post-image-preview--removed{% endif %}"
+        data-image-item
+        data-existing-id="{{ post_image.pk }}"
+        data-image-url="{{ post_image.image.url }}"
+      >
+        <img
+          src="{{ post_image.thumbnail.url }}"
+          alt=""
+          width="{{ post_image.width }}"
+          height="{{ post_image.height }}"
+          loading="lazy"
+          decoding="async"
+        >
+        <div class="post-image-preview__details">
+          <strong>{{ post_image.original_name }}</strong>
+          <label for="image-alt-{{ post_image.pk }}">{% trans "Alternative text" %}</label>
+          <input
+            id="image-alt-{{ post_image.pk }}"
+            name="image_alt_{{ post_image.pk }}"
+            type="text"
+            maxlength="300"
+            value="{{ post_image.pending_alt_text }}"
+            placeholder="{% trans 'Describe meaningful content' %}"
+          >
+          <small>{% trans "Leave empty if the image is decorative." %}</small>
+        </div>
+        <div class="post-image-preview__actions">
+          <button class="button button--ghost" type="button" data-image-move="earlier" hidden>{% trans "Earlier" %}</button>
+          <button class="button button--ghost" type="button" data-image-move="later" hidden>{% trans "Later" %}</button>
+          <button class="button button--danger" type="button" data-image-remove hidden>
+            {% if post_image.pending_remove %}{% trans "Keep image" %}{% else %}{% trans "Remove image" %}{% endif %}
+          </button>
+          <label class="post-image-preview__remove-fallback">
+            <input
+              type="checkbox"
+              name="remove_image_ids"
+              value="{{ post_image.pk }}"
+              {% if post_image.pending_remove %}checked{% endif %}
+            >
+            <span>{% trans "Remove image" %}</span>
+          </label>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if field.errors %}
+    <div class="field-errors" id="{{ field.id_for_label }}-errors">
+      {% for error in field.errors %}
+        <p class="field-error">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+    </div>
+  </details>
+</div>

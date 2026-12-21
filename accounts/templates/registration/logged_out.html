@@ -1,0 +1,13 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Logged out" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="empty-state">
+    <h1>{% trans "You are logged out" %}</h1>
+    <a class="button button--primary" href="{% url 'login' %}">{% icon "log-in" %}<span>{% trans "Log in" %}</span></a>
+  </section>
+</div>
+{% endblock %}

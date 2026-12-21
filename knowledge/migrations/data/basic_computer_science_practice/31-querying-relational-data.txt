@@ -1,0 +1,346 @@
+# Querying Relational Data|undergrad|postgres-queries
+
+## sql-select-explicit-columns|Selecting Specific Columns in SQL
+A select list defines which values each result row exposes, often with aliases describing computed or renamed fields.
+
+### Trace a catalogue projection
+
+A table can hold ID, title, private notes, and publication date. A public list can select only the identifying and display fields. [Minimal data boundaries](protective-data-minimization-at-a-boundary) explain why this can be a deliberate contract.
+
+### Keep result names stable
+
+A query can rename a computed value for the consumer. Name its unit when relevant so later code knows how to display it. See [database units](sql-storing-units-in-a-table).
+
+## sql-filtering-rows-by-a-predicate|Filtering Rows with WHERE
+A WHERE clause keeps rows whose condition evaluates to true. Good examples include cases on both sides and at the threshold.
+
+### Trace a selection
+
+A query for quantity at least five keeps rows with values five and seven and leaves out four. [Inclusive comparison boundaries](inclusive-and-exclusive-tests) explain that threshold.
+
+### Check an unknown comparison
+
+If quantity is null, comparing it to five yields unknown in standard SQL behavior. That row is not kept by this condition. An explicit null rule can include or label it when intended. See [three-valued logic](sql-three-valued-logic).
+
+## sql-order-by-two-fields|Ordering SQL Results with Two Fields
+An ORDER BY list uses its first key first and later keys to resolve ties. Supply a complete rule when consumers need stable order.
+
+### Trace two matching dates
+
+If documents 8 and 9 share a publication date, selecting ascending ID as a second key places 8 before 9 among them. [Key-based sorting](sorting-using-key-functions) uses the same lexicographic ordering idea.
+
+### State directions explicitly
+
+Descending date and ascending ID express a particular combination. A page cursor needs those choices to decide what comes next. See [cursor boundaries](web-cursor-at-the-last-seen-item).
+
+## sql-limit-needs-order|Why LIMIT Needs a Meaningful Order
+A query limit bounds how many rows can be returned. The chosen order determines which subset a caller sees.
+
+### Trace a common list
+
+To show the ten newest articles, order by publication time and an appropriate tie field before taking ten. A limit alone does not specify newest. See [ORDER BY with two fields](sql-order-by-two-fields).
+
+### Inspect the last position
+
+If two matching articles share the cutoff time, the tie rule determines which appears on the first page. [Pagination by offset](web-loading-results-with-page-offset) uses the same boundary choice.
+
+## sql-count-rows-or-present-values|Counting Rows and Counting Present Values|postgres-aggregates
+Counting rows and counting values of a particular expression can give different totals because null values are excluded by a value count.
+
+### Compute a small example
+
+For ratings 0, null, and 7, `COUNT(*)` counts three observations. `COUNT(rating)` counts two present ratings. Zero is a present value under [SQL null rules](sql-null-versus-zero-and-empty).
+
+### Choose a denominator intentionally
+
+A mean of submitted ratings should use the count of present ratings. The count of all rows can separately show submission coverage. [Combining group rates](group-rates-and-overall-rates) illustrates why both measures matter.
+
+## sql-sum-with-no-matches|An Empty Input and SQL SUM|postgres-aggregates
+In PostgreSQL, SUM returns null when there are no non-null input values. A consumer can convert that result if its own domain treats absence as zero.
+
+### Trace two inputs
+
+A sum over rows holding 2 and minus 2 yields zero. A filter finding no rows yields null. These represent different observations. [Missing and zero values](sql-null-versus-zero-and-empty) explain the distinction.
+
+### Add counts if the difference matters
+
+Report the matching row count and present-value count alongside sum where appropriate. This shows whether rows existed but every value was missing. See [counting rows and values](sql-count-rows-or-present-values).
+
+## sql-grouping-by-one-column|Grouping Rows by One Column
+Grouping collects rows that share a key so an aggregate can describe each group's observations.
+
+### Trace three sales
+
+Rows north with values 4 and 5 and west with value 6 produce group sums north 9 and west 6. [Grouping records with maps](grouped-records-with-maps) illustrates the state a similar in-memory process could keep.
+
+### Account for output grain
+
+The result has one row per observed region under this query. A list of all regions needs separate reference data if zero-activity regions should appear. See [row granularity](sql-row-granularity-in-design).
+
+## sql-having-versus-where|WHERE and HAVING at Different Stages
+WHERE restricts individual inputs before grouping. HAVING restricts groups after their aggregate conditions are computed.
+
+### Trace a report
+
+A query can use WHERE to include only sales this year, then HAVING to keep only regions with total sales over 100. [Grouping by one column](sql-grouping-by-one-column) defines which rows are summarized together.
+
+### Try a threshold crossing together
+
+Two rows of 70 in one region have total 140. Filtering each row at over 100 would remove both. This is the difference between an [item predicate](sql-filtering-rows-by-a-predicate) and a condition on its group.
+
+## sql-counting-grouped-related-records|Counting Children for Every Parent
+A report can keep parents without matching children by using an outer join and counting a present column identifying a matched child.
+
+### Trace two categories
+
+Category A with two articles should give count two. Category B without articles should give zero. In a left join, B can still produce a row with null child fields. Count a non-nullable article ID rather than every result row. See [SQL counts](sql-count-rows-or-present-values).
+
+### Check parent coverage
+
+Starting only from articles would never observe B. [One-to-many relationships](sql-one-to-many-relationship) explain why an independent category table can supply every parent.
+
+## sql-inner-join-as-matching-pairs|An Inner Join as Matching Row Pairs
+An inner join returns every pair satisfying its join condition. The output multiplicity depends on how many matching rows exist.
+
+### Trace named items
+
+Two orders with customer ID 4 can each pair with the one customer row having that ID. An order with an unmatched customer yields no pair. [Foreign keys](sql-foreign-key-by-reference) can restrict whether such an order is permitted in storage.
+
+### Check duplicates
+
+If a query pairs two eligible rows on each side for the same key, that key can contribute four rows. [Join cardinality](join-cardinality) generalizes the count.
+
+## sql-left-join-unmatched-row|A Left Join Keeps Unmatched Left Rows
+A left join returns matching pairs plus a null-extended result for a left row with no right match.
+
+### Trace an inactive category
+
+With a left table of two categories and only one with articles, the category without articles can still appear. Its article fields are null. [Inner joins](sql-inner-join-as-matching-pairs) would only yield matched pairs.
+
+### Preserve what the nulls mean
+
+A missing child ID can distinguish no match if matched children always have an ID. A nullable child description can instead be absent even on a match. [Null meanings](sql-null-versus-zero-and-empty) guide the field choice.
+
+## sql-left-join-condition-and-where|Right-Side Conditions in a Left Join
+A condition in ON affects which right rows are matched. A later WHERE condition can remove the already produced null-extended rows.
+
+### Trace published entries
+
+To list all categories and only matched published articles, place the publication condition in the join rule. A WHERE condition requiring a true article publication flag can eliminate empty categories. [A left join's unmatched row](sql-left-join-unmatched-row) explains the missing fields.
+
+### Test a revealing category
+
+Use a category with draft entries and no published ones. Check whether the expected result retains the category with no matched article. Consult [WHERE behavior](sql-filtering-rows-by-a-predicate) for which predicates keep results.
+
+## sql-exists-for-a-related-record|Testing Whether a Related Row Exists
+EXISTS asks whether a subquery has at least one row. A Boolean existence test avoids duplicating outer results for multiple matches.
+
+### Trace one author
+
+An author with three published titles can appear once in a list of authors with any published title. A [matched-pair join](sql-inner-join-as-matching-pairs) can supply three author-title pairs instead.
+
+### Choose a useful correlation
+
+Restrict the subquery to the current author's key under the query's relationship rule. Test an author with none and another with multiple. See [semijoins and antijoins](semijoins-and-antijoins).
+
+## sql-not-exists-for-missing-related-rows|Finding Parents Without a Related Row
+A NOT EXISTS predicate keeps a parent when a related-row query returns no rows meeting its criteria.
+
+### Trace an incomplete catalogue
+
+An author with draft books only can count as having no published book if the subquery requires published status. [Testing existence](sql-exists-for-a-related-record) gives the matching predicate to complement.
+
+### Check more than an empty relationship
+
+Use one author with no books, one with only drafts, and one with both types. They exercise different reasons for a false subquery outcome. [Decision cases](exhaustive-conditions) help keep the population explicit.
+
+## sql-distinct-on-shown-columns|Distinctness Depends on Selected Columns
+SELECT DISTINCT removes duplicate rows of the chosen result values. Changing which columns are selected can change which rows count as duplicates.
+
+### Trace three records
+
+Titles Tea, Tea, and Rice give two distinct title results. Selecting title and a distinct ID yields three pairs. [Record equality](records-and-value-equality) explains the related question of which fields define sameness.
+
+### Match the report's purpose
+
+If the goal counts authors, select identities appropriate to authors before deduplicating. Use [row granularity](sql-row-granularity-in-design) to decide whether similar complete rows are independent observations.
+
+## sql-union-and-union-all|Combining SQL Results with UNION and UNION ALL
+UNION ALL preserves rows from both inputs, including repeats. UNION removes duplicate combined result rows.
+
+### Trace two small inputs
+
+Results (A,B) and (B,C), each a sequence of one-column records, produce four rows under UNION ALL. UNION produces three distinct values. See [set and sequence models](sets-and-sequences-distinct).
+
+### Choose based on provenance
+
+If a repeated label identifies separate observations, include IDs or keep duplicates deliberately. An explicit final [order rule](sql-order-by-two-fields) is needed if row ordering matters after combining.
+
+## sql-count-distinct-versus-grouping|Counting Distinct Values or Returning Groups|postgres-aggregates
+A distinct count gives a number of different present values. Grouping can show each observed key and its own row count.
+
+### Trace a three-row sample
+
+Labels A, A, and B have two distinct non-null labels. Grouping by label can show A with two and B with one. See [group aggregation](sql-grouping-by-one-column).
+
+### Decide how missing labels appear
+
+Count of distinct label excludes null. Grouping may produce a null-key group. [Counting rows and values](sql-count-rows-or-present-values) helps produce the summary the reader expects.
+
+## sql-case-for-derived-labels|Deriving a Category with SQL CASE
+A CASE expression chooses one result from branch conditions. Order and completeness determine how overlapping and unmatched rows are handled.
+
+### Trace a quantity label
+
+A CASE can label at least 100 as large, at least 25 as medium, and remaining valid quantities as small. Testing the bigger threshold first protects the large case. See [classification thresholds](classification-thresholds).
+
+### Handle null explicitly
+
+An ordinary threshold comparison with null may never be true. If missing quantity is meaningful, label it separately before using a catch-all branch. [Null and zero](sql-null-versus-zero-and-empty) explain why the default matters.
+
+## sql-coalesce-with-domain-meaning|Replacing Null with COALESCE
+COALESCE selects the first non-null argument. Use it when the replacement reflects the output's declared semantics.
+
+### Trace a label fallback
+
+A row may have a short label, or the query can show its full label when short is null. An empty short label remains present. See [unset and empty values](unset-empty-zero).
+
+### Keep stored information distinct
+
+Converting missing scores to zero before taking a mean changes the population. Replacing a displayed empty total can be a separate choice. [COUNT of values](sql-count-rows-or-present-values) identifies present observations.
+
+## sql-window-keeps-detail-rows|Adding Group Information Without Collapsing Rows|postgres-window
+A window function can compute a value across related rows while retaining each detail row in its result.
+
+### Trace a regional total
+
+For two north rows with amounts 3 and 4, a partition sum can show 7 on both source rows. Group aggregation instead produces one row for north with 7. See [one-column grouping](sql-grouping-by-one-column).
+
+### Keep the next calculation at the right grain
+
+Summing the repeated window total would count the group more than once. Determine whether consumers need detail rows or a summary first. [Row granularity](sql-row-granularity-in-design) gives that distinction.
+
+## sql-row-number-per-group|Numbering Rows Within Groups|postgres-window
+A window row number ranks each row's position in its ordered partition. The ordering should determine ties when exact positions are important.
+
+### Trace two categories
+
+Four source rows split into two categories can receive row numbers one and two within each category. Ordering each partition by date and ID gives a repeatable sequence. [Two-field ordering](sql-order-by-two-fields) supplies an explicit tie rule.
+
+### Select a first per partition deliberately
+
+If displaying the latest item for each category, order newest first under the intended timestamp and choose number one. [Stable query limits](sql-limit-needs-order) illustrate a similar single-list selection.
+
+## sql-running-total-with-window-order|A Running Total with an Ordered Window|postgres-window
+An ordered window can sum rows from a partition's start through the current row according to a specified frame.
+
+### Trace three daily values
+
+Amounts 2, 6, and minus 1 in that order have totals 2, 8, and 7. [Prefix totals](prefix-total-scan) express the same accumulation outside SQL.
+
+### Check tied order values
+
+Rows sharing a date can share a range frame boundary. If each row should advance the running total, choose a suitable row frame and deterministic order. See [row numbering](sql-row-number-per-group).
+
+## sql-example-with-a-cte|Naming an Intermediate Query with WITH
+A common table expression can name an intermediate result for later use in a query, making its role and granularity visible.
+
+### Trace two logical stages
+
+First compute total sales per region, then filter the named result for regions above 100. The intermediate rows each describe one region. See [grouping](sql-grouping-by-one-column).
+
+### Check the optimizer's rules when performance matters
+
+A named stage is useful for reasoning even when the database optimizes execution across it. Inspect the actual plan if cost is important. [Reading execution plans](query-plan-explain) identifies what ran.
+
+## sql-using-a-join-after-aggregation|Aggregate Before Joining When the Grain Requires It
+Aggregating one side before joining can align an input with the desired result grain and avoid repeated contributions.
+
+### Trace a book report
+
+If a book has two authors and three copies, joining both detailed lists creates six author-copy pairs. A count of copies computed first is three. [Cardinality from frequencies](join-cardinality) explains why the combined detail rows multiply.
+
+### Retain the needed relationships
+
+If a report genuinely needs every pair, the product is the desired output. State the [grain of the result](sql-row-granularity-in-design) before aggregating to one row per book.
+
+## sql-filtering-text-and-numeric-columns|Filtering Text and Numeric Columns by Their Types
+Comparison uses a column's type and declared rules. A string reading number digits can produce a different order or match from a numeric field.
+
+### Trace a mistaken sort
+
+Text values 2 and 12 may sort with 12 earlier under common lexicographic rules. Numeric values order two earlier than twelve. See [lexicographic and numeric order](lexicographic-and-numeric-order).
+
+### Choose a schema deliberately
+
+An identifier with leading zeros can be text. A quantity used with thresholds should have numeric interpretation. [Column types and domain rules](sql-column-type-and-domain-rule) describe that design boundary.
+
+## sql-calculating-a-rate-from-counts|Calculating a Rate in SQL
+A rate computation should select a suitable denominator, handle empty groups, and use arithmetic supporting the requested precision.
+
+### Trace three observations
+
+One success in three observations yields \(1/3\). Integer division can truncate in some expressions. Convert to an appropriate numeric type using dialect rules. [Integer and fractional quotients](integer-float-division) explain the underlying distinction.
+
+### Expose counts if useful
+
+A null rate for zero observations can be more informative than zero successes out of several. Include count fields to communicate that difference. See [combining group rates](group-rates-and-overall-rates).
+
+## sql-counting-by-day-in-a-time-zone|Grouping by a Calendar Day in a Time Zone
+A daily report needs a calendar zone when stored observations are instants. The same instant can fall on different dates in different zones.
+
+### Trace near midnight
+
+A late evening event in one zone may already be tomorrow in another. Convert under the report's chosen zone before grouping. [Calendar dates and instants](sql-instant-versus-local-date) describe the stored values.
+
+### Check the day interval
+
+For selecting one local date, build its start and next day's start under the zone rather than assume every day has twenty-four elapsed hours. [Half-open bounds](inclusive-and-exclusive-tests) describe including the start and excluding the next.
+
+## sql-page-cursor-for-two-ordered-columns|Querying the Next Page After a Composite Cursor
+A query can continue beyond the last displayed pair of sort keys, under the same order and filter as earlier pages.
+
+### Trace equal timestamps
+
+For ascending time and ID, after time T and ID 7 continue with later times or time T and ID above 7. [Cursor pagination](web-cursor-at-the-last-seen-item) explains why both fields matter.
+
+### Check ordinary insertions
+
+An inserted row before the cursor does not shift that boundary the way an offset may. Later changes to sort fields can still alter observed pages. See [SQL order rules](sql-order-by-two-fields).
+
+## sql-using-queries-to-verify-a-data-migration|Verifying a Data Migration with Queries
+Before and after counts and representative comparisons can show whether a migration preserved identities, relationships, and expected new constraints.
+
+### Trace a new required field
+
+Count rows with unsupported missing values before enforcement. Compare older records after filling the field and verify new inserts consume the intended default. [Evolving an existing schema](sql-changing-schema-with-older-rows) gives the multi-version problem.
+
+### Check more than counts
+
+Two equal counts can hide a replaced or disconnected row. Compare stable IDs and sample joined values. [Foreign keys](sql-foreign-key-by-reference) describe one preserved relationship.
+
+## sql-reading-results-from-a-known-fixture|Checking a Query Against a Known Small Data Set
+A small fixture with controlled duplicates and missing relationships can expose incorrect filters, ordering, or grouping.
+
+### Choose contrasting rows
+
+Use one category with two matches, one with none, and one with only filtered-out matches. Predict all output rows before running the query. This tests the [left join condition placement](sql-left-join-condition-and-where).
+
+### Assert grain and order
+
+Compare meaningful IDs, result counts, and stable order under the contract. [Test inputs that separate answers](tests-that-separate-bad-outputs) help make each way the query might fail observable.
+
+```sql
+WITH categories (id) AS (VALUES (1), (2), (3)),
+     articles (id, category_id, published) AS (
+       VALUES (11, 1, TRUE), (12, 1, TRUE), (13, 3, FALSE)
+     )
+SELECT categories.id, COUNT(articles.id) AS published_count
+FROM categories
+LEFT JOIN articles ON articles.category_id = categories.id
+                  AND articles.published = TRUE
+GROUP BY categories.id
+ORDER BY categories.id
+```
+
+The ordered result is (1, 2), (2, 0), (3, 0). Moving the publication test to WHERE removes categories 2 and 3. Counting every joined row with COUNT(*) makes each of those categories look as though it has an article.

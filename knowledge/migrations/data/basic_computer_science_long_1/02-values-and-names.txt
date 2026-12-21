@@ -1,0 +1,331 @@
+## value-types-and-operations
+
+### Trace one calculation from its input boundary
+
+Imagine a CSV export containing fields for item code and count. The row `007,12` arrives as text. The code stays text because its zero padding identifies a particular item, while the count becomes the number twelve. Multiplying the code by two in Python would repeat the text, giving `007007`. Multiplying the count by two gives twenty-four. Both operations succeed, so catching exceptions would not detect a type mix-up. A [typed record](typed-input-records) gives these fields separate names and makes their meanings available to the calculation.
+
+### Check which outputs an operation promises
+
+The allowed input type should tell the reader which operations will be meaningful. For a duration helper receiving two values, state whether both arrive in seconds and whether it returns a number or a formatted label. Then test a fractional number such as 1.5 and a text form such as `"1.5"` at the actual input boundary. The former may be a valid numeric input, while the latter needs conversion. Once the values share the intended representation, downstream functions can rely on that part of the [contract](function-contracts) without repeating the same conversion at each call.
+
+## integer-float-division
+
+### Separate measured values from integer counts
+
+Fifteen minutes shared over six records gives 2.5 minutes per record. If the result is printed only to the nearest whole minute, round at the presentation boundary according to the display rule. An algorithm counting complete six-minute slots in fifteen minutes gives two with three minutes remaining. That result relies on [quotient and remainder](quotient-and-remainder). The same operands belong to two problems, and their intended outputs have different units and types.
+
+### Test how negative input fits the model
+
+Suppose a position changed by minus seven centimeters in steps of size two. Dividing with a floor produces minus four, and its paired remainder is one. Truncating toward zero produces minus three, with a signed remainder of minus one if the language's division identity uses that convention. Both decompositions sum back to minus seven. An index-normalization rule commonly needs a nonnegative remainder, while a rule about completed signed moves may use another convention. Try positive seven, negative seven, and a boundary such as negative six. The last divides evenly under both conventions and therefore tests another part of the [rounding policy](truncation-floor-and-rounding).
+
+## quotient-and-remainder
+
+### Decompose an offset into a row and a column
+
+A rectangular grid with width six stores one row after another. Offset fourteen is \(6\cdot2+2\), so it falls in row two and column two with zero-based indexing. Offset five is in row zero and column five. Offset six starts row one at column zero. This example uses a positive divisor and a remainder strictly smaller than it. See [flattened grid coordinates](flattening-row-major-grid) for the reverse map from row and column to a linear offset.
+
+### Keep both outputs consistent under one convention
+
+For a circular array of width six, changing a position by minus one from zero should wrap to five. Under floor-based division, \(-1=6(-1)+5\), so the remainder already gives that valid index. Some languages return a negative remainder with the corresponding truncated quotient. When adapting code, verify which pair of values your operators produce. Writing the expected quotient and remainder independently at negative and positive boundaries catches mistakes that checking the remainder alone can hide. If the divisor is zero, neither quotient nor remainder follows the ordinary integer rule. Reject it before choosing a position in an empty grid or buffer. See [ring buffer layout](ring-buffer-layout).
+
+## parse-versus-format
+
+### Make the round trip fit the domain
+
+Parsing the text `"02.50"` into a measurement can produce the numeric value two and a half. Formatting that value as `"2.50"` preserves the number while changing the spelling. A report with a fixed-width field may instead require both leading and trailing digits. Decide what the consumer expects to recover after reading the export again. See [lossless record round trips](lossless-round-trip-for-records) for how this difference affects the test.
+
+### Keep conversions at predictable edges
+
+A table sorted by measurement magnitude should keep numeric measurements while arranging the rows. If it formats them first, a later text sort can put `"10.0"` before `"2.5"`. Likewise, a parser should validate bounds once the number has a numeric meaning. A display function can round to its chosen precision without modifying the original stored value.
+
+For a small independent test, choose two accepted spellings of a quantity, one invalid spelling, and two values that appear identical after rounding. Verify each conversion result and check the display separately. Then try an identifier with leading zeros. This is a valid alternative design for an input field, and it is tested by preserving the text rather than parsing it as a count. [Typed input records](typed-input-records) keeps that choice explicit.
+
+## lexicographic-and-numeric-order
+
+### Follow a comparison through repeated prefixes
+
+Text sorting compares the first differing position under the chosen character or collation rules. In ordinary Python string order, labels `"part12"` and `"part2"` agree until the first digit. One comes before two, so part12 appears earlier. To sort by the quantity named in each label, extract a numeric suffix and compare twelve with two. This changes the key, even though the displayed labels remain the same. [Key functions](sorting-using-key-functions) make the selection explicit.
+
+### Choose a test that reveals the intended order
+
+A list containing only `"1"`, `"2"`, and `"3"` sorts the same under both simple models. Include `"2"` and `"11"` to see the difference. Also include repeated quantities with distinct labels if tie order matters. A stable order can preserve source order or use a documented second key. If labels use uppercase, accents, or punctuation, the application's text rule may include normalization or locale-aware collation. Try a representation with visible formatting and one numeric fixture, and write their expected orders separately. See [stable ordering](stable-ordering-in-practice) for preserving tie behavior across changes.
+
+## unset-empty-zero
+
+### Investigate three states of a setting
+
+A music application accepts a volume update. Omitting the field can mean keep the stored setting. A submitted zero can mute the output. An explicit null can clear the setting and cause a documented default to apply next time. Treating all three as a generic false value would erase one or more of these requests. Start with a stored volume of twenty and predict the visible volume after each update independently. [Optional fields](records-with-optional-fields) shows how to keep those outcomes in a record.
+
+### Decide what an empty collection establishes
+
+A results list with no items can say the query completed and found no matches. An absent results object can indicate the query was never run or did not complete. Both can cause a Boolean check to fail in Python. A small structured result can attach a status and a list under a declared convention. When a report aggregates these cases, preserving a known zero allows correct counting without pretending a missing observation was zero. [A missing value in a calculation](missing-data-propagation) shows this issue for numerical data. Test a deliberate empty result separately from a failed retrieval, then check how each is presented to a reader.
+
+## truth-values
+
+### Ask which property a condition measures
+
+A positive seat count, an existing booking, and a Boolean flag are different questions. In Python, `if count` runs for positive and negative nonzero integers. It will skip a literal zero. If eligibility requires at least one seat, the meaningful condition compares count with zero explicitly. A nonempty string such as `"0"` passes a truth test even though parsing it as a count produces a false numeric value. See [parsing and domain validation](validating-parsed-values) for where that interpretation changes.
+
+### Keep an explicit check when false values are valid
+
+Suppose a configuration uses zero for an intentionally disabled interval and `None` for unspecified. A truth test makes both cases false. Compare with `None` to select the default only in the missing case. Test a missing value, zero, and a positive input. This can reveal why a defaulting expression using `or` returns the same fallback for values intended to differ. [And and or results](and-or-operand-results) explain that mechanism. Also check inputs your interface rejects before the condition runs. Accepting an invalid negative count and then observing it is truthy may lead to the right branch on one fixture for the wrong reason.
+
+## object-identity-versus-equality
+
+### Follow three names pointing to two lists
+
+Start with two separate lists containing `"ready"` and give the first list a second name. Comparing the two independent lists by equality succeeds at the start. Their object identities differ. The aliased names share identity and continue to observe the same current contents. Appending `"sent"` through one alias changes that list and makes its equality comparison against the independent ready list false. A [hand trace of mutable state](tracing-program-state) can record these relations row by row.
+
+### Use identity for a deliberately unique marker
+
+A function accepting a value that can legitimately be zero, empty, or null may use a fresh private object to represent omission. An identity test on that object recognizes the marker without consulting equality rules defined by ordinary argument types. See [missing values and sentinels](missing-values-and-sentinels). In a test for a newly constructed record, prefer the equality rule relating its fields when object sharing is irrelevant. Add a separate identity test only if the function promises sharing or independent copies. If changing one result should leave another untouched, verify that effect with mutable data rather than a pair of equal immutable numbers.
+
+## mutable-values
+
+### Observe mutation through one reference
+
+A list can be modified in place by appending. Imagine `a` and `b` both refer to `[2, 5]`. After `a.append(7)` they both see `[2, 5, 7]`. Assigning a new list to `a` then leaves `b` on the prior object. For a string, a concatenation such as `label = label + "!"` binds a name to the resulting text. Earlier names for the underlying string keep their original contents. [Bindings and objects](names-and-values) explain how the same syntax can read one object and then select another.
+
+### Make contracts state what callers can edit
+
+A function returning a list can either expose its own reserved list or return a fresh copy under its contract. A caller sorting the result has a visible effect only if the returned object, or another affected nested object, is shared. Test two calls on the same input and modify the first result in a supported way. Check the second result and original input after that change. For nested values, document which layers allow modifications. A [shallow container copy](shallow-container-copies) preserves entry references, so it can be suitable for reordering and unsuitable for isolating nested mutations.
+
+## shallow-container-copies
+
+### Trace a copy through two ordinary edits
+
+Start with a list of two lists, `[[8], [9]]`. Copy the outer list to a second name and replace the first row of that copy with `[4]`. The original first row still contains eight because the original and copy have different outer slots. Start again and append four to the first inner list through the copy. The original first row now contains eight and four because that inner object was still shared. See [mutable objects and bindings](mutable-values) for why replacing a slot and mutating its previous value have different effects.
+
+### Copy the objects your operation can change
+
+An operation that only moves rows around can use a shallow copy to preserve the source's row order. A program editing the values in row one also needs a defensible strategy for nested data. Sometimes it is enough to copy just the row being edited. A stable snapshot could instead extract immutable record fields. Use two rows with unequal values and a test checking the source and result after the edit. [Immutable record snapshots](immutable-record-snapshots) explain why the required snapshot depth comes from later operations, not just from how the input happens to be nested.
+
+## negative-numbers-and-absolute-value
+
+### Interpret signs before comparing magnitudes
+
+A shop counts a return of four items as minus four, and a sale of seven as plus seven in one movement report. Their net is three. Taking absolute values before adding gives eleven units of total movement. Adding first and taking the absolute value gives three units of net movement magnitude. Those are all well-defined computations, and only the inclusion of signs tells which activity changed the stock. See [naming values with meaning](naming-units-and-meanings) for separating these counters in code.
+
+### Check representable endpoints
+
+On a signed eight-bit two's-complement interface, an input of minus 128 has mathematical magnitude 128. That result does not fit in the signed eight-bit positive range. Widening the working representation before computing magnitude can preserve it. Storing the result back in the narrow field still needs a supported conversion. [Two's-complement reading](twos-complement-reading) gives the asymmetric endpoints. Test minus one, zero, the smallest supported signed value, and an ordinary positive value. Include results wanted by the next stage as part of the contract. A magnitude used in a distance is nonnegative and may have a different allowable range from the original signed quantity.
+
+## bounded-and-unbounded-integers
+
+### Check the arithmetic and storage separately
+
+A program sums 90 and 50, both valid signed eight-bit values. The mathematical sum is 140. A runtime using arbitrary-precision integers can compute it exactly before checking the destination field. Serializing it as signed eight bits still fails the representation bounds of minus 128 to 127. [Field widening and range checks](checking-addition-before-narrowing) explain why checking the result at the interface matters even when the source language accepts the arithmetic.
+
+### Choose how to handle a result outside the destination range
+
+A count written to a record could reject 140, use a wider compatible field, or clamp under a published policy. A counter intentionally wrapping after a specified maximum has a different contract, because it gives a defined residue rather than retaining the mathematical result. [Wrapping counters](wrapping-integer-counters) make that behavior explicit. Check both the largest representable result and the first one above it. Also check any negative minimum when signedness can affect what gets stored. If an analysis assumes each integer operation has constant cost, consider how many bits a computed result requires. [Bit complexity](bit-complexity) examines the cost when numbers grow beyond a fixed machine word.
+
+## decimal-input-and-money
+
+### Choose whether the quantity is exact under decimal rules
+
+A reservation costs 8.25 in a currency with one hundred minor units per major unit. Three such reservations total 2475 minor units, displayed as 24.75. You can store 825 and perform the multiplication on integers. A decimal arithmetic type is useful when rules also involve fractional minor units or decimal rates. Give the stored numbers a currency and a scale. Adding 825 minor units across two currencies without conversion produces a number with no single currency meaning. See [values and units](values-with-units).
+
+### Allocate a remainder deliberately
+
+Imagine splitting 10.00 into three equal payments. Dividing 1000 minor units by three yields 333 each and remainder one. Under one documented rule, the first recipient gets the extra unit and the amounts are 3.34, 3.33, and 3.33. Rounding each exact share independently to 3.33 gives 9.99 instead. A reproducible allocation should choose the tie order and test that allocations always sum to the original amount. The [quotient and remainder](quotient-and-remainder) give the exact arithmetic for both the base share and the leftover. When regulatory or contractual rounding rules exist, put their choice at the amount boundary.
+
+## binary-fraction-rounding
+
+### Decide which fractions have a finite binary spelling
+
+In base two, fractional positions represent halves, quarters, eighths, and so forth. Three eighths has a finite representation because it is a quarter plus an eighth. One tenth cannot be written as an integer divided by any power of two because its reduced denominator contains a factor of five. When finite floating-point precision stores that value, it selects a representable neighbor. Try the fraction one half by repeated addition and compare it with repeated addition of one tenth. The [absolute error](numerics-absolute-and-relative-error) measures the eventual difference from the intended mathematical total.
+
+### Distinguish stored rounding from display rounding
+
+A formatter normally writes enough characters for a useful display or a chosen precision. The displayed `0.1` need not be the exact decimal expansion of the stored approximation. This is why printing a short value does not establish exact arithmetic. If a quantity represents a decimal price and preserving its scale matters, parse the supplied text into an exact decimal representation or a specified count of minor units. For a measured physical quantity, use a tolerance chosen from the measurement and computation contract. See [decimal amounts](decimal-input-and-money) and [tolerance comparisons](float-tolerance-tests) for those two decisions.
+
+## float-tolerance-tests
+
+### Work at two values of different scale
+
+Suppose two calculations of a length give 50.0002 meters and 50.0000 meters. Their absolute difference is 0.0002 meters and the relative difference compared with fifty is about four parts per million. A tolerance of one millimeter accepts the pair. Now compare 0.0002 meters with zero. The same absolute tolerance accepts it, while a relative comparison alone can be unsuitable at zero. Choose thresholds from the feature's expected scale and the maximum error users can tolerate. See [absolute and relative error](numerics-absolute-and-relative-error).
+
+### Check that the tolerance can reject a real defect
+
+An overbroad tolerance might accept an implementation returning meters where centimeters were required. Include a deliberately wrong value that should fail, as well as two expected nearby results. If the mathematical answer should be exactly one of a handful of discrete values, a tolerance might be the wrong assertion.
+
+Also set aside behavior for infinities or missing numbers according to the language and domain. NaN comparisons are special in common floating-point models. When such values should be rejected, check their presence explicitly instead of quietly treating them as just a large numerical error. [Numeric test tolerances](tolerances-in-numeric-tests) connect these choices to regression checks.
+
+## truncation-floor-and-rounding
+
+### Start from an integer decision the program needs to make
+
+A workspace schedules billing in complete half-hour blocks. An elapsed 61 minutes contains two completed blocks, with one minute left over. That is a floor computation on a nonnegative quotient. A policy charging for every started block instead counts three. This calls for a ceiling and depends on how exactly sixty minutes is handled. Write expected outcomes at 59, 60, and 61 minutes before converting to implementation operators. See [half-open and inclusive boundaries](inclusive-and-exclusive-tests).
+
+### Specify signed values and ties
+
+If a time adjustment is minus 1.7 blocks, truncation toward zero yields minus one and floor gives minus two. Choose which is appropriate under a rule about signed adjustments. Some domains round halfway values away from zero. Python's built-in numeric rounding uses ties to even in exact halfway cases, so 2.5 and 3.5 can become two and four. A value entered as a decimal can land near such a tie when stored as binary floating point. In a test that checks a published rounding rule, use an exact decimal or exact binary tie according to the contract. [Binary fraction rounding](binary-fraction-rounding) explains why the representable input matters.
+
+## coercion-and-explicit-conversion
+
+### Trace a large integer through a numeric interface
+
+The integer \(2^{53}+1\) is exact in a language value with sufficient integer precision. Binary64 numbers do not represent every adjacent integer at that magnitude. If an identifier with that value enters a client treating all numbers as binary64, conversion can collapse it onto a nearby integer. An equality test after the conversion then sees reduced information. A protocol for identifiers can transport them as exact text and validate the agreed spelling. See [JSON number boundaries](json-number-boundaries).
+
+### Declare which conversions are safe to perform implicitly
+
+An arithmetic expression using a small integer and a fractional float may intentionally convert the integer to floating point. At a storage or external boundary, articulate the expected resulting type, including what happens when input is out of range or fractional. For example, converting 1.9 to a whole count can truncate, round, or reject based on the rule. Test the legal limit and the first value outside it under normal caller entry points.
+
+Keep an invalid string separate from a value parsed successfully but rejected by the domain. That distinction helps a consumer repair the actual issue. [Parsing and domain validation](validating-parsed-values) defines those separate steps.
+
+## strings-bytes-and-text
+
+### Follow a complete UTF-8 round trip
+
+The input label café is four Unicode code points when é is the precomposed character. Encoding it in UTF-8 produces the byte sequence 63 61 66 C3 A9. Decoding all five bytes under UTF-8 recovers that label. Taking the first four bytes instead ends after the leading byte of its two-byte sequence, so strict decoding fails. [Leading and continuation bytes](utf8-leading-and-continuation-bytes) explain why it is unsafe to cut at an arbitrary byte position.
+
+### Decide which length the interface promises
+
+A file format budget might say no more than four bytes. A user interface might count displayed characters, for which grapheme clusters can matter. A function measuring code points can supply useful information for some APIs but answers neither every byte question nor every graphical cursor question. Write the unit in the parameter name and test two strings with the same visible length and different encoded sizes.
+
+Also keep the chosen encoding alongside the serialized bytes when readers cannot infer it from the surrounding format. If invalid input can be replaced, report what information is lost under that rule. [Text decoding error policies](text-decoding-error-policies) describe those alternatives.
+
+## missing-values-and-sentinels
+
+### Represent three outcomes in a patch
+
+A profile edit can keep a nickname when no nickname argument is provided, clear it on an explicit null, or set it to an empty label if the domain permits blank. Using `None` to stand for omission would erase the distinction between the first two cases. One function-level solution is a single private object used only as a default. Check it by [identity](object-identity-versus-equality). A request parser can independently record whether the corresponding name appeared before it calls the function.
+
+### Keep internal markers out of a data format
+
+The unique object is useful inside one language process. A serialized message needs an actual spelling or structural distinction. An omitted JSON member and a member whose value is null are two separate structures. Treat those through the parser under a documented update policy. See [JSON null and absent members](json-null-present-or-absent).
+
+With a stored nickname of Alex, exercise omission, explicit null, and an explicit empty string in independent runs. Verify both return status and the new state. If the domain forbids the empty name, it should report that error without silently substituting absence. [Optional record fields](records-with-optional-fields) explain the surrounding meaning.
+
+## multiple-assignment-in-python
+
+### Evaluate a swap from the old bindings
+
+With left bound to two and right to nine, evaluating the right-hand values in `left, right = right, left` obtains nine and two before those names change. Binding the targets makes left nine and right two. Two statements that first replace left and then read it for right would instead leave both nine. A [trace](tracing-program-state) can put the pending pair in a column for the right side, then update each target from that observed pair.
+
+### Check shape and shared objects separately
+
+An ordinary pattern with two targets expects two values. Reading a configuration row with three fields can fail even if the first two are valid. Check input length at the right abstraction level and report which source row failed. [Typed input records](typed-input-records) moves numeric conversions after the needed fields have been identified.
+
+Data binding through unpacking still follows the language's normal object rules. If a two-position value contains a list in each position, unpacking does not duplicate those lists. Mutating one can be visible through the original container. Use a fixture with distinct inner lists and test what a new caller is allowed to edit under the contract.
+
+## operator-overloading-basics
+
+### Work through an operation that looks familiar
+
+The operator `+` on two quantities can mean numerical addition, while the same spelling on two strings can mean concatenation. Try the pairs 2 and 5, then `"2"` and `"5"` in Python. They produce seven and the string `"25"` and both are successful expressions. A [typed input boundary](typed-input-records) should establish which kind of value the next computation receives. A result of 25 in a total can be evidence that a reader retained the text fields.
+
+### Make a custom operator predictable to its users
+
+For a type representing a distance, adding another value in a compatible unit can preserve distance. Adding an unlabeled text field or a temperature usually has no consistent meaning. Prefer the domain's natural operation and document how unsupported operands behave. For supported mixed units, test one exact converted result and a case crossing a precision limit. [Values with units](values-with-units) makes those conversions visible.
+
+Check the direction of an operation when the runtime dispatches according to operand types. Reversing the order of subtraction changes the meaning even before considering type rules. An explicit named method can be clearer for specialized behavior that has no familiar interpretation under the operator.
+
+## hashable-value-basics
+
+### Keep a lookup key stable for the life of its entry
+
+A map from a coordinate to a stored color might use a pair of integers as its key. Two pairs containing the same coordinates compare equal and must have equal hashes under the usual key contract. A collision between different coordinates is possible. The table uses an equality check to distinguish keys with identical hash values. Those values alone do not establish equality. See [hash bucket collisions](hash-bucket-collisions) for a trace of that distinction.
+
+### Choose an immutable observation when values can change
+
+A list of open work areas can grow and shrink as the caller edits. A tuple of the current area identifiers can record a snapshot to use as a key if each identifier is hashable. If a nested element still changes, copying only the outer shape might not preserve the key's full semantics.
+
+Decide whether reordering the chosen areas matters. A tuple preserves order, while an immutable set representation can ignore order and duplicates under a membership contract. Test an equal key rebuilt from the source and a changed key that should miss. [Set and sequence models](sets-and-sequences-distinct) explain the representations used by those tests.
+
+## validating-parsed-values
+
+### Follow accepted spelling into a business rule
+
+A room reservation form can accept a seat count from one through twelve inclusive. The input `"9"` parses as an integer and passes the range check. Text `"nine"` fails to parse. Text `"0"` parses successfully and then fails the allowed count. A clear diagnostic can identify whether readers should change a spelling or choose another quantity. See [a small conversion boundary](exception-as-control-result).
+
+### Check independent constraints at their own boundaries
+
+An otherwise acceptable quantity can still exceed the available seats in the particular session. Checking that dynamic rule can require an up-to-date observation and a coordinated write. A function accepting a number between one and twelve can describe that restriction as a [precondition](preconditions-in-functions) while a separate booking operation owns the reservation. Test 0, 1, 12, and 13 for the static rule, plus one case where a valid requested quantity exceeds the currently available count.
+
+In a larger input record, associate the failure with its field and source row. Keep a syntactically valid value long enough to explain which domain rule it violated. This helps callers display an error without needing to interpret a generic traceback.
+
+## typed-input-records
+
+### Assign meaning before storing converted fields
+
+Suppose a row contains `"007,007,0.25"`. Treat the first field as a registration code preserving three characters. Parse the second as a count of seven and the third as a rate of one quarter if that is the file contract. Converting all fields to numbers changes the code. Leaving every field as text leaves a calculator able to join strings accidentally where it meant to multiply quantities. A [record with named fields](record-fixed-fields) lets each representation have its own role.
+
+### Keep the rejected record traceable
+
+A source row can structurally hold three fields and still contain a bad count or an out-of-range rate. Report the field and the rule violated without silently moving the values into another field or changing their meanings. A [staged parser](parse-a-text-record-with-checkpoints) can attach the beginning line number before deciding how to handle errors.
+
+Test a valid padded code, a malformed shape, a malformed number, and a numeric value outside the domain. When a value is missing, decide whether to preserve absence or request correction. The reader should be able to rely on those outcomes independently of the storage or output formatting used next.
+
+## tuple-immutable-shell
+
+### Observe a mutation behind a fixed slot
+
+Let a tuple hold an identifier and a list of tags. With `("north", ["draft"])`, adding checked to the contained list changes the displayed tuple contents to show draft and checked. Both positions in the tuple continue referring to the original objects. Assigning a different object to the second tuple slot raises an error under ordinary Python tuple semantics. See [mutable and immutable values](mutable-values) for why the container's own permitted updates do not constrain every referenced object.
+
+### Choose an immutable form for a historical key
+
+If a lookup should use the tags at the time of a snapshot, convert the current list of strings to a tuple and store the identifier and that tuple together. Later appends to the original list cannot change the earlier sequence of strings. If outer members contain mutable records, select explicit immutable fields or copy more deeply.
+
+Try taking two snapshots separated by one append, and verify both snapshots' values. Then pass the snapshot to a dictionary and test lookup of an independently built equal value. [Hashable keys](hashable-value-basics) describe why the properties of all relevant components matter.
+
+## values-with-units
+
+### Write a trace with one physical quantity
+
+A navigation state can report distance as 1.2 kilometers while a rate function expects meters per second from elapsed seconds. Convert 1.2 kilometers to 1200 meters before dividing by a duration. At 60 seconds the speed is 20 meters per second. For a sample beginning with meters already, avoid applying the conversion again. Document whether a field name includes the unit or a separate representation carries it. [Intermediate names with units](naming-units-and-meanings) make it clearer which side of the transformation a value is on.
+
+### Test inputs where a hidden scale would stay invisible
+
+A zero-distance test produces zero under multiple plausible scales. A conversion of 1200 milliseconds to 1.2 seconds reveals both a wrong scale and an unwanted truncation. Comparing positions can require matching both unit and coordinate frame, even if they have the same physical dimension. See [local and world coordinates](graphics-using-local-and-world-coordinates).
+
+When serializing a measurement, carry the required unit or name it in the schema. Review rounded display output separately from stored arithmetic. A test can change the unit and check the expected numerical factor while preserving the underlying quantity.
+
+## canonicalizing-labels
+
+### Trace matching and display separately
+
+A tag editor can preserve the user-facing spelling “Data Science” while indexing it under a normalized comparison key. A proposed spelling with leading spaces and a different case can resolve to the same key. First choose which differences should count as equivalent. Then use the same transformation before storage and before lookup. The visible label keeps its original spelling according to the display policy. [Unicode normalization](normalization-and-text-equality) addresses canonically equivalent sequences that can look the same.
+
+### Define what happens when several labels have one key
+
+When two inputs normalize to the same key, a map can reject the second, update a known label, or associate several originals with one search concept. The choice depends on whether the key means unique identity or retrieval by a flexible spelling. Make that decision before writing insertion tests. See [stable record identifiers](stable-identifiers-for-collections) for keeping identity separate from mutable labels.
+
+Test a variation that should match and two similar identifiers that should remain distinct. For a source with punctuation significant to the domain, a broad cleanup can unexpectedly merge valid values. Keep an independently expected match count in the fixture.
+
+## missing-data-propagation
+
+### Keep track of which part of a total is supported
+
+Suppose three temperature readings were expected and only two arrived, 16 and 20 degrees. The sum of observed readings is 36 and their average is 18. The sum or average across every expected reading remains unknown without another rule. Filling the gap with zero yields 12 across the three positions, a different statement about the data. A [structured result](returning-multiple-values) can return a measured total, the observed count, and the expected count so each caller can see the difference.
+
+### Choose a consistent rule at every downstream boundary
+
+An analysis may show partial results with a clear completeness indication. A later calculation requiring complete inputs can skip that interval and preserve the reason. If a domain allows imputed values, keep that assumption visible and distinguish estimates from readings. See [missing observations in a plot](data-null-plot-marking).
+
+Test a complete series containing a real zero and an incomplete one containing an absent slot. Both might give the same subtotal, yet their completeness flags and denominators should differ. Decide what to return when every value is missing before choosing any averaging operation.
+
+## ratio-and-percentage-input
+
+### Put a number on both sides of the scale change
+
+A five-percent rate corresponds to multiplier 0.05. On a nonzero amount of 80 this gives four. A form field labelled percent might accept a supplied value of five and perform one conversion at its boundary. A configuration accepting fractional multipliers might receive 0.05 directly. Feeding five into the second interface would yield 400. Use names expressing which representation is stored. See [parsing and formatting](parse-versus-format).
+
+### Use a fixture that reveals overconversion
+
+With zero amount, every rate computation could still return zero. With 80 and half a percent, the expected result is 0.4. This tests that the rate becomes 0.005 and is not rounded prematurely. Verify the accepted input representation and its displayed conversion separately.
+
+Suppose a report compares outcomes with counts 3 of 10 and 5 of 20. Both ratios and denominators are needed when describing what changed. A pooled fraction is 8 of 30. The average of the percentages answers a different weighting question. See [combining rates across groups](group-rates-and-overall-rates). The interface can label the intended output explicitly so readers do not confuse selection rate and percentage-point change.
+
+## records-and-value-equality
+
+### Compare a stable entity with two observations of it
+
+An inventory record with ID 10 is initially named Blue Chair and later named Workshop Chair. Comparing ID answers whether both records describe the same item. Comparing ID, name, and count answers whether the snapshots have the same values. A deduplication procedure keyed by name might accidentally merge two different items called Workshop Chair. [Stable collection identifiers](stable-identifiers-for-collections) let renaming occur while relationships continue to follow the original item.
+
+### Make equality agree with how the data will be used
+
+A coordinate can be a value object with equality depending on its components. In contrast, an account's display fields can change without creating a new account. Before defining comparison and hashing, state which fields belong to the relationship being tested. See [hashable values](hashable-value-basics) for why matching map keys must have compatible hashes.
+
+In a test, use one item observed at two times and two different items observed with the same display fields. Predict which pairs should be treated as equal by identity, by snapshot, and by a chosen search grouping. Those cases give independent evidence if the record representation is changed later.

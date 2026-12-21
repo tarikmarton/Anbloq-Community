@@ -1,0 +1,220 @@
+# Topic number, edition, destination, term in existing article
+1	en	elliptic-frobenius	point counts
+1	en	modular-forms	holomorphic modular form
+1	en	elliptic-good-reduction	good reduction
+1	en	adeles	adele ring
+1	en	spherical-vectors	one-dimensional space fixed
+1	en	ideles	idele class group
+1	en	local-fields	non-Archimedean local field
+1	en	frobenius-elements	arithmetic Frobenius
+1	en	decomposition-inertia	inertia group
+1	en	euler-products	Euler factors
+1	en	symmetric-power-representations	symmetric square
+1	en	langlands-dual-groups	dual group
+1	en	representations	local representations
+1	de	elliptic-frobenius	Punktzahl
+1	de	finite-fields	endlichen Körper
+1	de	modular-forms	Modulform
+1	de	elliptic-good-reduction	guter Reduktion
+1	de	adeles	Adelring
+1	de	spherical-vectors	invarianten Vektor
+1	de	ideles	Idelklassengruppe
+1	de	local-fields	lokalen Körper
+1	de	frobenius-elements	Frobenius
+1	de	decomposition-inertia	Trägheitsgruppe
+1	de	euler-products	Euler-Faktoren
+1	de	langlands-dual-groups	duale Gruppe
+2	en	bundles-curves	vector bundles
+2	en	moduli-functors	moduli stack
+2	en	sheaves	sheaves
+2	en	sheaf-stalks	stalks
+2	en	langlands-dual-groups	dual group
+2	en	connections	flat connection
+2	en	functors	functors
+2	en	weights-roots	character and cocharacter lattices
+2	en	highest-weights	highest weights
+2	en	tensor-representations	tensor product
+2	en	hecke-operators	Hecke operator
+2	en	line-bundles-divisors	line bundle
+2	en	picard-group	Picard stack
+2	en	derived-categories	derived moduli stack
+2	de	bundles-curves	Vektorbündeln
+2	de	moduli-functors	Ein Stapel
+2	de	sheaves	Garben
+2	de	sheaf-stalks	Halmen
+2	de	langlands-dual-groups	dualen Gruppe
+2	de	connections	flachem Zusammenhang
+2	de	functors	Funktor
+2	de	weights-roots	Charakter- und Kocharaktergitter
+2	de	highest-weights	höchsten Gewichte
+2	de	tensor-representations	Tensorprodukt
+2	de	hecke-operators	Hecke-Operator
+2	de	picard-group	Picard-Stapel
+3	en	local-field-extensions	finite extension
+3	en	representations	continuous linear action
+3	en	p-adic-numbers	congruences to arbitrarily high precision
+3	en	cyclotomic-character	cyclotomic character
+3	en	cyclotomic-fields	cyclotomic tower
+3	en	algebraic-closures	algebraic closure
+3	en	elliptic-torsion	torsion class
+3	en	tensor-products	extending scalars
+3	en	valuations	nonzero valuation
+3	de	local-field-extensions	endliche Erweiterung
+3	de	representations	stetiger linearer Wirkung
+3	de	p-adic-numbers	Topologie
+3	de	cyclotomic-character	zyklotomische Charakter
+3	de	cyclotomic-fields	zyklotomischen Turm
+3	de	algebraic-closures	algebraischen Abschluss
+3	de	elliptic-torsion	Torsionsklasse
+4	en	upper-half-plane	upper half-plane
+4	en	mobius-transformations	fractional linear transformations
+4	en	modular-forms	holomorphic modular form
+4	en	dirichlet-characters	Dirichlet character
+4	en	hecke-operators	Hecke operators
+4	en	modular-curves	modular curve
+4	en	hecke-eigenforms	simultaneous eigenform
+4	en	modular-discriminant	discriminant form
+4	en	cusp-forms	cusp forms
+4	en	modular-l-functions	level-one cusp form
+4	en	mellin-transform	Mellin transformation
+4	en	euler-products	Euler product
+4	en	adeles	adelic formulation
+4	de	upper-half-plane	oberen Halbebene
+4	de	mobius-transformations	gebrochen-lineare Transformationen
+4	de	modular-forms	holomorphe Modulform
+4	de	dirichlet-characters	Dirichlet-Charakter
+4	de	hecke-operators	Hecke-Operatoren
+4	de	modular-curves	Modulkurve
+4	de	hecke-eigenforms	gemeinsame Eigenform
+4	de	modular-discriminant	Diskriminantenform
+4	de	cusp-forms	Spitzenformen
+4	de	modular-l-functions	Spitzenform auf Niveau eins
+4	de	mellin-transform	Mellin-Transformation
+4	de	euler-products	Euler-Produkt
+4	de	adeles	adelische Formulierung
+5	en	infinite-galois-theory	absolute Galois group
+5	en	tate-modules	Tate module
+5	en	cyclotomic-character	cyclotomic character
+5	en	finite-fields	finite field
+5	en	residue-fields	residue field
+5	en	frobenius-elements	arithmetic Frobenius
+5	en	decomposition-inertia	decomposition group
+5	en	elliptic-good-reduction	good reduction
+5	en	prime-decomposition-number-fields	splitting and inert cases
+5	en	group-cohomology	cocycle relation
+5	en	localization	localized at its maximal ideal
+5	en	modular-forms	modular form
+5	en	hecke-operators	Hecke algebra
+5	en	zariski-tangent	dual numbers
+5	de	infinite-galois-theory	absolute Galois-Gruppe
+5	de	tate-modules	inverse Limes
+5	de	cyclotomic-character	zyklotomische Charakter
+5	de	finite-fields	endlichen Körper
+5	de	residue-fields	Restklassenkörper
+5	de	frobenius-elements	arithmetische Frobenius
+5	de	decomposition-inertia	Zerlegungsgruppe
+5	de	elliptic-good-reduction	guter Reduktion
+5	de	prime-decomposition-number-fields	Zerlegung
+5	de	group-cohomology	Kozykel
+5	de	localization	lokalisierte Hecke-Algebra
+5	de	modular-forms	Modulform
+5	de	hecke-operators	Hecke-Algebra
+5	de	zariski-tangent	dualen Zahlen
+6	en	unique-factorization	unique factorization
+6	en	euler-products	Euler factor
+6	en	riemann-zeta	zeta function
+6	en	von-mangoldt	von Mangoldt function
+6	en	gamma-function	gamma factor
+6	en	zeta-continuation	continues meromorphically
+6	en	perron-formula	Perron integration
+6	en	explicit-formulas	explicit formula
+6	en	riemann-hypothesis	Riemann hypothesis
+6	en	prime-number-theorem	prime number theorem
+6	en	dirichlet-characters	Dirichlet character
+6	en	selberg-sieve	Selberg sieve
+6	de	unique-factorization	eindeutigen Primfaktorzerlegung
+6	de	euler-products	Euler-Produkts
+6	de	riemann-zeta	Zetafunktion
+6	de	gamma-function	Gamma-Faktor
+6	de	zeta-continuation	meromorph auf die komplexe Ebene fortsetzen
+6	de	perron-formula	Perron-Integration
+6	de	explicit-formulas	explizite Formel
+6	de	riemann-hypothesis	Riemannsche Hypothese
+6	de	prime-number-theorem	Primzahlsatz
+6	de	dirichlet-characters	Dirichlet-Charakter
+6	de	dirichlet-primes-progressions	Restklassen
+6	de	elementary-sieve	Inklusion und Exklusion
+6	de	selberg-sieve	Selberg-Sieb
+7	en	ideal-class-groups	ideal classes
+7	en	class-number-formula	class number
+7	en	cyclotomic-fields	cyclotomic tower
+7	en	profinite-groups	topological generator
+7	en	iwasawa-algebra	completed group ring
+7	en	valuations	valuation
+7	en	cyclotomic-character	power roots of unity
+7	en	characters	characters
+7	en	elliptic-selmer	Selmer groups
+7	de	ideal-class-groups	Idealklassen
+7	de	class-number-formula	Klassenzahl
+7	de	cyclotomic-fields	zyklotomischen Turm
+7	de	profinite-groups	topologischen Erzeuger
+7	de	iwasawa-algebra	vervollständigten Gruppenring
+7	de	valuations	Bewertung
+7	de	characters	Charaktere
+7	de	elliptic-selmer	Selmergruppe
+8	en	algebraic-elements	algebraic
+8	en	dirichlet-approximation	Dirichlet’s theorem
+8	en	liouville-inequality	degree-dependent exponent
+8	en	roth-theorem	Roth’s theorem
+8	en	approximation-exponents	irrationality exponent
+8	en	pell-equation	Pell equation
+8	en	linear-forms-logarithms	linear form in logarithms
+8	de	algebraic-elements	algebraisch
+8	de	dirichlet-approximation	Dirichlets Satz
+8	de	liouville-inequality	gradabhängigen Exponenten
+8	de	roth-theorem	Roths Satz
+8	de	approximation-exponents	Irrationalitätsexponent
+8	de	pell-equation	Pell-Gleichung
+8	de	linear-forms-logarithms	Bakers Satz
+9	en	quadratic-integer-bases	quadratic fields
+9	en	field-discriminants	discriminant
+9	en	dedekind-domains	factor uniquely into prime ideals
+9	en	fractional-ideals	fractional ideals
+9	en	ideal-class-groups	ideal class group
+9	en	ideal-norms	ideal has norm
+9	en	minkowski-bound	Minkowski’s bound
+9	en	automorphism-groups	automorphisms
+9	en	cubic-discriminants	cubic fields
+9	en	finitely-generated-abelian-groups	cokernel
+9	de	quadratic-integer-bases	quadratische Zahlkörper
+9	de	field-discriminants	Diskriminante
+9	de	dedekind-domains	zerfallen von null verschiedene Ideale eindeutig in Primideale
+9	de	fractional-ideals	gebrochenen Ideale
+9	de	ideal-class-groups	Idealklassengruppe
+9	de	ideal-norms	Ideal von Norm
+9	de	minkowski-bound	Minkowskis Schranke
+9	de	automorphism-groups	Automorphismen
+9	de	cubic-discriminants	kubischen Körpern
+9	de	finitely-generated-abelian-groups	Kokern
+10	en	dynamical-iteration	iterations
+10	en	rational-maps	rational self-map
+10	en	projective-space	projective line
+10	en	preperiodic-points	preperiodic
+10	en	absolute-heights	ordinary height
+10	en	global-product-formula	product formula
+10	en	height-estimates	height estimate
+10	en	resultants	resultant
+10	en	dynamical-canonical-height	canonical height
+10	en	northcott-theorem	Northcott’s theorem
+10	en	dynamical-good-reduction	good reduction
+10	de	dynamical-iteration	wiederholte Anwendungen
+10	de	rational-maps	rationale Abbildung
+10	de	projective-space	projektiven Geraden
+10	de	preperiodic-points	präperiodisch
+10	de	absolute-heights	gewöhnliche Höhe
+10	de	global-product-formula	Produktformel
+10	de	height-estimates	Höhenabschätzung
+10	de	resultants	Resultante
+10	de	dynamical-canonical-height	kanonische Höhe
+10	de	northcott-theorem	Northcotts Endlichkeitssatz
+10	de	dynamical-good-reduction	guter Reduktion

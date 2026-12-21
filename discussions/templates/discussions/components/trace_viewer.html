@@ -1,0 +1,77 @@
+{% load i18n lucide %}
+
+<dialog
+  class="trace-viewer"
+  data-story-viewer
+  data-delete-confirm="{% trans 'Delete this story? This cannot be undone.' %}"
+  data-paused-label="{% trans 'Resume story' %}"
+  data-playing-label="{% trans 'Pause story' %}"
+  aria-labelledby="trace-viewer-title"
+>
+  <div class="trace-viewer__shell">
+    <h2 class="sr-only" id="trace-viewer-title">{% trans "Story viewer" %}</h2>
+
+    <div class="trace-viewer__progress" data-story-progress aria-hidden="true"></div>
+
+    <header class="trace-viewer__header">
+      <a class="trace-viewer__identity" href="#" data-story-profile-link>
+        <img data-story-avatar alt="" width="38" height="38" hidden>
+        <span class="trace-viewer__initials" data-story-initials aria-hidden="true"></span>
+        <span>
+          <strong data-story-author></strong>
+          <time data-story-time></time>
+        </span>
+      </a>
+      <div class="trace-viewer__actions">
+        <button type="button" data-story-delete hidden aria-label="{% trans 'Delete story' %}">{% icon "trash-2" %}</button>
+        <button type="button" data-story-pause aria-label="{% trans 'Pause story' %}" aria-pressed="false">
+          <span data-story-pause-icon>{% icon "pause" %}</span>
+          <span data-story-play-icon hidden>{% icon "play" %}</span>
+        </button>
+        <button type="button" data-story-close aria-label="{% trans 'Close story viewer' %}">{% icon "x" %}</button>
+      </div>
+    </header>
+
+    <div class="trace-viewer__stage" data-story-stage>
+      <img class="trace-viewer__media" data-story-media alt="">
+      <div class="trace-viewer__text-frame" data-story-text-frame hidden></div>
+      <div class="trace-viewer__scrim" aria-hidden="true"></div>
+      <p class="trace-viewer__caption" data-story-caption hidden></p>
+      <button class="trace-viewer__nav trace-viewer__nav--previous" type="button" data-story-previous aria-label="{% trans 'Previous story' %}"></button>
+      <button class="trace-viewer__nav trace-viewer__nav--next" type="button" data-story-next aria-label="{% trans 'Next story' %}"></button>
+    </div>
+
+    <p class="sr-only" data-story-announcer aria-live="polite"></p>
+  </div>
+
+  <div hidden data-story-data>
+    {% for group in viewer_trace_groups %}
+      <section
+        data-story-group
+        data-group-index="{{ forloop.counter0 }}"
+        data-author="{{ group.author.username }}"
+        data-profile-url="{% url 'profile' group.author.username %}"
+        data-avatar="{{ group.author.profile.profile_image_src }}"
+        data-owner="{% if group.is_owner %}true{% else %}false{% endif %}"
+        data-can-delete="{% if group.can_delete %}true{% else %}false{% endif %}"
+      >
+        {% for frame in group.frames %}
+          <div
+            data-story-frame
+            data-trace-id="{{ frame.trace.pk }}"
+            data-created-at="{{ frame.trace.created_at|date:'c' }}"
+            data-caption="{{ frame.trace.content }}"
+            {% if user.is_authenticated %}data-seen-url="{% url 'mark_trace_seen' frame.trace.pk %}"{% endif %}
+            {% if group.can_delete %}data-delete-url="{% url 'delete_trace' frame.trace.pk %}"{% endif %}
+            {% if frame.image %}
+              data-image-url="{{ frame.image.image.url }}"
+              data-image-alt="{{ frame.image.alt_text }}"
+              data-image-width="{{ frame.image.width }}"
+              data-image-height="{{ frame.image.height }}"
+            {% endif %}
+          ></div>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+</dialog>

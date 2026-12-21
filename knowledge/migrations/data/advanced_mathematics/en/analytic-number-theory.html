@@ -1,0 +1,103 @@
+<h2>Turning prime numbers into an analytic problem</h2>
+<p>Analytic number theory studies integer sequences by means of series, integrals, and
+estimates. The starting point for prime numbers is unique factorization. Expand every factor
+\((1-p^{-s})^{-1}\) as a geometric series and multiply. Every positive integer appears
+exactly once. Absolute convergence justifies this for \(\operatorname{Re}s&gt;1\).
+\[
+ \zeta(s)=\sum_{n\ge1}n^{-s}=\prod_p(1-p^{-s})^{-1}.
+\]
+Each Euler factor accounts for every power of a single prime. The distribution of primes
+can therefore be studied through a function of a complex variable.</p>
+<p>To extract the prime powers, take a logarithmic derivative. Define the von Mangoldt
+function by \(\Lambda(p^m)=\log p\) for \(m\ge1\) and \(\Lambda(n)=0\) elsewhere. Then
+\[
+ -\frac{\zeta'(s)}{\zeta(s)}=\sum_{n\ge1}\frac{\Lambda(n)}{n^s}.
+\]
+The logarithm turns the product into a sum and the derivative gives the weight \(\log p\).
+One can estimate the weighted sum \(\psi(x)=\sum_{n\le x}\Lambda(n)\) first,
+then recover a prime counting estimate by partial summation.</p>
+
+<h2>The functional equation and the prime number theorem</h2>
+<p>The zeta function continues meromorphically to the whole complex plane, with a simple
+pole of residue \(1\) at \(s=1\). The gamma factor and two polynomial factors give the entire
+function
+\[
+ \xi(s)=\tfrac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),
+ \qquad \xi(s)=\xi(1-s).
+\]
+The Euler product rules out zeros to the right of \(1\). On \(\operatorname{Re}s=1\),
+an additional argument uses the nonnegative polynomial
+\(3+4\cos\theta+\cos(2\theta)=2(1+\cos\theta)^2\). Applying it to the logarithm
+of the Euler product for \(\sigma&gt;1\) gives
+\[
+ \zeta(\sigma)^3|\zeta(\sigma+it)|^4|\zeta(\sigma+2it)|\ge1.
+\]
+If \(\zeta(1+it)=0\) for \(t\ne0\), the left side would tend to zero as \(\sigma\downarrow1\).
+The first factor has a pole of order three, the second vanishes to order at least four,
+and the third remains bounded. This contradiction gives the required nonvanishing.
+The Wiener–Ikehara Tauberian theorem converts the boundary behavior of
+\(-\zeta'/\zeta\) into \(\psi(x)\sim x\). Higher prime powers contribute lower-order
+terms. Partial summation now gives the prime number theorem \(\pi(x)\sim x/\log x\).
+<cite data-source-url="https://dlmf.nist.gov/25.4" data-source-title="NIST Digital Library of Mathematical Functions, Reflection Formulas for the Riemann Zeta Function"></cite>
+<cite data-source-url="https://dlmf.nist.gov/25.10" data-source-title="NIST Digital Library of Mathematical Functions, Zeros of the Riemann Zeta Function"></cite></p>
+
+<h2>How zeta zeros affect the distribution of primes</h2>
+<p>Perron integration expresses \(\psi(x)\) using an integral with integrand
+\(-(\zeta'/\zeta)(s)x^s/s\). Moving the contour picks up the main term \(x\) from
+the pole at \(1\). Each nontrivial zero \(\rho\), counted with multiplicity,
+contributes \(-x^\rho/\rho\). For \(x&gt;1\) away from prime powers the explicit formula is
+\[
+ \psi(x)=x-\sum_\rho\frac{x^\rho}{\rho}
+            -\log(2\pi)-\tfrac12\log(1-x^{-2}).
+\]
+The sum is taken symmetrically in the imaginary parts of the zeros. At a jump the formula
+gives the mean of the two one-sided values. The logarithm containing \(x^{-2}\) sums
+the contributions from the trivial zeros \(-2,-4,\ldots\).
+If \(\rho=\beta+i\gamma\), then \(x^\rho=x^\beta e^{i\gamma\log x}\).
+The real part governs the size of an individual term and the imaginary part governs
+its oscillation. The Riemann hypothesis asserts that every nontrivial zero has real
+part \(1/2\). It would yield much sharper error estimates for prime counting.
+<cite data-source-url="https://dlmf.nist.gov/25.16" data-source-title="NIST Digital Library of Mathematical Functions, Mathematical Applications of the Riemann Zeta Function"></cite></p>
+
+<h2>Dirichlet L-functions and arithmetic progressions</h2>
+<p>A Dirichlet character \(\chi\) modulo \(q\) is a character of
+\((\mathbb Z/q\mathbb Z)^\times\), extended by zero to integers not coprime to \(q\).
+For \(\operatorname{Re}s&gt;1\),
+\[
+ L(s,\chi)=\sum_{n\ge1}\frac{\chi(n)}{n^s}
+           =\prod_p(1-\chi(p)p^{-s})^{-1}.
+\]
+Character orthogonality isolates a reduced residue class \(a\).
+\[
+ \mathbf 1_{n\equiv a\bmod q}
+   =\frac{1}{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\chi(n).
+\]
+Multiplying by \(\Lambda(n)\) and summing converts the prime-counting problem in a residue
+class into sums determined by the individual \(L\)-functions. The principal character
+contributes the pole at \(1\). The zeros of the other functions affect the errors.
+For fixed \(q\) this leads to the same asymptotic density in each reduced class.
+If \(q\) grows with \(x\), the modulus dependence of the errors and possible real zeros
+near \(1\) require additional control.
+<cite data-source-url="https://dlmf.nist.gov/25.15" data-source-title="NIST Digital Library of Mathematical Functions, Dirichlet L-functions"></cite></p>
+
+<h2>Sieve methods and their reach</h2>
+<p>Let \(P(z)=\prod_{p\le z}p\). A sieve counts positive integers up to \(x\) that
+are coprime to \(P(z)\). Inclusion and exclusion gives
+\[
+ S(x,z)=\sum_{d\mid P(z)}\mu(d)\left\lfloor\frac{x}{d}\right\rfloor
+       =x\prod_{p\le z}(1-\tfrac1p)+O(2^{\pi(z)}),
+\]
+where \(\mu\) is the Möbius function. There are \(2^{\pi(z)}\) divisors in the sum,
+each contributing a rounding error of magnitude below one. With \(x=30,z=5\)
+the survivors are \(1,7,11,13,17,19,23,29\). If \(z=\sqrt x\) the survivors are
+\(1\) and primes greater than \(z\), but the rounding bound at this cutoff can overwhelm
+the main term.</p>
+<p>The Selberg sieve obtains upper bounds using weights. Choose real \(\lambda_d\)
+of bounded support with \(\lambda_1=1\). The square
+\((\sum_{d\mid(n,P(z))}\lambda_d)^2\) equals one on survivors and is nonnegative
+everywhere else. Expanding gives counts of multiples of least common multiples
+of \(d\) and \(e\), so the weights can be chosen to balance the main term and the errors.
+Classical sieve data often fail to distinguish even and odd numbers of prime factors.
+This parity problem helps explain why some almost-prime results are accessible by
+sieves while the corresponding prime results require further information.
+<cite data-source-url="https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1950.1/ICM1950.1.ocr.pdf" data-source-title="Atle Selberg, The general sieve-method and its place in prime number theory, ICM (1950)"></cite></p>

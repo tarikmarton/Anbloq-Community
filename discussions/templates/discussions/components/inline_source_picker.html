@@ -1,0 +1,23 @@
+{% load i18n lucide %}
+{% if form.sources_text %}
+<section id="{{ field.id_for_label }}-source" class="post-composer__link post-composer__source" data-editor-source-panel aria-label="{% trans 'Sources' %}" hidden>
+  <label for="{{ field.id_for_label }}-source-url">{% trans "Link address" %}</label>
+  <input type="url" id="{{ field.id_for_label }}-source-url" data-editor-source-url placeholder="https://" dir="ltr" maxlength="2048" autocomplete="off" disabled>
+  <label for="{{ field.id_for_label }}-source-title">{% trans "Title" %}</label>
+  <input type="text" id="{{ field.id_for_label }}-source-title" data-editor-source-title maxlength="180" disabled>
+  {% if form.library_sources.field.queryset.exists %}
+    <label for="{{ field.id_for_label }}-source-library">{% trans "Sources from your library" %}</label>
+    <select id="{{ field.id_for_label }}-source-library" data-editor-source-choice disabled>
+      <option value="">{% trans "Choose a saved source" %}</option>
+      {% for source in form.library_sources.field.queryset %}
+        <option value="{{ source.pk }}" data-url="{{ source.url }}" data-title="{{ source.title }}">{{ source.title }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  <div class="post-composer__link-row">
+    <button type="button" class="button button--primary" data-editor-source-insert>{% trans "Insert" %}</button>
+    <button type="button" class="button button--ghost" data-editor-source-cancel>{% trans "Cancel" %}</button>
+    <a href="{% url 'source_library' %}" target="_blank" rel="noopener noreferrer">{% trans "Manage source library" %}</a>
+  </div>
+</section>
+{% endif %}

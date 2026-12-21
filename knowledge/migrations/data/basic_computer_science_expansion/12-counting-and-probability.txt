@@ -1,0 +1,331 @@
+# Counting and Probability for Code|undergrad|mcs
+
+## counting-nonoverlapping-cases|Counting Disjoint Cases
+Add the numbers of outcomes in cases that cover the goal without overlap. Identify double counting before applying the rule.
+
+### Count by size
+
+From three distinct labels, subsets of size zero number one, size one number three, and size two number three. There are seven subsets of size at most two. Those [subset choices](generating-subsets-by-recursion) each belong to one size case.
+
+### Check coverage and overlap
+
+Counting people with a red ticket and people with a blue ticket by addition counts holders of both twice. For cases defined by two binary properties, use [inclusion–exclusion](inclusion-exclusion-two-sets) or divide people into mutually exclusive cases first.
+
+## multiplication-rule-for-choices|The Multiplication Rule for Successive Choices
+When each allowed first choice has the same number of second choices, the product counts complete ordered outcomes.
+
+### Count simple configurations
+
+Two cases, each available in three colors, give six case-color pairs. With a free choice of four labels for each pair, there are 24 complete configurations. [Cartesian products](cartesian-products-as-pairs) model such independent selection rules.
+
+### Check a changing branch count
+
+If one case supports three colors and the other only two, there are five pairs. Add the different branch sizes rather than multiplying by a guessed common value. [Counting disjoint cases](counting-nonoverlapping-cases) gives that sum.
+
+## ordered-choices-without-replacement|Ordered Choices Without Replacement
+When selected items cannot be reused, each selection in an ordered sequence reduces the number remaining.
+
+### Trace a two-position award
+
+From four nominees, there are four choices for first prize and three for second, yielding twelve ordered outcomes. Giving both prizes to the same nominee would allow sixteen outcomes. Apply the [multiplication rule](multiplication-rule-for-choices) to the remaining choices.
+
+### Recognize when order disappears
+
+If a grant goes to a two-person team with no roles, exchanging the two distinct winners produces the same result. The twelve ordered outcomes form pairs with the same team, yielding six teams. This is the reasoning behind [unordered combinations](choose-k-unordered).
+
+## choose-k-unordered|Counting Unordered Combinations
+The count \(\binom nk\) describes selections of \(k\) distinct items from \(n\) when order does not matter.
+
+### Derive a small count
+
+Choosing three of five in order has \(5\cdot4\cdot3=60\) outcomes. Each selected group appears \(3!=6\) times in that list, giving ten groups. [Ordered selection](ordered-choices-without-replacement) supplies the starting count.
+
+### Check complementary choices
+
+Choosing three from five determines the two items left out. This pairing shows \(\binom53=\binom52\). A [bijection](inverse-of-a-bijection) gives a structural reason for that equality instead of relying only on a formula.
+
+## binomial-recursion-counts|Pascal's Recursion for Combinations
+Subsets of a specified size can be separated into those containing a distinguished item and those that omit it.
+
+### Split around one item
+
+To choose two from five, classify groups by whether they include A. With A present choose one more from four. Without A choose two from four. Thus \(4+6=10\), matching [unordered combinations](choose-k-unordered).
+
+### Build counts from known edges
+
+There is one way to choose none and one way to choose all. Intermediate entries can use the two smaller counts. [Bottom-up recurrence evaluation](bottom-up-recurrence-evaluation) explains why filling smaller sizes first works.
+
+## equally-likely-outcomes-model|When Counting Outcomes Gives a Probability
+Dividing favorable outcomes by a total is valid when the outcomes form a finite set of equally likely possibilities.
+
+### Choose equally likely units
+
+Picking one of six equally likely faces, three are even, so the probability is one half. Counting only the two labels even and odd works here because their probabilities happen to agree. A rate can be represented as a fraction under [percentage conventions](ratio-and-percentage-input).
+
+### Detect coarse labels with unequal mass
+
+Two fair coin tosses have four ordered sequences. Among the three possible head counts 0, 1, and 2, the middle count occurs twice. Use the [multiplication rule](multiplication-rule-for-choices) to count sequences before grouping.
+
+## complement-probability-by-example|Using the Complement to Find a Probability
+Finding the probability that an event never happens can be easier than directly counting every way it happens at least once.
+
+### Compute one example
+
+On three independent fair coin tosses, the probability of all tails is \(1/8\). The probability of at least one head is \(1-1/8=7/8\). The [complement rule for sets](set-complements-and-universe) gives the relevant pair of events.
+
+### Check assumptions about repeated trials
+
+If each result copies the first toss, three tails occurs with probability one half. The complement still works, while the product from the independent model fails. See [independence](independence-vs-disjointness).
+
+## conditional-probability-with-counts|Conditional Probability as a Restricted Count
+Conditioning restricts attention to outcomes where the supplied event occurred. The original probabilities must be renormalized over that restriction.
+
+### Filter the sample space
+
+A fair die is known to show an even face. The remaining equally likely outcomes are 2, 4, and 6. The conditional chance of at least four is two thirds. [Equally likely outcomes](equally-likely-outcomes-model) justify the filtered count.
+
+### Notice the denominator
+
+Without the condition, at least four occurs on three of six faces. For a condition with probability zero, the elementary ratio has no denominator. Verify the [domain requirement](preconditions-in-functions) before coding that division.
+
+## independence-vs-disjointness|Independence and Mutual Exclusion
+Independent events satisfy a product rule for their intersection. Disjoint events have no common outcome.
+
+### Examine one die
+
+The events roll one and roll six are disjoint and both have positive probability. Their intersection has probability zero, while the product is \(1/36\). Knowing that one occurred rules out the other. See [conditional probability](conditional-probability-with-counts).
+
+### Build an independent pair
+
+For two fair independent dice, first is one and second is six occur together with probability \(1/36\), matching the product. Write the paired outcomes as a [Cartesian product](cartesian-products-as-pairs) to see where the intersection occurs.
+
+## probability-without-replacement|Probability in Sampling Without Replacement
+Taking an item out changes the available population and can alter the probability of later draws.
+
+### Compute a pair of red draws
+
+A bag with three red and two blue tokens gives a red with probability \(3/5\). After drawing and retaining a red, the chance of red is \(2/4\). The chance of two reds is \(3/10\). Use [conditioning](conditional-probability-with-counts) at the second draw.
+
+### Compare replacement on the same input
+
+If the first token is returned and the bag mixed, the second red probability is again \(3/5\), giving \(9/25\) for two reds under independent draws. [Ordered choices without replacement](ordered-choices-without-replacement) supply the count-based view.
+
+## total-probability-via-groups|Total Probability by Partitioning into Groups
+A total event probability can be computed as a weighted sum of its probabilities within disjoint groups covering the population.
+
+### Calculate two group effects
+
+If half the traffic reaches each queue and their success rates are 90 and 60 percent, the overall rate is 75 percent. With 80 percent of traffic in the first queue, it rises to 84 percent. [Partitions](set-partitions-and-buckets) ensure each observation contributes to one group.
+
+### Check the weights
+
+A bare mean of group rates treats each group equally, even when their sizes differ. Use the actual group membership proportions in the relevant population. See [conditional probability](conditional-probability-with-counts).
+
+## bayes-rule-with-a-table|Bayes' Rule from a Small Frequency Table
+Bayes' rule reverses a conditional question by recalculating the denominator for the observed result.
+
+### Use tangible counts
+
+Of 100 tickets, 20 are priority. Twelve of those receive a fast reply. Sixteen of the eighty ordinary tickets also receive one. Given a fast reply, the chance of priority is \(12/28=3/7\). [Conditional probability](conditional-probability-with-counts) explains the denominator.
+
+### Keep the two questions separate
+
+Given priority, the fast-reply fraction is \(12/20\). Treating that as the reverse probability ignores the other group and its size. [Total probability via groups](total-probability-via-groups) helps build the total number or weight of fast replies.
+
+## expectation-as-weighted-average|Expected Value as a Probability-Weighted Average
+An expected value multiplies each numeric outcome by its probability and sums the products.
+
+### Compute a queue delay
+
+Suppose a response arrives in one minute with probability three quarters and five minutes with probability one quarter. The expected time is two minutes. Neither outcome takes exactly two minutes. Compare [averaging algorithm costs](average-cost-needs-a-distribution) with a stated model.
+
+### Choose the quantity first
+
+Converting both outcomes to seconds multiplies the expectation by sixty. Choosing a different result such as missed deadline requires an indicator for that event. [Units](values-with-units) help distinguish expected time from a probability.
+
+## indicator-variables-for-counts|Indicators Turn Event Counts into Sums
+An indicator is one when an event occurs and zero otherwise. Its expectation is exactly that event's probability.
+
+### Estimate the number flagged
+
+Three records have flag probabilities 0.2, 0.5, and 0.4. The expected flagged count is 1.1 by adding these probabilities. This uses [linearity of expectation](indicator-expectations), even if several flags tend to occur together.
+
+### Distinguish a different question
+
+The chance that exactly one record is flagged depends on how the flags co-occur. It cannot generally be read from the expected count. See [independence](independence-vs-disjointness) for what product assumptions would add.
+
+## variance-by-two-point-example|Variance Using Two Possible Outcomes
+Variance is the expected squared distance from the mean. Its value can distinguish outcomes with the same average and different spreads.
+
+### Compare two delivery times
+
+A fixed time of ten has variance zero. An equally likely choice of eight or twelve has mean ten and variance four in squared time units. [Expected value](expectation-as-weighted-average) supplies the mean for both calculations.
+
+### Read standard deviation
+
+Taking the square root gives two in the original time unit for the variable case. The mean alone cannot describe this spread. Use [unit-aware names](naming-units-and-meanings) when reporting squared and unsquared quantities.
+
+## probability-of-a-union-bound|Bounding the Chance of Any of Several Events
+The probability of at least one event is at most the sum of the individual probabilities, whether those events are independent or related.
+
+### Check a small estimate
+
+If each of three different checks fails with probability 0.02, the probability of one or more failures is at most 0.06. Overlap between failures can lower that total. [Inclusion–exclusion](inclusion-exclusion-two-sets) explains why adding probabilities can overcount.
+
+### Recognize when equality occurs
+
+Three disjoint failure outcomes with those probabilities achieve 0.06. If the events always occur together, the union has probability 0.02. [Independence and disjointness](independence-vs-disjointness) are separate assumptions.
+
+## binomial-count-in-small-samples|A Small Binomial Probability
+For independent trials with a shared success probability, enumerate each possible choice of successful positions to find the probability of a success count.
+
+### Compute exactly two successes
+
+For three trials with success probability \(1/4\), exactly two successes occur in three position patterns. Each has probability \((1/4)^2(3/4)=3/64\). The total is \(9/64\). [Combinations](choose-k-unordered) give the number of patterns.
+
+### Check the independence assumption
+
+When a third trial copies the second, the same patterns can have different probabilities or be impossible. Use [independence](independence-vs-disjointness) to assess the product before summing.
+
+## expected-wait-for-a-success|Expected Waiting Time for Independent Repeated Trials
+With independent repeat trials and fixed success probability, the number of attempts until the first success has a geometric distribution on positive integers.
+
+### Read the tail
+
+At success probability one quarter, the chance of still waiting after two attempts is \((3/4)^2=9/16\). The expected number of attempts is four under this model. [Complement probabilities](complement-probability-by-example) help compute success within a fixed budget.
+
+### Distinguish two counting conventions
+
+Counting failures before success subtracts one from every attempt count and has expectation three here. A [retry budget](loop-retry-budget) should state which convention it implements.
+
+## random-variable-from-an-outcome|A Random Variable as a Function of Outcomes
+A random variable assigns a number to each underlying outcome. Different outcomes can map to one result.
+
+### Group the tosses
+
+Two fair independent tosses give HH, HT, TH, and TT. Mapping the outcome to the count of heads assigns 2, 1, 1, and 0 respectively. The resulting probabilities are one quarter, one half, and one quarter. [Discrete mappings](functions-as-discrete-mappings) describe that assignment.
+
+### Choose another measurement
+
+Mapping the same outcomes to whether the first toss was heads gives values zero and one with equal probability. See [equally likely outcomes](equally-likely-outcomes-model) for why the raw sequences can be counted before mapping.
+
+## probability-mass-as-a-table|Representing a Discrete Distribution as Probabilities
+A probability mass table associates each possible value with its probability. Entries are nonnegative and sum to one across the support.
+
+### Check a weighted choice
+
+A sampler for labels green, blue, and gray might assign 0.5, 0.3, and 0.2. Those add to one. Replacing gray with 0.4 makes the stated distribution invalid. [Domain validation](validating-parsed-values) should reject or deliberately normalize such input according to its contract.
+
+### Read a grouped event
+
+The probability of green or gray is 0.7 because the result has exactly one label. [Counting disjoint cases](counting-nonoverlapping-cases) motivates adding masses for disjoint results.
+
+## probability-by-cumulative-weights|Sampling with Cumulative Weights
+Nonnegative weights can define consecutive intervals. Draw a uniform position in the total span and choose the interval covering it.
+
+### Map a discrete draw
+
+Weights 2, 3, and 1 have cumulative ends 2, 5, and 6. For a uniform integer from 0 through 5, positions 0 and 1 select the first outcome, 2 to 4 select the second, and 5 selects the last. [Prefix totals](prefix-total-scan) construct these ends.
+
+### Check zero weight
+
+A zero creates an empty interval. Specify a strictly greater end boundary so that interval has no selected position. [Monotone boundary search](monotone-boundary-search) can locate the chosen end.
+
+## simulation-versus-enumeration|When to Enumerate and When to Simulate
+Enumeration can give an exact finite probability. Simulation estimates the result by repeating samples from a defined model.
+
+### Compare a small experiment
+
+For two fair dice, enumerating ordered pairs gives six of thirty-six with sum seven. A simulation reports the fraction of sampled pairs with sum seven, which fluctuates with finite sample size. [Cartesian products](cartesian-products-as-pairs) give the exact outcome space.
+
+### Validate a simulator on the small case
+
+Compare the estimate with the known result over repeated trials. Identify random sources and retained model assumptions so failures can be replayed. See [recording random test choices](deterministic-random-test-runs).
+
+## choosing-uniform-sample-for-a-list|Choosing an Item Uniformly from a List
+Selecting a uniform position gives equal probability to every position. Values repeated at several positions get greater total probability.
+
+### Trace an input with duplicates
+
+From [A, A, B], a uniform position selects A with probability two thirds. If the intended choices are labels, build the distinct labels first so A and B each have probability one half. [Set and sequence models](sets-and-sequences-distinct) explain the difference.
+
+### Check empty input
+
+An empty list supplies no valid draw. The caller must handle that outcome under its [function contract](function-contracts), even when ordinary runs always have one or more choices.
+
+## frequency-estimates-from-samples|Estimating a Proportion from Observations
+The observed fraction of successes estimates a probability under a sampling model. It retains information about sample count and variation.
+
+### Compare two identical estimates
+
+Eight successes in ten and eight hundred in a thousand both give 0.8. The larger independent sample typically fluctuates less. [Variance](variance-by-two-point-example) measures this spread across repeated samples.
+
+### Care about selection rules
+
+If only successful sessions are sampled, adding more such sessions cannot recover the overall success probability. Make the population and sampling conditions explicit with [conditional probability](conditional-probability-with-counts).
+
+## group-rates-and-overall-rates|Combining Group Rates with Unequal Sizes
+Combine each group's numerator and denominator, or weight its rate by its size. The mean of rates answers a different weighting question.
+
+### Combine two rows
+
+One group has 9 successes in 10 and another has 45 in 90. The total rate is 54 in 100, or 54 percent. The unweighted mean of 90 and 50 percent is 70 percent. Compare [total probability by groups](total-probability-via-groups).
+
+### Keep counts available
+
+If a weekly summary only stores rounded percentages, it may not be possible to reconstruct an exact monthly rate. A [structured result](returning-multiple-values) can retain the numerator and denominator with the display percentage.
+
+## birthday-pair-count-by-example|Why Collision Opportunities Grow with the Number of Pairs
+Each pair of independent uniform labels has a chance to match. The count of pairs grows faster than the count of labels drawn.
+
+### Count a tiny case
+
+Four draws make six pairs of positions. With ten possible labels, any particular pair matches with probability one tenth. The expected number of matching pairs is six tenths. See [indicator counts](indicator-variables-for-counts).
+
+### Distinguish expectation from occurrence
+
+Several pairs can match in one experiment, so that expectation is not automatically the probability of any collision. An [event union bound](probability-of-a-union-bound) provides an upper bound, while counting no collisions can give the exact probability.
+
+## counting-strings-with-limited-symbols|Counting Strings Over a Finite Alphabet
+A string's positions give ordered choices. Constraints on length, repetition, or required symbols change the count.
+
+### Count two fixed lengths
+
+An alphabet with symbols A, B, and C gives nine strings of length two and twenty-seven of length three when repetition is unrestricted. Those length sets are disjoint, giving thirty-six strings across them. This uses [products](multiplication-rule-for-choices) and [disjoint sums](counting-nonoverlapping-cases).
+
+### Test a repetition rule
+
+If consecutive symbols must differ, a three-position string starts with three choices and then has two choices at each later position, yielding twelve possibilities.
+
+## counting-paths-on-a-grid|Counting Shortest Monotone Grid Paths
+A path taking only right and down steps is determined by the positions of one kind of step in its ordered move list.
+
+### Count the positions
+
+To travel three units right and two units down requires five moves. Choosing the two down positions yields \(\binom52=10\) paths. [Unordered combinations](choose-k-unordered) count those positions, although each resulting move sequence is ordered.
+
+### Handle obstacles explicitly
+
+A blocked cell can eliminate several paths. At each allowed cell, count paths from its two allowed predecessors. A blocked cell contributes zero. [Bottom-up recurrence evaluation](bottom-up-recurrence-evaluation) gives a suitable traversal order.
+
+## sampling-and-keeping-a-replay-seed|Deterministic Replay of a Random Experiment
+A recorded seed and a compatible generator can reproduce a pseudo-random sequence. The sequence of calls matters as much as the seed.
+
+### Track a consumed draw
+
+A three-draw simulation can change its third result after new code makes one extra call for diagnostics. A [state trace](tracing-program-state) of random draws can reveal where the shared generator diverged.
+
+### Preserve concrete failures
+
+Keep a copy of the generated example as well as the generator setting when it exposes a defect. Version and call order can change later. See [deterministic random tests](deterministic-random-test-runs) for replaying such cases.
+
+## checking-fairness-with-sample-size|Sample Size and Apparent Fairness
+A small run of a fair process can produce counts that look unequal. A useful check describes what variation the assumed process predicts.
+
+### Calculate an extreme case
+
+In four independent fair coin tosses, all heads occurs with probability one sixteenth. All tails has the same probability. Either extreme therefore occurs one time in eight under the model. [Binomial probabilities](binomial-count-in-small-samples) give the exact counts.
+
+### Choose a repeatable criterion
+
+Seeing an extreme outcome alone does not identify biased code. Use many independent runs, document the generator, and compare with a predetermined measure. [Simulation and enumeration](simulation-versus-enumeration) can validate the test setup.

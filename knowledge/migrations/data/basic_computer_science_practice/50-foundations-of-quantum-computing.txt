@@ -1,0 +1,331 @@
+# Foundations of Quantum Computing|undergrad|watrous,ibm-quantum-basics
+
+## quantum-basis-states-and-amplitudes|Basis States and Amplitudes of a Qubit
+A pure qubit state has two complex amplitudes in a specified orthonormal basis. Their squared magnitudes sum to one.
+
+### Read a real example
+
+State \((3/5)\lvert0\rangle+(4/5)\lvert1\rangle\) gives computational-basis probabilities \(9/25\) and \(16/25\). The amplitudes themselves can be signed or complex. See [unit vector normalization](numerics-normalizing-a-nonzero-vector).
+
+### Keep the basis explicit
+
+The same state can have different coordinates in another basis. A measurement needs that choice to determine its outcome probabilities. See [qubits and circuit measurement](quantum-circuit-model).
+
+## quantum-normalization-from-a-ratio|Normalizing Two Qubit Amplitudes
+A nonzero amplitude vector can be divided by its Euclidean norm, using squared absolute values for complex components.
+
+### Trace a two-to-one ratio
+
+For unnormalized amplitudes 2 and 1, the norm is \(\sqrt5\). The normalized probabilities in that basis are \(4/5\) and \(1/5\). See [qubit amplitudes](quantum-basis-states-and-amplitudes).
+
+### Check a complex component
+
+Replacing the second amplitude by \(i\) keeps its squared magnitude one and changes its relative phase. [Vector normalization](numerics-normalizing-a-nonzero-vector) gives the real-valued arithmetic underlying this generalization.
+
+## quantum-probabilities-from-squared-magnitudes|From Complex Amplitudes to Measurement Probabilities
+Measuring in an orthonormal basis gives each basis outcome the squared magnitude of its associated amplitude for a pure state.
+
+### Trace a complex example
+
+Amplitudes \(1/\sqrt2\) and \(i/\sqrt2\) each have squared magnitude \(1/2\). Measuring in that basis can therefore produce either label equally often in repeated identical preparations. See [expected proportions](frequency-estimates-from-samples).
+
+### Keep phase information for later operations
+
+A change from \(i/\sqrt2\) to \(-i/\sqrt2\) preserves those particular probabilities but changes the relative phase. See [quantum amplitudes and interference](quantum-amplitude-interference) for the effect on later operations.
+
+## quantum-global-phase-and-relative-phase|Global Phase and Relative Phase
+Multiplying a whole pure state by the same unit complex factor leaves the physical state unchanged. Changing a relative phase can alter later interference.
+
+### Trace two real signs
+
+Vectors proportional to \(\lvert0\rangle+\lvert1\rangle\) and \(-\lvert0\rangle-\lvert1\rangle\) differ by a global sign. Flipping only the second term gives the distinct minus state after normalization. See [basis amplitudes](quantum-basis-states-and-amplitudes).
+
+### Find a separating operation
+
+A basis change can make the two relative-sign states give different definite outcomes. See [Hadamard on plus and minus](quantum-hadamard-on-plus-and-minus).
+
+## quantum-x-gate-on-basis-states|The X Gate Swaps Computational Basis States
+The X gate sends \(\lvert0\rangle\) to \(\lvert1\rangle\) and \(\lvert1\rangle\) to \(\lvert0\rangle\). Its action on a superposition follows linearity.
+
+### Trace an input with unequal amplitudes
+
+If the amplitudes were \(3/5,4/5\), the output amplitudes become \(4/5,3/5\). This swaps the corresponding measurement probabilities. See [squared-magnitude probabilities](quantum-probabilities-from-squared-magnitudes).
+
+### Check two applications
+
+Swapping twice restores both amplitudes. The operation is its own inverse. [Inverse mappings](inverse-of-a-bijection) provide the analogous property for ordinary discrete transformations.
+
+## quantum-z-gate-changes-one-phase|The Z Gate Changes One Basis Phase
+The Z gate preserves the amplitude of \(\lvert0\rangle\) and negates that of \(\lvert1\rangle\).
+
+### Trace a plus-state input
+
+Applying Z maps \((\lvert0\rangle+\lvert1\rangle)/\sqrt2\) to \((\lvert0\rangle-\lvert1\rangle)/\sqrt2\). The probabilities in the computational basis stay equal. See [relative phases](quantum-global-phase-and-relative-phase).
+
+### Check a later basis change
+
+Measuring after a Hadamard maps these two states to different computational labels. [Interference](quantum-amplitude-interference) explains why a change invisible to one measurement can affect another.
+
+## quantum-hadamard-from-zero-and-one|The Hadamard Gate on Zero and One
+A Hadamard sends \(\lvert0\rangle\) to the normalized sum of the two basis states and \(\lvert1\rangle\) to their normalized difference.
+
+### Trace a basis input
+
+Starting from \(\lvert1\rangle\), the output probabilities in the computational basis are both one half, even though the amplitudes have opposite signs. See [squared magnitudes](quantum-probabilities-from-squared-magnitudes).
+
+### Keep linearity in the trace
+
+To apply the gate to a sum of states, use its action on both basis terms and then add the weighted results. [Matrix–vector products](numerics-matrix-vector-product-by-rows) implement that calculation.
+
+## quantum-hadamard-on-plus-and-minus|Measuring Plus and Minus Through a Hadamard
+The plus and minus states are the normalized sum and difference of the computational basis. A Hadamard maps them to distinct computational states.
+
+### Trace one cancellation
+
+For the plus state, the two output contributions to \(\lvert1\rangle\) have opposite signs and cancel. The contributions to \(\lvert0\rangle\) add to one. This follows from [Hadamard on basis states](quantum-hadamard-from-zero-and-one).
+
+### Check the companion state
+
+Changing the input relative sign reverses which term cancels, leaving \(\lvert1\rangle\). A measurable outcome can therefore depend on [relative phase](quantum-global-phase-and-relative-phase).
+
+## quantum-composing-hadamard-twice|Applying Two Hadamard Gates
+Two successive Hadamard gates on the same qubit compose to the identity in the ideal circuit model.
+
+### Trace two basis cases
+
+Starting from zero, the first gate gives plus and the second returns zero. Starting from one, it goes through minus and returns one. See [measuring the plus and minus states](quantum-hadamard-on-plus-and-minus).
+
+### Extend the result to a superposition
+
+Both basis states are unchanged by the composition, so linearity preserves every combination. Inserting a measurement between the gates changes the process. See [linear superposition](signal-linear-system-superposition-by-example).
+
+## quantum-gate-order-with-x-and-z|Gate Order When Operations Do Not Commute
+Two gates can yield different output vectors when applied in reverse order. A circuit must specify which gate acts first.
+
+### Trace from zero
+
+Applying X and then Z takes \(\lvert0\rangle\) to \(-\lvert1\rangle\). Applying Z and then X leaves \(\lvert1\rangle\) in this example. See [X](quantum-x-gate-on-basis-states) and [Z](quantum-z-gate-changes-one-phase).
+
+### Interpret the sign
+
+Here the two outputs differ by a global phase and cannot be distinguished as isolated pure states by measurement. Other ordered gate pairs can differ observably. [Composition order](function-composition-order) provides the general algebraic distinction.
+
+## quantum-measuring-in-two-bases|The Same State Measured in Two Bases
+An outcome distribution is defined with respect to the chosen measurement basis. A basis containing the state can give one certain outcome.
+
+### Trace the plus state
+
+Computational-basis measurement of plus is evenly split. Measurement in the plus/minus basis yields plus with probability one. A Hadamard followed by a computational read can implement the latter basis choice. See [the plus and minus states](quantum-hadamard-on-plus-and-minus).
+
+### Keep preparations and measurements distinct
+
+Choosing a basis does not require changing which input state was prepared. See [qubit basis amplitudes](quantum-basis-states-and-amplitudes) for how coordinates depend on that choice.
+
+## quantum-projective-measurement-and-repeatability|Repeating an Ideal Projective Measurement
+An ideal projective measurement gives an outcome and a corresponding updated state. Repeating the same measurement immediately gives the same outcome under the ideal model.
+
+### Trace a single trial
+
+After measuring plus in the computational basis and obtaining zero, the assigned post-measurement state is \(\lvert0\rangle\). Repeating that measurement gives zero. See [measurement in different bases](quantum-measuring-in-two-bases).
+
+### Prepare a state again for a new trial
+
+Prepare plus again before collecting another sample of its original distribution. See [finite-sample frequency](frequency-estimates-from-samples) for checking repetitions.
+
+## quantum-gate-and-unit-length|Unitary Gates Preserve the State Norm
+An ideal closed-system quantum gate is unitary. It preserves inner products, and in particular takes unit vectors to unit vectors.
+
+### Trace a swap
+
+Reordering amplitudes with X keeps their squared magnitudes' sum unchanged. The state can still have different measurement probabilities by label. See [X on basis states](quantum-x-gate-on-basis-states).
+
+### Keep the inverse explicit
+
+The inverse of a unitary matrix is its conjugate transpose. This makes applying a gate followed by its inverse a useful numerical test. See [round-trip tests](round-trip-tests).
+
+## quantum-product-of-two-qubits-by-example|Forming the Product State of Two Qubits
+Two independently specified pure states form a product state whose basis amplitudes multiply in a declared basis order.
+
+### Trace one simple factor
+
+For plus on the first qubit and zero on the second, the result is \((\lvert00\rangle+\lvert10\rangle)/\sqrt2\) when the first label denotes the first qubit. See [basis amplitudes](quantum-basis-states-and-amplitudes).
+
+### Check the order in a program
+
+Reversing the qubit convention can change where numbers appear in a state array. [Product states and entanglement](tensor-product-entanglement) formalize the construction.
+
+## quantum-two-qubit-basis-index-order|Basis Labels and Indices for Two Qubits
+A two-qubit computational basis has four outcomes. A simulation representation must say how those labels correspond to array positions.
+
+### Trace one ordering
+
+Under order 00, 01, 10, 11, amplitudes at index one belong to label 01. Another library can display bit order differently. See [binary notation](writing-integers-in-base-two).
+
+### Choose a test without symmetric labels
+
+Use distinct values in slots 01 and 10 so a bit-order reversal is visible. [Tests that distinguish outputs](tests-that-separate-bad-outputs) describe how to choose that fixture.
+
+## quantum-controlled-not-on-four-inputs|Controlled NOT on Computational Basis States
+Controlled NOT keeps its control label and flips the target label exactly when the control is one under the chosen qubit ordering.
+
+### Trace two inputs
+
+With the first qubit as control, 10 becomes 11. Input 01 stays 01. This is a controlled application of [the X gate](quantum-x-gate-on-basis-states).
+
+### Test the full truth table
+
+A mistaken reversal of control and target can agree on 00 but disagree on the other inputs. Check the two asymmetric labels and both equal labels. See [two-qubit basis indexing](quantum-two-qubit-basis-index-order).
+
+## quantum-making-a-bell-pair-in-two-gates|Creating a Bell Pair with Two Gates
+A Hadamard on one qubit followed by controlled NOT can turn a two-qubit zero state into a correlated pure state.
+
+### Trace the circuit
+
+The first operation creates \((\lvert00\rangle+\lvert10\rangle)/\sqrt2\). With the first qubit as control, the second term becomes \(\lvert11\rangle\) while the first stays. See [controlled NOT](quantum-controlled-not-on-four-inputs).
+
+### Read the measured pairs
+
+A computational read gives 00 or 11 with probability one half each. The full pure state is [entangled](tensor-product-entanglement), with more structure than these joint outcomes alone show.
+
+## quantum-classical-mixture-and-bell-outcomes|Correlated Outcomes and a Correlated Pure State
+A quantum pure state and a classical mixture can give the same measured probabilities in one basis while differing under other operations.
+
+### Trace computational outcomes
+
+A mixture of 00 and 11 chosen equally gives the same probabilities as the Bell state in that basis. See [creating a Bell pair](quantum-making-a-bell-pair-in-two-gates).
+
+### Choose a distinguishing test
+
+Apply the inverse Bell circuit. The pure Bell state returns to 00. The mixture produces probabilistic outcomes because its two preparations do not combine as amplitudes. [Density operators](density-operators) distinguish the two state descriptions.
+
+## quantum-read-one-bit-of-a-bell-pair|Reading One Qubit from a Bell Pair
+A single qubit of a Bell pair can have random computational-basis outcomes even though reading both reveals perfect correlation in that basis.
+
+### Trace the marginal probability
+
+The joint outcome distribution has probability one half on 00 and one half on 11. The first digit is zero on the first outcome and one on the second. See [joint and conditional counts](conditional-probability-with-counts).
+
+### Check the condition
+
+Given a measured first bit zero, the paired bit is zero in this ideal example. [Reduced states](density-operators) describe local quantum observations without assigning an independent pure vector.
+
+## quantum-interference-with-two-computational-paths|Two Paths Contributing to One Quantum Outcome
+Amplitudes from coherent alternatives add before computing the final outcome probability. Their relative phases can produce cancellation.
+
+### Trace a short circuit
+
+The first Hadamard on zero creates equal amplitudes at zero and one. The second gives two contributions of opposite sign at output one, resulting in zero probability there. See [two Hadamards](quantum-composing-hadamard-twice).
+
+### Compare two separate random events
+
+Adding probabilities for mutually exclusive measured alternatives follows a different rule from summing coherent amplitudes. [Interference paths](quantum-amplitude-interference) develop that contrast.
+
+## quantum-swap-gate-on-two-labels|The SWAP Gate Exchanges Two Qubit Positions
+SWAP exchanges the roles of two positions, sending basis state \(\lvert a b\rangle\) to \(\lvert b a\rangle\).
+
+### Trace a simple input
+
+Label 01 becomes 10 and label 11 stays 11. Testing only the equal labels cannot establish that the operation moves either position. See [two-qubit basis order](quantum-two-qubit-basis-index-order).
+
+### Check the whole state
+
+For a superposition, apply the same permutation to each basis coefficient. This uses linearity rather than measuring labels first. See [superposition in linear operations](signal-linear-system-superposition-by-example).
+
+## quantum-reversible-xor-with-a-target|Reversible XOR with a Retained Input
+An XOR update can be reversible when one input is retained and the target is changed by its XOR with that input.
+
+### Trace a pair
+
+With control one and target zero, the update gives control one and target one. Applying the same update again takes the target back to zero. See [bitwise XOR toggles](bitwise-xor-to-toggle).
+
+### Choose the correct interface
+
+Ordinary XOR returning one output bit loses which of several input pairs supplied it. Retaining the control makes the two-bit transformation invertible. See [controlled NOT](quantum-controlled-not-on-four-inputs).
+
+## quantum-uncomputing-one-helper-bit|Uncomputing a Temporary Quantum Register
+A reversible computation can clear temporary information by applying inverse operations after the useful result is transferred appropriately.
+
+### Trace a basis computation
+
+Compute a helper bit using a controlled flip, and use that bit to affect a separate target. Repeat the first controlled flip to restore the helper if its control is unchanged. See [reversible XOR](quantum-reversible-xor-with-a-target).
+
+### Check the coherent case
+
+The gate sequence acts linearly on all inputs. An arbitrary measurement of the helper can change a coherent state. [Gate inverses](quantum-gate-and-unit-length) explain the restoration mechanism.
+
+## quantum-no-cloning-and-linearity|Why a Single Gate Cannot Clone Every Pure State
+A transformation can copy known basis labels to a blank register, but linearity constrains what that same operation does on superposed inputs.
+
+### Trace the disagreement
+
+A gate copying 0 and 1 to 00 and 11 sends plus with blank zero to the Bell state. Two independent plus states instead have four nonzero amplitudes. See [product states](quantum-product-of-two-qubits-by-example).
+
+### Focus on the promised input
+
+One circuit can copy a chosen orthogonal set of labels. Universal exact pure-state cloning would require the incompatible result on their superposition. [Bell pair preparation](quantum-making-a-bell-pair-in-two-gates) supplies the concrete counterexample.
+
+## quantum-measuring-shots-and-estimated-probabilities|Estimating an Outcome Probability from Shots
+A shot usually prepares and measures one instance of a circuit under a specified experiment, yielding one observed outcome.
+
+### Trace a small count
+
+If twelve of twenty trials yield one, the empirical proportion is 0.6. A circuit predicting one half can still produce that finite sample. See [sample size and apparent fairness](checking-fairness-with-sample-size).
+
+### Keep the sampling conditions
+
+Report the count, preparation, measurement basis, and any repeat rule. Repeating measurements of one already measured state is a different experiment. See [measurement repeatability](quantum-projective-measurement-and-repeatability).
+
+## quantum-zero-versus-one-under-a-quarter-turn|Rotation Through an Intermediate Qubit State
+A rotation can smoothly mix the two basis amplitudes. Its angle and matrix convention determine the input and output relationship.
+
+### Trace a Y-axis rotation on zero
+
+Under \(R_y(\theta)\lvert0\rangle=\cos(\theta/2)\lvert0\rangle+\sin(\theta/2)\lvert1\rangle\), angle zero leaves zero. Angle \(\pi/2\) yields plus. See [qubit amplitude probabilities](quantum-basis-states-and-amplitudes).
+
+### Check another boundary
+
+At angle \(\pi\) the formula yields one. Use radians consistently and compare norms after computing. See [unitary norm preservation](quantum-gate-and-unit-length).
+
+## quantum-state-vector-size-under-doubling|How State-Vector Size Grows with Qubit Count
+A general pure state of \(n\) qubits has one computational-basis amplitude for each of the \(2^n\) bit strings.
+
+### Trace small array sizes
+
+Three qubits require eight amplitudes in the full representation. Four require sixteen. A product representation can sometimes describe special states more compactly. See [product-state construction](quantum-product-of-two-qubits-by-example).
+
+### Connect to simulation cost
+
+Dense state-vector storage grows exponentially with qubit count. A practical simulator may use other representations for restricted states or circuits. [Counting bit patterns](powerset-and-bit-patterns) explains this particular dimension.
+
+## quantum-control-and-measurement-as-separate-operations|Coherent Control and Control After a Read
+A controlled quantum gate can transform a combined state while preserving coherence under the ideal model. Measuring a control and choosing later action describes another process.
+
+### Trace an example
+
+Using coherent controlled NOT with a plus control and zero target produces the Bell state. Reading the control first and copying its observed label can produce the correlated mixture. See [the two correlated states](quantum-classical-mixture-and-bell-outcomes).
+
+### Test beyond the visible pair count
+
+Both processes give probability one half to 00 and one half to 11 under computational measurement. [Interference](quantum-interference-with-two-computational-paths) gives a way to check coherent behavior.
+
+## quantum-circuit-read-order-with-symbolic-gates|Tracing a Circuit in Its Declared Order
+A circuit drawing and a matrix product can write composition in conventions that look reversed. Identify the first operation before combining their results.
+
+### Trace two gates from zero
+
+With X first and Hadamard second, the intermediate state is one and the final state is minus. Swapping their order sends zero to plus and then keeps plus under X. See [Hadamard basis action](quantum-hadamard-from-zero-and-one).
+
+### Use an independent ordering test
+
+Compare one case whose final measurement differs in a suitable basis. [Composition order](function-composition-order) applies whether the operations are written as matrices or arrows.
+
+## quantum-checking-a-small-simulator|Checking a Small Quantum Simulator with Known States
+A simulator can be verified with known state-vector entries and ideal measurement probabilities on a small circuit.
+
+### Trace one fixture
+
+Prepare zero, apply a Hadamard, and check both amplitudes against the expected plus state up to any admitted global phase. Apply another and check the return. See [two Hadamards](quantum-composing-hadamard-twice).
+
+### Separate numerical and statistical checks
+
+Compare amplitudes within a justified numeric tolerance. A finite set of measurement shots instead needs a suitable probability comparison. See [floating-point tolerance tests](float-tolerance-tests) and [shot counts](quantum-measuring-shots-and-estimated-probabilities).

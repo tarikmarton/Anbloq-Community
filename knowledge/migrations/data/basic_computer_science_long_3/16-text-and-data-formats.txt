@@ -1,0 +1,497 @@
+## text-encoding-round-trip
+
+### Round-trip an accented letter and its exact bytes
+
+The text `"café"` encodes as `63 61 66 C3 A9` in UTF-8. A decoder using UTF-8 returns the original four letters. Treating the two non-ASCII bytes as separate Latin-1 characters instead gives a visibly different string. Check code points or bytes when the visual output is ambiguous. See [Unicode positions](character-positions-in-unicode).
+
+```text
+UTF-8 bytes: 63 61 66 C3 A9
+Byte length: 5
+Unicode code-point count: 4
+Decode with UTF-8: café
+```
+
+### Distinguish exact text equality from a visual match
+
+A text containing a decomposed accent can display identically while differing by code points and bytes. If exact round trips matter, compare original and decoded strings without normalization. If canonical comparison is desired, apply it separately.
+
+## utf8-leading-and-continuation-bytes
+
+### Read a multi-byte sequence through the expected length
+
+The UTF-8 bytes for the euro sign are `E2 82 AC`. The first starts with binary `1110` and begins a three-byte sequence. Each following byte starts with `10`. An isolated `82` cannot begin a valid character under the format. See [hex byte notation](reading-hexadecimal-bytes).
+
+```text
+E2 = 11100010 → expects two continuation bytes
+82 = 10000010
+AC = 10101100
+Complete sequence decodes to U+20AC
+```
+
+### Check full validity beyond the prefix shape
+
+The format also restricts overlong encodings, surrogate code points and values beyond the Unicode range. A byte parser applying only the prefix count can accept invalid text. Test a truncated character at end of input and one split across reads.
+
+## text-decoding-error-policies
+
+### Compare what each policy preserves on a broken byte
+
+In UTF-8, the byte sequence `41 FF 42` contains valid A and B separated by an invalid byte. Strict decoding can report the location of the error. Replacement can return A, a replacement character and B. Ignoring it returns AB and conceals the missing information. See [byte-offset diagnostics](line-numbers-versus-byte-offsets).
+
+```text
+Bytes: 41 FF 42
+Strict: error at invalid byte
+Replace: A�B
+Ignore: AB
+```
+
+### Choose behavior from the consequence of losing original bytes
+
+A preview may need a readable replacement, while a signed text record or import field needs reliable preservation or an explicit failure. Retain the raw input when the exact source is part of an audit. Test invalid data before and after valid records.
+
+## understanding-byte-order-mark
+
+### Inspect a known prefix without assuming it is allowed
+
+Bytes `EF BB BF` at the beginning of a UTF-8 file encode U+FEFF and can mark the encoding by convention. UTF-8 itself has no alternative byte order. A decoder consuming the marker by policy can yield the text after it, whereas ordinary decoding may keep the character. See [byte order](reading-byte-order).
+
+```text
+Bytes: EF BB BF 69 64
+Ordinary UTF-8: U+FEFF followed by "id"
+Signature-aware decoding at start: "id"
+```
+
+### Choose behavior from the format that contains the text
+
+A CSV header read without consuming an expected marker may become a different key. A protocol may forbid adding the marker even if parsers can tolerate it. Test files with and without it, and distinguish its leading position from later occurrences.
+
+## line-ending-representations
+
+### Compare byte offsets with logical newline counts
+
+Logical text A followed by B on a new line can appear as `41 0A 42` with LF or `41 0D 0A 42` with CRLF. The second has one more byte before B. A text reader that translates newlines can return the same logical lines for both files. See [iterating over lines](iterating-over-lines).
+
+```text
+LF form:    B at zero-based byte offset 2
+CRLF form:  B at offset 3
+Both have the logical lines A and B
+```
+
+### Preserve bytes when byte-for-byte identity matters
+
+Checksums and exact file comparisons operate before line-ending translation. Structured text also may allow a newline inside a field. Check both newline conventions, a final line without a terminator and embedded newlines where supported.
+
+## code-point-hex-notation
+
+### Relate one code point to two external representations
+
+The notation U+00E9 names the Unicode code point for é. Hexadecimal `E9` is its scalar value, while its UTF-8 encoding uses two bytes, `C3 A9`. A decoder seeing a single `E9` cannot treat that as the complete UTF-8 representation. See [UTF-8 byte classes](utf8-leading-and-continuation-bytes).
+
+```text
+Code point U+00E9 = 233 decimal
+UTF-8: C3 A9
+UTF-16 code unit: 00E9 for this character
+Text notation U+00E9 itself contains six ASCII characters
+```
+
+### Keep code points separate from displayed characters
+
+A combined accent with its base may take several code points. Use the unit needed for the operation and specify it in offsets. Test a non-ASCII character outside the basic multilingual plane when discussing UTF-16 code units.
+
+## delimiters-and-escaping
+
+### Apply an explicit rule for escape characters themselves
+
+In a line format, suppose unescaped pipe separates fields and backslash escapes either pipe or backslash. A record containing `a\|b|c` has fields `a|b` and `c`. Splitting on every pipe would create three fields. The reader must track whether the next character is escaped. See [string finding and splitting](string-find-and-split).
+
+```text
+Read a, then escaped pipe, then b → first content "a|b"
+Next unescaped pipe terminates first field
+Remaining c forms second field
+```
+
+### Validate malformed escape sequences deliberately
+
+Decide whether a final backslash is an error or a literal. Encode backslash itself so arbitrary permitted data remains round-trippable. Test a literal delimiter, a literal escape character followed by a delimiter, and two adjacent separators.
+
+## csv-records-and-embedded-commas
+
+### Walk the record according to quoting state
+
+The row `"green, large",12` contains two fields. The first comma is inside quotes and belongs to field one. The comma after the closing quote separates field two. A complete parser follows the format's dialect to distinguish separators from content. See [CSV quotes and newlines](csv-field-quotes-and-newlines).
+
+```text
+Start quoted field
+Read content green, large
+Exit quoted field, then see separator
+Field 2 reads 12
+```
+
+### Test a comma that occurs next to an empty field
+
+A record with a quoted comma and a trailing delimiter may have a final empty value. Keep apparent comma counts separate from parsed field counts. When exchanging data, agree on delimiter, quoting and header policy.
+
+## csv-field-quotes-and-newlines
+
+### Count logical records instead of physical lines
+
+In the familiar CSV quoting convention, a double quote inside a quoted field is escaped by doubling it. A field can also contain a newline before its closing quote. Passing each physical line as a separate finished record breaks that case. See [Line endings in data](line-ending-representations).
+
+```text
+Logical record field 1: said "yes"
+Logical record field 2: two lines of notes
+Serialized field 1: "said ""yes"""
+Field 2 may span two physical lines while quotes stay open
+```
+
+### Keep source position available during parsing
+
+Diagnostics can identify both record number and the physical line where it started. Define behavior for a quoted field whose closing quote never arrives. Test a valid embedded newline and a truncated quoted record separately.
+
+## csv-header-and-field-order
+
+### Bind fields by validated names when reordering is allowed
+
+A schema expects ID, name and points. One file declares header `points,id,name` and data `9,42,River`. Mapping by the header yields ID 42 with nine points. Assuming fixed order would swap meanings silently. Decide whether the format allows changed order. See [records with named fields](record-fixed-fields).
+
+```text
+Header index for id = 1
+Header index for name = 2
+Header index for points = 0
+Parsed record: {id:42, name:River, points:9}
+```
+
+### Handle duplicate and missing headings explicitly
+
+Two identical ID headings make a name-based mapping ambiguous unless the schema defines them. Validate required headings before consuming records, choose a rule for unknown columns, and test a rearranged header with unequal numeric values.
+
+## csv-missing-field-versus-empty-string
+
+### Read the expected number of fields before converting values
+
+With three headings, `17,,north` has an empty second field and three field positions. The row `17,north` has two fields and may be structurally incomplete. Filling missing fields by reading from an assumed trailing position can shift meaning. See [absence and empty values](unset-empty-zero).
+
+```text
+Expected names: id, label, region
+17,,north → ["17", "", "north"]
+17,north  → ["17", "north"]
+Structural check detects length 2
+```
+
+### Move semantic null rules above the CSV layer
+
+A format can use a reserved marker for known null or interpret an empty field as absent under a schema. Ordinary CSV syntax alone does not specify that meaning. Test empty last fields, quoted empty text and shorter rows.
+
+## json-objects-and-arrays
+
+### Choose container shape according to what order means
+
+A recipe can describe its steps with an array where mixing happens before baking. An object keyed by step name gives named access. Consumers should not rely on object ordering for sequence semantics across implementations. See [dictionary insertion order](dictionary-insertion-order) for a local language behavior distinct from an exchange contract.
+
+```text
+Ordered steps: ["mix","bake"]
+Named facts: {"mix_minutes":3,"bake_minutes":20}
+Read by position for steps and by member name for facts
+```
+
+### Test an empty collection as well as a reordered one
+
+Empty object and empty array represent different JSON structures. A parser should not accept one for the other merely because both contain no entries. For object members, state how duplicate names are handled or reject them before interpreting records.
+
+## json-null-present-or-absent
+
+### Trace a patch against an existing value
+
+Suppose a profile stores nickname River. An empty patch leaves it unchanged, while `{"nickname": null}` can clear it if the patch contract says so. The string `"null"` remains text and may be an ordinary nickname. This is an application decision on top of JSON syntax. See [optional record fields](records-with-optional-fields).
+
+```text
+Existing nickname "River"
+{} → preserve "River"
+{"nickname":null} → clear under the stated contract
+{"nickname":"null"} → use string "null"
+```
+
+### Check membership before reading a nullable field
+
+An ordinary map lookup with a default null can collapse missing and explicitly null. Test both with a populated prior record so their outcomes differ. Specify whether unknown fields should be rejected or safely ignored.
+
+## json-number-boundaries
+
+### Test integer agreement between unlike consumers
+
+JSON syntax permits decimal integer text `9007199254740993`. A binary64 consumer can round this to `9007199254740992`. An arbitrary-precision integer consumer may preserve the original value. Such a mismatch matters when numbers identify records. See [bounded and unbounded integers](bounded-and-unbounded-integers).
+
+```text
+Source text: 9007199254740993
+Exact integer consumer: 9007199254740993
+Typical binary64 parse: 9007199254740992
+An agreed string ID can preserve the digits
+```
+
+### State which range and representation consumers support
+
+Use a schema restricting integer range or representing large IDs as text. A round-trip test needs the actual client and server parsers. Include exponent notation and exact endpoints to reveal different conversions.
+
+## json-lines-for-streaming
+
+### Resume after a complete record boundary
+
+A line-based exchange can store one complete JSON value per physical line. A newline in a value is escaped within the serialized string, so it does not have to divide records. Input ending after half of an object is incomplete even if earlier lines were valid. See [iterating over lines](iterating-over-lines).
+
+```text
+Line 1: {"id":4,"text":"first\nsecond"}
+Line 2: {"id":9,"text":"ready"}
+Last partial line: {"id": → decode error
+```
+
+### Define line-level error handling and progress
+
+An importer can stop on the first invalid line or report a rejection and continue if allowed. Record the last durable boundary before retrying. Document encoding, handling of blank lines and whether a final terminator is required.
+
+## escaping-strings-in-json
+
+### Count characters before and after decoding
+
+A JSON string spelling `"line1\nline2"` contains a backslash and n in the source escape. Decoding yields an actual line break between the words. A JSON spelling `"line1\\nline2"` instead produces a backslash followed by n in the decoded text. See [escaping versus character encoding](escaping-versus-encoding).
+
+```text
+Source has \n  → decoded U+000A
+Source has \\n → decoded backslash and letter n
+Re-encode the decoded value with a JSON serializer
+```
+
+### Avoid mixing representation layers in tests
+
+A programming language string literal can process escapes before the JSON reader sees them. When testing, inspect the actual bytes or use a raw string where appropriate. Include a quote, a backslash and a newline.
+
+## plain-text-versus-structured-text
+
+### Separate successful decoding from successful parsing
+
+A file containing `{"count": 2` is valid UTF-8 text yet has incomplete JSON syntax. A file containing `{"count": "two"}` can parse as JSON while violating an integer field rule. The layers answer distinct questions about the same bytes. See [structural and domain validation](structural-versus-domain-validation).
+
+```text
+Step 1: bytes → characters
+Step 2: characters → parsed data structure
+Step 3: check expected fields and values
+An error report can identify the first failing step
+```
+
+### Preserve the distinction for readers of diagnostics
+
+A decoding error needs an encoding or byte location. A syntax error can cite a token or opening delimiter. A schema error names the field expected by the consumer. Test one invalid input per layer.
+
+## record-serialization-and-version
+
+### Translate prior field meanings into today's internal model
+
+Version one stores duration in integer seconds under `seconds`. Version two stores integer milliseconds under `duration_ms`. An older value of three becomes three thousand milliseconds after inspecting its version. Treating the numeric field as though all versions used the current unit would shrink the duration. See [changing a function contract](versioning-a-function-contract).
+
+```text
+v1 {seconds:3} → internal duration 3000 ms
+v2 {duration_ms:3000} → same internal duration
+Unknown version → defined incompatible-version result
+```
+
+### Keep accepted versions and tests visible
+
+A reader can normalize old data at its boundary while exposing a single internal representation. Preserve historical input examples and test them against current readers. Decide which loss of precision is permitted when writing back to an older format.
+
+## length-prefixed-records-by-example
+
+### Parse a stream whose first payload might contain separators
+
+With a one-byte toy header, source `03 41 00 42 01 43` contains a three-byte payload and a one-byte payload. The zero in the first payload is ordinary data because its boundary comes from the count. The second header starts immediately after those three bytes. See [reading a binary length](reading-a-binary-unsigned-length).
+
+```text
+Offset 0: length 3
+Offsets 1–3: 41 00 42
+Offset 4: length 1
+Offset 5: 43
+```
+
+### Use a clear check for truncated records
+
+If the final byte is missing, the last header still declares one payload byte and cannot be silently dropped under a strict format. Reserve capacity only within documented limits. Test a short header for a multibyte format as well as a short payload.
+
+## delimiter-versus-length-framing
+
+### Compare two boundaries for the same text payload
+
+A value with an embedded newline cannot be stored unchanged in a newline-delimited format unless that format quotes or escapes it. A length-prefixed format can preserve the bytes as-is, provided it counts bytes and the reader knows the length encoding. See [separators and escaping](delimiters-and-escaping).
+
+```text
+Payload bytes: 41 0A 42
+Raw newline splitting sees two pieces
+Length-prefix value 3 keeps all three bytes together
+An escaping format can encode the embedded break explicitly
+```
+
+### Decide how a damaged stream is handled
+
+A corrupted length can lead to a bad subsequent boundary. A delimiter may allow resynchronization where the format defines strict escaping and recovery. Neither representation alone replaces validation and application limits. Test data that contains exactly the delimiter symbol.
+
+## schema-required-versus-optional
+
+### Test omission separately from a present null value
+
+A contact schema may require an address key while allowing its value to be null. Another schema may allow the key to be omitted but require a string whenever present. These policies accept different objects. A presence check cannot stand in for a value-type check. See [optional fields in records](records-with-optional-fields).
+
+```text
+Payload                Required nullable  Optional nonnull
+{}                     reject             accept
+{"address":null}       accept             reject
+{"address":"A"}        accept             accept
+```
+
+### Document what defaults affect
+
+A schema may specify what a missing field means in application logic. Filling a default does not prove that the incoming object had the member. Test serialization and validation separately where consumers need to know the difference.
+
+## structural-versus-domain-validation
+
+### Trace a structurally valid but impossible reservation
+
+An object has integer `start=17` and `end=12`. Both fields satisfy their individual type checks. A reservation rule requiring start earlier than end rejects the combination. Check units and timeline representation before doing the comparison. See [intervals as pairs](intervals-as-pairs).
+
+```text
+Missing end → structural failure
+End recorded as "noon" when integer required → type failure
+Both integers with end before start → domain failure
+```
+
+### Put context where it can see related values
+
+Some constraints depend on input outside the record, such as whether a room exists in the catalogue. Keep the parser's job distinct from checking live eligibility. Test model rules with valid structure so a syntax error cannot mask a domain defect.
+
+## escaping-versus-encoding
+
+### Trace two transformations in the correct order
+
+To send text containing a newline in a JSON string, a JSON serializer escapes the newline on its syntax layer. A UTF-8 encoder then converts the serialized JSON characters to bytes. Decoding runs in reverse order. See [JSON string escapes](escaping-strings-in-json).
+
+```text
+Value: A, logical newline, B
+JSON string text: "A\nB"
+UTF-8 bytes of JSON text: 22 41 5C 6E 42 22
+Parsing after decoding restores the newline
+```
+
+### Check what each transformation can fix
+
+Escaping quotes helps preserve a string's syntax boundaries. It cannot turn invalid UTF-8 into valid source text. Choosing UTF-8 preserves supported characters as bytes, and JSON syntax still needs quote and escape rules.
+
+## validating-file-type-by-structure
+
+### Use a complete parser after a header check
+
+A file named `report.json` might contain ordinary prose or a truncated object. An opening brace suggests an object but does not prove well-formed JSON. Validate complete syntax and then verify the expected application fields. See [structural versus domain validation](structural-versus-domain-validation).
+
+```text
+report.json with text "hello" without quotes → parse failure
+Beginning with { and ending prematurely → parse failure
+{} → valid JSON object, still compare its contents to the schema
+```
+
+### Keep the filename useful without making it authoritative
+
+Extensions aid display, selection and routing. File signatures can help identify binary formats and can also be insufficient on their own. Test a valid input with a misleading name and a malformed file with the expected extension.
+
+## line-numbers-versus-byte-offsets
+
+### Calculate both coordinates on an accented two-line record
+
+UTF-8 text containing é, a newline and then X encodes as `C3 A9 0A 58`. X starts at zero-based byte offset three, displayed line two and first column. Replacing LF with CRLF moves the offset by one while the logical line remains two. See [character positions in Unicode](character-positions-in-unicode).
+
+```text
+Byte offsets: é starts 0, newline 2, X starts 3
+Logical locations: é at line 1, X at line 2
+Under CRLF: X starts at byte offset 4
+```
+
+### State the numbering convention in machine-facing output
+
+Column can mean a code-point position, display column or byte position within a line. Tabs and combining marks can separate these meanings. Use source offsets alongside human-facing positions when tooling needs to locate the exact bytes.
+
+## relative-and-absolute-timestamps-in-data
+
+### Distinguish a time point from elapsed time
+
+A log printed at 11:58 and again at 12:03 appears five minutes apart on one stable local clock. A timestamp with explicit offset or UTC identifies an instant across machines. To measure a duration reliably within one process, use a clock designed for elapsed intervals. See [sequences of events](sequences-of-events).
+
+```text
+Event instant: 2026-06-02T10:58:00Z
+Later instant: 2026-06-02T11:03:00Z
+Difference in this example: 300 s
+Same wall times with different UTC offsets can refer to different instants
+```
+
+### Test date and offset transitions
+
+A local timestamp without an offset can be ambiguous during a clock change. Storing an elapsed duration alongside an event instant can make analysis more direct. Declare precision and the time basis before combining measurements.
+
+## exact-and-normalized-field-spellings
+
+### Detect multiple original names that map to one key
+
+If a schema normalizes field names with case folding, `UserID` and `userid` can denote the same normalized name. A single record containing both with different values should follow a collision rule instead of silently choosing whichever member was last. See [collection keys and case folding](collection-keys-and-case-folding).
+
+```text
+Raw members: UserID=4, userid=8
+Normalized keys: userid, userid
+Under a unique-field contract, reject the collision
+```
+
+### Preserve the spelling used in a diagnostic
+
+A parser can normalize for comparison and retain raw spelling for error messages. For a strict exchange format, exact key matching may be the contract. Test changed case, an exact repeat and two distinct values for a normalized key.
+
+## lossless-round-trip-for-records
+
+### Choose which properties must survive reserialization
+
+A JSON reader can parse objects with different formatting into the same internal mapping. Re-encoding may change spaces or member order yet preserve data values. A byte-identical round trip additionally needs original lexical information or a canonical source under an agreed serializer. See [encoding and decoding](text-encoding-round-trip).
+
+```text
+Input A: {"n":2}
+Input B: { "n" : 2 }
+Both read as the same mapping
+A default writer need not reproduce both original spellings
+```
+
+### Test distinctions the format actually promises
+
+Numeric spellings, unknown fields and duplicate members can be lost during normalization. Which losses are permitted depends on the exchange contract. Check round trips on current and older records as well as an unsupported version.
+
+## reading-a-schema-example
+
+### Turn one field constraint into adjacent test cases
+
+Suppose a small schema requires an integer `count` from zero through nine and a nonempty string `label`. Test counts zero and nine as accepted boundaries, then ten and minus one as rejections. The string `"9"` can fail the integer type check even though it is parseable by another layer. See [required versus optional fields](schema-required-versus-optional).
+
+```text
+count 0, label A → valid
+count 9, label A → valid
+count 10, label A → range error
+count "9", label A → type error
+```
+
+### Include cross-field rules if the schema language supports them
+
+A model can require a label only for positive count. Test counts zero and one with the label omitted to inspect that dependency. Keep the expected outcome attached to the precise input.
+
+## small-data-exchange-contract
+
+### Write an example that reflects both producer and reader assumptions
+
+A sensor report could fix UTF-8 JSON as encoding, milliseconds as the unit and `reading_id` as a required string. A reader should recover the reading ID verbatim and interpret duration five as five milliseconds. If an older sender used seconds, it needs an explicit format version or migration rule. See [record versioning](record-serialization-and-version).
+
+```text
+Example { "version":2, "reading_id":"R-04", "duration_ms":5 }
+Required types: integer version, string ID, nonnegative integer duration
+Absent duration and unknown version have distinct outcomes
+```
+
+### Validate with a compatibility fixture
+
+Save one current example, one supported old record and one malformed input. Exercise the producer and consumer independently. State which unknown fields can be ignored and how incomplete input is reported.

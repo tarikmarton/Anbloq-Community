@@ -1,0 +1,498 @@
+## eval-holding-out-whole-groups
+
+### Keep near-duplicate observations on one side of the boundary
+
+A model is intended to predict for unseen machines. Five readings from machine A share its stable quirks. Splitting by row can put that machine in both training and evaluation, making a new-machine test too easy. Assign complete machine groups to one split. See [duplicate checks across splits](eval-finding-duplicate-examples-across-splits).
+
+```text
+Train: machines A and B with all observations
+Test: machine C with all observations
+Verify no machine ID appears in both
+```
+
+### Check distribution as well as disjointness
+
+A group split can give uneven class counts if only one machine produces rare failures. Inspect how many groups support each outcome. State whether the goal is unseen observations or unseen entities.
+
+## eval-time-order-before-test
+
+### Ask what data would exist on the forecast date
+
+A January-through-April dataset supports a forecast evaluated on April only if the fitting process uses earlier data and information already available. Shuffling dates can let later conditions inform a past forecast. See [when a feature was available](eval-when-a-feature-was-available).
+
+```text
+Train window: January–March
+Evaluation window: April
+Aggregate transformations are fit on the earlier window
+Record the prediction timestamp per example
+```
+
+### Consider features and labels near the boundary
+
+If target construction looks into the following week, examples just before the split may need a gap or another rule. Verify feature and target timelines with representative rows.
+
+## eval-learning-a-preprocessing-rule-from-training-data
+
+### Freeze the transformation before applying it to held-out data
+
+A training set with values two and six has mean four. Centering a test observation ten by the saved training mean gives six. Including ten when fitting the mean gives six as the mean and four as the transformed test value, changing the procedure. See [standardization with training statistics](learning-standardizing-with-a-training-mean).
+
+```text
+Fit on train: center=4
+Transform train: [-2,2]
+Transform held-out 10: 6
+Never refit on that held-out example for this evaluation
+```
+
+### Put learned preprocessing inside each training fold
+
+Vocabulary, missing-value fills and feature selection can also learn from data. Verify the full pipeline fits these only on allowed rows. Test a held-out value far outside training range.
+
+## eval-missing-feature-flag-and-substitution
+
+### Preserve whether an imputed value was observed
+
+Suppose a training median of four fills missing entries. One original value four becomes feature pair \((4,0)\), while a missing value becomes \((4,1)\) where the second coordinate marks absence. The model can distinguish these cases if the indicator is useful. See [missing and zero values](unset-empty-zero).
+
+```text
+Observed 4 → (4,0)
+Missing → (4,1)
+Observed 0 → (0,0)
+Imputation statistic comes from training only
+```
+
+### Check why information is missing in the serving context
+
+Missingness can correlate with processes that change after deployment. Compare performance on observed and missing cases and confirm the indicator is available at prediction time.
+
+## eval-rare-class-count-with-a-split
+
+### Inspect actual positive counts after grouping
+
+A dataset has one thousand rows and twelve positives. A held-out set of two hundred rows may contain few positives, especially if they cluster within one group. A recall estimate based on two positives changes by fifty percentage points per outcome. See [small-sample metric resolution](eval-uncertainty-and-small-sample-counts).
+
+```text
+Test set has 2 actual positives
+Detect one → recall .5
+Detect both → recall 1.0
+Detect none → recall 0
+```
+
+### Split according to the deployment goal first
+
+Stratification can preserve proportions in some settings, but it must respect group and time restrictions where required. Report counts and avoid drawing precise conclusions from a handful of cases.
+
+## eval-confusion-matrix-from-four-counts
+
+### Name both axes before calculating a metric
+
+Five genuine positive examples and seven negatives produce counts three true positives, two false negatives, one false positive and six true negatives. Actual positives are the sum of true positives and false negatives, while predicted positives use false positives. See [precision among predicted positives](eval-precision-among-predicted-positives).
+
+```text
+Rows actual, columns predicted
+                 positive  negative
+Actual positive     3         2
+Actual negative     1         6
+```
+
+### Verify marginal totals and tested label
+
+Row totals five and seven match the fixture. Reversing positive class changes the meanings of counts. Display the axis names and positive label to make every metric reproducible.
+
+## eval-accuracy-from-class-counts
+
+### Verify correct decisions as a share of all cases
+
+With eight true positives, ninety true negatives, one false positive and one false negative, accuracy is \(98/100\). Both correct classes contribute. Class imbalance can make a large accuracy value coexist with poor performance on a rare class. See [a majority-class baseline](learning-baseline-with-majority-class).
+
+```text
+TP=8, TN=90, FP=1, FN=1
+Correct: 98
+Total: 100
+Accuracy: .98
+```
+
+### Compare with per-class and baseline evidence
+
+Report the majority baseline, positive support and selected error types. Check whether evaluation data represent the choices the model will face after deployment.
+
+## eval-precision-among-predicted-positives
+
+### Filter to the predicted-positive column before computing
+
+A model flags twenty records. Fifteen of those are confirmed positive and five are negative. Precision is \(15/20=0.75\). An unflagged true case affects recall but is outside this denominator. See [recall among actual positives](eval-recall-among-actual-positives).
+
+```text
+Predictions flagged: 20
+Correct flags: 15
+Incorrect flags: 5
+Precision: 75%
+```
+
+### Decide how an empty flagged set is reported
+
+When no cases are flagged, precision has a zero denominator. Some tools use a configurable convention. Report positive prediction count and that convention with the metric.
+
+## eval-recall-among-actual-positives
+
+### Count how many available positives were found
+
+A test includes twelve positive cases. A model finds nine and misses three, so recall is \(9/12=0.75\). Adding false flags leaves recall unchanged if those nine correct detections stay the same. See [confusion counts](eval-confusion-matrix-from-four-counts).
+
+```text
+Actual positives: 12
+True positives: 9
+False negatives: 3
+Recall .75
+```
+
+### State positive cases and missed-case costs
+
+Some domains require distinguishing which kinds of cases were missed. Report recall alongside precision when excessive flags matter. Verify how a cohort with no positive labels is treated.
+
+## eval-specificity-and-negative-cases
+
+### Restrict the denominator to actual negatives
+
+Among forty actual negative examples, thirty-six are correctly unflagged and four are flagged incorrectly. Specificity is \(36/40=0.9\). The false-positive rate is the remaining fraction, 0.1. See [confusion matrices](eval-confusion-matrix-from-four-counts).
+
+```text
+Actual negatives: TN 36 + FP 4 = 40
+Specificity .9
+False-positive rate .1
+Positive cases do not enter either denominator
+```
+
+### Keep specificity distinct from negative predictive value
+
+The latter conditions on predictions that are negative, combining true negatives and false negatives. Test an asymmetric confusion matrix so swapping the denominators changes the result.
+
+## eval-f1-from-two-rates
+
+### Compute the harmonic mean with visible counts
+
+With six true positives, two false positives and six false negatives, precision is 0.75 and recall is 0.5. Their harmonic mean is \(2(0.75)(0.5)/(0.75+0.5)=0.6\). See [precision](eval-precision-among-predicted-positives) and [recall](eval-recall-among-actual-positives).
+
+```text
+Count formula: 2TP ÷ (2TP+FP+FN)
+Values give 12 ÷ (12+2+6)=.6
+Arithmetic mean of the two rates would be .625
+```
+
+### Report what F1 leaves out
+
+True negatives do not affect this binary calculation with the other counts fixed. Report relevant error tradeoffs and the threshold. Handle zero denominators explicitly when no positive examples and no positive predictions exist.
+
+## eval-changing-a-classification-threshold
+
+### Trace what each newly included record contributes
+
+Two positive examples receive scores .9 and .6. One negative example receives score .7. At threshold .8 only .9 is predicted positive. Lowering to .6 includes all three, improving recall on these cases and adding a false flag. See [probabilities and decision rules](learning-class-probability-and-decision).
+
+```text
+Threshold .8: TP=1, FP=0, FN=1
+Threshold .6 inclusive: TP=2, FP=1, FN=0
+Recall moves from .5 to 1
+```
+
+### Choose a threshold independently of the final test
+
+Tune cutoffs using validation or an explicit operating policy. Precision can change in either direction as examples enter. Preserve tied scores and test exact threshold equality.
+
+## eval-macro-versus-micro-averaging
+
+### Compare equal-class weighting with pooled decisions
+
+Suppose class A has precision nine of ten and class B has precision one of two. Macro precision is the average of 0.9 and 0.5, giving 0.7. Micro precision on those counts is \(10/12\), about 0.833. See [unequal group rates](group-rates-and-overall-rates).
+
+```text
+Class A: TP=9, predicted 10
+Class B: TP=1, predicted 2
+Macro: .7
+Micro: 10/12
+```
+
+### Specify missing classes and metric details
+
+A class with no predicted positives needs a convention for macro precision. Other metrics have different counts and averaging behavior. Report support and formula.
+
+## eval-mean-and-root-mean-square-error
+
+### Compute both errors on one set of residuals
+
+Errors of zero, zero and six minutes give MAE two minutes. Their MSE is twelve square minutes, so RMSE is \(\sqrt{12}\) minutes, about 3.46. A large individual error raises RMSE more strongly. See [worked absolute and squared loss](learning-mae-and-mse-by-hand).
+
+```text
+Magnitudes: 0,0,6 → MAE 2
+Squares: 0,0,36 → MSE 12
+RMSE ≈ 3.46 minutes
+```
+
+### Compare two prediction profiles at a shared scale
+
+Errors two, two and two have the same MAE and RMSE two. Decide whether a metric's preference against large deviations matches the operational goal.
+
+## eval-error-relative-to-a-near-zero-target
+
+### Show how the same absolute error creates extreme ratios
+
+A prediction error of 0.01 is one percent against actual value one and one hundred percent against actual 0.01. At actual zero the ordinary division is undefined. Use a denominator convention that reflects the domain. See [absolute and relative numerical error](numerics-absolute-and-relative-error).
+
+```text
+Actual=1, difference=.01 → .01 relative
+Actual=.01, difference=.01 → 1 relative
+Actual=0 → requires a separate rule
+```
+
+### Report the impact of any floor or exclusion
+
+Excluding zero targets changes the evaluation population. Adding a denominator floor changes the metric's interpretation. Keep counts and absolute errors available for comparison.
+
+## eval-score-is-not-a-calibrated-probability
+
+### Compare the score with observed event frequency
+
+A ranking model gives ten validation examples a score near 0.8. If five are positive, that narrow group has a realized rate of 0.5. This does not establish the exact population rate, but it illustrates why ranking scores need separate calibration evidence. See [binning for calibration](eval-binning-predictions-for-calibration).
+
+```text
+Group mean score ≈ .8
+Positive labels: 5 of 10
+Observed frequency .5
+Estimate is uncertain because the group is small
+```
+
+### Evaluate calibration separately from order quality
+
+A strictly increasing transformation preserves ranking while changing reported values. Review reliability with independent data and use score-based decisions only under a documented interpretation.
+
+## eval-binning-predictions-for-calibration
+
+### Compare observed and predicted frequency per bin
+
+A bin contains five predictions of .6, .6, .65, .7 and .7. Their mean prediction is .65. If three cases are positive, the observed rate is .6. The difference of .05 is an empirical observation with substantial uncertainty at size five. See [small evaluation sets](eval-uncertainty-and-small-sample-counts).
+
+```text
+Bin count 5
+Predicted probability sum 3.25 → mean .65
+Positive count 3 → rate .6
+Include the group count beside the comparison
+```
+
+### Set bin boundaries before interpreting a plot
+
+Fixed-width bins and equal-count bins can show different resolution. Empty bins have no measured frequency. Test assignment of values exactly on boundaries and avoid losing the top endpoint.
+
+## eval-finding-duplicate-examples-across-splits
+
+### Detect repeated entities as well as identical rows
+
+A report may appear in training as its first draft and in validation as a lightly edited revision. Comparing full bytes misses that relationship. Use stable document identity or justified grouping when the aim is evaluation on different documents. See [holding out groups](eval-holding-out-whole-groups).
+
+```text
+Training: report 42 revision 1
+Validation: report 42 revision 2
+Different bytes, same document group
+Keep group on one side for unseen-document evaluation
+```
+
+### Record the rule for near duplicates
+
+Hashing bytes can find exact repeats. Normalized or domain-level comparisons can find meaningful variants, with a risk of merging distinct data. Audit examples of both.
+
+## eval-prevalence-shift-and-precision
+
+### Hold conditional error rates fixed and change the class mix
+
+A classifier detects eighty percent of positives and falsely flags ten percent of negatives. In one thousand items with one hundred positives, it flags eighty true and ninety false cases, giving precision \(80/170\). With fifty positives and equally many total items, forty true and ninety-five false flags give \(40/135\). See [Bayes from a table](bayes-rule-with-a-table).
+
+```text
+Prevalence .10 → precision ≈ .471
+Prevalence .05 → precision ≈ .296
+Assumption: conditional rates unchanged
+```
+
+### Check whether the rates actually transfer
+
+A new population can also shift feature distributions or conditional errors. Re-estimate metrics with suitable data and record the observed prevalence.
+
+## eval-when-a-feature-was-available
+
+### Compare event time with arrival into the decision system
+
+A field stating final delivery time may be present in a historical warehouse but was unavailable at dispatch. Another field may have been measured before dispatch and recorded only later. Check what the model could really obtain at the prediction timestamp. See [time-ordered evaluation](eval-time-order-before-test).
+
+```text
+Feature measured at 10:03
+Recorded and exposed at 10:09
+Decision at 10:05 → feature unavailable under this interface
+```
+
+### Rebuild representative rows as they appeared then
+
+A simulated historical read should apply the known data delay and revision rules. Test late-arriving fields and a value corrected after prediction.
+
+## eval-model-results-for-different-groups
+
+### Compare counts before interpreting two rates
+
+A model detects seven of ten positives in group A and seventy of one hundred in group B. Both observed recalls equal 0.7, while the first is supported by fewer observations. A difference of one example would affect the groups differently. See [sample-size effects](eval-uncertainty-and-small-sample-counts).
+
+```text
+A: 7/10 → .70
+B: 70/100 → .70
+One additional detection shifts A by .10 and B by .01
+```
+
+### Report relevant groups and limits of evidence
+
+Choose groups connected to the application and assessment question. Include class support and uncertainty, and handle small sensitive populations according to the appropriate data policy.
+
+## eval-paired-comparison-on-the-same-inputs
+
+### Keep example-level disagreements visible
+
+Model A and B each get three of four examples right. A misses example two and B misses example four. Equal aggregate accuracy can conceal different failure patterns. Compare predictions per example to locate disagreements. See [paired performance experiments](perf-paired-tests-under-similar-conditions).
+
+```text
+Example 1: both correct
+Example 2: only B correct
+Example 3: both correct
+Example 4: only A correct
+```
+
+### Match statistical analysis to the pairing
+
+Errors on the same example are linked observations. Include prediction IDs and apply an appropriate paired analysis when drawing formal conclusions. Inspect whether differences affect costly cases.
+
+## eval-uncertainty-and-small-sample-counts
+
+### Compute the smallest possible change in a proportion
+
+In a held-out set with five positives, each correctly detected case changes recall by 0.2. With fifty positives it changes it by 0.02. A reported increase of one detected case has very different resolution. See [frequency estimates from samples](frequency-estimates-from-samples).
+
+```text
+Five positives: 3/5=.60 and 4/5=.80
+Fifty positives: 30/50=.60 and 31/50=.62
+Counts expose one-case differences
+```
+
+### Check dependence and coverage before using confidence intervals
+
+Repeated observations from the same source may contribute less independent evidence. Use evaluation and uncertainty procedures that reflect the grouping. State sample sizes directly.
+
+## eval-cross-validation-roles-on-small-samples
+
+### Rotate the held-out role without training on it
+
+With groups A, B and C, a three-fold setup can fit on A and B and score C, then rotate the omitted group. Each fit includes no examples from its validation fold. Aggregate scores according to the intended weighting. See [holding out whole groups](eval-holding-out-whole-groups).
+
+```text
+Fit A+B, validate C
+Fit A+C, validate B
+Fit B+C, validate A
+Preprocessing is fit afresh inside each fit
+```
+
+### Separate selection and final assessment where feasible
+
+Trying several configurations against the same folds makes those estimates part of selection. A distinct test set or nested design can assess the selected procedure. Report how folds were constructed.
+
+## eval-checking-the-same-preprocessing-at-serving-time
+
+### Reproduce one intermediate feature vector
+
+Training saved mean ten and scale two for a named feature. For raw fourteen, both evaluation and serving should derive value two if they implement the same transform. Inspect the vector before model invocation to locate mismatch. See [standardization from training data](learning-standardizing-with-a-training-mean).
+
+```text
+Training artifact: mean=10, scale=2, ordered field names
+Input raw value 14
+Expected model input: 2 for that field
+Compare the actual exported serving path
+```
+
+### Test schema and missing policy as well as arithmetic
+
+An online field may be supplied in incompatible units or under a new name. Verify known, missing and unexpected values. Store preprocessing version alongside weights.
+
+## eval-baseline-vs-model-on-an-unchanged-fixture
+
+### Attribute differences using identical inputs and targets
+
+A baseline and candidate both predict the same hundred held-out items. If the candidate only reports on ninety easy examples, its average cannot be compared with the baseline's full set without a coverage rule. Preserve the fixture and compare both coverage and error. See [paired model evaluation](eval-paired-comparison-on-the-same-inputs).
+
+```text
+Test fixture has 100 IDs
+Baseline answers 100
+Candidate answers 90
+Report missing ten explicitly and compare according to a defined policy
+```
+
+### Keep the benchmark independent of tuning
+
+Repeated adjustments based on this fixture can make it no longer a final test. Record usage and keep a separate validation process. Include one baseline with a simple explanation.
+
+## eval-threshold-tuning-and-final-test-separation
+
+### Freeze the complete decision before looking at final results
+
+A fixed fitted model supplies scores. A threshold chosen to trade off recall and false flags is also a tuned parameter. Select it on validation data under the intended metric, then use the stored threshold once on the final test. See [changing a threshold](eval-changing-a-classification-threshold).
+
+```text
+Train model → choose cutoff using validation → freeze pipeline and cutoff → test
+An alternative cutoff investigated later is another candidate
+```
+
+### Check both performance and operating constraints
+
+A capacity or cost limit can determine the threshold. Document the rule, score tie handling and the data used to choose it.
+
+## eval-drift-in-input-distributions
+
+### Compare a feature using fixed bins and context
+
+In a training window, forty percent of orders have distance under five kilometres. The same share is twenty-five percent after deployment. A changed mix can affect predictions even before outcomes are available. See [feature availability over time](eval-when-a-feature-was-available).
+
+```text
+Fixed threshold: distance < 5 km
+Training share .40
+Current share .25
+Verify identical units and inclusion criteria
+```
+
+### Separate upstream schema errors from genuine population changes
+
+A unit mistake can move a whole distribution. Compare raw ingestion and transformed data. When labels arrive, check whether model performance changed on the actual current population.
+
+## eval-keeping-model-and-data-versions-together
+
+### Tie a metric to every artifact needed for reproduction
+
+A stored score table belongs to one fitted model, preprocessing rule, threshold and held-out dataset revision. Updating labels or replacing weights can explain a changed score without a code defect. Record identities for all of them. See [artifact identity](build-checksum-for-artifact-identity).
+
+```text
+model M2, transform P1
+data revision D4, fixture split S3
+threshold .7, metric definition F
+Saved report refers to this complete test configuration
+```
+
+### Include evaluation code and available assumptions
+
+A metric convention or inclusion rule can change over time. Keep versions and counts with published claims. Verify that rerunning on a stored fixture gives the expected calculation.
+
+## eval-reporting-a-metric-with-its-definition
+
+### Include denominators, threshold and population
+
+A report saying precision 75 percent should identify the positive class, threshold and evaluation population. Fifteen true selections out of twenty flags is more interpretable than the percentage alone. See [precision among positive predictions](eval-precision-among-predicted-positives).
+
+```text
+Positive label defined
+Decision threshold .6 with inclusive comparison
+TP=15, FP=5
+Precision .75 on named data window
+```
+
+### Show who is omitted or unresolved
+
+Cases with missing ground truth can alter the observed rate. State how excluded examples and zero denominators are handled. Keep contrasting metrics where they answer needed questions.

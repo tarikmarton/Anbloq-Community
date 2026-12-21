@@ -1,0 +1,52 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "User Graveyard" %} · Anbloq{% endblock %}
+{% block meta_description %}{% trans "Anonymized account traces for deleted, banned, or inactive accounts where a public record is appropriate." %}{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Archive" %}</p>
+    <h1>{% icon "users" %}<span>{% trans "User Graveyard" %}</span></h1>
+    <p>{% trans "Anonymized account traces for deleted, banned, or inactive accounts where a public record is appropriate." %}</p>
+  </header>
+
+  <nav class="archive-preset-grid" aria-label="{% trans 'Archive views' %}">
+    <a href="{% url 'archive' %}">
+      {% icon "library" "icon icon--corner" %}
+      <strong>{% trans "Full Archive" %}</strong>
+      <span>{% trans "Search and filter all visible discussions." %}</span>
+    </a>
+    {% for preset in archive_presets %}
+      {% url preset.url_name as preset_url %}
+      <a href="{{ preset_url }}" {% if preset.key == "graveyard" %}aria-current="page"{% endif %}>
+        {% icon preset.icon "icon icon--corner" %}
+        <strong>{{ preset.title }}</strong>
+        <span>{{ preset.description }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="archive-summary">
+    <span>{% icon "users" %}{% blocktrans count counter=inactive_count %}{{ counter }} account trace{% plural %}{{ counter }} account traces{% endblocktrans %}</span>
+  </div>
+
+  <div class="trace-list">
+    {% for account in inactive_users %}
+      <article class="trace-card">
+        <div>
+          <strong>{% blocktrans with number=forloop.counter %}Account trace #{{ number }}{% endblocktrans %}</strong>
+          <span>{% blocktrans with year=account.date_joined|date:"Y" %}Account inactive - {{ year }}{% endblocktrans %}</span>
+        </div>
+        <span class="state-pill state-pill--removed">{% icon "scale" %}<span>{% trans "Public details withheld" %}</span></span>
+      </article>
+    {% empty %}
+      <section class="empty-state">
+        <h2>{% trans "No account traces recorded" %}</h2>
+        <p>{% trans "The graveyard stays empty until an account state should remain visible without exposing private data." %}</p>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

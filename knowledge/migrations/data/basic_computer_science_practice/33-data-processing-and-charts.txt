@@ -1,0 +1,331 @@
+# Data Processing and Charts|undergrad|tidy-data,mpl-chart-types
+
+## data-one-observation-per-row|Choosing One Observation Per Row
+A tabular data set is easier to summarize when the unit represented by each row is clear and fields retain consistent meanings.
+
+### Trace two measurement times
+
+One station can supply separate rows for its 9:00 and 10:00 readings. Storing both times in a single free-text cell makes a time-based calculation harder. [Relational row granularity](sql-row-granularity-in-design) applies the same idea to tables.
+
+### Check repeated labels
+
+Station name may repeat across measurements. The record identity can include station and observation time where that pair is unique. [Composite keys](composite-dictionary-keys) express that choice.
+
+## data-wide-and-long-shapes|Wide and Long Table Shapes
+A wide shape can keep measurements in separate columns. A long shape can put each selected measurement in a row with a label identifying its kind or time.
+
+### Trace a monthly example
+
+A row for one store with fields January and February can be reshaped into two rows containing store, month, and sales. [Row granularity](data-one-observation-per-row) changes from one store to one store-month.
+
+### Verify reversibility
+
+If a store can have several sales entries in one month, returning to one wide value requires an aggregation rule or a more specific ID. See [grouped records](grouped-records-with-maps).
+
+## data-converting-units-before-aggregation|Converting Units Before Summarizing Measurements
+Aggregation assumes comparable values. Convert to a declared common unit while retaining source information when useful.
+
+### Trace two time spans
+
+A table may contain 500 milliseconds and 2 seconds. Adding the raw numbers gives 502 in no defined unit. Converting gives 2.5 seconds total. [Unit-aware values](values-with-units) describe that boundary.
+
+### Check a fractional conversion
+
+A converter rounding down to whole seconds would discard the shorter interval. Test it on a non-whole input and keep the output unit clear. See [rounding choices](truncation-floor-and-rounding).
+
+## data-row-identifiers-and-duplicate-observations|Duplicate Records and Repeated Observations
+Two rows can have the same values and still represent separate observations. Deduplication requires a key and a stated reason.
+
+### Trace a sensor report
+
+Two readings of seven on different days should normally both remain. Two imported copies of the same original measurement may share one observation ID. [Record equality](records-and-value-equality) distinguishes these cases.
+
+### Inspect what is retained
+
+When duplicate rows disagree on a descriptive field, choose whether to report a conflict or select a defined version. [Stable identifiers](stable-identifiers-for-collections) support repeatable resolution across imports.
+
+## data-null-plot-marking|Showing Missing Observations in a Plot
+A missing observation changes what a plot can claim. A gap, distinct marker, or caption can preserve that meaning.
+
+### Trace three expected days
+
+If values are 5, missing, and 6, plotting an actual zero on the middle day suggests a measurement occurred. Drawing a straight line across can imply an interpolation. [Missing value handling](missing-data-propagation) distinguishes results from substitutions.
+
+### State any interpolation
+
+When an estimate is useful, mark it apart from measured points. Keep the original data available and explain which exact points were observed. [Status beyond color](status-feedback-with-more-than-color) can make the distinction readable.
+
+## data-reading-a-frequency-table|Reading a Frequency Table
+A frequency table reports how many observations occupy each category or interval. A relative frequency divides by a stated total.
+
+### Trace a complete example
+
+If 8 readings are low, 9 middle, and 3 high, the total is twenty and the high fraction is 0.15. [Category counts](histograms-from-category-counts) explain how labels get counted.
+
+### Check which records contribute
+
+An explicit missing category changes the denominator if included. Compare totals of present observations and all expected readings when both matter. See [group rates](group-rates-and-overall-rates).
+
+## data-histogram-bin-boundaries|Histogram Bins and Their Boundaries|nist-histogram
+A histogram groups numeric observations into intervals. State which interval contains a value lying exactly at a shared endpoint.
+
+### Trace three values
+
+With bins \([0,5)\), \([5,10)\), and \([10,15)\), readings 4, 5, and 10 fall one into each bin. [Half-open intervals](intervals-as-pairs) prevent shared endpoints from being counted twice.
+
+### Test the last edge
+
+A plotting library may include the final right edge under its own convention. Verify what happens to a value of 15 and to observations outside the selected range. [Boundary tests](boundary-test-cases) make the handling explicit.
+
+## data-count-histogram-vs-density|Count and Density on a Histogram Axis|nist-histogram
+A count histogram places observation counts on its vertical scale. A normalized density uses band width so the displayed bar areas sum to one.
+
+### Trace unequal widths
+
+If twenty of fifty observations lie in a bin of width two, that bin has probability mass 0.4 and density height 0.2. A bin of width four with the same count has height 0.1. [Bin boundaries](data-histogram-bin-boundaries) supply the widths.
+
+### Label what height means
+
+A density height may exceed one for a narrow enough interval. The relevant probability is its area over a range. See [probability mass tables](probability-mass-as-a-table) for discrete values.
+
+## data-when-to-use-a-bar-chart|Choosing a Bar Chart for Categories
+A bar chart can compare values belonging to distinct categories. Its labels and order should express the intended comparison.
+
+### Trace a small chart
+
+Counts 6, 4, and 2 for labeled modes can use three separated bars. The labels name categories rather than contiguous numeric intervals. [Histogram bins](data-histogram-bin-boundaries) give the corresponding numeric grouping case.
+
+### State the baseline
+
+Bar length represents magnitude from its starting value. A common zero baseline supports direct comparisons of positive magnitudes. Consider [measurement units](values-with-units) when labeling the scale.
+
+## data-when-to-connect-points|When a Line Between Observations Has Meaning
+Connecting observations suggests a sequence or trend under the chosen x-axis. It can imply a relationship between values in between.
+
+### Trace two possible views
+
+Daily temperature measurements have a time order. Mean temperatures by unordered room name do not normally have a meaningful path through adjacent labels. [Ordering events](sequences-of-events) describes intentional order.
+
+### Handle gaps honestly
+
+If several dates are missing, use a gap or state any estimation assumptions. A separate point display may better expose irregular sampling. See [missing values in a plot](data-null-plot-marking).
+
+## data-irregular-time-gaps-on-an-axis|Showing Irregular Time Gaps on an Axis
+A time axis can map elapsed distance between timestamps proportionally, preserving long and short gaps.
+
+### Trace three readings
+
+Measurements on day one, day two, and day seven occupy one day and five day gaps between neighboring points. Plotting all three at equal spacing changes that interpretation. [Timestamps and durations](relative-and-absolute-timestamps-in-data) distinguish each observation from its gap.
+
+### State the axis convention
+
+A categorical axis may still show a sequence of collection events without claiming uniform time. Name it accordingly. [When to connect points](data-when-to-connect-points) explains the visual implication.
+
+## data-scatter-plot-independent-values|Reading a Scatter Plot of Paired Values
+A scatter plot shows one position for each pair of numeric measurements, preserving which x and y occurred together.
+
+### Trace three observations
+
+Pairs (1,4), (2,5), and (3,5) show a rising pair followed by a tie in y. Sorting x and y separately before plotting could invent new pairs. [Named row fields](record-fixed-fields) retain the pairing.
+
+### Check overlapping points
+
+Repeated identical coordinates can conceal how many records occupy them. Show their count or use deliberate visual adjustments that preserve their interpretation. [Frequency tables](data-reading-a-frequency-table) provide that count independently.
+
+## data-order-visual-categories-by-meaning|Ordering Categories in a Chart
+Category order changes how readers compare neighbors. Meaningful domain order and frequency order answer different questions.
+
+### Trace size values
+
+Small, medium, and large usually suggest a natural order even when medium has the fewest observations. A ranking chart can instead place the largest count first. [Key-based sorting](sorting-using-key-functions) describes the chosen key.
+
+### Keep comparable views aligned
+
+If two panels reorder the same categories independently, a reader may compare different labels by position. Use an explicit ordering contract and title. [Stable output ordering](sql-order-by-two-fields) applies to the underlying query.
+
+## data-long-labels-and-axis-choices|Showing Long Category Labels
+Long labels need a layout that preserves their readable names and association with plotted values.
+
+### Trace a report
+
+Suppose categories include “Waiting for export” and “Waiting for approval.” Truncating both to “Waiting for” hides the distinction. A horizontal bar arrangement can give labels more room when it fits the page. See [responsive reflow](responsive-content-without-horizontal-page-scroll).
+
+### Keep an accessible representation
+
+Ensure a table or text can convey the displayed values when chart layout is constrained. [Headers and table context](table-headers-and-cell-context) help make that data readable.
+
+## data-unweighted-means-and-weighted-means|Weighted and Unweighted Means
+An unweighted mean assigns one unit of influence to each supplied value. A weighted mean assigns influence according to chosen nonnegative weights.
+
+### Calculate two results
+
+Scores 60 and 90 have unweighted mean 75. If the first represents three observations and the second one, the pooled mean from those summaries is \((3\cdot60+90)/4=67.5\). See [combining subgroup rates](group-rates-and-overall-rates).
+
+### Name the target population
+
+Weighting per region equally can answer a different question from weighting per resident. [Expectation as weighted average](expectation-as-weighted-average) provides a probability example of the same arithmetic.
+
+## data-median-from-ordered-observations|Finding the Median in an Ordered Sample
+The median identifies a central value under an ordering. A convention is needed for even sample size.
+
+### Trace two lists
+
+For sorted 2, 4, 15, the median is four. For 2, 4, 6, 15, a common numeric convention averages the middle two to get five. [Ordered sequence search](ordered-list-search) distinguishes positions from observed values.
+
+### Check missing observations
+
+If unavailable readings are excluded, the sorted sample may have a different length. Document the [presence rule](missing-data-propagation) and do not silently fill them with zero.
+
+## data-percentiles-use-a-method|Percentiles Depend on a Stated Method
+A sample percentile estimates a boundary in an ordered distribution. Packages may use distinct rank and interpolation conventions.
+
+### Trace a small ordered list
+
+On values 2, 4, 6, and 8, a nearest-rank 75th percentile selects the third value, six. An interpolation using the position with index \(0.75(4-1)\) gives 6.5. [Zero-based positions](zero-based-indexing) identify that fractional position.
+
+### Preserve reproducibility
+
+Document the chosen method with its input filtering and units. Ask for a representative exact sample when [comparing test results](readable-test-case-inputs) across tools.
+
+## data-outlier-and-data-error|An Unusual Observation and a Data Error
+A large difference from neighbors can be evidence to investigate. Whether it is an error depends on the measurement and its acquisition context.
+
+### Trace a high duration
+
+Values 1, 2, and 70 might reflect a rare slow task or a record entered in the wrong unit. Check origination and unit before removing it. [Unit conversion](data-converting-units-before-aggregation) addresses one possible cause.
+
+### Show the chosen effect
+
+A median or separate view can summarize usual observations while keeping the original anomaly visible. [The sample median](data-median-from-ordered-observations) changes differently from a mean when one value is far from the rest.
+
+## data-portions-sum-to-a-whole|When Parts Sum to a Whole
+A breakdown chart assumes categories are disjoint and cover the stated total. Overlapping memberships can violate that interpretation.
+
+### Trace two tags
+
+Eight items tagged history and seven tagged systems with three tagged both yield twelve distinct items across these tags, not fifteen. [Two-set counting](inclusion-exclusion-two-sets) supplies the correction.
+
+### Choose a truthful output
+
+Show separate bar counts when multiple tags can apply or partition items under a documented priority. [Disjoint partitions](set-partitions-and-buckets) describe the condition needed for percentages of a whole.
+
+## data-showing-rates-and-their-counts|Showing Counts Alongside Rates
+A rate without its base count can hide how much evidence supports a result and what population it represents.
+
+### Trace two percentages
+
+A success rate of 100 percent can describe one of one or 120 of 120. Both ratios are equal, but their sampling implications differ. [Frequency estimates](frequency-estimates-from-samples) discuss sample size.
+
+### Keep labels comparable
+
+Include numerator or denominator where readers need that evidence. Test a group with no observations to see how it appears. [SQL rates](sql-calculating-a-rate-from-counts) show a practical representation.
+
+## data-an-aggregate-can-hide-subgroups|What a Combined Summary Can Hide
+Aggregating observations can hide groups with distinct behavior. Compare the intended population and weighting before interpreting one total.
+
+### Trace two groups
+
+One device type averages two seconds and another eight seconds. If most measurements come from the first, the overall average can be close to two. [Weighted means](data-unweighted-means-and-weighted-means) determine how close.
+
+### Keep useful groups visible
+
+Show related summaries split by device if their behavior matters to readers. Check subgroup definitions and input coverage before comparing. [Report granularity](data-one-observation-per-row) identifies which observations are accumulated.
+
+## data-binning-timestamps-deliberately|Binning Events into Time Intervals
+A time series can group events into intervals with specified edges and a calendar or elapsed-time convention.
+
+### Trace a boundary event
+
+For minute bins starting at 10:00 and 10:01, an event at exactly 10:01 belongs to the second if intervals are half-open. [Inclusive and exclusive comparison](inclusive-and-exclusive-tests) makes that coverage precise.
+
+### Keep interpretation appropriate
+
+Daily bins in a named local zone can have a different elapsed duration on clock transition days. [SQL day grouping](sql-counting-by-day-in-a-time-zone) describes that boundary.
+
+## data-counts-versus-per-unit-time|A Count Versus an Event Rate
+A count reports observed events. A rate divides by a compatible observation interval or exposure measure.
+
+### Trace two intervals
+
+Thirty events in fifteen minutes give two per minute. Forty in forty minutes give one per minute. The larger count has the lower rate. [Measurement units](values-with-units) describe the differing denominators.
+
+### Check gaps in observation
+
+An hour with ten minutes of monitoring can imply a different exposure from a full hour. Record the covered interval instead of treating missing time as known zero activity. [Time gaps](data-irregular-time-gaps-on-an-axis) give one way to show it.
+
+## data-linear-and-logarithmic-axes|Linear and Logarithmic Plot Scales
+A linear axis gives equal distances to equal differences. A logarithmic axis gives equal distances to equal multiplicative ratios within its positive domain.
+
+### Trace three values
+
+On a base-ten log axis, 1, 10, and 100 fall at equally spaced log coordinates 0, 1, and 2. On a linear axis their gaps are nine and ninety. See [logarithmic growth](logarithmic-work-by-halving).
+
+### State the domain
+
+Zero and negative data cannot be shown directly on an ordinary logarithmic axis. Choose an explicit representation for such values rather than dropping them silently. [Missing plotted data](data-null-plot-marking) highlights that visibility concern.
+
+## data-smoothing-with-a-moving-average|A Simple Moving Average
+A moving average summarizes neighboring values over a selected window. It can reduce visible fluctuation and can also spread or delay abrupt changes.
+
+### Trace a trailing width
+
+Values 2, 8, and 5 give width-two trailing averages 5 and 6.5 for the two full windows. [Sliding windows](sliding-window-fixed-length) let a program update that sum efficiently.
+
+### Describe the boundary policy
+
+A first estimate can be omitted or calculated from a shorter window under separate rules. Show which when comparing the smoothed series with the original. [Interval design](intervals-as-pairs) describes which points enter each window.
+
+## data-aligning-series-by-timestamp|Aligning Measurements by Timestamp
+Combining two measurement series requires a rule for pairing observations, especially if their timestamps are different.
+
+### Trace an absent match
+
+One series has readings at 10:00 and 10:05. Another has 10:00 and 10:06. An exact join pairs only the first time. [Joining by key](maps-and-sets-for-joins) implements that policy.
+
+### Choose an approximation openly
+
+A nearest-time join needs a maximum allowed difference and a tie rule. An unmatched result can remain absent. [Missing and zero values](unset-empty-zero) explain why no reading deserves a separate state.
+
+## data-chart-axis-unit-and-scope|Documenting the Unit and Scope of a Chart
+A chart should identify what its values measure, which population it covers, and what its axes encode.
+
+### Trace a timing report
+
+“Build duration in seconds for successful runs” tells a different story from “duration for started runs.” A failure can be omitted under one stated scope and relevant under another. See [counts of different outcomes](counting-failure-outcomes).
+
+### Retain metadata in exports
+
+A chart and downloadable data should use compatible scales and field descriptions. [Database unit choices](sql-storing-units-in-a-table) help keep the representation consistent upstream.
+
+## data-checking-a-chart-with-a-small-fixture|Checking a Chart Against Known Values
+A chart test can use a small known data set to check transformations, order, units, and how missing values appear.
+
+### Choose a discriminating input
+
+Two categories with values 3 and 8 expose swapping their labels. One missing observation tests whether gaps appear as intended. See [missing points](data-null-plot-marking).
+
+### Check data as well as appearance
+
+Inspect the computed series and its chart labels. The rendered image alone may hide small differences or exact field changes. [Tests that distinguish outcomes](tests-that-separate-bad-outputs) guide fixture selection.
+
+## data-chart-aggregation-before-plotting|Aggregating Data Before Drawing a Chart
+A chart can draw already aggregated values when the plotted grain is different from the source's individual records.
+
+### Trace a monthly output
+
+Several transactions each day can become one total per month. The chart should then use those month totals rather than plotting one point per transaction at the same positions. [Grouping by one column](sql-grouping-by-one-column) explains the operation.
+
+### Avoid aggregating already aggregated values twice
+
+If a source row supplies per-store averages, retain counts for a pooled average. [Weighted and unweighted means](data-unweighted-means-and-weighted-means) distinguish the two calculations.
+
+## data-keeping-raw-and-derived-values|Retaining Raw Observations Beside Derived Data
+A data process can keep original values and separately store or produce cleaned or derived values when reproducibility matters.
+
+### Trace a value conversion
+
+A source may supply text 001. For a numeric count, the parsed value is one. Keeping source text can support later validation or audit if required. [Exact and normalized spellings](exact-and-normalized-field-spellings) gives a comparable separation.
+
+### Report which value is used
+
+A published chart can state whether it uses cleaned, filtered, or raw observations. A [reproducible run](reproducible-program-runs) records relevant settings and data versions.

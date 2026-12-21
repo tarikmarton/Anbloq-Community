@@ -1,0 +1,235 @@
+# Statistical Learning and Model Evaluation|graduate|isl,esl
+
+## conditional-probability|Conditional Probability, Base Rates, and Independence
+Compute a posterior probability in a device-monitoring example and identify which products require an independence assumption.
+
+### A conditional probability changes the reference population
+
+Suppose one percent of devices has a defect. A test flags 90 percent of defective devices and ten percent of healthy devices. Out of an expected thousand devices, nine defective and 99 healthy devices are flagged. Among flags, the expected fraction defective is \(9/(9+99)=1/12\). The large healthy group contributes many flags even though its individual flag probability is lower.
+
+### Factor joint probabilities only under a stated model
+
+The numerator uses \(\Pr[A\land B]=\Pr[B\mid A]\Pr[A]\), always valid when the conditional is defined. Replacing the conditional with \(\Pr[B]\) requires independence. Conditioning on a third variable can change relationships among the remaining variables. [Probabilistic databases](adv-probabilistic-databases) show how shared causes survive independent base records. [Probability calibration](probability-calibration) asks whether forecast probabilities match observed frequencies within a comparable population.
+
+## train-validation-test|Training, Validation, and Test Boundaries
+Separate parameter fitting, model selection, and final measurement, and split examples at the unit where future generalization matters.
+
+### Each set supplies different information to the training process
+
+Training fits model parameters. Validation can select regularization, preprocessing choices and thresholds. A held-out test estimates performance of the resulting choice under its target sampling assumptions. Repeatedly changing the model after seeing test results incorporates that data into selection, even when the examples never enter gradient updates.
+
+### Related rows can need one shared split
+
+If several photographs depict the same device, putting them in different splits may evaluate memorizing devices rather than generalizing to new ones. Split by device when deployment sees unseen devices. Time-based evaluation may instead train on earlier periods and test later ones to match the intended decision. Record which fitted transforms only saw training data. [Data leakage](evaluation-data-leakage) describes common ways those boundaries fail. [Cross-validation](cross-validation) repeats some evaluation boundaries for smaller samples.
+
+## evaluation-data-leakage|Data Leakage in Model Evaluation
+Identify information a model would lack at prediction time and prevent preprocessing and grouping choices from exposing it during evaluation.
+
+### Availability matters more than column names
+
+A model predicting whether a shipment will be late should only see fields available at the time that prediction is made. A final delivery timestamp, or a status updated only after arrival, can leak the answer even when its name looks like ordinary metadata. Build examples using time-aligned feature snapshots. Future-derived aggregates can also expose information indirectly.
+
+### Fitted transformations belong inside the training boundary
+
+Imputation values, selected features and scaling parameters can depend on the data used to fit them. In a validation fold, fit these values on the training partition and apply the resulting transformation to its held-out rows. Do the same for grouping and duplicate decisions. [Training and test splits](train-validation-test) identify the roles of data partitions. [Cross-validation](cross-validation) repeats the entire pipeline rather than reusing transforms fit on all samples.
+
+## cross-validation|Cross-Validation and Model Selection Bias
+Compare fold estimates computed for a fixed pipeline with nested evaluation after a hyperparameter search.
+
+### Each fold is held out once
+
+Partition the observations into \(k\) folds, respecting groups or time restrictions. Fit a fresh pipeline on the other folds and evaluate on the held-out fold. Aggregate the scores using sample weighting appropriate to the metric. A single estimator’s fold results can be correlated because training sets overlap. Treat the estimate as evidence under the split design, not as \(k\) independent experiments.
+
+### Selection creates a second evaluation requirement
+
+Choosing the best of many configurations on those folds can exploit fluctuations in their scores. To estimate the effect of the whole selection procedure, choose hyperparameters in inner splits and measure the result on outer held-out data. A separate final test is another design. [Evaluation leakage](evaluation-data-leakage) covers transforms fitted before a split. [Bias and variance](bias-variance-decomposition) explain why fold size and model instability affect observed scores.
+
+## bias-variance-decomposition|Bias and Variance Under Squared Error
+Expand expected prediction error at a fixed input and isolate the contributions from mean error, training variation, and outcome noise.
+
+### Average across training samples conceptually
+
+Let \(f(x)=\mathbb E[Y\mid x]\) and \(\widehat f(x)\) be a fit depending on random training data. For a fresh conditionally independent outcome at \(x\), expected squared prediction error is
+
+\[
+\operatorname{Var}(Y\mid x)+
+(\mathbb E\widehat f(x)-f(x))^2+
+\operatorname{Var}(\widehat f(x)).
+\]
+
+Expanding around the two means makes the cross terms vanish. A model can have a systematic mean error even if fits agree closely.
+
+### Changing flexibility can move both terms
+
+Stronger shrinkage can stabilize coefficients under noisy samples while increasing error in their mean estimates. The balance depends on the target and distribution. The decomposition is exact for squared error under its assumptions, and other losses use different analyses. [Ridge regression](ridge-regression) provides a concrete shrinkage mechanism. [Bayesian deep learning](adv-bayesian-deep-learning) distinguishes related sources of predictive uncertainty under a posterior model.
+
+## linear-regression-objective|Least Squares and the Geometry of Residuals
+Derive the orthogonality condition for the best linear fit and explain how rank affects which coefficients are identifiable.
+
+### A least-squares fit projects observations onto column space
+
+Choose coefficients \(\beta\) to minimize \(\|X\beta-y\|_2^2\). Differentiating gives \(X^\top(X\beta-y)=0\). The residual is perpendicular to every feature column. With only an intercept column of ones, this condition says residuals sum to zero, so the fitted constant is the sample mean. With multiple columns, the fitted vector lies in their span.
+
+### Several coefficient vectors can predict the same observations
+
+If two columns are identical, shifting a coefficient from one to the other leaves \(X\beta\) unchanged. The fitted vector is still the unique Euclidean projection, while coefficients may not be unique. Use a numerical method suited to rank and conditioning. [QR least squares](qr-least-squares) avoids forming normal equations explicitly. [Ridge regression](ridge-regression) adds a penalty that can determine a stable coefficient vector.
+
+## ridge-regression|Ridge Regression and Directional Shrinkage
+Derive how a squared coefficient penalty changes the normal equations and shrink poorly determined feature directions more strongly.
+
+### Add a cost on coefficient magnitude
+
+Ridge minimizes \(\|X\beta-y\|_2^2+\lambda\|\beta\|_2^2\) for \(\lambda>0\), with a separate convention for any intercept. The coefficient matrix in the stationary equations becomes \(X^\top X+\lambda I\). This matrix is positive definite on the penalized coordinates under the usual setup. If a data direction has very small singular value, adding \(\lambda\) prevents that direction from being amplified as strongly as in ordinary inversion.
+
+### Scaling features changes which solutions are cheap
+
+For one centered feature with \(\sum_i x_i^2=4\) and \(\sum_i x_iy_i=8\), ordinary least squares gives two. With \(\lambda=4\), ridge gives one. Rescaling the feature changes its penalty for making the same predictions, so choose scale using training data and preserve the fitted transform. [Bias and variance](bias-variance-decomposition) give the tradeoff. [Lasso](lasso-sparsity) uses a different penalty geometry.
+
+## lasso-sparsity|Lasso and Soft Thresholding
+Solve a one-dimensional penalized regression and see how the absolute-value penalty can set a coefficient exactly to zero.
+
+### The derivative changes character at zero
+
+Minimize \(\tfrac12(z-\beta)^2+\lambda|\beta|\) for one coordinate after an appropriate scaling. For positive \(\beta\), stationarity gives \(\beta=z-\lambda\). For negative \(\beta\), it gives \(z+\lambda\). The zero solution is optimal when \(z\) lies in \([-\lambda,\lambda]\), using the subgradient interval there. The result moves a magnitude toward zero, erasing it when it is small enough.
+
+### Correlation complicates interpreting selected features
+
+With orthonormal feature columns, these one-coordinate problems separate. For correlated predictors, changing one coefficient changes the others’ residual signals. Sparsity can help prediction or interpretation, but selecting one of several correlated variables does not alone identify a cause. [Ridge regression](ridge-regression) usually shrinks rather than zeroing coordinates. [Cross-validation](cross-validation) can tune the penalty under the intended generalization split.
+
+## logistic-regression|Logistic Regression and Log-Odds
+Map a linear score to a probability and interpret what one coefficient means with other feature values held fixed.
+
+### The log of the odds is linear in features
+
+With score \(z=\beta^\top x\), the probability model is \(p=1/(1+e^{-z})\). Thus \(p/(1-p)=e^z\). Increasing one feature by one multiplies the modeled odds by \(e^{\beta_j}\) while other features stay fixed. It does not change probability by a constant amount, because the sigmoid slope varies with \(z\). At zero score the predicted probability is one-half.
+
+### Probability fitting and decision thresholds are separate
+
+Fit the coefficients by Bernoulli likelihood or its equivalent log-loss objective. Near separability, an unregularized fit may push coefficient magnitudes very large to improve likelihood without a finite optimum. A threshold for converting probabilities to decisions can be selected separately according to the desired cost. [Log loss](proper-scoring-rules) explains which probability the objective rewards. [Probability calibration](probability-calibration) checks whether scores match outcome frequencies in practice.
+
+## proper-scoring-rules|Log Loss and Proper Probability Scoring
+Show why expected log loss favors a true probability and distinguish a probability forecast from a hard decision.
+
+### Evaluate the loss under the outcome distribution
+
+If a binary outcome is positive with probability \(q\), predicting \(p\) incurs expected log loss \(-q\log p-(1-q)\log(1-p)\). For \(0<q<1\), differentiating yields a stationary point at \(p=q\), and strict convexity gives the minimum. A single surprising outcome can penalize a confident forecast heavily. The claim of propriety compares expected loss across repeated draws under the same distribution.
+
+### Accuracy discards differences among predictions on one side of its threshold
+
+Probabilities \(0.55\) and \(0.95\) give the same label at threshold one-half. Their log losses differ according to the outcome. Estimating probabilities well and choosing the right decision rule can therefore require different measurements. [Logistic regression](logistic-regression) fits probabilities with this loss. [Calibration](probability-calibration) examines how a fitted model’s reported probabilities behave on held-out data.
+
+## decision-tree-splits|Decision Tree Splits and Impurity Reduction
+Compute the weighted impurity after a split and distinguish an informative split from one that merely creates a small pure branch.
+
+### Compare parent impurity with a weighted child average
+
+A binary node with equal class proportions has entropy one bit. If a split creates two equally sized children with class proportions \(3/4,1/4\) and \(1/4,3/4\), each has entropy about \(0.811\) bits. Information gain is about \(0.189\) bits. If children differ in size, weight their impurities by their sample fractions before subtraction. Other impurity choices such as Gini use a different functional form.
+
+### A useful split must generalize beyond its fitting rows
+
+A feature with many distinct values can isolate small pure groups without learning stable structure. Minimum leaf sizes, pruning and evaluation on held-out data can limit that behavior. [Validation splits](train-validation-test) make the evaluation boundary explicit. [Random forests](random-forest-variance) combine trees whose individual splits vary across samples and features.
+
+## random-forest-variance|Random Forests and Correlated Prediction Errors|random-forests,esl
+Derive how averaging correlated predictors reduces variance and explain why random feature choices can strengthen an ensemble.
+
+### Correlation limits how much averaging can remove
+
+For \(m\) equally variable predictions each with variance \(\sigma^2\) and common pairwise correlation \(\rho\), the variance of their mean is \(\sigma^2[\rho+(1-\rho)/m]\). The formula comes from adding \(m\) variance terms and \(m(m-1)\) covariance terms. If \(\rho=1\), extra predictors do not reduce this variance. Lower correlation makes averaging more useful.
+
+### Randomness changes both tree strength and agreement
+
+Random forests train trees using resampled data and typically restrict candidate features at each split. A strong feature available everywhere can make many trees choose similar first partitions. Sampling features offers other splits, possibly reducing dependence at the price of weaker individual choices. [Tree impurity](decision-tree-splits) determines each local split. [Bias and variance](bias-variance-decomposition) explain why aggregate performance depends on more than prediction variance alone.
+
+## gradient-boosting|Gradient Boosting and Residual Fitting
+Build an additive predictor by fitting the next weak learner to a loss-derived update and control the impact of each stage.
+
+### Squared loss gives an ordinary residual target
+
+For current prediction \(F(x_i)\) and loss \(\tfrac12(y_i-F(x_i))^2\), the negative gradient with respect to fitted value is \(y_i-F(x_i)\). Fit a new tree or other restricted learner to those residuals, then add a scaled version of its outputs. A point underpredicted by two initially contributes target two to this step. For other differentiable losses, use their negative derivatives instead of raw residuals.
+
+### The ensemble is built sequentially
+
+Each new learner depends on the current ensemble’s errors. A shrinkage factor and tree-depth limit control how much the next stage can change predictions. Validation can choose when additional rounds stop helping. [Decision tree splits](decision-tree-splits) explain how a weak learner partitions input. [Cross-validation](cross-validation) estimates the effect of the whole tuning process.
+
+## kernel-methods|Kernel Matrices and Implicit Feature Maps
+Represent inner products of expanded features without storing them explicitly and verify a small polynomial feature map.
+
+### A kernel can evaluate a feature dot product directly
+
+For two-dimensional \(x,z\), the kernel \((x^\top z)^2\) equals the dot product of features \((x_1^2,\sqrt2x_1x_2,x_2^2)\) with the analogous vector for \(z\). Expanding the square gives the equality. An algorithm depending only on these pairwise inner products can therefore operate without explicitly constructing each expanded vector.
+
+### The Gram matrix must represent a valid geometry
+
+For real coefficients \(a_i\), a Gram matrix from a feature map satisfies \(a^\top Ka=\|\sum_i a_i\phi(x_i)\|^2\ge0\). A similarity score need not have this property on all finite sets. A dense kernel matrix also takes quadratic storage in sample count, regardless of the implicit dimension. [Maximum-margin classification](support-vector-margin) is one application. [Embedding similarity](embedding-similarity) discusses distance comparisons using explicit vectors.
+
+## support-vector-margin|Maximum-Margin Classification and Slack
+Express distance to a separating hyperplane and see how slack trades margin width against violations.
+
+### Normalize the functional margin before comparing widths
+
+For a hyperplane \(w^\top x+b=0\), the distance of a point to it is \(|w^\top x+b|/\|w\|_2\). Scaling \(w,b\) together leaves the separator unchanged. In a separable binary setup, choose the scale so constraints read \(y_i(w^\top x_i+b)\ge1\). The two supporting margin planes at scores \(+1,-1\) are separated by \(2/\|w\|_2\), so minimizing the norm widens the prescribed margin.
+
+### Slack allows points inside the margin or beyond the separator
+
+A soft-margin model adds nonnegative slack \(\xi_i\), requiring the score at least \(1-\xi_i\) and penalizing total slack. Changing its penalty affects outliers and model flexibility. Scaling features changes distances and should be part of the training pipeline. [Kernel feature maps](kernel-methods) can express the margin in a richer space. [Logistic regression](logistic-regression) fits probabilities through a different loss.
+
+## principal-component-analysis|Principal Components from Centered Data
+Derive the first principal direction from projected variance and recover all components through the singular value decomposition.
+
+### Centering turns second moments into variation about the mean
+
+Subtract each feature’s sample mean from the corresponding column of \(X\). The sample variance along a unit vector \(v\) is \(\|Xv\|_2^2/(n-1)\) for the centered matrix and \(n>1\). Maximizing it chooses a right singular vector with largest singular value. Orthogonal directions continue by decreasing singular values. If two largest values tie, the leading subspace can be meaningful without a unique first axis.
+
+### The measurement scale defines which variation looks large
+
+A feature measured in large units can dominate unstandardized PCA. Standardizing beforehand changes the geometry and should be fit on training data when used in prediction. Components preserve high-variance directions, not necessarily label-relevant differences. [Singular value decomposition](singular-value-decomposition) describes the truncation norm. [Evaluation leakage](evaluation-data-leakage) explains why held-out examples should not fit the transform.
+
+## k-means-objective|K-Means and Alternating Minimization
+Prove that assignment and centroid updates each lower or preserve the squared-distance objective, then interpret initialization sensitivity.
+
+### Each of the two steps optimizes a restricted choice
+
+For fixed centers, assign each point to the nearest center to minimize its squared contribution. For fixed assignments, the best center of a nonempty cluster is its arithmetic mean. The derivative of the sum of squared distances with respect to that center vanishes at the mean. On points \(0,2,10\) with centers \(0,10\), the first group consists of \(0,2\) and its center moves to one.
+
+### A decreasing objective does not choose a globally best partition
+
+Different initial centers can lead to different stationary assignments. Empty clusters and ties need explicit handling. Large variation in feature scale can dominate squared distance, and elongated groups may poorly match the center representation. [Least squares](linear-regression-objective) gives the related mean-as-optimum calculation. [Embedding similarity](embedding-similarity) describes how changing geometry changes nearest assignments.
+
+## embedding-similarity|Cosine Similarity and Euclidean Ranking
+Derive the distance relationship for normalized vectors and identify when a nearest-neighbor ranking changes with the metric.
+
+### Unit norms make the ranking equivalent
+
+For unit vectors \(x,y\),
+
+\[
+\|x-y\|_2^2=2-2x^\top y.
+\]
+
+Maximizing cosine similarity therefore gives the same ordering as minimizing Euclidean distance in that normalized space, with consistent tie handling. For unnormalized vectors the relation includes separate squared norms. A high-norm candidate can dominate raw dot product while pointing in a less similar direction.
+
+### Normalization changes what is retained
+
+A zero vector has no cosine direction and requires a rule. If norms carry confidence or magnitude information, normalization may discard part of the intended signal. Document which metric defines the exact retrieval reference before measuring an index’s recall. [Approximate nearest neighbors](adv-approximate-nearest-neighbors) compare graph and compressed retrieval under a chosen metric. [Kernel geometry](kernel-methods) defines another way for inner products to represent similarity.
+
+## precision-recall-and-roc|Precision, Recall, and ROC Under Class Imbalance
+Compute precision from true and false positive rates and explain why prevalence changes the picture even with the same ranking quality.
+
+### Two rates have different denominators
+
+Recall is the fraction of actual positives retrieved. False positive rate is the fraction of actual negatives retrieved. If positives make up one percent of a population, a threshold with recall \(0.8\) and false positive rate \(0.05\) produces about \(0.008\) true and \(0.0495\) false positives per example. Precision is about \(0.139\), because it conditions on predicted positives rather than actual positives.
+
+### A threshold curve still needs an application objective
+
+ROC compares true and false positive rates across thresholds. Precision–recall exposes the resulting positive predictions under the given prevalence. Neither chooses a decision threshold without considering which errors matter and where the model will run. [Conditional probability](conditional-probability) explains the base-rate calculation. [Calibration](probability-calibration) checks the meaning of reported probabilities, a distinct property from score ranking.
+
+## probability-calibration|Probability Calibration and Reliability Curves|calibration,isl
+Compare mean forecast probability with observed frequency in a held-out bin and account for sample size and distribution change.
+
+### Calibration compares probabilities to outcomes on a population
+
+If a model estimates probability near \(0.8\) for a group of examples, a calibrated forecast has positive frequency near \(0.8\) there. A reliability diagram can group predictions into bins and plot mean prediction against observed proportion. A small bin may deviate by chance. Fixed-width binning also hides variation within its boundaries, so report counts along with each comparison.
+
+### Post-processing can change confidence while preserving order
+
+Dividing logits by a positive temperature changes probabilities without changing which logit is largest for each sample. Fit and evaluate such a transformation on appropriately separate data. Transporting it to a changed population can require new measurement. [Log loss](proper-scoring-rules) scores full probabilities. [ROC and precision–recall](precision-recall-and-roc) assess ranking and threshold behavior from another perspective.

@@ -1,0 +1,13 @@
+{% load i18n %}
+<dialog class="guest-auth-dialog" aria-labelledby="guest-auth-title" data-guest-auth-dialog>
+  <h2 id="guest-auth-title" tabindex="-1" autofocus>{% trans "Welcome to Anbloq" %}</h2>
+  <div class="guest-auth-dialog__actions">
+    <a class="button button--primary" href="{% url 'login' %}">{% trans "Log in" %}</a>
+    <a class="button button--secondary" href="{% url 'register' %}">{% trans "Create an account" %}</a>
+  </div>
+  {% url 'google_login' as google_path %}
+  {% include "accounts/components/google_signin.html" with guest_auth_dialog=True google_identity_enabled=guest_google_client_id google_identity_client_id=guest_google_client_id google_identity_login_uri=site_url|add:google_path %}
+  <form method="dialog" class="guest-auth-dialog__dismiss">
+    <button class="button button--ghost" type="submit">{% trans "Continue as a guest" %}</button>
+  </form>
+</dialog>

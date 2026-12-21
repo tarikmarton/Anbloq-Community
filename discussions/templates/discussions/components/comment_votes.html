@@ -1,0 +1,18 @@
+{% load i18n lucide %}
+{% if user.is_authenticated %}
+  <form class="comment-votes" method="post" action="{% url 'toggle_comment_vote' comment.pk %}" data-post-interaction="vote" data-vote-group data-comment-vote>
+    {% csrf_token %}
+    <button class="button button--secondary reaction-button comment-vote-button" type="submit" name="vote" value="upvote" aria-pressed="{% if comment.user_vote == 'upvote' %}true{% else %}false{% endif %}" data-vote-kind="upvote">
+      {% icon "arrow-up" %}<span class="sr-only">{% trans "Upvote" %}</span><span class="post-vote-button__count">{{ comment.vote_counts.upvote }}</span>
+    </button>
+    <button class="button button--secondary reaction-button reaction-button--downvote comment-vote-button" type="submit" name="vote" value="downvote" aria-pressed="{% if comment.user_vote == 'downvote' %}true{% else %}false{% endif %}" data-vote-kind="downvote">
+      {% icon "arrow-down" %}<span class="sr-only">{% trans "Downvote" %}</span><span class="post-vote-button__count">{{ comment.vote_counts.downvote }}</span>
+    </button>
+    <span class="field-error" role="status" data-comment-vote-error hidden>{% trans "Could not save your vote." %}</span>
+  </form>
+{% else %}
+  <div class="comment-votes">
+    <span class="comment-vote-tally">{% icon "arrow-up" %}<span class="sr-only">{% trans "Upvote" %}</span>{{ comment.vote_counts.upvote }}</span>
+    <span class="comment-vote-tally">{% icon "arrow-down" %}<span class="sr-only">{% trans "Downvote" %}</span>{{ comment.vote_counts.downvote }}</span>
+  </div>
+{% endif %}

@@ -1,0 +1,21 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Import knowledge article" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<div class="knowledge-layout">
+  <a class="button button--ghost knowledge-back" href="{% url 'knowledge' %}">← {% trans "Back to knowledge search" %}</a>
+
+  <section class="empty-state">
+    <h1>{% icon "book-open" %}<span>{% trans "Import this Wikipedia article?" %}</span></h1>
+    <p>{% blocktrans with title=import_title %}Create a durable Anbloq reference page from "{{ title }}". This fetches Wikipedia and publishes the result. Existing published pages stay readable without importing.{% endblocktrans %}</p>
+    <form method="post" action="{{ request.get_full_path }}">
+      {% csrf_token %}
+      <input type="hidden" name="title" value="{{ import_title }}">
+      <button class="button button--primary" type="submit">{% trans "Import article" %}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

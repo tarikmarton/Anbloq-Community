@@ -1,0 +1,522 @@
+## recursion-base-case
+
+### Include the identity case used by the recurrence
+
+To sum a list recursively, combine its first element with the sum of its remainder. The call for an empty list returns zero, the additive identity. That decision supports a singleton and an initially empty input with one rule. Test both before trying longer [recursive list processing](recursive-list-processing).
+
+```text
+sum([2, 7]) = 2 + sum([7])
+sum([7]) = 7 + sum([])
+sum([]) = 0
+Return through the waiting calls: 0, 7, 9
+```
+
+### Justify the stopping rule for the whole domain
+
+A recursion on nonnegative integers that subtracts two needs stopping cases for zero and one. Stopping only at zero misses every odd input. Define what negative inputs mean before applying the rule. A base case should return immediately without attempting decomposition.
+
+## recursion-shrinking-inputs
+
+### Choose a measure that must strictly decrease
+
+In a rectangular grid search, removing an already inspected row decreases the number of rows remaining by one. Dividing the grid into subrectangles needs an argument that each recursive call has fewer cells. Count cells as the measure where the input represents a complete finite rectangle. See [recursive interval splitting](splitting-an-interval-recursively).
+
+```text
+Rectangle dimensions: 3 rows × 4 columns
+Remove one row: 3×4 = 12 becomes 2×4 = 8
+Last step: 1×4 = 4 becomes 0×4 = 0
+```
+
+### Check the subproblem that violates your argument
+
+Cutting just after the last row can produce a smaller empty subproblem and the original rectangle as the other subproblem. An empty-case test alone will pass. Exercise the smallest nonempty rectangle and verify the end reached by each nonempty recursive branch.
+
+## recursion-call-stack-trace
+
+### Record the suspended operation at each depth
+
+For a digit sum in base ten, a call on 314 extracts four and waits for the sum of 31. That call extracts one and waits for the sum of three. Writing return expressions beside the frames shows which pieces remain to be combined. See [recursing over digits](recursing-over-digits).
+
+```text
+Calls               Suspended work
+digits(314)         add 4 to digits(31)
+digits(31)          add 1 to digits(3)
+digits(3)           add 3 to digits(0)
+digits(0)           return 0
+Returns             0 → 3 → 4 → 8
+```
+
+### Inspect call depth independently of total calls
+
+This trace has four active frames at its deepest point. A branching procedure may make many more total calls while reaching the same maximum depth. Log entries and returns with depth or parent IDs so you can distinguish an unreturned frame from a later sibling.
+
+## tail-recursive-state
+
+### Move the unfinished operation into an argument
+
+A factorial function with arguments \(n\) and \(a\) can preserve the invariant \(a\,n!=N!\), where \(N\) is the original input. The step replaces the pair by \((n-1,an)\). At zero, the accumulator alone holds the answer. See [loop accumulators](loop-accumulators).
+
+```text
+State (n, a)      Conserved product
+(4, 1)            1 × 24 = 24
+(3, 4)            4 × 6  = 24
+(2, 12)           12 × 2 = 24
+(1, 24)           24 × 1 = 24
+(0, 24)           return 24
+```
+
+### Preserve the update order in an iterative translation
+
+The next accumulator uses the old \(n\). Decrementing first and then multiplying eventually multiplies by zero. A tail call needs no suspended multiplication, but Python still allocates call frames for normal recursion. An explicit loop can preserve the invariant without relying on tail-call optimization.
+
+## tree-size-recursively
+
+### Count internal nodes as well as descendants
+
+Let A have children B and C, and let C have child D. Begin with a contribution of one for each visited node. The result for C is two, since it contributes one and D contributes one. The root total is four. See [counting costs by input size](counting-primitive-operations) for how the chosen unit relates to this sum.
+
+```text
+Node  Children    Size
+B     []          1
+D     []          1
+C     [D]         2
+A     [B, C]      4
+```
+
+### Check what the tree assumption buys
+
+Distinct child subtrees have no shared nodes in a tree. If both B and C referenced D in a graph, the same recursive rule could count D twice. For a count of distinct reachable nodes, carry a visited set and test a diamond and a cycle.
+
+## height-of-a-tree
+
+### Write the unit before calculating any height
+
+Under the edge-count convention, a leaf has height zero. A node with one child of height two and another of height zero has height three. Under the node-count convention, each corresponding nonempty height is one greater. Pick a convention before returning a height at an API boundary. See [recursive tree size](tree-size-recursively).
+
+```text
+Edges:    A → B → C → D, plus A → E
+Heights:  D=0, E=0, C=1, B=2, A=3
+Node-count height at A: 4
+```
+
+### Distinguish a longest branch from total work
+
+Height takes the maximum over child branches. Summing their heights would make side branches extend the measured route. An implementation still examines all nodes when no height values are cached. Test a long path and a broad, shallow tree with the same total number of nodes.
+
+## preorder-and-postorder-traces
+
+### Put a visit before or after child traversal
+
+Use a root A whose ordered children are B and C. B has children D and E. Record the root when you enter its frame for preorder, or when you leave the last child for postorder. Children retain their chosen order under either policy. See [nested call traces](tracing-nested-calls).
+
+```text
+Enter/exit: enter A, enter B, enter D, exit D, enter E, exit E, exit B, enter C, exit C, exit A
+Preorder:   A B D E C
+Postorder:  D E B C A
+```
+
+### Pick order from what a visit requires
+
+To compute child sizes before a parent's size, postorder places the required values first. To emit each heading before its nested headings, preorder puts parent context first. Test a node with two children so the expected trace also fixes the sibling order.
+
+## flatten-tree-leaves
+
+### Preserve leaf order while removing internal structure
+
+Suppose a document group A contains leaves p and q, followed by group B containing r. A left-to-right flattening produces p, q, r. Neither group label belongs in that output. To locate a leaf later, emit its path or keep it alongside the value. See [flattening nested sequences](flattening-nested-sequences).
+
+```text
+Root
+  A
+    p
+    q
+  B
+    r
+Flattened values: p, q, r
+Optional leaf paths: A/p, A/q, B/r
+```
+
+### Make the difference between an empty group and a leaf explicit
+
+A group with no children can represent an empty collection. Treating every childless object as a leaf would emit that group incorrectly if the model distinguishes group and leaf by kind. Include an empty group before a real leaf in a test and check order and output count.
+
+## divide-and-combine
+
+### State the exact summary a partial result must retain
+
+To compute a mean over uneven partitions, carry a pair containing sum and count. For readings `[3, 7]` and `[4, 6, 15]`, the sums are ten and twenty-five. The combined average is seven. Averaging the local means would give a different result. See [running averages](loop-running-average).
+
+```text
+Partition A: (sum=10, count=2)
+Partition B: (sum=25, count=3)
+Combine:     (sum=35, count=5)
+Finalize:    35
+5 = 7
+```
+
+### Prove associativity for regrouping
+
+Adding sums and counts independently is associative in exact arithmetic, so different partitions can be merged. A partition with no data contributes the pair zero, zero. Test one empty partition and uneven partitions. Floating-point addition order can affect the last digits even when the exact rule is associative.
+
+## splitting-an-interval-recursively
+
+### Work through the first uneven split on paper
+
+For a nonempty half-open interval \([a,b)\), choose \(m=a+\lfloor(b-a)/2\rfloor\). When the length is at least two, both resulting lengths are positive and smaller. The two intervals touch at \(m\) without overlapping. See [sequence slice boundaries](sequence-slice-boundaries).
+
+```text
+[2,7) → [2,4) and [4,7)
+[2,4) → [2,3) and [3,4)
+[4,7) → [4,5) and [5,7)
+[5,7) → [5,6) and [6,7)
+Leaves cover positions 2, 3, 4, 5, 6
+```
+
+### Handle one position before calculating child calls
+
+Splitting length one with floor division leaves one child equal to the original interval. Entering that child is infinite recursion in the mathematical model. Check the length before splitting and define what happens for length zero. Tests should compare every leaf position against the original input extent.
+
+## binary-search-a-worked-trace
+
+### Trace the half-open candidate interval on an absent key
+
+Find where nine could be inserted in `[2, 5, 8, 12, 20, 23]`. For a lower bound, an element below the target eliminates its position and every earlier position in range. An element at least the target lets you move the upper boundary down to the middle index. See [ordered list search](ordered-list-search).
+
+```text
+[0,6): middle 3 has 12, keep [0,3)
+[0,3): middle 1 has 5, keep [2,3)
+[2,3): middle 2 has 8, keep [3,3)
+Insertion position 3; the exact key is absent
+```
+
+### Validate equality explicitly after finding the boundary
+
+A lower bound returning three tells you where nine would go. The element at that position is twelve. For a membership test, compare it to nine if the position is valid. Test a target above the largest key, which returns the length and offers no valid element to compare.
+
+## merging-sorted-halves
+
+### Trace a tie that reveals stability
+
+Let left contain `(1, A), (4, B)` and right contain `(1, C), (3, D)`. When the primary keys agree, take the item from the left run first for stability across these two contiguous original runs. Remember that the untouched tail is already internally ordered. See [stable ordering in practice](stable-ordering-in-practice).
+
+```text
+Compare 1 and 1: emit A
+Compare 4 and 1: emit C
+Compare 4 and 3: emit D
+Right exhausted: append B
+Output: A, C, D, B
+```
+
+### Check both exhaustion directions
+
+A merge should copy the rest of the right range when the left ends first, and the rest of the left when the right ends first. An empty run lets you test each rule without any comparison. Verify presortedness as a precondition when callers can provide arbitrary inputs.
+
+## counting-recursive-calls
+
+### Count different levels before choosing a growth rate
+
+A recurrence that starts at depth zero and spawns two calls per node through depth three visits one, two, four and eight nodes at successive depths. The deepest path is four frames long. These are different costs, so name memory and execution counts separately. See [recursion call stack traces](recursion-call-stack-trace).
+
+```text
+Depth 0: 1 call
+Depth 1: 2 calls
+Depth 2: 4 calls
+Depth 3: 8 calls
+Total: 15 calls, maximum active depth: 4
+```
+
+### Include the nonrecursive work in a runtime claim
+
+The full binary recursion has \(2^{d+1}-1\) calls through depth \(d\). If each call scans the original input before deciding its next calls, the work per node is larger than a constant. Count leaf costs and internal work under the same model.
+
+## overlapping-recursive-subproblems
+
+### Identify identical states reached by different paths
+
+For \(F(n)=F(n-1)+F(n-2)\) with base cases at zero and one, evaluating \(F(5)\) asks for \(F(3)\) directly and indirectly within \(F(4)\). Both requests represent the same mathematical subproblem. Mark identical input arguments in a trace to see where [recursive memoization](recursive-memoization) can remove duplicated evaluation.
+
+```text
+F(5)
+  F(4)
+    F(3)  ← first path
+    F(2)
+  F(3)    ← second path
+```
+
+### Distinguish overlap from a large family of different states
+
+Two calls on separate parts of an array can have the same length and different contents. Equal length alone does not give the same answer. Use the complete information that determines the subproblem, such as an interval within one fixed input. Test two equal-length intervals with different values.
+
+## recursive-memoization
+
+### Show which request becomes a cache hit
+
+A small path counter follows grid steps right and down toward a fixed goal. Routes from the start can reach coordinate \((1,1)\) via two prefixes. Once the suffix count is known for that coordinate, both prefixes can use it. The goal and grid must remain fixed or enter the [cache key](composite-dictionary-keys).
+
+```text
+Prefix A: (0,0) → (1,0) → (1,1)
+Prefix B: (0,0) → (0,1) → (1,1)
+First request at (1,1): compute suffix count
+Second request at (1,1): reuse that count
+```
+
+### Distinguish unavailable from a valid zero result
+
+An obstacle can leave a state with zero routes. Storing that zero avoids repeating the search, provided the cache tests presence rather than truthiness. Time and memory still depend on the number of distinct states reached. A cycle requires separate handling because a result might be requested before its first computation completes.
+
+## bottom-up-recurrence-evaluation
+
+### Derive the evaluation order from the dependencies
+
+To count ways to reach step five using jumps of one or two, let the count at zero be one for the empty path. Let the count at one be one. Every later path arrives from exactly one of the previous two steps. See [overlapping subproblems](overlapping-recursive-subproblems).
+
+```text
+Step    0  1  2  3  4  5
+Count   1  1  2  3  5  8
+Final count: 5 paths ending in +1, 3 ending in +2
+```
+
+### Store only what later computations read
+
+If the caller needs only the final count, two previous values suffice. A recurrence with transitions back up to \(k\) steps may need a larger window. To reconstruct a winning path in an optimization recurrence, store predecessor choices or compute them again later.
+
+## recursion-into-worklist
+
+### Preserve the order in which pending nodes are taken
+
+A recursive preorder walk of A with children B and C enters B before C. With a stack, push them in reverse order so B is popped next. For a state graph, carry whatever fields a recursive frame would have used to distinguish visits. See [preorder and postorder traces](preorder-and-postorder-traces).
+
+```text
+Pending stack, top at right
+[A] → pop A, push C then B → [C, B]
+Pop B, push child D → [C, D]
+Pop D → [C] → pop C
+Visit order: A B D C
+```
+
+### Retain a continuation when results flow back upward
+
+An algorithm summing child results after exploring them needs more than a pending node ID. Store a frame with the next child index and partial sum, or push a separate completion event. Test a branching tree whose answer uses both child results.
+
+## recursive-deep-inputs
+
+### Examine a path longer than the expected call budget
+
+A nested list representing an outline may form a chain because every section has one child. With ten thousand children along one chain, a simple recursive visit requires roughly ten thousand nested calls. A breadth of one does not make its stack requirement small. See [tree height](height-of-a-tree).
+
+```text
+Balanced binary tree with 1023 nodes: 10 levels
+Chain with 1023 nodes: 1023 levels
+Recursive call depth is governed by levels, not node count alone
+```
+
+### Keep a clear resource policy for unbounded structures
+
+An explicit stack may let the program accept deeper input within a controlled memory budget. If a product supports only a defined maximum nesting depth, validate it and report the offending position. Test a balanced tree and a chain with comparable node counts.
+
+## recursive-grammar-examples
+
+### Build a derivation using the recursive alternatives
+
+Take the grammar where \(S\) can be empty or \(aSb\). Applying the second choice twice and then the empty choice derives `aabb`. The leading a and trailing b occur as matching pairs. A string with balanced counts in another order, such as `abab`, cannot be produced by this grammar. See [matched delimiters](matching-delimiters-with-a-stack).
+
+```text
+S → a S b
+  → a a S b b
+  → a a b b
+The innermost S derives the empty string
+```
+
+### Check where a recognizer must consume input
+
+A recursive rule that calls itself immediately at the same input position can cause a direct recursive-descent parser to repeat without progress. Test the smallest accepted input and a nearly valid word with one unmatched symbol. Keep recognition and grammar derivation distinct.
+
+## walking-nested-records
+
+### Preserve paths while walking mixed containers
+
+A JSON-shaped document may contain an object field `items` pointing to a list of records. A path like `items[1].code` identifies the second record's code. Carry the path as keys and indices while descending; assemble its display once a leaf is found. See [stable record identifiers](stable-identifiers-for-collections).
+
+```text
+Object keys: items
+List indices: 0, 1
+Leaves: items[0].code = "A", items[1].code = "B"
+Rejected second code can be reported at items[1].code
+```
+
+### Treat shared objects and cycles deliberately
+
+Plain parsed JSON forms a tree. Objects assembled in memory can point to themselves or share a child. If the operation enumerates paths, two references to one child may need two outputs. A path-local cycle check avoids looping without collapsing every shared path.
+
+## backtracking-and-choice-points
+
+### Restore only state the failed choice introduced
+
+Consider assigning distinct badge colors to three seats. Seat one can take red or blue. Seat two permits red only. First choosing red for seat one leaves seat two with no legal choice, so remove red from the used set and resume the earlier decision. See [pruning impossible branches](pruning-an-impossible-branch).
+
+```text
+Seat one = red   → seat two impossible → undo red
+Seat one = blue  → seat two = red      → seat three = green
+One feasible assignment: blue, red, green
+```
+
+### Watch how successful results keep their data
+
+If the algorithm saves the current assignment by reference and backtracks over it, later removals can empty the saved result. Store a snapshot at the solution point. Test an initial failure followed by success and a problem with no feasible assignment.
+
+## generating-subsets-by-recursion
+
+### Assign one independent include or exclude choice per value
+
+With three distinct values A, B and C, every root-to-leaf path encodes one subset. The empty subset follows three excludes. Exactly one path includes A and C while excluding B. Preserving choice order avoids generating different permutations of that same subset. See [set membership](set-membership-and-duplicates).
+
+```text
+Choice bits are ordered A, B, C
+000 → empty
+001 → {C}
+101 → {A,C}
+111 → {A,B,C}
+8 leaves in total
+```
+
+### Separate output count from cost of storing each output
+
+There are \(2^n\) subsets of \(n\) distinct items. Materializing every result as a list copies \(n2^{n-1}\) element occurrences for \(n\ge1\). If input items repeat, decide whether their positions distinguish choices or whether duplicate value sets collapse.
+
+## recursive-permutations
+
+### Track which value becomes unavailable after each choice
+
+For three distinct tokens, fixing B first leaves A and C in any order. Once choosing C next, only A can finish that branch. Backtracking restores C so the sibling branch can choose A second. See [backtracking and choice points](backtracking-and-choice-points).
+
+```text
+Prefix B
+  Prefix BA → BAC
+  Prefix BC → BCA
+Other first choices A and C each yield two further outputs
+Total 3! = 6 orderings
+```
+
+### Handle repeated values when output is value-based
+
+Tokens `[A, A, B]` have six position-based permutations but only three distinct value sequences. A count map can choose each available value once per level and decrement its remaining count. Test that every emitted result preserves the original multiplicities.
+
+## pruning-an-impossible-branch
+
+### Prove a bound before skipping its descendants
+
+Suppose all unused item weights are nonnegative and a collection must weigh at most ten. A partial choice weighing twelve can never become valid by adding more items. The same rule fails if a later choice can have negative weight. State which data guarantee the bound sound. See [function preconditions](preconditions-in-functions).
+
+```text
+Limit: 10
+Partial sum: 12
+Remaining nonnegative weights: 0, 3, 5
+Every descendant sum ≥ 12, so all fail
+Counterexample with -4 available: 12 + (-4) = 8
+```
+
+### Compare against a small exhaustive search
+
+A pruning bug can silently omit valid answers. On short generated inputs, run exhaustive and pruned searches and compare answer sets. Test a partial sum equal to the limit, since inclusive constraints still allow it and may allow further zero-weight choices.
+
+## recursive-list-processing
+
+### Advance a position while preserving the original sequence
+
+Addition over a list can use \(S(i)=a_i+S(i+1)\), ending at \(i=n\). Passing the same list and a changing position avoids constructing a new suffix list on every call. Python list slicing creates a new outer list, so this representation choice changes practical allocation behavior. See [copying slices](copying-a-sequence-slice).
+
+```text
+Input: [2, 9, 5]
+S(3) = 0
+S(2) = 5 + 0 = 5
+S(1) = 9 + 5 = 14
+S(0) = 2 + 14 = 16
+```
+
+### Decide when a fold can remove the call stack
+
+With an associative operation and identity, a loop may compute the same exact result. For subtraction, regrouping changes the answer. Test a non-associative combine rule if the abstraction advertises it, and make the direction of combination part of the interface.
+
+## recursing-over-digits
+
+### Use quotient and remainder as independent pieces
+
+For a positive integer written in base ten, the quotient removes the rightmost digit and the remainder gives it. The same method extracts digits in any integer base \(b\ge2\). Check the zero input separately if the output must display a literal zero. See [quotient and remainder](quotient-and-remainder).
+
+```text
+Base 2, input 13
+13 = 2×6 + 1
+ 6 = 2×3 + 0
+ 3 = 2×1 + 1
+ 1 = 2×0 + 1
+Read remainders in reverse order: 1101
+```
+
+### State the treatment of signed inputs
+
+With Python floor division, a negative integer divided by a positive base can remain negative, including at minus one. Handle the sign first when the goal is a magnitude digit sequence. Test zero, a base boundary such as eight in base two, and a negative value.
+
+## structural-induction-on-lists
+
+### Preserve the statement when one head is added
+
+Prove that appending two lists gives length equal to the sum of their lengths. Fix a second list \(B\). For an empty first list, appending yields \(B\). For a first list with head and tail, appending retains the head and appends \(B\) to the tail. See [recursive list processing](recursive-list-processing).
+
+```text
+Base: len([] + B) = len(B)
+Step: len([x] + T + B) = 1 + len(T + B)
+By hypothesis: 1 + len(T) + len(B)
+Hence len([x] + T) + len(B)
+```
+
+### Use the hypothesis only on the smaller structure
+
+The induction assumption supplies the tail identity, so the proof never assumes the target equality for the whole first list. If a function can drop the head on some input, the step needs to account for that branch explicitly.
+
+## induction-on-tree-shapes
+
+### Add the induction results for all child subtrees
+
+For a nonempty finite tree, prove that its edge count is one less than its node count. A leaf has one node and zero edges. An internal node connects to each of its \(k\) child trees by one edge. Apply the hypothesis separately to those child trees. See [counting tree nodes](tree-size-recursively).
+
+```text
+Child sizes: n1, ..., nk
+Child internal edges: (n1 - 1) + ... + (nk - 1)
+Add k parent edges: n1 + ... + nk
+Whole-tree nodes: 1 + n1 + ... + nk
+```
+
+### Verify the assumption of disjoint subtrees
+
+If a node has two parents, counting child trees separately can double-count that node. The formula is a theorem for trees. The proof's decomposition gives you a way to locate the assumption that fails on a graph with shared descendants.
+
+## mutual-recursion-even-odd
+
+### Follow the alternating contracts down to zero
+
+For nonnegative integers, define even at zero as true and odd at zero as false. At a positive argument, each function can ask the other about one less. Subtracting one changes parity, so these two rules must agree at the shared base. See [choosing a recursion base case](recursion-base-case).
+
+```text
+even(3) → odd(2) → even(1) → odd(0) → false
+odd(3)  → even(2) → odd(1)  → even(0) → true
+```
+
+### Find one progress measure for every cross-call
+
+Both call directions strictly reduce the same nonnegative argument. If one direction leaves the value unchanged, check whether any complete cycle still ensures descent or instead repeats a state. Test zero directly in both functions, then one and two to catch swapped base results.
+
+## balancing-recursive-splits
+
+### Compare two recurrence shapes at the same input size
+
+Splitting eight items into four and four, and repeating, reaches singletons after three edges on every path. Splitting one and seven at the first step can give a chain of seven edges when repeated. These trees can have the same number of leaves with very different maximum depths. See [recursive call counts](counting-recursive-calls).
+
+```text
+Balanced largest sizes: 8 → 4 → 2 → 1
+Unbalanced largest sizes: 8 → 7 → 6 → 5 → 4 → 3 → 2 → 1
+Both have 8 singleton leaves when every split partitions the input
+```
+
+### Connect depth to the amount of work per level
+
+If each partition level scans all of its remaining items, unbalanced splits can repeat work on long suffixes. Balanced splitting by count may still be unbalanced by computational cost if items vary drastically in size. Measure both subproblem size and the work of processing it.

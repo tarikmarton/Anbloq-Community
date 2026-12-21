@@ -1,0 +1,227 @@
+# Betriebssystemforschung und Rechnerarchitektur|extreme|cxl,numa-policy
+
+## speculative-execution-security|Sicherheit spekulativer Ausführung|intel-speculation-mitigations,kernel-pti
+Bei spekulativer Ausführung können verworfene Instruktionen beobachtbare Spuren hinterlassen. Ein Schutzmodell muss festlegen, welche mikroarchitektonischen Effekte eine Vertrauensgrenze überschreiten.
+
+### Architektonischer Abschluss und Beobachtung
+
+Prozessoren können Arbeit vor einer Verzweigungs- oder Berechtigungsentscheidung beginnen. Wird die Vorhersage verworfen, fallen die architektonisch sichtbaren Register- und Speicheränderungen weg. Interne Ressourcennutzung kann spätere Leistungsbeobachtungen beeinflussen. Spectre bezeichnet eine Familie solcher Fehler bei Spekulation über vorgesehene Softwareprüfungen hinweg. Meltdown betrifft bestimmte Implementierungen, in denen transiente Verarbeitung vor Wirksamwerden einer Berechtigungsausnahme möglich ist. Architekturgarantie und tatsächliche Implementierung gehören gemeinsam in die Analyse.
+
+### Sicherheit aus Sicht eines Beobachters
+
+Seien \(s,s'\) zwei Zustände mit gleicher öffentlicher Information und unterschiedlichen geschützten Daten. \(O\) beschreibe die Beobachtungen einer nicht vertrauenswürdigen Komponente im Modell. Ein Ziel der Nichtinterferenz lautet
+
+\[
+\mathrm{pub}(s)=\mathrm{pub}(s')
+ \;\Longrightarrow\;
+\mathcal L(O(s))=\mathcal L(O(s')) .
+\]
+
+Die Verteilung berücksichtigt modellierten Nichtdeterminismus oder Zufall. Ein Vergleich allein der endgültigen Ausgaben reicht nicht aus, wenn auch Zeitverhalten oder Ressourcenkonkurrenz sichtbar sind. Ein Beweis kann beobachtbare Ressourcen trennen oder ihre Entwicklung als unabhängig von den geschützten Eingaben nachweisen.
+
+### Schutzmaßnahmen haben verschiedene Voraussetzungen
+
+Seitentabellenisolation verringert gemeinsame Abbildungen über Schutzdomänen hinweg. Prozessorseitige Spekulationskontrollen können die Effekte von Domänenwechseln einschränken. Eine Prüfung muss angeben, welche Isolation der jeweilige Mechanismus erreicht und wie Betriebssystem und Hardware sie durchsetzen. Geteilte Ressourcen bleiben auch bei korrekten Zugriffsrechten relevant. Verwandt sind [Capability-Architekturen](cs-capability-architectures), [Speicherordnung](cs-weak-memory-models) und das Bedrohungsmodell des [vertraulichen Rechnens](cs-confidential-computing).
+
+
+## cache-coherence|Cache-Kohärenzprotokolle|coherence-primer
+Cache-Kohärenz hält die Sicht auf jede Cache-Zeile über Prozessorkerne hinweg konsistent. Ein Verzeichnis macht Besitzwechsel explizit und benötigt dafür Metadaten.
+
+### Ein Schreiber und mehrere Leser
+
+Ein Kohärenzprotokoll erfasst, ob eine Zeile privat, gemeinsam lesbar oder gar nicht gehalten wird. In MESI hat eine modifizierte Zeile einen einzelnen Besitzer mit ungeschriebenen Änderungen. Eine exklusiv gehaltene saubere Zeile kann ohne vorherige Invalidierungen geändert werden. Gemeinsame Kopien können gleichzeitig bestehen, solange niemand exklusives Schreibrecht hat. Eine nützliche Invariante stabiler Zustände ist
+
+\[
+|\mathrm{writers}|\le1,\quad
+|\mathrm{writers}|=1 \ \Rightarrow\ |\mathrm{readers}_{\mathrm{other}}|=0 .
+\]
+
+Reale Implementierungen besitzen Zwischenzustände beim Wechsel der Rechte. Für den Beweis sind auch laufende Nachrichten und ausstehende Antworten relevant.
+
+### Ein Verzeichnis koordiniert die Rechtevergabe
+
+Das Verzeichnis speichert pro Zeile einen Besitzer oder die Menge der mitlesenden Caches. Fordert ein Kern exklusiven Zugriff auf gemeinsam gehaltene Daten, muss das Protokoll vorhandene Leserechte vor der Vergabe zurücknehmen. Andernfalls könnte eine laufende Antwort einen alten Wert an eine Stelle mit vermeintlich gültigem Recht liefern. Markierungen, Bestätigungen und Zwischenzustände binden Antworten an Anfragen. Das Verzeichnis spart globale Übertragungen und muss im Gegenzug Teilungsmetadaten verwalten.
+
+### Ein Besitzer für geänderte Daten
+
+MOESI ergänzt den Zustand Owned. Ein Cache ist dann für die Lieferung veränderter Daten zuständig, während andere gemeinsame Kopien halten. Daraus folgt noch kein unmittelbares exklusives Schreibrecht. Kohärenz beschränkt jede Adresse für sich. Die Beziehungen zwischen Adressen regelt das [Speichermodell](cs-weak-memory-models). Verzeichnisübergänge lassen sich mit [Hardwareverifikation](cs-formal-hardware-verification) untersuchen, und bei [heterogenem Speicher](cs-heterogeneous-memory) kommen Latenz und Platzierung hinzu.
+
+
+## capability-architectures|Capability-basierte Rechnerarchitektur|cheri-v8,cheri-faq
+Eine Capability verbindet eine Adresse mit Zugriffsrechten. Bei CHERI machen Grenzen und Berechtigungen viele Prüfungen räumlicher Speichersicherheit zu einem Teil der Instruktionssemantik.
+
+### Ableitung darf Rechte nur einschränken
+
+Eine Capability kann erlaubte Adressbereiche, Operationen und zusätzliche Gültigkeitsinformation enthalten. Bei der Ableitung eines eingeschränkten Rechts gilt schematisch
+
+\[
+R'\subseteq R,\qquad P'\subseteq P .
+\]
+
+Die erste Inklusion beschränkt den Adressbereich und die zweite die erlaubten Operationen. Eine Hardwaremarkierung unterscheidet Capabilities von gewöhnlichen Bitmustern. Beliebige Datenwörter können deshalb nicht allein durch Schreiben zu gültigen erweiterten Rechten werden. Bei komprimierten Metadaten muss die Architektur zudem festlegen, welche Grenzen exakt darstellbar sind und was ihre Einstellung garantiert.
+
+### Ein Ausschnitt veranschaulicht delegierten Zugriff
+
+Eine Allokation liefert die Capability eines Puffers. Das Programm leitet ein Leserecht für einen Ausschnitt ab und gibt es an einen Parser weiter. Der Parser kann diesen Bereich mit dem erhaltenen Recht untersuchen. Durch eine Änderung der Adresse gewinnt er die ursprünglichen Grenzen nicht zurück. Die räumliche Garantie setzt auch voraus, dass er keine breitere Capability über eine andere Schnittstelle erhält. Ein Abteilungsmodell muss alle verfügbaren Rechte berücksichtigen.
+
+### Lebensdauer ist eine zusätzliche Eigenschaft
+
+Eine gültig markierte Capability kann nach Ende der beabsichtigten Nutzung ihrer Allokation noch existieren. Zeitliche Speichersicherheit benötigt etwa Widerruf, kontrollierte Wiederverwendung oder Regeln für Lebensdauer. Auch spekulative Beobachtungen brauchen ein eigenes Modell. Weitere Ansätze sind [lineare Typen und Ownership](cs-linear-type-systems), [Separationslogik](cs-separation-logic) und Schutz bei [spekulativer Ausführung](cs-speculative-execution-security).
+
+
+## ebpf-verification|eBPF-Verifikation|ebpf-verifier,jitterbug
+Ein eBPF-Verifizierer prüft Verpflichtungen vor der Ausführung im Kernel. Der abstrakte Zustand erklärt, warum Wertebereiche und Herkunft von Zeigern entscheidend sind.
+
+### Invarianten durch Instruktionen fortpflanzen
+
+Der Verifizierer verfolgt etwa Skalarintervalle, Zeigerarten und Grenzen zugänglicher Objekte. Eine Verzweigung kann die Zustände auf ihren ausgehenden Kanten einschränken. Bei der Zusammenführung muss der abstrakte Zustand alle konkreten Ankünfte repräsentieren. Eine gröbere Analyse kann ein sicheres Programm zurückweisen, weil sie die Bedingungen nicht beweisen kann. Das zeigt die Grenze der Überapproximation.
+
+### Eine Bereichsbedingung für einen Speicherzugriff
+
+Ein abstrakter Zeiger gehöre zum Objekt der Größe \(n\) und ein geprüfter Offset sei \(i\). Beim Laden von \(k\) Bytes ist ein arithmetischer Teil der Verpflichtung
+
+\[
+0\le i,\qquad i+k\le n .
+\]
+
+Der vollständige Nachweis betrachtet auch Zeigerart, Ausrichtung, Lebensdauer und Adressarithmetik. Ein Zahlenintervall allein liefert daher kein Zugriffsrecht. Für Kernel-Schnittstellen und Hilfsaufrufe bestimmen Spezifikationen, welche Fakten danach weiterhin gelten dürfen.
+
+### Der JIT braucht einen eigenen Korrektheitsbeweis
+
+Ein Just-in-time-Compiler übersetzt geprüften Bytecode in native Instruktionen. Seine Korrektheit setzt die Zielausführung zum Bytecode-Modell in Beziehung, auch bei Bitbreiten, Speicher und beobachtbaren Effekten. Nur mit dieser Beziehung überträgt sich die Bytecode-Garantie. Verifizierte JITs und differenzielle Tests untersuchen diese nachgelagerte Grenze. Grundlagen sind [abstrakte Interpretation](cs-abstract-interpretation), [verifizierter Compilerbau](cs-verified-compilers) und Rechte in [Capability-Architekturen](cs-capability-architectures).
+
+
+## formal-hardware-verification|Formale Hardwareverifikation|bounded-model-checking,sec-hardware
+Formale Hardwareverifikation beweist Eigenschaften eines RTL-Übergangsmodells. Ein Äquivalenz-Miter macht Unterschiede kombinatorischer Entwürfe zu einer Erfüllbarkeitsfrage.
+
+### Ein kombinatorischer Unterschied hat einen Zeugen
+
+Für zwei Schaltungen \(F,G\) mit denselben Eingabebedingungen bildet man ein Signal, das bei irgendeiner unterschiedlichen Ausgabe wahr wird. Die Anfrage an den Löser lautet
+
+\[
+\exists x\quad \bigvee_j\bigl(F_j(x)\oplus G_j(x)\bigr).
+\]
+
+Eine erfüllende Belegung zeigt eine konkrete Abweichung. Unerfüllbarkeit beweist die Äquivalenz für die gewählte Kodierung und ihre Annahmen. Unbekannte Werte und nicht spezifizierte Eingaben verändern die Bedeutung des Vergleichs. Ein Beweis für eingeschränkte Eingaben gilt in diesem Bereich.
+
+### Sequentielle Äquivalenz richtet Beobachtungen aus
+
+Nach Retiming kann eine Schaltung dieselbe Folge mit anderen Registern und anderer Latenz erzeugen. Ein Beweis verknüpft erreichbare Zustände oder vergleicht Ausgaben nach dem vorgesehenen Pipeline-Versatz. Der Reset stellt die Anfangsrelation her. Ein Induktionsschritt erhält sie für übereinstimmende zulässige Eingaben. Registergleichheit oder ein Vergleich ohne Zeitversatz wären dafür zu streng.
+
+### Beschränkte Suche und Induktion
+
+Bounded Model Checking rollt die Übergangsrelation für eine feste Schrittzahl aus. So findet man frühe Verletzungen. Ein vollständiger Beweis braucht zusätzlich etwa eine Vollständigkeitsschranke. Induktion oder Sicherheitsinvarianten können beliebige Tiefen abdecken. SMT formuliert manche Bitvektor- und Arrayeigenschaften oberhalb einzelner Gatter. Verwandt sind [temporales Model Checking](cs-temporal-logic-and-model-checking), [SMT](cs-automated-theorem-proving) und Darstellungswechsel beim [verifizierten Compilerbau](cs-verified-compilers).
+
+## heterogeneous-memory|Heterogene Speicherarchitekturen|cxl,numa-policy
+Bei heterogenem Speicher hängt der Zugriff von der Platzierung ab. Für eine Seitenmigration muss die erwartete Ersparnis die Kosten des Verschiebens übersteigen.
+
+### Speicherentfernung hat mehrere Kosten
+
+NUMA stellt Speicher verschiedener Prozessorsockel oder Knoten bereit. Naher Speicher hat häufig geringere Latenz. Verteilte Zugriffe können dagegen die Gesamtbandbreite mehrerer Knoten nutzen. Ein CXL-Erweiterungsgerät kann eine zusätzliche Kapazitätsstufe einführen. Das Betriebssystem muss Platzierung und Zugriffsverteilung kennen. Kohärenz und ein einheitlicher Adressraum beseitigen Leistungsunterschiede nicht.
+
+### Eine einfache Entscheidungsregel
+
+Seien \(L_f\) und \(L_s\) die mittleren Zugriffskosten einer schnellen und langsamen Stufe unter gegebener Last. \(M\) umfasse das Kopieren einer Seite und Aktualisieren ihrer Platzierungsdaten. Erfolgen noch \(n\) Zugriffe, bevor die Seite kalt oder erneut verschoben wird, lohnt sich die Migration im Modell, wenn
+
+\[
+n(L_s-L_f)>M.
+\]
+
+Ein begrenzter schneller Bereich bringt auch Opportunitätskosten mit sich. Die Aufnahme einer Seite kann eine andere verdrängen. Aktivitätszähler sind ungenau. Reagiert eine Regel zu schnell, kann dieselbe Seite mehrfach wandern, bevor die Kopierkosten amortisiert sind.
+
+### Hardware und Software haben verschiedene Hebel
+
+Allokationsrichtlinien beeinflussen Lokalität. Interleaving kann mehr Bandbreite gegen höhere Latenz eintauschen. Warteschlangen der Speichercontroller, Prefetching und parallele Zugriffe verändern die Messwerte. Die Seitengröße beeinflusst Nachverfolgungsaufwand und unnötiges Kopieren kalter Daten. Architektur und Richtlinien müssen sich über Kohärenz und Fehlerverhalten einig sein. Verwandt sind [Cache-Kohärenz](cs-cache-coherence), [disaggregierter Speicher](cs-disaggregated-distributed-computing) und [Scheduling](cs-advanced-cpu-scheduling) für Latenzfragen.
+
+## persistent-memory|Persistente Speichersysteme|memory-persistency,nvm-model
+Persistenter Speicher ergänzt die normale Sichtbarkeit um eine Absturzordnung. Korrekte Wiederherstellung hängt davon ab, welche Schreibvorgänge vor dem Ausfall den dauerhaften Bereich erreicht haben.
+
+### Persistenz ist eine eigene Ordnungsrelation
+
+Ein Schreibzugriff kann für einen anderen Kern sichtbar sein, während die Daten in einem flüchtigen Cache liegen. Das Persistenzmodell beschreibt den dauerhaften Bereich und die verfügbaren Ordnungsmittel. Zurückschreiben und ein Abschlusszaun können verschiedene Aufgaben haben. Welche Garantie gilt, hängt von Plattform, Persistenzdomäne und verwendeten Operationen ab. Ein Sichtbarkeitszaun allein belegt nicht jede Dauerhaftigkeitsanforderung.
+
+### Der Logeintrag muss vor dem Commit dauerhaft sein
+
+Ein Update verwende einen Redo-Datensatz \(R\) und eine Commit-Markierung \(C\). Zur Absturzinvariante gehört
+
+\[
+R\prec_{\mathrm{persist}} C .
+\]
+
+Ist die Markierung dauerhaft, muss der Datensatz zum Wiederholen der Änderung ausreichen. Bleibt nach einem Absturz nur ein unbestätigter Datensatz, ignoriert die Wiederherstellung ihn in diesem Protokoll. Wiederverwendung alter Logbereiche braucht eine zusätzliche Bedingung, wonach Daten oder Checkpoint bereits dauerhaft sind. Die Wiederherstellung selbst muss unterbrechbar sein und sicher erneut beginnen können.
+
+### Datenstrukturen brauchen Invarianten für Absturzpräfixe
+
+Ein Zeiger auf einen neuen Knoten sollte erst dauerhaft werden, nachdem sein Ziel dauerhaft initialisiert ist. Copy-on-Write kann eine neue Wurzel nach ihren Kindern veröffentlichen. Ein Log kann Änderungen an mehreren Stellen rückgängig machen oder wiederholen. Die Persistenzordnung betrifft den beim Neustart sichtbaren Zustand. Für Live-Beobachter gelten [Cache-Kohärenz](cs-cache-coherence) und [schwache Speichermodelle](cs-weak-memory-models). Verwandte Wiederherstellungsargumente nutzen [verteilte Transaktionen](cs-distributed-transactions).
+
+## advanced-cpu-scheduling|Fortgeschrittenes CPU-Scheduling|response-time,work-stealing
+Echtzeitplanung beschränkt einzelne Antwortzeiten. Work Stealing verteilt parallele Arbeit, wobei Gesamtarbeit und kritischer Pfad die Laufzeit bestimmen.
+
+### Interferenz bestimmt die schlechteste Antwortzeit
+
+Für unabhängige sporadische Aufgaben auf einem präemptiven Prozessor mit festen Prioritäten bezeichne \(C_i\) die Ausführungszeit und \(T_i\) den kleinsten Ankunftsabstand. Ohne Blockierung und bei vernachlässigbarem Verwaltungsaufwand lautet die Antwortzeitgleichung für Aufgabe \(i\)
+
+\[
+R_i=C_i+\sum_{j\in\mathrm{hp}(i)}
+      \left\lceil\frac{R_i}{T_j}\right\rceil C_j .
+\]
+
+Die Aufrundung zählt mögliche Freigaben höher priorisierter Aufgaben während der Warte- und Ausführungszeit. Beginne bei der eigenen Ausführungszeit und iteriere die rechte Seite. Ein passender Fixpunkt innerhalb der Frist bestätigt die Aufgabe im Modell. Kostet sie drei Einheiten und kann alle fünf Einheiten eine höher priorisierte Aufgabe der Kosten eins eintreffen, ergibt sich Antwortzeit vier.
+
+### Work Stealing hat eine andere Kostenrechnung
+
+Ein untätiger Arbeiter kann bereite Aufgaben aus einer anderen Warteschlange übernehmen. Für vollständig geschachtelte Berechnungen und einen geeigneten randomisierten Scheduler ist die Erwartungszeit auf \(P\) Prozessoren beschränkt durch
+
+\[
+\frac{T_1}{P}+O(T_\infty),
+\]
+
+Der erste Term teilt die Gesamtarbeit auf die Prozessoren. Der zweite wird durch den kritischen Pfad bestimmt. Das ist eine Schranke für den Berechnungsgraphen. Einzelne Aufrufe brauchen eigene Latenzargumente.
+
+### Welche Schranke zur Last passt
+
+Sperren, Migration zwischen Prozessoren, Interrupts und Speicherkonkurrenz können zusätzliche Kosten verursachen. Messungen mittlerer Latenz helfen, Kostenannahmen zu prüfen. Eine Frist für jeden Aufruf muss anhand eines festgelegten Ankunftsmodells begründet werden. Verwandt sind [heterogener Speicher](cs-heterogeneous-memory), Warteschlangen bei [Netzwerk-E/A](cs-kernel-bypass-networking) und Annahmen beim [temporalen Model Checking](cs-temporal-logic-and-model-checking).
+
+## kernel-bypass-networking|Netzwerk-E/A mit Kernel-Bypass|dpdk,io-uring,little
+Kernel-Bypass und asynchrone Ein- und Ausgabe verringern Kosten pro Anfrage. Dafür verlagern sie Paketverarbeitung, Warteschlangen und Pufferbesitz an verschiedene Stellen.
+
+### Eine kürzere Verarbeitungskette hat eigene Kosten
+
+Ein Poll-Mode-Treiber im Anwenderraum kann Empfangs- und Sendedeskriptoren gebündelt verarbeiten. Polling vermeidet bei voller Warteschlange die Wartezeit auf Interrupts und belegt auch bei Leerlauf Rechenzeit. Gemeinsame Ringe wie bei io_uring können Einreichung und Abschluss bündeln, während viele Operationen weiterhin im Kernel laufen. RDMA trennt ebenfalls Datenpfad und Einrichtung. Jede Variante hat eigene Besitz- und Isolationsgrenzen.
+
+### Bündelung tauscht Aufwand gegen Wartezeit
+
+Für einen stabilen Dienst verbindet Littles Gesetz mittlere Zahl laufender Vorgänge \(L\), Durchsatz \(\lambda\) und Verweilzeit \(W\).
+
+\[
+L=\lambda W.
+\]
+
+Bei einer Million Vorgängen pro Sekunde und zehn Mikrosekunden mittlerer Verweilzeit laufen im Mittel zehn Vorgänge. Das Warten auf einen vollständigen Stapel kann die Verweilzeit erhöhen, auch wenn einzelne Operationen weniger Verarbeitung kosten. Hohe Latenzperzentile hängen zudem von Laststößen, Ablaufplanung und Kapazität ab.
+
+### Zero Copy braucht klare Pufferlebensdauer
+
+Zu frühe Wiederverwendung eines Empfangs- oder Sendepuffers kann Daten beschädigen. Ein Zero-Copy-Entwurf legt Besitz, Ende des Gerätezugriffs und Zeitpunkt der Wiederverwendung fest. Rückstaukontrolle schützt Kapazität bei langsamen Verbrauchern. Isolation benötigt weiterhin kontrollierten Gerätespeicherzugriff. Anknüpfungspunkte sind [entfernter Speicher](cs-disaggregated-distributed-computing), [linearer Ressourcenbesitz](cs-linear-type-systems) und [Echtzeit-Scheduling](cs-advanced-cpu-scheduling).
+
+## confidential-computing|Vertrauliches Rechnen|rats,confidential-computing
+Vertrauliches Rechnen isoliert eine Berechnung von Teilen der Host-Umgebung. Attestierung liefert einer entfernten Stelle Nachweise, die sie nach einer Vertrauensrichtlinie prüft.
+
+### Welche Bestandteile innerhalb der Grenze liegen
+
+Eine Trusted Execution Environment kann einen isolierten Adressraum bereitstellen und Speicher vor gewöhnlichen Host-Zugriffen schützen. Der Host kann die Ausführung weiterhin planen, unterbrechen oder verweigern. Zur Vertrauensgrenze gehören Hardware und Firmware, Initialisierung und zugelassene Komponenten der Anwendung. Die Garantie muss angeben, was der Host beobachten darf. Schutz von Speicherinhalten und Unabhängigkeit aller mikroarchitektonischen Beobachtungen sind eigene Eigenschaften.
+
+### Attestierung prüft Nachweise und Richtlinien
+
+Ein Bericht kann Messwert \(M\) des Anfangszustands, Herausforderung \(N\) und vorgesehenen öffentlichen Schlüssel \(K\) aneinander binden. Eine schematische Annahmebedingung ist
+
+\[
+\mathrm{Accept}
+=\mathrm{Authentic}(M,N,K)
+ \land\mathrm{Fresh}(N)\land\mathrm{Allowed}(M).
+\]
+
+Authentizität prüft die Nachweise gegen Vertrauensanker. Frische macht den Bericht für diese Sitzung gültig. Die Richtlinie legt erlaubte Messwerte und Plattformzustände fest. Erst nach Prüfung der Bindung sollte die Gegenseite \(K\) als Schlüssel der Anwendung verwenden. Die gültige Signatur eines Berichts beantwortet die Richtlinienfrage noch nicht.
+
+### Alte Zustände können weiterhin authentisch sein
+
+Ein gespeicherter verschlüsselter Zustand kann alt und dennoch authentisch sein. Schutz gegen Rücksetzen verlangt eine Regel für gültige Zustandsversionen und Wiederherstellung. Verfügbarkeit und fachliche Eigenschaften der Anwendung brauchen eigene Nachweise. Verwandt sind [Sicherheit spekulativer Ausführung](cs-speculative-execution-security), [persistenter Speicher](cs-persistent-memory) und definierte Nebeninformationen in der [komponierbaren Kryptographie](cs-universally-composable-cryptography).

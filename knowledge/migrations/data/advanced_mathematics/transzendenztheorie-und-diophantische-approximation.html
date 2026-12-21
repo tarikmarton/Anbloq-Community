@@ -1,0 +1,112 @@
+<h2>Was ein kleiner Fehler über eine Zahl verrät</h2>
+<p>Eine reelle Zahl heißt algebraisch, wenn sie Nullstelle eines von null verschiedenen Polynoms mit
+rationalen Koeffizienten ist. Andernfalls ist sie transzendent. Die diophantische Approximation misst,
+wie gut sich eine reelle Zahl \(\alpha\) durch Brüche \(a/q\) mit ganzzahligem Zähler und positivem
+Nenner beschreiben lässt. Die Größe des Nenners zählt zur Aufgabe. Einen kleinen Fehler durch
+eine besonders komplizierte Approximation zu erreichen ist etwas anderes, als die Fehlerschranke
+mit moderaten Nennern zu unterschreiten. Aussagen über mögliche Exponenten verbinden beide Fragen.</p>
+<p>Dirichlets Satz legt eine allgemeine Ausgangsschranke fest. Zu jeder positiven ganzen Zahl \(Q\) betrachtet
+man die \(Q+1\) Nachkommateile von \(0,\alpha,\ldots,Q\alpha\) in \(Q\) Teilintervallen der Länge \(1/Q\).
+Zwei liegen im selben Intervall. Durch Subtraktion erhält man \(1\le q\le Q\) und einen Zähler \(a\) mit
+\[
+ |q\alpha-a|&lt;1/Q,\qquad
+ \left|\alpha-\frac aq\right|&lt;\frac{1}{qQ}\le\frac{1}{q^2}.
+\]
+Für irrationales \(\alpha\) führt \(Q\to\infty\) zu unendlich vielen verschiedenen Brüchen:
+Eine feste endliche Menge rationaler Zahlen hat positiven Mindestabstand von \(\alpha\).
+Kürzt man einen gefundenen Bruch, bleibt der Fehler gleich und die Schranke mit dem kleineren
+Nenner bleibt gültig. Der Exponent zwei ist damit bei jeder irrationalen Zahl erreichbar.</p>
+
+<h2>Von Liouvilles Schranke zu Roths Satz</h2>
+<p>Bei \(\alpha=\sqrt2\) kann man die algebraische Gleichung direkt einsetzen. Liegt \(a/q\) im Abstand
+höchstens eins von \(\sqrt2\), dann gilt
+\[
+ \left|\sqrt2-\frac aq\right|
+ = \frac{|2q^2-a^2|}{q^2\,|\sqrt2+a/q|}
+ \ge \frac{1}{(2\sqrt2+1)q^2}.
+\]
+Die Zahl \(2q^2-a^2\) ist eine von null verschiedene ganze Zahl. Genau dieser Schritt
+wandelt algebraische Information in eine untere Schranke um. Allgemein liefert ein
+ganzzahliges Minimalpolynom \(P\) vom Grad \(d\) die Grenze
+\(|P(a/q)|\ge q^{-d}\). In einer Umgebung der Nullstelle kontrolliert der Mittelwertsatz den
+Unterschied \(P(a/q)-P(\alpha)\) durch den Abstand zu \(\alpha\). Daraus folgt
+Liouvilles Schranke \(c_\alpha q^{-d}\).
+Sie weist etwa die Transzendenz von \(\sum_{n\ge1}10^{-n!}\) nach.
+Der bis \(n\) abgeschnittene Bruch hat einen Nenner \(q_n=10^{n!}\), und der Rest ist kleiner
+als \(2q_n^{-(n+1)}\). Für jeden festen Grad \(d\) widersprechen hinreichend große \(n\) der Liouville-Schranke.</p>
+<p>Roths Satz ersetzt bei reellen algebraischen Irrationalzahlen den gradabhängigen Exponenten durch
+eine fast quadratische Schranke. Für jedes \(\epsilon&gt;0\) gibt es nur endlich viele gekürzte Brüche mit
+\[
+ \left|\alpha-\frac aq\right|&lt;q^{-2-\epsilon}.
+\]
+Zusammen mit Dirichlets Satz folgt: Der Irrationalitätsexponent einer algebraischen irrationalen Zahl
+ist genau zwei. Der Beweis vergleicht mehrere außergewöhnlich gute Approximationen mit einem
+Hilfspolynom, dessen Größe und Verschwindungsordnung kontrolliert werden. Die Annahme unendlich vieler
+zu guter Approximationen führt zu einem Widerspruch. Der Satz liefert im Allgemeinen keinen
+effektiven Maximalnenner für die Ausnahmen. Darum beantwortet er nicht automatisch die Frage, wie man
+alle Ausnahmen einer konkreten Gleichung berechnet.
+<cite data-source-url="https://doi.org/10.1112/S0025579300000644" data-source-title="Klaus Friedrich Roth, Rational approximations to algebraic numbers (1955)"></cite></p>
+
+<h2>Wie genau lässt sich die Quadratwurzel aus zwei treffen?</h2>
+<p>Die Folgen guter Brüche für \(\sqrt2\) lassen sich aus einer Einheit des Ganzheitsrings gewinnen.
+Schreibe \((1+\sqrt2)^n=a_n+b_n\sqrt2\), mit positiven ganzen \(a_n,b_n\) für \(n\ge1\).
+Die Norm von \(1+\sqrt2\) ist \(-1\). Damit löst jedes Paar die Pell-Gleichung
+\(a_n^2-2b_n^2=(-1)^n\). Insbesondere sind \(a_n\) und \(b_n\) teilerfremd, denn ihr
+gemeinsamer Teiler müsste mit seinem Quadrat die Eins teilen. Man erhält etwa
+\(3/2,7/5,17/12\) aus \(n=2,3,4\). Die Normgleichung liefert genau
+\[
+ b_n^2\left|\sqrt2-\frac{a_n}{b_n}\right|
+   =\frac{1}{\sqrt2+a_n/b_n}.
+\]
+Da die \(b_n\) wachsen und die rechte Seite beschränkt ist, konvergiert \(a_n/b_n\) gegen \(\sqrt2\).
+Die skalierte Abweichung nähert sich daher \(1/(2\sqrt2)\). Bei derselben Zahl kann
+der Exponent zwei also zugleich eine allgemeine untere Schranke und die tatsächlich
+erreichte Größenordnung sein. Das macht den Unterschied zwischen konstanter
+Verbesserung und Verbesserung des Exponenten greifbar.</p>
+
+<h2>Bakers Methode mit Logarithmen</h2>
+<p>Bei vielen Exponentialgleichungen soll eine von null verschiedene Größe effektiv nach unten
+abgeschätzt werden. Sind \(\alpha_1,\ldots,\alpha_r\) feste positive algebraische Zahlen, betrachtet
+man für ganzzahlige Koeffizienten \(b_j\) die Linearform
+\[
+ \Lambda=b_1\log\alpha_1+\cdots+b_r\log\alpha_r .
+\]
+Eine qualitative Folgerung von Bakers Satz ist, dass über \(\mathbb Q\) linear unabhängige Logarithmen
+algebraischer Zahlen auch über \(\overline{\mathbb Q}\) linear unabhängig sind.
+Quantitative Formen der Methode geben für \(\Lambda\ne0\) eine explizit berechenbare untere
+Schranke der Art \(\log|\Lambda|&gt;-C\log B\) mit \(B=\max(3,|b_1|,\ldots,|b_r|)\).
+Bei festen \(\alpha_j\) hängt \(C\) von den algebraischen Zahlen und den gewählten Logarithmen
+ab. Veränderliche algebraische Zahlen erfordern zusätzliche Kontrolle ihrer Höhen und Körpergrade.
+<cite data-source-url="https://doi.org/10.1112/S0025579300003971" data-source-title="Alan Baker, Linear forms in the logarithms of algebraic numbers I (1966)"></cite>
+<cite data-source-url="https://geodesic.mathdoc.fr/item/JRAM_1993__442_153550/" data-source-title="Alan Baker und Gisbert Wüstholz, Logarithmic forms and group varieties (1993)"></cite></p>
+<p>Für die Gleichung \(2^m-3^n=k\) mit festem \(k\ne0\) und positiven ganzen \(m,n\) setze
+\(\Lambda=m\log2-n\log3\). Die Eindeutigkeit der Primfaktorzerlegung zeigt, dass \(\Lambda\ne0\).
+Für hinreichend großes \(n\) ergibt die Gleichung
+\[
+ |\Lambda|=\left|\log(1+k\,3^{-n})\right|\le 2|k|\,3^{-n}.
+\]
+Die rechte Seite fällt exponentiell, während Bakers untere Schranke bei wachsenden Koeffizienten
+nur polynomial fällt. Da \(m/n\) für große Lösungen nahe bei \(\log3/\log2\) liegt, ist \(B\)
+höchstens proportional zu \(n\). Zusammen liefern beide Schranken \(n\log3\le C\log B+\log(2|k|)\).
+Das beschränkt \(n\) effektiv. Danach kann man für jeden verbleibenden Kandidaten prüfen,
+ob \(3^n+k\) eine positive Zweierpotenz ist. Die Stärke dieser Methode liegt in
+der Berechenbarkeit, auch wenn die erste Schranke für praktische Suchen sehr groß sein kann.</p>
+
+<h2>Perioden zwischen Geometrie und Transzendenz</h2>
+<p>Eine reelle Periode im Sinn von Kontsevich und Zagier lässt sich durch ein absolut konvergentes
+Integral einer rationalen Funktion mit rationalen Koeffizienten über einem semialgebraisch über
+\(\mathbb Q\) definierten Gebiet ausdrücken. Bei einer komplexen Periode erfüllen Real- und
+Imaginärteil diese Bedingung. Zwei Beispiele sind
+\[
+ \log2=\int_1^2\frac{dx}{x},\qquad
+ \pi=\int_{x^2+y^2\le1}dx\,dy .
+\]
+Im ersten Beispiel sind die Grenzen rational und der Integrand rational. Im zweiten kodiert eine
+quadratische Ungleichung den Einheitskreis. Auch algebraische Zahlen sind Perioden. Eine positive
+reelle algebraische Zahl kann etwa als Länge eines Intervalls dargestellt werden, dessen
+algebraischer Endpunkt durch eine rationale Isolierung eindeutig bestimmt ist.
+Die Periodeneigenschaft allein entscheidet daher nicht über Transzendenz. Das schwierige
+Problem ist, arithmetische Relationen zwischen Integralen aus den geometrischen Daten abzulesen.
+Der Zugang über Perioden versucht, die Relationen systematisch zu erklären, während Roth und Baker
+jeweils konkrete quantitative Fragen über Approximation und lineare Formen beantworten.
+<cite data-source-url="https://www.ihes.fr/~maxim/TEXTS/Periods.pdf" data-source-title="Maxim Kontsevich und Don Zagier, Periods (2001)"></cite></p>

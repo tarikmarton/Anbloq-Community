@@ -1,0 +1,26 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide founder badges %}
+{% block title %}{% trans "Join Anbloq" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Account" %}</p>
+    <h1>{% trans "Join Anbloq" %}</h1>
+  </header>
+
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    {% founder_era_open as founder_open %}
+    {% if founder_open %}
+      {% founder_era_until as founder_until %}
+      <p class="auth-founder">{% badge "founder" %}<span>{% blocktrans with date=founder_until|date:'DATE_FORMAT' %}Accounts created until {{ date }} keep the Founder-Era label permanently.{% endblocktrans %}</span></p>
+    {% endif %}
+    <p class="auth-legal">{% trans "You must be at least 16 to create an account." %} {% url 'terms' as terms_url %}{% url 'privacy' as privacy_url %}{% blocktrans %}By creating an account you accept the <a href="{{ terms_url }}">terms of use</a>. Read how Anbloq processes your data in the <a href="{{ privacy_url }}">privacy policy</a>.{% endblocktrans %}</p>
+    <button class="button button--primary" type="submit">{% icon "user-plus" %}<span>{% trans "Create account" %}</span></button>
+  </form>
+  {% include "accounts/components/google_signin.html" %}
+  <p class="auth-switch">{% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Log in" %}</a></p>
+</div>
+{% endblock %}

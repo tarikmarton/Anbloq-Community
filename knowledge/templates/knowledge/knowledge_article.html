@@ -1,0 +1,41 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block title %}{% if article_title %}{{ article_title }}{% else %}{% trans "Knowledge entry" %}{% endif %} · Anbloq{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'knowledge/js/knowledge-article.js' %}?v=20261025-languages" defer></script>
+{% endblock %}
+
+{% block content %}
+{{ article_title|json_script:"knowledge-article-title" }}
+<div
+  class="knowledge-article-layout"
+  data-knowledge-article
+  data-language="{{ knowledge_language }}"
+  data-supported-languages="{{ knowledge_languages }}"
+  data-loading-text="{% trans 'Loading knowledge entry…' %}"
+  data-error-text="{% trans 'This knowledge entry could not be loaded. Return to the search and try another result.' %}"
+  data-description-fallback="{% trans 'No short description is available.' %}"
+  data-thumbnail-alt-text="{% trans 'Article image for' %}"
+>
+  <a class="button button--ghost knowledge-back" href="{% url 'knowledge' %}">â† {% trans "Back to knowledge search" %}</a>
+
+  <article class="knowledge-article" aria-busy="true" data-article-content>
+    <p class="knowledge-status" data-article-status aria-live="polite">{% trans "Loading knowledge entry…" %}</p>
+    <img class="knowledge-article__image" data-article-image alt="" hidden>
+    <header class="knowledge-article__header">
+      <p class="eyebrow">{% trans "Knowledge entry" %}</p>
+      <h1 data-article-title>{% if article_title %}{{ article_title }}{% else %}{% trans "Knowledge entry" %}{% endif %}</h1>
+      <p class="knowledge-article__description" data-article-description></p>
+    </header>
+    <section class="knowledge-article__summary" aria-labelledby="knowledge-summary-title" data-article-summary-section hidden>
+      <h2 id="knowledge-summary-title">{% trans "Summary" %}</h2>
+      <p data-article-extract></p>
+    </section>
+    <footer class="knowledge-attribution">
+      {% trans "Source: Wikipedia. Text is available under the CC BY-SA license." %}
+    </footer>
+  </article>
+</div>
+{% endblock %}

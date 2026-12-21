@@ -1,0 +1,219 @@
+# Database Theory and Scalable Data Processing|extreme|provenance-semiring
+
+## cost-based-query-optimization|Cost-Based Query Optimization|selinger,join-estimates
+Trace cost-based join enumeration, interesting orders, and a correlation error that changes the optimizer’s estimate by a factor of one hundred.
+
+### What a dynamic-programming entry represents
+
+For a fixed set of relation instances, a cost-based optimizer searches through equivalent logical plans and physical implementations. In a simplified left-deep search, let \(B(S)\) be the minimum cost for a subset \(S\), and let \(J(T,R)\) be the additional cost of joining the partial result for \(T\) to a relation \(R\). If the output property and estimated size of each partial result are fixed, the recurrence is
+
+\[
+B(S)=\min_{R\in S}\bigl[B(S\setminus\{R\})+J(S\setminus\{R\},R)\bigr],
+\quad |S|>1.
+\]
+
+In an actual optimizer, plans for the same subset can differ in sort order, partitioning or parameterization. A locally more expensive sorted plan can save a later sort or enable a merge join. Keep separate entries for properties that affect future cost. The Selinger approach calls useful output orders “interesting orders”.
+
+### A correlation error that changes a plan
+
+Suppose columns \(A,B\) always agree and the common value is uniform over one hundred possibilities. Each individual filter \(A=7\) or \(B=7\) keeps one row in a hundred in expectation. Multiplying these selectivities predicts that their conjunction keeps one in ten thousand. In fact it still keeps one in a hundred. On a million rows the estimate is one hundred rows and the expected result is ten thousand. This error can make indexed nested loops look cheaper than a hash join.
+
+### Where search and estimation interact
+
+Multicolumn statistics can represent some dependencies and sampled feedback can diagnose estimation errors. Physical details still matter, including when a hash table spills and whether data are already partitioned. [Worst-case optimal joins](cs-worst-case-optimal-joins) broaden the candidate set when intermediate binary joins are the obstacle. [Learned indexes](cs-learned-indexes) change the cost of selected range access paths. Measure plan estimates at intermediate operators since a plausible final row count can conceal cancelling errors.
+
+
+## worst-case-optimal-joins|Worst-Case Optimal Join Algorithms|agm,triejoin,wcoj
+Derive the AGM triangle bound from a fractional edge cover and see how Leapfrog Triejoin avoids enumerating a large unfiltered intermediate.
+
+### A fractional cover controls result size
+
+For attributes \(V\), view the schema of each joined relation \(R_e\) as a hyperedge \(e\). A fractional edge cover gives nonnegative weights \(x_e\) satisfying \(\sum_{e\ni v}x_e\ge1\) for every attribute \(v\). The AGM inequality bounds the number of distinct output tuples under set semantics by
+
+\[
+\left|\Join_{e}R_e\right|\le\prod_e|R_e|^{x_e}.
+\]
+
+For \(R(A,B),S(B,C),T(A,C)\), weight each edge by one half. Each attribute appears twice and is covered with total weight one. If each relation has at most \(N\) tuples, the bound is \(N^{3/2}\). It is attained when every attribute ranges over a domain of size \(d\) and the three relations contain all pairs, with \(N=d^2\).
+
+### An intermediate can be much larger than the answer
+
+Take \(R=\{(a_i,b):1\le i\le N\}\) and \(S=\{(b,c_j):1\le j\le N\}\) for a single shared value \(b\). Their binary join contains \(N^2\) triples. If \(T=\{(a_i,c_i):1\le i\le N\}\), only \(N\) survive. A plan that enumerates the intermediate before checking \(T=\{(a_i,c_i):1\le i\le N\}\) can do quadratic work even though the worst-case bound on the full join is subquadratic.
+
+### Intersecting candidates before descending
+
+Leapfrog Triejoin fixes a global attribute order and reads each relation through a compatible ordered trie. At each prefix it advances ordered iterators to find values allowed by all relations constraining the next attribute. With order \(A,C,B\), the example only descends through pairs present in \(T=\{(a_i,c_i):1\le i\le N\}\). Formal worst-case comparisons include assumptions about index access, query shape and logarithmic factors. Practical plan choices also depend on index construction and skew, as in [cost-based optimization](cs-cost-based-query-optimization) and [distributed graph query processing](cs-distributed-graph-queries).
+
+
+## multiversion-concurrency-control|Multi-Version Concurrency Control|snapshot-isolation,ssi
+Follow MVCC version selection and derive a write-skew anomaly that serializable snapshot isolation must prevent.
+
+### A snapshot specifies visibility
+
+In multi-version concurrency control, an update produces a new version and a visibility rule determines which version a reader sees. In a simplified commit-timestamp model, a transaction at snapshot \(s\) reads the latest committed version with commit timestamp at most \(s\), plus its own writes. An actual engine can track the transactions active when the snapshot was taken. Reclamation must keep any older version still visible to a live snapshot. Long-running readers can therefore retain substantial history even if they rarely read.
+
+### Two legal writes can break a shared invariant
+
+An on-call table must satisfy \(x+y\ge1\), where each variable is 1 if its doctor is on duty. Both transactions read \((x,y)=(1,1)\). Each concludes that the other doctor can cover and writes only its own row.
+
+\[
+T_1:\ r(y)=1,\ w(x,0),\qquad
+T_2:\ r(x)=1,\ w(y,0).
+\]
+
+Snapshot isolation can commit both because the write sets are disjoint. The final state is \((0,0)\). Reading \(y=1\) requires \(T_1\) to precede \(T_2\) in any equivalent serial execution. The other read requires the reverse order. This cycle consists of two read–write anti-dependencies.
+
+### Serializable snapshot isolation tracks potential cycles
+
+Serializable snapshot isolation can abort a transaction on detection of a “dangerous structure” consisting of two consecutive read–write anti-dependencies, with the necessary commit-order conditions. It monitors a sufficient condition for preventing cycles and can abort some histories that would have been serializable. Global [distributed transactions](cs-distributed-transactions) introduce another requirement, the atomic decision across participants. Coordination for that decision and the isolation rules of the reads are separate parts of the specification. Real-time ordering imposes additional conditions as discussed in [linearizability](cs-linearizability-testing).
+
+
+## incremental-view-maintenance|Incremental View Maintenance|differential-dataflow,dbtoaster
+Derive the signed delta of a join, then follow concurrent input changes, iterative dataflow, and the memory cost of incremental maintenance.
+
+### The delta is a relation with signed weights
+
+A materialized view saves query results across updates. Represent each collection as a map from tuples to integer multiplicities. An insertion adds a positive weight and a deletion adds a negative weight. A join multiplies the weights of compatible input tuples, and projection sums the weights mapped to the same output tuple. These rules make the join bilinear. For old inputs \(R,S\) and their changes \(\Delta R,\Delta S\), expanding the join of the updated inputs gives
+
+\[
+\Delta(R\Join S)
+=(\Delta R\Join S)+(R\Join\Delta S)+(\Delta R\Join\Delta S).
+\]
+
+If each input starts empty and a matching tuple arrives on both sides in one batch, only the last term produces an output. Sequential implementations capture that same term by using the updated first relation when applying the second change.
+
+### State makes the delta inexpensive
+
+A new record with key \(k\) can look up old matches in a maintained index. This replaces a full scan with work proportional to the local update and matching records. A hot key can still expand one input update into many output changes. A maintained aggregate counts multiplicities, and richer operators such as minimum may need additional state to choose a successor after deletion. [Database provenance](cs-database-provenance) uses related algebraic rules for annotating the origin of each result.
+
+### Recursion needs progress and retained history
+
+Differential dataflow distinguishes changes by partially ordered logical times. A tuple of input epoch and iteration coordinate can distinguish new input from further progress inside a recursive computation. Operators maintain indexed traces and compact history when older distinctions become irrelevant to future readers. Bounds on active timestamps and distinct keys matter for memory. [Distributed stream processing](cs-distributed-stream-processing) adds another distinction between event time and the progress by which downstream operators may finalize results.
+
+
+## distributed-stream-processing|Distributed Stream Processing|dataflow-model,millwheel
+Separate event time, watermarks, checkpoint recovery, and the exact boundary of exactly-once effects in distributed stream processing.
+
+### Event time places a record in its window
+
+Telemetry can be recorded at a device and delivered later, perhaps in a different order. Event time \(t_e\) defines the meaning of time windows. Processing time records when work reaches the system. For a half-open window \([a,b)\) and value function \(w(e)\), the intended result is
+
+\[
+C_{[a,b)}=\sum_{e:\,a\le t_e<b}w(e).
+\]
+
+An observation with event time 09:07 that arrives at 09:12 contributes to the 09:00–09:10 window. If an early count was emitted before it arrived, a sink can replace the previous count under the same window key or apply a precisely identified correction.
+
+### A watermark drives the release of state
+
+A watermark is a lower bound on future event times when a source can provide that guarantee. In systems with heuristic watermarks it is an estimate and late records can still arrive. The minimum of active input watermarks limits safe downstream progress for multi-input windows. Idle input handling therefore needs an explicit policy, including what happens when that input resumes. Allowed lateness and retention specify how long an operator can still revise a result. Triggers determine when to emit early or updated results.
+
+### Recovery requires an output contract
+
+A consistent checkpoint ties consumed source positions to operator state. Replay can reconstruct local state after a failure. If a sink write completed just before the crash, replay may attempt it again. Exactly-once effects then require a transactional sink protocol or durable deduplication using stable identities under explicit assumptions. An acknowledgement alone cannot tie external effects to checkpoint progress. Compare commit coordination in [distributed transactions](cs-distributed-transactions), [logical clocks](cs-distributed-logical-time) for ordering dependencies, and [incremental view maintenance](cs-incremental-view-maintenance) for correcting a previously emitted aggregate.
+
+## database-provenance|Database Provenance Theory|provenance-semiring
+Use semiring annotations to distinguish alternative derivations, joint evidence, multiplicity, and correlated reuse of input tuples.
+
+### Join and projection act on explanations
+
+Annotate every input tuple with a variable in the polynomial semiring \(\mathbb N[X]\). In positive relational algebra, union and projection combine alternative derivations by addition, and join combines jointly required inputs by multiplication. For two databases of route legs, suppose a projected connection can be obtained via stop \(a\) using \(r_a,s_a\) or via stop \(b\) using \(r_b,s_b\). Its annotation is
+
+\[
+p=r_as_a+r_bs_b.
+\]
+
+A reader can ask which leg records contributed to a result and which combinations suffice. Repeated variables in a monomial retain the fact that one input was used several times in a derivation, as can happen under a self-join.
+
+### A semiring homomorphism changes the question
+
+Set every variable to one in the natural numbers to obtain multiplicity two for the connection. Map the variables to Boolean values in the Boolean semiring to evaluate availability, where multiplication is conjunction and addition is disjunction. Two derivations that reuse the same input then depend on the same Boolean value. Substituting probabilities directly into ordinary polynomial arithmetic would sum the probabilities of overlapping alternatives. That requires different evaluation, as [probabilistic databases](cs-probabilistic-databases) show with a shared cause.
+
+### The operators determine which provenance applies
+
+The polynomial representation fits positive nonrecursive queries. Difference and negation require a richer account of absences, and recursive queries may need to describe infinitely many derivations or choose a semiring with an appropriate fixed point. A repeated path around a cycle illustrates why reachability and path counting have distinct semantics. In a system that maintains explanations across updates, [incremental view maintenance](cs-incremental-view-maintenance) addresses the costs of applying changes. Provenance size can grow faster than the displayed relation, which motivates shared expression graphs or factored representations.
+
+## learned-indexes|Learned Index Structures|learned-index,pgm-index
+Use a rank model to narrow exact searches and compare the error guarantees and physical access costs of RMI and PGM-index designs.
+
+### The model approximates a rank
+
+In a sorted array, define \(r(x)=|\{i:a_i<x\}|\), the lower-bound position of a key \(x\). This definition handles duplicates by returning the first possible position and absent keys by returning an insertion point. If a predictor \(\widehat r(x)\) has a certified integer error bound \(\varepsilon\) at that probe, the true position lies in
+
+\[
+[\widehat r(x)-\varepsilon,\ \widehat r(x)+\varepsilon]\cap[0,n].
+\]
+
+An exact lower-bound search restricted to that range takes \(O(\log(2\varepsilon+1))\) comparisons for \(\varepsilon\ge1\). The lookup returns the checked position, with \(n\) allowed as the past-the-end value. If a guarantee is established only for stored distinct keys, absent probes and duplicates require separately justified bracketing rules.
+
+### A hierarchy trades model cost for local search
+
+A recursive model index routes a query through a small hierarchy whose final model specializes in a portion of the key space. Per-model error bounds or a correct fallback search preserve exact answers. The PGM-index models position using piecewise linear segments with a prescribed maximum error. At the next level it can approximate where to find the appropriate segment. Choosing a tighter error budget increases the number of segments on many datasets and may move more of the lookup state out of cache.
+
+### Layout and update costs are part of the comparison
+
+The relevant cost includes prediction, residual access, scans of nearby records and amortized maintenance. For a read-heavy sorted table, a small model plus a compact local search may reduce cache misses. Insert-heavy tables need a way to buffer writes or update the layout without rebuilding a global index repeatedly. [Cost-based optimization](cs-cost-based-query-optimization) decides when such access is preferable. [Approximate neighbor search](cs-approximate-nearest-neighbors) can trade recall for speed, whereas a learned ordered index can preserve exact lookup through its final check.
+
+## approximate-nearest-neighbors|Approximate Nearest Neighbor Search|hnsw,product-quantization
+Compare hierarchical graph navigation, inverted-file filtering, and product quantization using explicit recall and distance objectives.
+
+### A graph index navigates local neighborhoods
+
+HNSW builds layers of proximity graphs with progressively fewer points at upper layers. Search starts at a high layer and descends from an improving candidate. A search on the dense base layer keeps a candidate frontier, with its exploration budget influencing recall and latency. Connectivity can deteriorate around clusters or segment boundaries. A configuration tuned to one query distribution can therefore perform differently when the query mix changes.
+
+### Inverted files and compressed distances restrict different costs
+
+An inverted-file index assigns database vectors to coarse clusters. It probes the lists of several nearby clusters, trading fewer examined points against the chance that a true neighbor was assigned elsewhere. Product quantization splits each vector into \(m\) subvectors and stores a codeword index \(c_j\) per block. For a query \(q\) and reconstructed block \(u_{j,c_j}\), the asymmetric squared distance is
+
+\[
+\|q-\widehat x\|_2^2=\sum_{j=1}^{m}\|q_j-u_{j,c_j}\|_2^2.
+\]
+
+The index can precompute the distances from each query block to each codeword and sum table entries during scanning. Quantization can reverse nearly tied distances. Exact reranking of a shortlist can restore their ordering when both vectors are still present.
+
+### Report recall against an exact baseline
+
+If \(A_k(q)\) returns \(k\) nearest candidates and \(E_k(q)\) is the exact answer under the same metric and tie rule, recall at \(k\) is \(|A_k(q)\cap E_k(q)|/k\). Compare latency percentiles and memory at matched recall on held-out queries. Structured attributes, updates and deletions change that tradeoff. See [learned indexes](cs-learned-indexes) for ordered exact lookup and [multimodal foundation models](cs-multimodal-foundation-models) for one source of embedding spaces whose geometry retrieval depends on.
+
+## probabilistic-databases|Probabilistic Databases|probabilistic-db,dichotomy
+Evaluate a correlated query result from tuple-independent inputs and see where factorized lineage makes exact inference tractable.
+
+### Independence belongs to the input model
+
+In a tuple-independent database, each base tuple is present as an independent Bernoulli event. A positive Boolean query is true in the possible worlds whose selected tuples witness its existential conditions. Consider a query that requires a booking record \(A\) and at least one of two independently registered seats \(B,C\). The explanation is \(A\land(B\lor C)\), so its probability is
+
+\[
+\Pr(A\land(B\lor C))
+=p_A(p_B+p_C-p_Bp_C).
+\]
+
+With \(p_A=p_B=p_C=1/2\), this gives \(3/8\). The two witness events share \(A\). Treating those events as independent would give \(1-(1-1/4)^2=7/16\). The arithmetic differs even though the input tuples are truly independent in the model.
+
+### Factorization exposes valid evaluation steps
+
+Build lineage from projections and joins as in [database provenance](cs-database-provenance). A conjunction of expressions depending on disjoint base variables can be evaluated by multiplication. A disjunction of independent expressions uses the complement-product identity. Preprocessing can find factorizations or compile lineage into structures exposing tractable evaluations. An unfactored expansion can contain exponentially many alternatives, and factoring a shared variable such as \(A\) recovers the compact calculation above.
+
+### Query structure predicts some complexity boundaries
+
+For standard tuple-independent inputs and Boolean conjunctive queries without self-joins, hierarchical structure of variable occurrences gives an exact polynomial-time data-complexity class. Outside that class, examples have #P-hard exact data complexity even with a fixed query. Query variants with repeated relations, richer dependencies or negation need their own results. [Cost-based optimization](cs-cost-based-query-optimization) can choose physical evaluation plans, but cardinality estimates and exact possible-world probabilities solve different tasks.
+
+## distributed-graph-queries|Distributed Graph Query Processing|graph-queries,agm,pregel
+Derive the triangle-counting identity and connect canonical subgraph matches, partition skew, and superstep traversal costs.
+
+### A motif query has symmetry
+
+Let \(G=(V,E)\) be a simple undirected graph with neighbor sets \(N(u)\). Each triangle contributes one common neighbor to each of its three edges, so the triangle count is
+
+\[
+\#\triangle(G)=\tfrac13\sum_{\{u,v\}\in E}|N(u)\cap N(v)|.
+\]
+
+The identity follows by counting edge–triangle incidences. A join with aliases for the three pattern edges can enumerate the same triangle multiple times if direction and variable permutations are unrestricted. A unique vertex order \(u<v<w\) gives a canonical match for each triangle. Larger patterns require handling their own symmetries and deciding whether distinct pattern vertices must map to distinct vertices.
+
+### Placement determines which intermediate data cross machines
+
+A worker can intersect sorted neighbor lists efficiently when the relevant lists are local. Edges that span partitions may require fetching a list, replicating data or redistributing keys. Partitioning by vertex can overload the machine handling a high-degree hub. Degree-based orientation and splitting heavy keys can reduce peak work, while more replication increases communication. [Worst-case optimal joins](cs-worst-case-optimal-joins) bound the full query’s enumeration cost under set semantics. They do not by themselves bound communication or imbalance.
+
+### Traversal uses a different execution rhythm
+
+In a bulk-synchronous vertex program, supersteps process messages and send new messages before a synchronization barrier. Breadth-first traversal can advance one distance layer per round. Its communication follows the frontier, which can range from a single path to much of the graph. Local pre-aggregation helps when several messages to the same destination combine associatively. [Gossip protocols](cs-gossip-and-epidemic-protocols) also send through a graph, but pursue probabilistic dissemination with a different progress contract. [Cost-based optimization](cs-cost-based-query-optimization) helps compare motif plans whose cardinalities depend on graph structure.

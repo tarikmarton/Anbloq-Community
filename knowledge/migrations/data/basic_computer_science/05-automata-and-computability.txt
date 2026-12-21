@@ -1,0 +1,228 @@
+# Automata, Formal Languages, and Computability|graduate|sipser,mit6045
+
+## dfa-recognizers|Deterministic Automata and State Invariants
+Construct a recognizer by assigning a precise meaning to each state and proving it after every consumed symbol.
+
+### A state records just the relevant prefix information
+
+To recognize binary strings whose numeric value is divisible by three, store the current remainder \(r\in\{0,1,2\}\). Reading bit \(b\) changes it to \((2r+b)\bmod3\). The initial remainder is zero. An induction on input length proves the state invariant since appending a bit doubles the previous numeric value before adding the bit. Accepting remainder zero includes the empty string by this convention. A start flag can distinguish it if the language requires nonempty encodings.
+
+### Change the task by changing what the state remembers
+
+For \(110\), the successive remainders are \(1,0,0\), so the automaton accepts. Storing the full prefix would be redundant. A [minimal automaton](dfa-minimization) goes further by identifying prefix states with the same future behavior. [Product constructions](regex-automata) and the [subset construction](nfa-subset-construction) similarly build larger states by choosing which prefix facts need to stay available.
+
+## nfa-subset-construction|Nondeterministic Automata and Subset Construction
+Interpret deterministic states as sets of all reachable nondeterministic states, including epsilon transitions.
+
+### Nondeterminism uses existential acceptance
+
+An NFA accepts if some path consumes the entire input and ends in an accepting state. Empty transitions may be taken without consuming symbols. A deterministic simulation begins with the epsilon closure of the initial state. On the next symbol, take every outgoing transition with that label from the current set, then take the epsilon closure of the destinations. Induction establishes that the resulting set contains exactly the states reachable after the current prefix.
+
+### The number of possible sets can be exponential
+
+Consider strings whose \(k\)-th symbol from the end is one. An NFA can guess a one and then count exactly \(k-1\) remaining symbols. For a deterministic machine, every distinct length-\(k\) suffix can be distinguished from another by appending a suitable number of zeros so their differing position becomes the \(k\)-th from the end. This explains why the construction can produce exponentially many states. [Myhill–Nerode equivalence](myhill-nerode) formalizes this distinguishability. [Regular expression matching](regex-automata) can use active sets without building every deterministic state in advance.
+
+## dfa-minimization|DFA Minimization by Partition Refinement
+Split states according to observable future behavior and justify why the stable partition gives the minimal reachable machine.
+
+### Record which states can be distinguished now
+
+Start with a complete [deterministic automaton](dfa-recognizers) and remove unreachable states. Initially partition the rest into accepting and rejecting states. At each refinement split a block when two states have transitions on the same symbol into different current blocks. If the target states differ on a continuation of length \(k\), the two source states differ on that symbol followed by the same continuation.
+
+### Stop when every transition respects the blocks
+
+In a stable partition, all states in one block agree on acceptance and lead to the same blocks under every symbol. This makes their future behavior identical by induction. Merge each block into a quotient state. For example, two reachable nonaccepting states that both move to the same accepting sink on either symbol can merge. A rejecting sink cannot merge with them because a one-symbol continuation separates it. [Myhill–Nerode](myhill-nerode) explains why any other recognizer needs at least one state for each distinguishable prefix class.
+
+## myhill-nerode|Myhill–Nerode Equivalence and State Lower Bounds
+Prove that a regular language needs a state for each distinct suffix behavior and construct a simple infinite family of distinguishable prefixes.
+
+### Prefixes are equivalent when all completions agree
+
+For language \(L\), write \(u\equiv_L v\) if for every suffix \(z\) one has \(uz\in L\) exactly when \(vz\in L\). Any deterministic recognizer reaching the same state on \(u\) and \(v\) must treat all suffixes alike. Conversely, if this equivalence has finitely many classes, use the classes as states and transition from \([u]\) to \([ua]\) on symbol \(a\). This is well-defined because equivalence can be tested on suffixes beginning with \(a\).
+
+### An infinite sequence of witnesses prevents finite recognition
+
+For \(L=\{0^n1^n:n\ge0\}\), two prefixes \(0^i,0^j\) with \(i\ne j\) are distinguished by \(1^i\). Infinitely many prefixes require different states. A [pushdown automaton](pushdown-automata) can recognize this language by storing the count on a stack. [DFA minimization](dfa-minimization) computes the same future equivalence when a finite machine is already given.
+
+## regex-automata|Regular Expressions and Automata-Based Matching|sipser,hopcroft-ullman
+Track all reachable states in a classical regular expression match and use automata operations to combine language constraints.
+
+### Regular operators translate into small graph fragments
+
+Concatenation, alternative and Kleene star create NFA fragments joined by epsilon transitions. The pattern \((ab\mid a)^*c\), interpreted as a whole-string language, allows a sequence of either fragment before a final \(c\). Simulation maintains the set of reachable states at each input position. Several different paths arriving at the same state at that position need only one entry because they have identical possible continuations.
+
+### Combine specifications with a product state
+
+For two deterministic recognizers, run both on the same input and use their pair of states. Accepting only when both accept recognizes intersection. Accepting when one accepts recognizes union. A complete machine can complement its language by switching accepting status at every state. These operations apply to classical regular languages. Engine features such as general backreferences can have different expressive and performance properties. [Subset construction](nfa-subset-construction) justifies the active-set simulation. [Lexical analysis](lexical-maximal-munch) adds longest-prefix and token-priority rules.
+
+## pumping-lemma-regular|The Pumping Lemma for Regular Languages
+Use a repeated state to derive the pumping condition and handle the quantifier order in a nonregularity proof.
+
+### A long enough path revisits a state
+
+If a DFA has \(p\) states, any accepted word of length at least \(p\) visits \(p+1\) state positions within its first \(p\) letters. Repetition gives a split \(xyz\) with \(y\) nonempty and \(|xy|\le p\). Reading \(y\) traverses a cycle, so \(xy^iz\) is accepted for every \(i\ge0\). The lemma asserts existence of a suitable split for each long accepted word.
+
+### A contradiction must cover every allowed split
+
+For \(L=\{0^n1^n:n\ge0\}\), choose \(0^p1^p\). Every allowed \(y\) then contains only zeros. Deleting it changes the zero count without changing the one count, so the result leaves \(L\). This contradicts the unavoidable cycle property for any proposed \(p\). The condition can rule out regularity. Constructing a recognizer or using [Myhill–Nerode equivalence](myhill-nerode) gives stronger two-way characterizations. [Context-free pumping](context-free-pumping) allows two linked repeatable regions.
+
+## context-free-grammars|Context-Free Grammars and Parse Ambiguity|hopcroft-ullman,sipser
+Separate the language of accepted strings from their parse structure and encode precedence by splitting nonterminals.
+
+### A derivation expands one occurrence at a time
+
+A context-free production replaces one nonterminal regardless of its neighbors. With \(S\to SS\mid a\), the string \(aaa\) can group its first two symbols or its last two first. This ambiguity concerns distinct parse trees. Expanding different independent nodes in different orders can also produce different derivations of the same tree, so derivation order alone does not establish ambiguity.
+
+### Separate nonterminals by syntactic role
+
+For arithmetic expressions, use an expression layer that combines terms by addition, a term layer for multiplication and an atom layer for literals or parentheses. Then \(a+b*c\) groups \(b*c\) as a term before addition. Left and right recursion can encode different associativity and interact differently with parser implementations. [Pushdown automata](pushdown-automata) relate stacks to context-free recognition. [LR parsing](lr-parsing) chooses reductions from left-to-right input with explicit parser state, where an ambiguous grammar can produce conflicts.
+
+## chomsky-normal-form|Chomsky Normal Form and Grammar Cleanup|hopcroft-ullman,sipser
+Convert productions to binary steps while preserving the generated nonempty strings and handling the empty string separately.
+
+### Eliminate rules that hide missing or repeated steps
+
+First choose a fresh start symbol so the original start can appear on right-hand sides without affecting special empty-string handling. Compute nullable variables by a fixed point, then add productions omitting nullable occurrences where appropriate. Remove epsilon productions except an optional fresh start rule. Eliminate unit productions such as \(A\to B\) by copying reachable non-unit alternatives into \(A\). Useless symbols can then be discarded.
+
+### Isolate terminals and combine pairs
+
+Replace terminals appearing inside multi-symbol right-hand sides with variables such as \(T_a\to a\). Replace a long production \(A\to BCD\) with \(A\to BX,X\to CD\) using a fresh \(X\). The resulting nonempty grammar uses \(A\to BC\) or \(A\to a\), apart from the permitted start exception. This structural conversion preserves membership but may change parse provenance. [CYK](cyk-parsing) relies on exactly the single split made by each binary rule. [Grammar ambiguity](context-free-grammars) explains why membership alone may be insufficient for an application.
+
+## cyk-parsing|CYK Parsing with Span Dynamic Programming|hopcroft-ullman,sipser
+Fill a triangular table of parse spans and retain split witnesses when a derivation tree is needed.
+
+### The table stores nonterminals that generate a substring
+
+For a grammar in [Chomsky normal form](chomsky-normal-form), initialize a length-one span with every variable having a rule for that terminal. Fill longer spans \([i,j)\) in increasing length. For each split \(k\), a production \(A\to BC\) can add \(A\) when \(B\) generates \([i,k)\) and \(C\) generates \([k,j)\). A parse tree of a longer nonempty span necessarily has exactly such a root split, proving completeness by induction.
+
+### Store a successful rule and split to reconstruct
+
+Membership asks whether the start variable appears in the full span. One successful rule and split per table entry lets the parser recover one tree. All derivations can share substructures in a packed representation, which can be much smaller than listing their trees individually. Straightforward evaluation uses \(O(n^3)\) time for fixed grammar and quadratic space. [Dynamic programming state design](dynamic-programming-states) explains why a span and its variable summarize sufficient information.
+
+## pushdown-automata|Pushdown Automata and Stack Discipline|hopcroft-ullman,sipser
+Use stack behavior to recognize matching obligations and identify why input order matters to this computational model.
+
+### A stack stores unmatched openings in reverse arrival order
+
+For well-nested parentheses with several bracket types, push the expected closing type for each opening. On a closing symbol require it to equal the top and then pop. The invariant is that the stack lists outstanding closings from the most recent unmatched opening down to the oldest. Accept on end-of-input with no outstanding obligations, rejecting a closer read on an empty or mismatched stack. For strings \(0^n1^n\), push on zeros, pop on ones and use a state to prevent later zeros.
+
+### The machine has access only to the top symbol
+
+One stack can track nested obligations but cannot arbitrarily compare two distant positions. Nondeterministic pushdown automata recognize exactly the context-free languages. Deterministic stack machines recognize a subclass. [Context-free grammars](context-free-grammars) describe the same general language family declaratively. [Context-free pumping](context-free-pumping) can show why matching three consecutive equal counts needs extra power.
+
+## context-free-pumping|The Context-Free Pumping Lemma
+Use a repeated variable on a parse-tree path to justify pumping two regions together and rule out a three-counter language.
+
+### A repeated variable supplies a nested derivation
+
+In a sufficiently long derivation under [binary normal form](chomsky-normal-form), some root-to-leaf path repeats a variable. One occurrence can derive a context enclosing the lower occurrence. For a pumping length \(p\), the usual decomposition \(uvxyz\) has \(|vxy|\le p\), \(|vy|>0\), and remains in the language as \(uv^ixy^iz\) for every \(i\ge0\). The two outer pieces \(v,y\) are repeated in step because they arose from the same nested derivation.
+
+### One block can stay untouched when two pieces pump
+
+For \(a^pb^pc^p\), an interval of length at most \(p\) cannot touch all three blocks. Some letter count therefore remains \(p\) while removing \(v,y\) decreases another count. This violates the equal-count requirement regardless of the permitted split. The language therefore is not context-free. [Pushdown automata](pushdown-automata) give a positive construction for matching two blocks.
+
+## turing-machine-model|Turing Machine Configurations and Simulation
+Specify what a single computation step reads and changes, then distinguish a finite program from an unbounded configuration space.
+
+### Record the complete state at a time step
+
+A deterministic Turing machine has a finite control, a finite tape alphabet and a transition that reads the current symbol, writes one symbol and moves the head. A configuration includes control state, head position and all tape cells differing from blank, together with the fixed interpretation of positions. Each finite step changes only bounded local information. The tape can grow over a run, so a finite control does not make the entire configuration graph finite.
+
+### Simulation changes the cost model carefully
+
+A multitape machine can keep scans and write positions separately. A single tape can encode all tapes with delimiters and head markers and scan the representation to reproduce each multitape step. This preserves which strings are accepted, while the number of elementary moves can increase. [Recognizers and deciders](decidability-and-recognizability) distinguish successful execution from termination on every input. [Time and space classes](time-space-classes) bound the resources a simulation is allowed to use.
+
+## decidability-and-recognizability|Recognizers, Deciders, and Parallel Simulation
+Use simultaneous simulation of recognizers for a language and its complement to derive a termination guarantee.
+
+### Acceptance and rejection must be specified separately
+
+A recognizer for \(L\) eventually accepts every member of \(L\). On a nonmember it can reject or continue forever, provided it never accepts. A decider halts on all inputs and reports membership correctly. Simulation of a machine on one input recognizes the event that the machine eventually accepts. A currently unfinished simulation leaves its eventual behavior unresolved.
+
+### Recognizing both sides is enough to decide
+
+Suppose both \(L\) and its complement have recognizers. Alternate one simulation step of each on the same input, proceeding until one accepts. Exactly one side has a valid acceptance and that acceptance occurs after finitely many steps. Return membership according to who accepted. Sequentially waiting for one recognizer first would lose the termination proof. This scheduling technique is called dovetailing. [Computable enumeration](computable-enumerations) uses it across infinitely many inputs. [Undecidability reductions](mapping-reductions-undecidability) can rule out a decider while leaving a recognizer possible.
+
+## mapping-reductions-undecidability|Undecidability by Mapping Reductions
+Build a program whose accepted language depends on a source machine’s acceptance and transfer a known undecidability result.
+
+### Produce code without deciding whether it halts
+
+Given a machine \(M\) and input \(w\), construct a new machine that ignores its own input and simulates \(M\) on \(w\). If \(M\) accepts, the new machine accepts. If \(M\) rejects or runs forever, the new machine never accepts. The construction writes a finite wrapper containing the given program and input. Constructing that wrapper takes finite time regardless of the behavior it describes.
+
+### Read the target answer in the correct direction
+
+The new language is all strings if \(M\) accepts \(w\), and empty otherwise. A decider for nonemptiness of a machine’s language would therefore decide the acceptance problem, which is undecidable. The statement remains about the new machine’s accepted strings even if it never halts on some inputs. [Reduction correctness](reduction-correctness) explains the two membership directions. [Rice’s theorem](rice-theorem) generalizes this construction to arbitrary nontrivial properties of accepted languages.
+
+## rice-theorem|Rice’s Theorem and Semantic Properties
+Distinguish a property of an accepted language from a property of code and prove why every nontrivial language property is undecidable.
+
+### The property must depend only on behavior
+
+A semantic property accepts two machines together whenever they recognize exactly the same language. “The language contains the empty string” is semantic. “The transition table has at most ten rows” depends on representation. A property of recognizable languages is nontrivial when some recognizable languages satisfy it and others fail it.
+
+### Gate a fixed recognizer behind another computation
+
+Assume first that the empty language fails the property, and choose a recognizer for a language that satisfies it. Given \(M,w\), make a machine on input \(x\) run \(M(w)\) first. It runs the fixed recognizer on \(x\) only after acceptance. The resulting language is empty or the chosen language according to that acceptance event. A property decider would decide the source event. If the empty language satisfies the property, apply the argument to its complement. [Mapping reductions](mapping-reductions-undecidability) explain the construction, and [recognizability](decidability-and-recognizability) separates this impossibility from one-sided search.
+
+## computable-enumerations|Computable Enumeration and Dovetailing
+Turn accepting computations into an enumerator without allowing one nonterminating input to block all later inputs.
+
+### Give every candidate simulation a growing budget
+
+List finite strings in length-first order. At stage \(k\), simulate the first \(k\) candidate inputs for \(k\) steps each and output any recognized acceptances. Every accepted string eventually appears because both its list index and acceptance time are finite. Candidates accepting earlier may be printed repeatedly unless explicitly remembered. Incrementally advancing active simulations can avoid repeating their previous work, at the cost of storing more configuration state.
+
+### Read an enumerator as a recognizer
+
+On input \(w\), run the enumerator until it prints \(w\), then accept. A nonmember never appears. This proves the equivalence between computably enumerable languages and recognizable languages. Even an enumerator that keeps producing members may give no finite proof that a particular absent string will never appear. [Recognizing the complement](decidability-and-recognizability) supplies the missing termination direction. A universal simulation using [machine configurations](turing-machine-model) makes either construction concrete.
+
+## time-space-classes|Time, Space, and Configuration Counting
+Bound the number of configurations of a space-limited computation and use repeated configurations to relate time to space.
+
+### Work tape space leaves only finitely many configurations
+
+On a read-only input of length \(n\), a fixed machine with one bounded work tape using \(s\) cells has at most a constant times \(n(s+1)|\Gamma|^s\) configurations for that input, under the usual end-marker and head conventions. Count the input head position, work head position, work contents and control state. For \(s=\Omega(\log n)\), the bound is \(2^{O(s)}\).
+
+### A deterministic decider cannot revisit a full configuration
+
+On a fixed input, a repeated configuration has exactly the same future, so repetition would create an infinite loop. A halting deterministic space-\(s\) machine therefore runs within its configuration count. Conversely, time \(t\) permits at most \(O(t)\) newly visited work cells. These inequalities do not identify the precise relationship between efficient time and space in general. [Turing machine simulation](turing-machine-model) supplies the underlying representation. [Circuit families](boolean-circuit-families) use a size measure with a different treatment of the input length.
+
+## boolean-circuit-families|Boolean Circuits, Uniformity, and Unrolling
+Distinguish a finite circuit from a family indexed by input length and describe how a bounded computation becomes gates.
+
+### Separate size, depth, and gate basis
+
+A Boolean circuit is an acyclic graph of gates and input positions. Its depth measures the longest dependency chain. Fan-in bounds which inputs one gate can combine. A balanced binary tree can compute the AND of \(n\) inputs in \(O(n)\) gates and depth \(O(\log n)\). With unbounded fan-in the same function uses one AND gate, so state the gate basis before comparing bounds.
+
+### An algorithm may construct the circuit family
+
+A family contains one circuit for each input size. A uniformity condition specifies the resources needed to generate or inspect that circuit. For a polynomially bounded fixed program, a polynomial-size circuit can represent the sequence of configurations and the local updates between them. This gives an upper bound under one simulation, not necessarily an optimal circuit. [Circuit complexity](adv-circuit-complexity) studies lower bounds for restricted gate models. [Satisfiability encodings](boolean-satisfiability-encodings) use variables for internal wires to express a circuit’s constraints compactly.
+
+## boolean-satisfiability-encodings|Tseitin Encodings for Boolean Circuits
+Use auxiliary variables to express gate semantics with a linear-size CNF and distinguish projected solutions from arbitrary assignments.
+
+### Give each gate output its own symbol
+
+For \(z=a\land b\), use the clauses
+
+\[
+(\neg z\lor a),\quad(\neg z\lor b),\quad
+(z\lor\neg a\lor\neg b).
+\]
+
+The first two enforce the requirements when \(z\) is true. The third forces \(z\) to be true when both inputs are true. Encode each gate in a fixed finite basis by a constant number of clauses and require the final output variable where appropriate. Any satisfying assignment then gives consistent values for all wires.
+
+### Projection recovers the intended solutions
+
+Every input satisfying the original circuit extends to the unique correct wire assignment. Conversely a satisfying clause assignment projects to an input on which the circuit accepts. This is different from expanding the formula into clauses using only its original variables, which can create exponentially many terms. The construction reuses [circuit sharing](boolean-circuit-families). [SAT reductions](reductions-from-3sat) start from Boolean constraints to construct another decision problem.
+
+## reductions-from-3sat|From 3-SAT to Clique
+Construct one graph vertex per literal occurrence and prove that selecting a clique of the right size is equivalent to choosing consistent clause witnesses.
+
+### Edges permit mutually compatible choices
+
+For a formula with \(m\) clauses, make one vertex for each literal occurrence. Add an edge between choices in different clauses unless they use opposite literals of the same variable. Put no edges within a clause. A clique of size \(m\) necessarily chooses one vertex per clause, and its pairwise consistency lets an assignment make every chosen literal true. Values for unchosen variables can be arbitrary.
+
+### A satisfying assignment supplies the inverse witness
+
+Choose one true literal in each clause of a satisfying assignment. No chosen pair contradicts, so every pair is connected and the chosen vertices form the required clique. Therefore the mapping preserves both yes- and no-instances. Materializing the edges can take quadratic size in the literal count, acceptable for this polynomial-time claim. [Reduction correctness](reduction-correctness) separates the construction from the two witness arguments. [Fine-grained complexity](adv-fine-grained-complexity) requires a tighter size calculation when transferring exponent bounds.

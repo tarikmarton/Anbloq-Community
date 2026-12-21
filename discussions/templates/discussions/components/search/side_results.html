@@ -1,0 +1,84 @@
+{% load i18n lucide responsive_images %}
+{% if show_people and people %}
+  <section class="search-section" aria-labelledby="search-people">
+    <h2 id="search-people">{% icon "users" %}<span>{% trans "People" %}</span></h2>
+    <ul class="search-list">
+      {% for person in people %}
+        <li class="search-row">
+          <span class="member-identity"><a class="search-row__main" href="{% url 'profile' person.username %}">
+            {% if person.profile.profile_image_src %}
+              <img class="avatar" src="{{ person.profile.profile_image_src|image_width:32 }}" srcset="{{ person.profile.profile_image_src|image_width:32 }} 1x, {{ person.profile.profile_image_src|image_width:64 }} 2x" alt="" width="32" height="32" loading="lazy">
+            {% else %}
+              <span class="avatar avatar--initials" aria-hidden="true">{{ person.username|slice:":1"|upper }}</span>
+            {% endif %}
+            <span class="search-row__text">
+              <strong>{% include "discussions/components/member_name.html" with member=person hide_badges=True %}</strong>
+              <span class="search-row__meta">@{{ person.username }} · {% blocktrans with date=person.date_joined|date:"Y-m-d" %}joined {{ date }}{% endblocktrans %} · {% blocktrans count counter=person.blog_count %}{{ counter }} blog{% plural %}{{ counter }} blogs{% endblocktrans %}</span>
+            </span>
+          </a>{% include "discussions/components/member_badges.html" with member=person %}</span>
+          {% if person.search_reasons %}
+            <span class="search-row__why">{{ person.search_reasons|join:" · " }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if show_topics and tags or show_topics and forums %}
+  <section class="search-section" aria-labelledby="search-topics">
+    <h2 id="search-topics">{% icon "hash" %}<span>{% trans "Tags & forums" %}</span></h2>
+    {% if forums %}
+      <ul class="search-list">
+        {% for forum in forums %}
+          <li class="search-row">
+            <a class="search-row__main" href="{{ forum.get_absolute_url }}">
+              <span class="search-row__icon" aria-hidden="true">{% icon "globe-2" %}</span>
+              <span class="search-row__text">
+                <strong>{% if forum.parent %}{{ forum.parent.localized_name }} / {% endif %}{{ forum.localized_name }}</strong>
+                {% if forum.description %}<span class="search-row__meta">{{ forum.description|truncatewords:18 }}</span>{% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if tags %}
+      <div class="tag-list search-tag-list">
+        {% for tag in tags %}
+          <a class="tag" href="{% url 'tag_detail' tag.slug %}">#{{ tag.name }} <span class="search-tag-count">{{ tag.post_count }}</span></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% if show_knowledge and knowledge %}
+  <section class="search-section" aria-labelledby="search-knowledge">
+    <h2 id="search-knowledge">{% icon "book-open" %}<span>{% trans "Knowledge" %}</span></h2>
+    <ul class="search-list">
+      {% for page in knowledge %}
+        <li class="search-row search-row--stacked">
+          <a class="search-row__title" href="{{ page.get_absolute_url }}">{% include "discussions/components/search/highlight.html" with segments=page.search_title %}</a>
+          {% if page.topic %}<span class="search-row__meta">{{ page.topic }}</span>{% endif %}
+          {% if page.search_snippet %}<p class="search-row__snippet">{% include "discussions/components/search/highlight.html" with segments=page.search_snippet %}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if show_sources and sources %}
+  <section class="search-section" aria-labelledby="search-sources">
+    <h2 id="search-sources">{% icon "link" %}<span>{% trans "Sources" %}</span></h2>
+    <ul class="search-list">
+      {% for entry in sources %}
+        <li class="search-row search-row--stacked">
+          <a class="search-row__title" href="{{ entry.url }}" target="_blank" rel="noopener noreferrer nofollow">{% include "discussions/components/search/highlight.html" with segments=entry.search_title %}{% icon "arrow-up-right" %}</a>
+          <span class="search-row__meta">{{ entry.site_name|default:entry.url }} · {% blocktrans with name=entry.owner.username %}saved by @{{ name }}{% endblocktrans %} · {% blocktrans count counter=entry.usage_count %}cited in {{ counter }} blog{% plural %}cited in {{ counter }} blogs{% endblocktrans %}</span>
+          {% if entry.note %}<p class="search-row__snippet">{{ entry.note|truncatewords:28 }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

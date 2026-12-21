@@ -1,0 +1,227 @@
+# Operating Systems and Computer Architecture|extreme|cxl,numa-policy
+
+## speculative-execution-security|Speculative Execution Security|intel-speculation-mitigations,kernel-pti
+Speculative execution security concerns observations left by instructions that never retire. A defensive model must state which microarchitectural effects cross a trust boundary.
+
+### Retirement and observation are different boundaries
+
+Processors may perform work before a branch or permission decision is resolved. When the prediction is discarded, the architecture rolls back visible register and memory effects. Internal resource use may still affect later performance observations. Spectre is a family of failures of this separation involving speculation across intended software checks. Meltdown concerns certain implementations where transient processing can proceed before a privilege fault takes effect. The architectural guarantees and the relevant implementation behavior have to be analyzed together.
+
+### State the security property in terms of an observer
+
+Let \(s,s'\) be two states with the same public information and different protected data. Let \(O\) denote the observations an untrusted component can make under the model. A noninterference goal can be written as
+
+\[
+\mathrm{pub}(s)=\mathrm{pub}(s')
+ \;\Longrightarrow\;
+\mathcal L(O(s))=\mathcal L(O(s')) .
+\]
+
+The law includes any modeled nondeterminism or randomization. Equality of retired outputs alone is insufficient when the observation model includes timing or resource contention. A proof can partition the observable state or show that it evolves independently of protected inputs.
+
+### Different defenses change different assumptions
+
+Page-table isolation reduces mappings shared across protection domains. Processor-supported speculation controls can restrict the effects of transitions between trust domains. A mitigation review should identify which isolation property a control establishes and how the operating system and hardware enforce it. Resource sharing can remain relevant even when memory accesses are correctly authorized. Compare [capability architecture](cs-capability-architectures), [memory ordering](cs-weak-memory-models), and the threat model of [confidential computing](cs-confidential-computing).
+
+
+## cache-coherence|Cache Coherence Protocols|coherence-primer
+Cache coherence maintains a sensible view of each cache line across processors. A directory makes the ownership transition explicit and moves part of the cost into metadata.
+
+### One writer and many readers
+
+A coherence protocol tracks whether caches hold a line privately, sharably or not at all. In MESI, a modified line has one dirty owner. An exclusive clean line may become modified without first invalidating other sharers, because no other cache has it. Shared copies can coexist when no processor has exclusive write permission. A useful stable-state invariant is
+
+\[
+|\mathrm{writers}|\le1,\quad
+|\mathrm{writers}|=1 \ \Rightarrow\ |\mathrm{readers}_{\mathrm{other}}|=0 .
+\]
+
+Actual implementations also have transient states while ownership changes. Proving coherence requires reasoning about those states and in-flight responses.
+
+### A directory waits for permissions to move
+
+A directory records an owner or a set of sharers for each line. When a core requests exclusive access to a shared line, the protocol invalidates or revokes existing read permissions before granting it. In-flight responses can otherwise carry an earlier value into a cache that now believes it has permission. Tags, acknowledgments and transient states tie each response to the appropriate request. A directory can avoid global broadcasts, at the cost of keeping and looking up sharing metadata.
+
+### Dirty sharing tracks which cache supplies the current value
+
+MOESI includes an owned state, allowing one cache to be responsible for supplying dirty data while others hold shared copies. That owner need not have immediate exclusive write permission. Coherence puts constraints on one address at a time. A separate memory model relates observations of different addresses, as in [weak memory models](cs-weak-memory-models). Verification can model directory transitions with [hardware model checking](cs-formal-hardware-verification), and multiple memory tiers add questions of locality and bandwidth in [heterogeneous memory](cs-heterogeneous-memory).
+
+
+## capability-architectures|Capability-Based Computer Architecture|cheri-v8,cheri-faq
+A capability combines an address with authority to use it. CHERI bounds and permissions make many spatial safety checks part of the instruction semantics.
+
+### Authority must survive derivation safely
+
+A capability can describe an accessible address range, allowed operations and additional validity information. Derivation should not increase authority. A simplified invariant for a restricted capability is
+
+\[
+R'\subseteq R,\qquad P'\subseteq P .
+\]
+
+The first inclusion restricts the address range, and the second restricts permissions. A hardware tag distinguishes capability values from ordinary bit patterns. Ordinary stores therefore cannot freely manufacture a valid capability with broader rights. Architectures using compressed metadata define which bounds are exactly representable and what a bounds-setting operation guarantees.
+
+### A slice demonstrates delegated authority
+
+An allocator returns a capability for a buffer. Code can derive a read-only capability for a subrange and pass it to a parser. The recipient can inspect that slice through the supplied authority. It cannot widen it back to the original buffer merely by changing the address field. This protects spatial bounds only if the rest of the invocation does not provide broader capabilities through another path. Compartment interfaces must therefore account for all authority available to their recipients.
+
+### Lifetime remains a separate property
+
+A tagged capability may still exist after its allocation is no longer intended for use. Temporal safety then needs an additional mechanism such as revocation, controlled reuse or a lifetime discipline. Memory permissions also do not characterize speculative observations by themselves. Compare software [linear types and ownership](cs-linear-type-systems), [separation logic](cs-separation-logic), and defenses for [speculative execution](cs-speculative-execution-security).
+
+
+## ebpf-verification|eBPF Verification|ebpf-verifier,jitterbug
+An eBPF verifier establishes obligations on a program before the kernel executes it. Abstract state explains why range information and register provenance are central.
+
+### Propagate invariants through instructions
+
+The verifier tracks information such as scalar ranges, pointer kinds and accessible object bounds. A branch can narrow the abstract states on its outgoing edges. At a merge, every possible concrete arrival must be represented by a sound abstract state. An analysis that keeps fewer distinctions can reject a safe program because it cannot prove its obligations. This is a consequence of overapproximation rather than a counterexample to the program’s safety.
+
+### A simple bounded-access obligation
+
+Suppose an abstract pointer belongs to an object of size \(n\) and a validated offset is \(i\). For a load of \(k\) bytes, one arithmetic part of a valid access is
+
+\[
+0\le i,\qquad i+k\le n .
+\]
+
+The actual proof also checks the pointer kind, permissible alignment, object lifetime and the semantics of address arithmetic. Those obligations explain why a numerical interval alone cannot act as a pointer guarantee. Kernel interfaces and helper calls have specifications that affect which facts may survive a call.
+
+### A JIT still needs its own correctness argument
+
+A just-in-time compiler translates safe bytecode to native instructions. Its correctness relates the native execution to the bytecode model, including arithmetic width, memory behavior and observable effects. A bytecode-level proof only transfers when that relationship holds. Verified JIT work and differential testing address this downstream boundary. Compare the transfer functions of [abstract interpretation](cs-abstract-interpretation), [verified compilation](cs-verified-compilers), and hardware permissions in [capability architecture](cs-capability-architectures).
+
+
+## formal-hardware-verification|Formal Hardware Verification|bounded-model-checking,sec-hardware
+Hardware verification proves properties of an RTL transition model. An equivalence miter turns a discrepancy between two combinational designs into a satisfiability problem.
+
+### Combinational equivalence asks for a witness to a difference
+
+For two combinational circuits \(F,G\) under the same input constraints, build an output flag that is true whenever some output differs. A solver answers the query
+
+\[
+\exists x\quad \bigvee_j\bigl(F_j(x)\oplus G_j(x)\bigr).
+\]
+
+A satisfying assignment is a concrete disagreement. Unsatisfiability proves equivalence for the chosen encoding and assumptions. Conventions for unknown values and invalid inputs affect what the miter compares. A result under constrained inputs says nothing directly about unreachable or unspecified combinations outside those constraints.
+
+### Sequential equivalence must align time
+
+A retimed circuit may produce the same sequence with different internal registers and latency. A proof relates reachable states, or compares observations after the intended pipeline delay. Reset conditions establish the initial relationship. An inductive step shows that corresponding legal inputs preserve it. Comparing all register bits or asserting equality on each unaligned tick would rule out many correct refactorings.
+
+### Bounded analysis and induction complement each other
+
+Bounded model checking unrolls the transition relation for a fixed number of steps. It can find shallow violations quickly, but a finite bound is a complete proof only with additional information, such as a completeness threshold. Induction or a safety invariant can cover arbitrary depths. SMT can also reason about bit-vectors and arrays without immediately converting every fact to gates. Compare [temporal model checking](cs-temporal-logic-and-model-checking), [SMT](cs-automated-theorem-proving), and representation changes in [verified compilation](cs-verified-compilers).
+
+## heterogeneous-memory|Heterogeneous Memory Architecture|cxl,numa-policy
+Heterogeneous memory makes the cost of an access depend on placement. A migration decision should compare expected future savings with the cost of moving a page.
+
+### Distance is not one number
+
+NUMA exposes memory attached to different sockets or nodes. Near memory often has lower latency, while several nodes can supply more aggregate bandwidth when traffic is spread appropriately. With a CXL memory expansion device, the topology can include an additional capacity tier. The operating system needs to know which tier a page occupies and which threads use it. Cache coherence and the address interface do not make performance uniform.
+
+### A simple decision rule for migration
+
+Let \(L_f\) and \(L_s\) be average access costs for a fast and a slow tier under a given load. Let \(M\) include copying a page and updating placement metadata. If there will be \(n\) accesses before the page becomes cold or moves again, migration pays in this simple model when
+
+\[
+n(L_s-L_f)>M.
+\]
+
+A fast tier with a capacity constraint also has an opportunity cost. Promoting one page can displace another. Counters used to infer temperature are noisy, and a rule that reacts too quickly can move pages repeatedly without enough accesses to amortize copying.
+
+### Software and hardware choose different levers
+
+Page allocation policies influence locality, while interleaving can trade latency for bandwidth. Memory-controller queues, prefetching and concurrent requests change measured costs. The choice of page size affects both tracking overhead and wasted movement of cold data. Architecture and policy must agree on what coherence entails and how failures appear. Compare [cache coherence](cs-cache-coherence), [disaggregated memory](cs-disaggregated-distributed-computing), and tail latency in [scheduling](cs-advanced-cpu-scheduling).
+
+## persistent-memory|Persistent Memory Systems|memory-persistency,nvm-model
+Persistent memory adds a crash-ordering problem to ordinary memory visibility. Restart correctness depends on which writes reached a specified persistence domain before power loss.
+
+### Persistence is an extra ordering relation
+
+A store can become visible to another core while its data remains in a volatile cache. A persistence model defines which components count as durable and how software establishes persistence order. Cache writeback and a completion fence can play different roles. Exact guarantees depend on the platform, the persistence domain and the operations used. A fence specifying memory visibility does not automatically give every durability guarantee an application needs.
+
+### A log must become durable before its commit record
+
+Suppose an update uses a redo record \(R\) and a commit marker \(C\). The intended crash invariant includes
+
+\[
+R\prec_{\mathrm{persist}} C .
+\]
+
+If the marker is durable, the record must already be sufficient to replay the update. If a crash leaves only an uncommitted record, recovery ignores it under this protocol. Log reuse needs another rule ensuring old records are not reclaimed until the data or a checkpoint is itself durable. Recovery must also tolerate being interrupted and started again.
+
+### Persistent data structures need invariants across prefixes
+
+A pointer to a new node should not become durable before the node is initialized durably. Copy-on-write designs can publish a new root after its children are ready. Logging can instead keep enough information to undo or redo a multi-location change. The necessary ordering is about recovery-visible states, while [cache coherence](cs-cache-coherence) and [weak memory models](cs-weak-memory-models) govern live observers. Similar recovery arguments apply to logs in [distributed transactions](cs-distributed-transactions).
+
+## advanced-cpu-scheduling|Advanced CPU Scheduling|response-time,work-stealing
+Real-time scheduling bounds individual response times. Work stealing instead distributes parallel work, with a bound shaped by both total work and critical path.
+
+### Interference determines a worst-case response
+
+For independent sporadic tasks on one preemptible fixed-priority processor, let \(C_i\) be execution time and \(T_i\) the minimum interarrival time. With no blocking and negligible overhead, the response-time recurrence for task \(i\) takes the form
+
+\[
+R_i=C_i+\sum_{j\in\mathrm{hp}(i)}
+      \left\lceil\frac{R_i}{T_j}\right\rceil C_j .
+\]
+
+The ceiling counts how many releases of each higher-priority task can interfere. Start from the task’s own execution time and iterate the right side. A suitable fixed point no larger than the deadline certifies the task under the model. For example, a task with cost three and a higher-priority task of cost one every five units reaches response time four.
+
+### Work stealing follows a different proof
+
+A work-stealing scheduler lets an idle worker take ready tasks from another queue. For fully strict computations with a suitable randomized scheduler, expected execution on \(P\) processors is bounded in terms of
+
+\[
+\frac{T_1}{P}+O(T_\infty),
+\]
+
+where the first term is total work divided by processors and the second is governed by the critical path. This gives a throughput-oriented bound for a computation graph. It does not by itself bound the latency of every individual request.
+
+### The workload defines which bound is useful
+
+Lock blocking, processor migration, interrupts and memory contention may add further terms to response analysis. Measuring average latency cannot establish a worst-case deadline. A real system can use measurements to validate cost assumptions, then use a scheduling proof under a declared arrival model. Compare [heterogeneous memory](cs-heterogeneous-memory), queueing in [network I/O](cs-kernel-bypass-networking), and model-checking assumptions in [temporal logic](cs-temporal-logic-and-model-checking).
+
+## kernel-bypass-networking|Kernel-Bypass Networking|dpdk,io-uring,little
+Kernel-bypass and asynchronous I/O reduce per-request overhead by changing where packet processing, queueing and buffer ownership live.
+
+### Moving work off one path exposes another cost
+
+A user-space poll-mode driver can process receive and transmit descriptors in batches. Polling avoids waiting for an interrupt on a busy queue but consumes processor time even when no packets arrive. A shared-ring interface such as io_uring can batch request submission and completion without moving every operation out of the kernel. RDMA likewise separates the data path from setup and control. The three designs have different ownership and isolation boundaries.
+
+### Batching trades throughput against waiting time
+
+For a stable queue, Little’s law relates average in-flight work \(L\), throughput \(\lambda\) and average time \(W\).
+
+\[
+L=\lambda W.
+\]
+
+A queue sustaining one million operations per second with a mean residence of ten microseconds has ten operations in flight on average. Waiting for a batch to fill can increase the residence time even if each operation needs less processing. Tail latency also depends on arrival bursts, scheduling and queue capacity. The mean law alone provides no percentile guarantee.
+
+### Zero-copy requires a lifetime proof
+
+Reusing a receive or transmit buffer before completion can corrupt data. A zero-copy design must say who owns each buffer, when device access ends, and when the application may recycle it. Backpressure protects capacity when consumers lag. Security isolation still depends on controlled device access to memory. Compare [remote memory](cs-disaggregated-distributed-computing), [linear ownership](cs-linear-type-systems), and [real-time scheduling](cs-advanced-cpu-scheduling) for the underlying costs and invariants.
+
+## confidential-computing|Confidential Computing|rats,confidential-computing
+Confidential computing isolates computation from parts of its host environment. Attestation transfers evidence about that isolation to a verifier that applies an explicit trust policy.
+
+### Identify what runs inside the boundary
+
+A trusted execution environment can provide an isolated address space and protect some memory from ordinary host access. The host may still schedule it, interrupt it or deny service. The relevant boundary includes hardware and firmware, initialization code and components intentionally admitted to the trusted workload. The guarantee must name what the host can observe. Isolation of memory contents and independence from all microarchitectural observations are separate properties.
+
+### Attestation verifies evidence and then policy
+
+A report can bind measurement \(M\) of the initial state, challenge \(N\) and public key \(K\) meant for the workload. A schematic acceptance condition is
+
+\[
+\mathrm{Accept}
+=\mathrm{Authentic}(M,N,K)
+ \land\mathrm{Fresh}(N)\land\mathrm{Allowed}(M).
+\]
+
+Authenticity checks evidence against trust anchors. Freshness makes the report relevant to this session. The policy decides which measurements and platform states count as acceptable. Only after checking the binding should a remote peer treat \(K\) as the workload’s key. A valid signature by itself does not say whether a workload version is appropriate.
+
+### Secure state must survive host-controlled restarts
+
+Persistent encrypted state can be old but still authentic. A service needing rollback resistance must track acceptable state versions under an explicit recovery protocol. Remote attestation neither guarantees availability nor independently proves an application-level invariant. Compare [speculation security](cs-speculative-execution-security), [persistent memory](cs-persistent-memory), and contractual leakage in [composable cryptography](cs-universally-composable-cryptography).

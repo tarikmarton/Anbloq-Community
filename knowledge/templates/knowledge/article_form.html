@@ -1,0 +1,100 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+{% block title %}{% trans "Write a knowledge article" %} · Anbloq{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=1">
+  <script src="{% static 'knowledge/js/article-editor.js' %}?v=2" defer></script>
+{% endblock %}
+{% block content %}
+<div class="article-workspace">
+  <header class="article-workspace__heading">
+    <div><a class="eyebrow" href="{% url 'my_articles' %}">← {% trans "My articles" %}</a><h1>{% trans "Write a knowledge article" %}</h1><p class="muted">{% trans "Build a useful reference. A moderator reviews every version before it becomes public." %}</p></div>
+    <div class="article-inline-actions">
+      <button class="button button--secondary" type="submit" form="article-editor-form" name="action" value="save" formnovalidate>{% trans "Save draft" %}</button>
+      <span class="muted" data-save-status role="status">
+        {% if form.is_bound %}{% trans "Unsaved changes" %}
+        {% elif latest.status == "draft" %}{% trans "Draft saved." %}
+        {% else %}{% trans "Save a draft to keep your work." %}{% endif %}
+      </span>
+    </div>
+  </header>
+  {% if article.wikipedia_title %}<aside class="article-notice"><p>{% trans "You are editing Anbloq's copy of this Wikipedia article. Changes require moderator approval and are not sent to Wikipedia." %}</p><a href="{{ article.source_url }}" rel="nofollow noopener noreferrer">{% trans "Original reference: Wikipedia (CC BY-SA)" %}</a><a class="button button--ghost" href="{{ article.get_absolute_url }}">{% trans "Published version" %}</a></aside>{% endif %}
+  {% if latest.review_note %}<aside class="article-notice"><strong>{% trans "Review note" %}</strong><p>{{ latest.review_note|linebreaksbr }}</p></aside>{% endif %}
+  <form id="article-editor-form" method="post" class="article-editor-form" data-article-form data-preview-url="{% url 'preview_article' %}"
+    data-saving="{% trans 'Saving draft…' %}" data-saved="{% trans 'Draft saved.' %}"
+    data-unsaved="{% trans 'Unsaved changes' %}" data-save-error="{% trans 'Draft could not be saved. Keep this tab open and try saving again.' %}"
+    data-leave="{% trans 'Your latest changes have not been saved.' %}" data-placeholder="{% trans 'Start with the background, then add sections and sources…' %}"
+    data-invalid-url="{% trans 'Enter a full http or https URL.' %}" data-preview-error="{% trans 'Preview could not be loaded. Your draft is still in the editor.' %}"
+    data-words="{% trans 'words' %}" data-empty-outline="{% trans 'Add headings to build the contents.' %}"
+  >
+    {% csrf_token %}{{ form.revision_token }}
+    {% if form.errors %}<div class="article-notice article-notice--error" role="alert"><strong>{% trans "Check your article" %}</strong>{{ form.non_field_errors }}{% for field in form %}{{ field.errors }}{% endfor %}</div>{% endif %}
+    <div class="article-editor-layout">
+      <div class="article-editor-main">
+        <div class="form-field"><label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}</div>
+        <div class="form-field"><label for="{{ form.summary.id_for_label }}">{{ form.summary.label }}</label>{{ form.summary }}<small class="muted">{{ form.summary.help_text }}</small></div>
+        <div class="article-editor" data-editor>
+          <div class="article-editor__modes" role="group" aria-label="{% trans 'Editor view' %}">
+            <button type="button" class="article-mode" data-mode="visual" aria-pressed="true">{% trans "Visual editor" %}</button>
+            <button type="button" class="article-mode" data-mode="source" aria-pressed="false">{% trans "HTML source" %}</button>
+            <button type="button" class="article-mode" data-mode="preview" aria-pressed="false">{% icon "eye" %}{% trans "Preview" %}</button>
+          </div>
+          <div class="article-toolbar" role="toolbar" aria-label="{% trans 'Article formatting' %}" hidden data-toolbar>
+            <select data-heading aria-label="{% trans 'Paragraph style' %}">
+              <option value="0">{% trans "Paragraph" %}</option><option value="2">{% trans "Heading 2" %}</option><option value="3">{% trans "Heading 3" %}</option><option value="4">{% trans "Heading 4" %}</option>
+            </select>
+            <button type="button" data-command="bold" aria-label="{% trans 'Bold' %}" title="{% trans 'Bold' %} (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" data-command="italic" aria-label="{% trans 'Italic' %}" title="{% trans 'Italic' %} (Ctrl+I)"><em>I</em></button>
+            <button type="button" data-command="underline" aria-label="{% trans 'Underline' %}" title="{% trans 'Underline' %} (Ctrl+U)"><u>U</u></button>
+            <button type="button" data-command="strike" aria-label="{% trans 'Strikethrough' %}" title="{% trans 'Strikethrough' %}"><s>S</s></button>
+            <button type="button" data-command="superscript" aria-label="{% trans 'Superscript' %}" title="{% trans 'Superscript' %}">x²</button>
+            <button type="button" data-command="subscript" aria-label="{% trans 'Subscript' %}" title="{% trans 'Subscript' %}">x₂</button>
+            <button type="button" data-command="highlight" aria-label="{% trans 'Highlight' %}" title="{% trans 'Highlight' %}"><mark>A</mark></button>
+            <button type="button" data-command="bulletList" title="{% trans 'Bullet list' %}" aria-label="{% trans 'Bullet list' %}">• ≡</button>
+            <button type="button" data-command="orderedList" title="{% trans 'Numbered list' %}" aria-label="{% trans 'Numbered list' %}">1. ≡</button>
+            <button type="button" data-command="blockquote" title="{% trans 'Quote' %}" aria-label="{% trans 'Quote' %}">❝</button>
+            <button type="button" data-command="codeBlock" title="{% trans 'Code block' %}" aria-label="{% trans 'Code block' %}">&lt;/&gt;</button>
+            <button type="button" data-dialog="link">{% icon "link" %}{% trans "Link" %}</button>
+            <button type="button" data-dialog="citation">{% trans "Cite source" %}</button>
+            <button type="button" data-dialog="image">{% icon "image-plus" %}{% trans "Image" %}</button>
+            <button type="button" data-dialog="table">{% trans "Table" %}</button>
+            <button type="button" data-command="horizontalRule" title="{% trans 'Divider' %}" aria-label="{% trans 'Divider' %}">―</button>
+            <button type="button" data-command="clear">{% trans "Clear formatting" %}</button>
+            <button type="button" data-command="undo" aria-label="{% trans 'Undo' %}" title="{% trans 'Undo' %} (Ctrl+Z)">↶</button>
+            <button type="button" data-command="redo" aria-label="{% trans 'Redo' %}" title="{% trans 'Redo' %} (Ctrl+Shift+Z)">↷</button>
+          </div>
+          <div class="article-table-tools" data-table-tools hidden role="group" aria-label="{% trans 'Table editing' %}">
+            <button type="button" data-table="addRowAfter">{% trans "Add row" %}</button><button type="button" data-table="addColumnAfter">{% trans "Add column" %}</button>
+            <button type="button" data-table="deleteRow">{% trans "Delete row" %}</button><button type="button" data-table="deleteColumn">{% trans "Delete column" %}</button>
+            <button type="button" data-table="toggleHeaderRow">{% trans "Header row" %}</button><button type="button" data-table="mergeOrSplit">{% trans "Merge / split cells" %}</button><button type="button" data-table="deleteTable">{% trans "Delete table" %}</button>
+          </div>
+          <label for="{{ form.content_html.id_for_label }}" class="sr-only">{{ form.content_html.label }}</label>
+          {{ form.content_html }}
+          <div data-visual-editor hidden></div>
+          <div class="article-editor__preview" data-article-preview hidden aria-live="polite"></div>
+          <div class="article-editor__status"><span data-word-count></span></div>
+        </div>
+        <div class="form-field"><label for="{{ form.edit_summary.id_for_label }}">{{ form.edit_summary.label }}</label>{{ form.edit_summary }}</div>
+      </div>
+      <aside class="article-editor-sidebar">
+        <section class="form-card"><h2>{% trans "Article details" %}</h2><div class="form-field"><label for="{{ form.topic.id_for_label }}">{{ form.topic.label }}</label>{{ form.topic }}</div><div class="form-field"><label for="{{ form.language.id_for_label }}">{{ form.language.label }}</label>{{ form.language }}</div></section>
+        <nav class="form-card article-outline" aria-label="{% trans 'In this article' %}"><h2>{% trans "Contents" %}</h2><ol data-editor-outline></ol></nav>
+        <section class="form-card article-editor-help"><h2>{% trans "Before submitting" %}</h2><p>{% trans "Explain the subject clearly, cite sources for factual claims, and only use images you may share." %}</p><p>{% trans "Drafts are private. Submissions are frozen during review. Changes to published articles also need approval." %}</p></section>
+      </aside>
+    </div>
+    <div class="article-editor-actions"><span class="muted">{% trans "Only approved revisions are public." %}</span><button class="button button--primary" type="submit" name="action" value="submit">{% trans "Submit for review" %}</button></div>
+    <noscript><p>{% trans "JavaScript is unavailable. You can write HTML in the text field, save a draft, and review its rendered version before submitting." %}</p></noscript>
+  </form>
+</div>
+<dialog class="article-insert-dialog" data-insert-dialog aria-labelledby="insert-dialog-title">
+  <form method="dialog" data-insert-form>
+    <header><h2 id="insert-dialog-title" data-dialog-title></h2><button type="button" data-close-dialog aria-label="{% trans 'Close' %}">×</button></header>
+    <div class="form-field" data-url-field><label for="insert-url">{% trans "URL" %}</label><input id="insert-url" name="url" type="url" placeholder="https://" maxlength="2000"></div>
+    <div class="form-field" data-label-field><label for="insert-label" data-insert-label>{% trans "Text" %}</label><input id="insert-label" name="label" maxlength="300"></div>
+    <div class="article-insert-grid" data-table-fields hidden><div class="form-field"><label for="insert-rows">{% trans "Rows" %}</label><input id="insert-rows" name="rows" type="number" min="1" max="20" value="3"></div><div class="form-field"><label for="insert-columns">{% trans "Columns" %}</label><input id="insert-columns" name="columns" type="number" min="1" max="10" value="3"></div></div>
+    <p data-dialog-error role="alert"></p>
+    <footer><button class="button button--ghost" type="button" data-remove-link hidden>{% trans "Remove link" %}</button><button class="button button--secondary" type="button" data-close-dialog>{% trans "Cancel" %}</button><button class="button button--primary" type="submit">{% trans "Insert" %}</button></footer>
+    <span hidden data-dialog-labels data-link="{% trans 'Insert link' %}" data-image="{% trans 'Insert image' %}" data-citation="{% trans 'Cite source' %}" data-table="{% trans 'Insert table' %}" data-alt="{% trans 'Image description (alt text)' %}" data-source-title="{% trans 'Source title' %}" data-link-text="{% trans 'Link text' %}"></span>
+  </form>
+</dialog>
+{% endblock %}

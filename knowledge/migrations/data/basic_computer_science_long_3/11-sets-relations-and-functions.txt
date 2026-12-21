@@ -1,0 +1,502 @@
+## sets-by-listing-and-rule
+
+### Define the universe that limits the rule
+
+The description “even positive integers at most nine” produces the set \(\{2,4,6,8\}\). A rule saying only “even integers at most nine” over all integers also includes zero and indefinitely many negative values. The universe matters even when a few displayed examples look alike. See [complements and their universe](set-complements-and-universe).
+
+```text
+Domain               even elements at most 9
+positive integers    {2,4,6,8}
+integers 0 through 9 {0,2,4,6,8}
+Test −2: excluded by both stated finite domains
+```
+
+### Prove that each representation covers the other
+
+Every displayed element satisfies the bounded rule. Any element satisfying it is twice one of the integers one through four, so it appears in the listing. This argument checks omissions and accidental extra elements.
+
+## sets-and-sequences-distinct
+
+### Start with a pair that has the same set and different data
+
+Suppose two routes visit stops A, B, A and B, A respectively. Both have visited-set \(\{A,B\}\). The first route contains an extra visit and a different first stop. A sequence preserves both facts, and a bag preserves just the extra visit. See [collection equality](ordered-and-unordered-collection-equality).
+
+```text
+Model      A,B,A   B,A
+Set        {A,B}   {A,B}
+Bag        A×2,B  A,B
+Sequence   A,B,A   B,A
+```
+
+### Choose operations after choosing the model
+
+Intersection can answer which stops two routes share. Testing consecutive transfers instead needs ordered positions. When a transformation discards structure, use a sample where the discarded structure changes the downstream answer.
+
+## set-complements-and-universe
+
+### Recalculate one complement after changing the universe
+
+If \(U=\{1,2,3,4,5\}\) and \(A=\{2,4\}\), the complement is \(\{1,3,5\}\). Declaring \(U'=\{0,1,2,3,4,5\}\) adds zero to the complement without changing A. Define an eligibility universe before interpreting categories like “every item not selected.” See [set difference](set-union-intersection-difference).
+
+```text
+In U:  A and U\A partition {1,2,3,4,5}
+In U′: A and U′\A partition {0,1,2,3,4,5}
+Taking the complement twice within one universe restores A
+```
+
+### Check how out-of-universe values are represented
+
+A filter over a catalogue should tell an unknown ID apart from a known unselected one. When combining complements in Boolean algebra, keep the same universe in every term and test a boundary value from it.
+
+## set-identity-by-membership
+
+### Test a candidate by translating operations into logic
+
+To show \(A\cap(B\cup C)=(A\cap B)\cup(A\cap C)\), let \(x\) be arbitrary. Membership on the left is \(a\land(b\lor c)\), where each letter records membership in the corresponding set. Distributing conjunction gives the right membership test. See [Boolean truth tables](boolean-truth-tables).
+
+```text
+a,b,c = 0,1,1: both sides false
+a,b,c = 1,0,1: both sides true
+a,b,c = 1,0,0: both sides false
+The distributive law covers all remaining assignments
+```
+
+### Search for a single differing assignment when a claim looks doubtful
+
+The proposed equality of intersection and union already fails at an element belonging only to A. A counterexample can use the smallest universe containing a witness. A few matching tests help check translation but do not establish equivalence.
+
+## cartesian-products-as-pairs
+
+### Keep the two coordinates distinguishable
+
+With \(A=\{1,2\}\) and \(B=\{2,3\}\), the product \(A\times B\) contains \((1,2),(1,3),(2,2),(2,3)\). The pair \((3,1)\) belongs to the reversed product alone. Distinguish an ordered product from choosing an unordered two-element subset. See [ordered choices without replacement](ordered-choices-without-replacement).
+
+```text
+First coordinate 1: (1,2), (1,3)
+First coordinate 2: (2,2), (2,3)
+A×B has 4 elements, including (2,2)
+```
+
+### Count independently chosen coordinates
+
+For each of \(|A|\) first components there are \(|B|\) second components. This gives the size formula and shows why a product with an empty factor is empty. Swapping coordinates is a bijection even when the products themselves differ.
+
+## powerset-and-bit-patterns
+
+### Fix the association between bits and values
+
+Let bits from least to most significant mean A, B and C. The mask \(5=101_2\) represents \(\{A,C\}\), and \(2=010_2\) represents \(\{B\}\). A three-bit mask of zero represents the empty subset. See [generating subsets recursively](generating-subsets-by-recursion).
+
+```text
+000 → {}
+001 → {A}
+010 → {B}
+101 → {A,C}
+111 → {A,B,C}
+```
+
+### Translate operations only within one agreed encoding
+
+Bitwise AND computes intersection and OR computes union for masks referring to the same element ordering. Complement needs a width so the result keeps only bits associated with the universe. Test zero, the all-set mask and two overlapping subsets.
+
+## set-partitions-and-buckets
+
+### Check nonempty blocks, disjointness and coverage separately
+
+Dividing \(U=\{1,2,3,4,5\}\) by parity gives nonempty blocks \(\{1,3,5\}\) and \(\{2,4\}\). Adding an empty block violates the mathematical definition of a partition even though coverage and disjointness survive. See [partitioning records by key](partitioning-records-by-key) for a programming application.
+
+```text
+Union of the two blocks: U
+Intersection of the blocks: empty
+Block sizes: 3 and 2
+Each of the five elements has one block assignment
+```
+
+### Distinguish equivalent partitions from named storage buckets
+
+Swapping the two block names leaves the unlabeled partition the same. In a table, names can carry semantics that matter to consumers. Test that every record has a block, then test that no record occurs twice.
+
+## inclusion-exclusion-two-sets
+
+### Subtract the overlap once because it was counted twice
+
+A class has eleven students enrolled in a coding lab and eight in a discrete math lab. Three attend both. The sum of nineteen counts each overlapping student twice. Subtracting three gives sixteen distinct students across the two labs. See [set union and intersection](set-union-intersection-difference).
+
+```text
+Only coding: 11 - 3 = 8
+Only discrete math: 8 - 3 = 5
+Both: 3
+Union: 8 + 5 + 3 = 16
+```
+
+### Use the formula as a consistency check
+
+The overlap cannot exceed the smaller group. The union cannot exceed a known overall class size. Try data with one group contained in the other and data with no overlap to confirm both extremes.
+
+## set-inclusion-exclusion-three
+
+### Follow one member included three times
+
+A member present in three sets is counted three times by individual sizes and subtracted three times by pairwise overlaps. Adding the triple intersection restores its intended single contribution. A member present in exactly two ends with \(2-1=1\). See [two-set inclusion–exclusion](inclusion-exclusion-two-sets).
+
+```text
+Membership count  Individual  Pairs removed  Triple added  Net
+1                 1           0              0             1
+2                 2           1              0             1
+3                 3           3              1             1
+```
+
+### Check what each reported overlap measures
+
+A pairwise overlap usually includes members also in the third set. If a source instead reports mutually exclusive pair-only cells, those are already disjoint and can be added directly with the other disjoint cells. Label those quantities explicitly.
+
+## functions-as-discrete-mappings
+
+### Check uniqueness for inputs while allowing repeated outputs
+
+For a domain \(\{A,B,C\}\), assign A to north, B to east and C to north. The repeat of north is allowed because the function condition concerns one result per input. If B also maps to west, the graph of pairs no longer defines a function on that domain. See [binary relations](binary-relation-as-pairs).
+
+```text
+Input   assigned region
+A       north
+B       east
+C       north
+One output exists for each declared input
+```
+
+### Validate totality independently from determinism
+
+Deleting the row for B leaves a well-defined rule on a smaller domain but fails the original total function claim. Adding a row with an unknown input raises another question about domain. Test missing and multiply assigned inputs separately.
+
+## domain-codomain-and-image
+
+### Compute the image from actual mapped values
+
+Let \(f\) map \(\{1,2,3\}\) to \(\{0,1,2\}\) by taking the remainder modulo two. Its image is \(\{0,1\}\). The possible output type permits two, and the formula on the declared input never returns it. See [surjectivity and codomain](surjective-mappings).
+
+```text
+Input:   1  2  3
+f(input) 1  0  1
+Domain size: 3
+Image size: 2
+Codomain size: 3
+```
+
+### Check how changing an interface affects the claim
+
+Restricting the codomain to \(\{0,1\}\) makes the function surjective without changing its graph. Restricting the domain to odd inputs shrinks its image. State these sets before claiming invertibility or supported output values.
+
+## injective-mappings
+
+### Identify exactly which input distinction disappears
+
+A key encoding that concatenates two fields without separators maps `("ab", "c")` and `("a", "bc")` to the same text. Distinct inputs now collide. A reversible length-prefixed encoding can give the decoder the exact component boundary. See [composite dictionary keys](composite-dictionary-keys).
+
+```text
+Original pair     Naive output     Length-marked encoding
+("ab","c")        abc              2:ab1:c
+("a","bc")        abc              1:a2:bc
+```
+
+### Check a left inverse on the stated domain
+
+If a decoder recovers every allowed original pair, equal encodings imply equal originals. This proves injectivity over those inputs. State the length unit explicitly when encoding text and test empty components and characters represented by multiple bytes.
+
+## surjective-mappings
+
+### Look for a witness for each target
+
+On domain \(\{1,2,3,4\}\), the remainder modulo two takes both possible values in codomain \(\{0,1\}\). Give input two as a witness for zero and input one for one. Extending the codomain by a new target two makes the same formula fail surjectivity. See [domain, codomain and image](domain-codomain-and-image).
+
+```text
+Target 0 ← input 2
+Target 1 ← input 1
+Target 2 has no input under remainder modulo 2
+```
+
+### Keep surjectivity separate from uniqueness of witnesses
+
+Inputs one and three both map to one, so a witness need not be unique. When constructing an inverse-like operation, choose how to select among preimages. The definition of an inverse function demands more than coverage alone.
+
+## inverse-of-a-bijection
+
+### Reverse each pair only after checking uniqueness and coverage
+
+A mapping from IDs A, B and C to distinct seats three, one and two uses every target seat. Its inverse sends one to B, two to C and three to A. Forward followed by backward returns the starting ID, and backward followed by forward returns the starting seat. See [function composition order](function-composition-order).
+
+```text
+Forward: A→3, B→1, C→2
+Backward: 1→B, 2→C, 3→A
+Round trip from B: B→1→B
+Round trip from 2: 2→C→2
+```
+
+### Verify both round trips against the declared sets
+
+If two IDs share one seat, one reverse entry cannot recover both. If a seat is unused, a reverse function on all seats has no corresponding preimage there. Enumerate small tables to inspect both requirements directly.
+
+## function-composition-order
+
+### Calculate each intermediate value in its own domain
+
+Let \(f(x)=x+2\) and \(g(x)=3x\). Applying \(f\) then \(g\) to four produces eighteen. Applying \(g\) then \(f\) produces fourteen. The operations may share a domain without commuting. See [composing two programming functions](composing-two-functions).
+
+```text
+g(f(4)) = g(6)  = 18
+f(g(4)) = f(12) = 14
+General outputs: 3x+6 and 3x+2
+```
+
+### Check whether both compositions are even well-defined
+
+A parser from text to integers and a numerical square function can compose in the parse-then-square direction. Squaring raw text has no declared meaning under those contracts. Write domain and codomain for each step before asking if the results agree.
+
+## binary-relation-as-pairs
+
+### Use an adjacency view to make relation pairs visible
+
+A relation over three terminals can contain \((A,B)\), \((A,C)\) and \((C,C)\). It permits two distinct destinations from A and none from B. The absence of \((B,A)\) shows direction matters. Both coordinates belong to the declared carrier set. See [graph adjacency lists](adjacency-list-records).
+
+```text
+Rows are source, columns are destination
+      A B C
+A     0 1 1
+B     0 0 0
+C     0 0 1
+```
+
+### State when relations need not be functions
+
+A many-to-many assignment such as students to workshops intentionally permits several results per input. Converting to a dictionary with a single destination per source can lose rel­ation pairs. Test a missing row and a row with two destinations.
+
+## reflexive-symmetric-transitive
+
+### Construct separate witnesses for failed properties
+
+On \(\{a,b,c\}\), take the relation containing \((a,a),(b,b),(c,c),(a,b),(b,c)\). Every diagonal pair exists. Symmetry fails because \((b,a)\) is absent. Transitivity fails because the chain from a to b to c lacks a direct pair from a to c. See [relations as ordered pairs](binary-relation-as-pairs).
+
+```text
+Reflexivity: all three self-pairs present
+Symmetry: a→b present but b→a absent
+Transitivity: a→b and b→c present but a→c absent
+```
+
+### Check only triples with the premises present
+
+A missing conclusion disproves the transitivity implication only when both connecting pairs exist. Enumerate pairs by their middle element to find genuine witnesses. Test a relation that satisfies one property and fails the others to distinguish the checks.
+
+## equivalence-classes-by-key
+
+### Recover the partition induced by a key
+
+Associate each integer with its remainder modulo three. Over \(\{0,1,2,3,4,5,6\}\), the class of four is \(\{1,4\}\). Key equality is reflexive, symmetric and transitive because those properties hold for equality itself. See [partitions as buckets](set-partitions-and-buckets).
+
+```text
+Key 0: {0,3,6}
+Key 1: {1,4}
+Key 2: {2,5}
+Each element appears in exactly one class
+```
+
+### Keep representative choice outside the relation
+
+Choosing the smallest element gives class one the representative one. Another rule may choose four without changing equivalence. If representatives become stored external identifiers, changes in class membership can change that choice. Define whether consumers depend on stable IDs.
+
+## partial-order-by-subset
+
+### Find two incomparable elements in a simple order
+
+With universe \(\{a,b\}\), the set \(\{a\}\) is contained in \(\{a,b\}\). The singleton \(\{a\}\) and the singleton \(\{b\}\) are incomparable because each contains an element absent from the other. Set inclusion still gives a partial order. See [subset checks](checking-subset-constraints).
+
+```text
+Bottom: {}
+Middle: {a}, {b}
+Top: {a,b}
+Each middle element is above bottom and below top
+```
+
+### Verify antisymmetry using membership
+
+If A is contained in B and B is contained in A, each element appears in both or neither, giving equality. This argument also distinguishes antisymmetry from the property that reversing any allowed pair keeps it allowed.
+
+## dependency-ordering
+
+### Account for implied precedence along a chain
+
+If build A must precede package B and B must precede publish C, A also precedes C. A separate task D depending only on A can come before or after B. The dependency relation constrains a schedule without usually determining a unique schedule. See [topological ordering](topological-order-by-hand).
+
+```text
+Requirements: A→B, B→C, A→D
+Valid: A,B,D,C
+Also valid: A,D,B,C
+Invalid: B,A,C,D
+```
+
+### Check cycles before assuming a partial order
+
+A cycle would make distinct tasks require each other to occur first. Use reachability for the implied precedence relation and include equality if using a reflexive order. A task schedule follows strict precedence for distinct linked tasks.
+
+## inverting-a-relation
+
+### Swap endpoints without collapsing shared destinations
+
+The pairs for employees A and B in group red and C in group blue invert to red paired with A and B and blue paired with C. This inverse relation still has three pairs. A source-to-single-value lookup would collapse red's two results. See [reverse mapping indexes](invert-a-mapping).
+
+```text
+Original: {(A,red), (B,red), (C,blue)}
+Inverse: {(red,A), (red,B), (blue,C)}
+Invert again: original three pairs
+```
+
+### Check which properties survive reversal
+
+Reversing a symmetric relation returns the same graph. A relationship that was a function in the forward direction can fail that property after reversal. When implementing an inverse, test a repeated destination and an unused target value.
+
+## universal-and-existential-tests
+
+### Trace how one witness determines an early result
+
+Consider batch values six, two and nine with test “greater than four.” An existential scan can return true after six. A universal scan can return false after two. Even though both use the same predicate, success and failure witnesses differ. See [folding Boolean results](folding-boolean-results).
+
+```text
+Predicate values: true, false, true
+Any is true, witnessed at index 0
+All is false, contradicted at index 1
+On empty input: any false, all true
+```
+
+### Check aggregate meaning for empty batches
+
+If the product requires at least one row and every row valid, combine a nonempty check with the universal predicate. Applying only the universal test accepts empty input under its mathematical meaning. Test absence separately from rejection of a present row.
+
+## negating-quantified-conditions
+
+### Move negation across the quantifier and into the predicate
+
+Saying that not every shipment arrived on time means at least one shipment failed the on-time predicate. Saying that none arrived on time means all failed. For shipments that arrive on time, late and on time, the first claim holds while the second fails. See [De Morgan's laws](de-morgan-in-code).
+
+```text
+On-time checks: true, false, true
+Not all on time: true
+Any late under a two-state model: true
+All late: false
+```
+
+### Preserve the domain and the exact predicate
+
+When delivery status can also be unknown, “failed the on-time check” can include unknown if the predicate is ordinary Boolean. A table using three-valued logic needs its own rule. Test an empty list and a missing status.
+
+## implication-and-its-converse
+
+### Exhibit the case that distinguishes a converse
+
+For integer inputs, divisibility by four implies evenness. The converse fails on six, which is even and has remainder two modulo four. The contrapositive says that any odd integer fails divisibility by four and is equivalent to the original implication. See [quotient and remainder](quotient-and-remainder).
+
+```text
+n      multiple of 4    even
+8      true             true
+6      false            true
+5      false            false
+```
+
+### Identify what makes an implication fail
+
+An implication fails only if its premise is true and its conclusion false. Starting with a false premise cannot refute it. When reviewing a proposed reversal of a rule, look first for examples satisfying the conclusion without satisfying the premise.
+
+## proof-by-counterexample-in-code
+
+### Pick an input that respects the stated assumptions
+
+A routine claims that replacing a pair by its average preserves the total over the resulting list. On `[2,8]`, replacement gives `[5]`. The original sum is ten and the result sum is five. Both values are ordinary positive integers, so a restriction to positive data does not rescue the claim. See [function postconditions](postconditions-in-functions).
+
+```text
+Original: [2,8] → sum 10
+Replace pair by its arithmetic mean: [5] → sum 5
+Claimed invariant fails at the first replacement
+```
+
+### Check whether the witness attacks the claim or violates its preconditions
+
+If the actual claim preserves the weighted mean of grouped records, an output value carrying weight two could be correct. Read the interface precisely. Save the minimal valid counterexample as a regression example when correcting a false claim.
+
+## proof-by-cases-for-a-function
+
+### Verify the boundary falls into one of the chosen cases
+
+For \(f(x)=|x|\), the cases \(x\ge0\) and \(x<0\) cover all real inputs and do not overlap. In the first case the result equals the nonnegative input. In the second it equals its negation, which is positive. See [exhaustive conditions](exhaustive-conditions).
+
+```text
+x = -3 → second case → 3
+x = 0  → first case  → 0
+x = 4  → first case  → 4
+```
+
+### Keep proof claims limited to the actual number model
+
+On a fixed-width signed machine, the absolute value of the smallest representable integer may be outside that same signed range. A proof over real numbers cannot establish a same-type result for every machine integer. Check that the implementation models the domain assumed by the proof.
+
+## induction-on-a-counter
+
+### Make the prefix invariant do the work
+
+A loop appends twice each of the integers from zero through \(n-1\). After \(k\) completed iterations, the result has length \(k\) and position \(j<k\) contains \(2j\). Initialization uses the empty list. One append leaves older positions unchanged and writes the promised next position. See [worked loop invariants](tracking-loop-invariants-by-example).
+
+```text
+k=0: []
+k=1: [0]
+k=2: [0,2]
+k=3: [0,2,4]
+```
+
+### State when the induction stops
+
+The invariant is true at intermediate counts as well as completion. The loop's bound shows it finishes exactly at \(k=n\). A failing trace can reveal whether the defect lies in initialization, preservation or the exit condition.
+
+## pigeonhole-with-finite-labels
+
+### Count objects and available labels with compatible units
+
+Assign nine distinct items to four category buckets. At least one bucket holds at least three items, since a maximum of two per bucket would allow only eight in total. The claim concerns counts and does not identify which category receives three. See [categorical histograms](histograms-from-category-counts).
+
+```text
+Four buckets × capacity 2 would hold at most 8
+Actual count: 9
+Therefore some bucket count ≥ 3
+Distribution 3,2,2,2 attains the bound
+```
+
+### Check exclusions before making a guarantee
+
+The argument assumes every item receives one of four categories. Dropping unclassified items changes the objects counted. If labels can be combined, count the number of distinct combinations instead of the number of base symbols.
+
+## transformations-and-invariant-properties
+
+### Verify the same observable before and after each move
+
+Swapping two positions in a sequence preserves the value multiset. For `[4,1,4]`, swapping the first two positions gives `[1,4,4]`, with two fours and one one. Ordered equality generally changes. See [ordered and unordered equality](ordered-and-unordered-collection-equality).
+
+```text
+Before: [4,1,4], counts {4:2, 1:1}
+After:  [1,4,4], counts {4:2, 1:1}
+A second swap also preserves counts
+```
+
+### Extend the argument to a sequence of moves
+
+If every permitted move preserves the multiset, induction gives preservation for any finite sequence of them. A single aggregate such as sum cannot detect every violation of multiplicities. Check full counts when that is the claimed invariant.
+
+## closure-of-a-set-under-an-operation
+
+### Prove closure for arbitrary allowed operands
+
+The even integers are closed under addition because writing two inputs as \(2a\) and \(2b\) gives sum \(2(a+b)\). Integer division by two need not preserve the set, as two becomes one. Closure depends on the set and the chosen operation. See [functions as discrete mappings](functions-as-discrete-mappings).
+
+```text
+Example closed operation: 6+8=14 stays even
+Witness against halving: 2÷2=1 leaves the set
+General sum argument uses arbitrary integers a and b
+```
+
+### Separate closure from properties such as having an identity
+
+The positive integers are closed under addition without containing the additive identity zero. An operation may also be undefined for some pairs, as division by zero is. State the allowed operand and output domains before applying the test.

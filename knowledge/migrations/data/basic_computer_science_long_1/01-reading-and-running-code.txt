@@ -1,0 +1,467 @@
+## tracing-program-state
+
+### Keep names and objects in separate columns
+
+Trace this example before running it. Give the first list the identifier A and the second the identifier B. Record what each name refers to after every line. The important distinction is that appending changes a list, while assigning to `pending` changes which list that name refers to.
+
+```python
+pending = ["draft"]
+snapshot = pending
+pending.append("checked")
+pending = ["published"]
+print(pending, snapshot)
+```
+
+After the second line, both names refer to A. Appending makes A contain draft and checked. The next assignment creates B with published as its only element and makes `pending` refer to B. The two values printed are `["published"]` and `["draft", "checked"]`. If you wrote down draft alone for the second output, the first incorrect row is the append. At that point the two names still refer to the same object.
+
+### Trace backward from a failed expectation
+
+Suppose the specification says the snapshot should show exactly what was pending when it was taken. Add an expected column for that promise. After the append, your expected snapshot still contains draft, and the actual object has another entry. A copy at the snapshot line fixes this particular example because the entries are immutable strings. With nested lists, decide which deeper objects must be copied under the [shallow copy rules](shallow-container-copies). Then run the trace with two equal lists created independently. Their contents can match even though the alias relationships differ.
+
+### Narrow a longer trace
+
+In a 50-line routine, begin with the value that first violates a promised property. Record the assignment or call that produced it and the inputs used there. For a loop, record what should remain true after each iteration, such as “the count equals the number of accepted rows read so far.” When a test fails, keep the smallest input that reaches the first incorrect state. That becomes a [regression test](regression-test-fixed-behavior) even after the implementation changes.
+
+## expressions-and-statements
+
+### Follow a result through its enclosing statement
+
+In `fee = subtotal(items) * tax_factor`, evaluating `subtotal(items)` produces one value and reading `tax_factor` supplies another. Multiplication combines them. Assignment associates `fee` with the result after that computation completes. If the call fails, the outer assignment never receives a result. The same rule helps with an index assignment such as `fees[order_id] = fee`. The right-hand expression supplies a value, and executing the assignment updates a position in the mapping.
+
+In Python, a call can be used wherever an expression of its result type makes sense. An expression statement such as `items.append("tea")` is useful for its effect. It still has a result, in this case `None`. Assigning that result back to `items` changes the binding to `None` after the append. The list was updated successfully, and the next action fails because the name now refers to something else. The [contract of a mutating function](side-effects-in-functions) explains both observations.
+
+### Work through a value that appears to disappear
+
+```python
+boxes = [3, 5]
+copy = sorted(boxes, reverse=True)
+boxes.sort()
+assert copy == [5, 3]
+assert boxes == [3, 5]
+assert boxes.sort() is None
+```
+
+In this example, `sorted` constructs a list and returns it, so assignment can preserve that result. `sort` changes its receiver and supplies no new list. Use an unsorted fixture such as `[5, 3]` if you also want to observe in-place rearrangement clearly. To check a line of your own code, write down the expression's ordinary result and every object it can change. A [return-value trace](return-versus-print) is particularly helpful when a language's interactive console displays results automatically.
+
+## names-and-values
+
+### Read the references behind a nested structure
+
+Imagine a shopping list whose outer rows describe separate baskets. In `baskets = [["tea"], ["rice"]]`, the outer list contains references to two inner lists. The [index expression](zero-based-indexing) `baskets[0]` gives you the first inner list. After assigning `today = baskets[0]`, the name `today` and the first slot of `baskets` hold the same reference. Appending coffee through `today` therefore changes what you see through the first slot.
+
+Now set `baskets[0] = ["milk"]`. That assignment changes the first slot in the outer list. It leaves `today` referring to the earlier inner list, still containing tea and coffee. The two updates are easy to distinguish in a drawing. First you changed the contents of the inner box. Then you changed the arrow going from one slot of the outer box to an inner box.
+
+### Handle equality and sharing explicitly
+
+Two separately built lists containing milk give a successful equality test in Python. An [identity comparison](object-identity-versus-equality) on those two list objects is false. A calculation that only reads their data can use equality. A reader investigating whether an append appears in both places also needs identity and mutability. Using integers for this experiment is less informative because integers are immutable and a runtime can reuse some objects.
+
+Try to predict the result of making a `list(baskets)` copy and then appending to one of the inner lists. This creates another outer list but copies the references in its slots. The append is visible through both lists. To make a genuinely independent basket snapshot, copy each inner list as well. The necessary copy depth follows from which parts of the data a later operation may change.
+
+## source-program-and-process
+
+### Give two launches different environments
+
+A saved report script may contain no literal output location. At startup, each launch can receive its own [working directory](shell-working-directory-example), arguments, and environment. A relative output path resolves according to that process's working directory. If one launch starts from a training folder and another starts from a project folder, the same source can read different input files while following the same instructions.
+
+Make the distinction concrete by running a harmless report twice on two different supplied files. One file can contain two rows and the other three. Each process can begin with count zero, read its own file, and emit its own count. There is no need for the first invocation to remember anything for the second to work. If both write one shared report filename, however, you have added a resource outside either process. The final file then depends on when and how each writer publishes its result.
+
+### Locate changes that survive a run
+
+When a command behaves differently the second time, list everything it can read that survives its first exit. A saved output, an updated configuration, or a database change could affect the new process. Distinguish these from a counter stored in the first process's memory. Logs can also help identify which run handled an action. Record separate launch times and input identifiers when comparing outcomes.
+
+See [process identity and lifetime](process-identity-and-lifetime) for how an operating system distinguishes two runs from one executable. To test a command that is meant to create an independent result, use two temporary output locations and verify both files separately. Then try the deliberately shared location under the feature's promised overwrite or append rule.
+
+## syntax-and-runtime-failures
+
+### Isolate two different failure stages
+
+A malformed layout can stop Python from preparing source for execution. In the example below, an unmatched parenthesis would make the whole file unparseable even if the call appeared in an unreachable branch. With the opening and closing syntax balanced, Python can proceed. Only the arguments and selected operations determine whether a division later fails.
+
+```python
+def minutes_per_record(minutes, records):
+    if records == 0:
+        return None
+    return minutes / records
+
+assert minutes_per_record(15, 3) == 5
+assert minutes_per_record(15, 0) is None
+```
+
+Here zero records have a documented absent result. The guard must be reached before evaluating the division. A caller wanting zero as a measured duration has another valid case: with three records and zero minutes, the returned value is zero. The difference between zero and absence belongs in the [function contract](function-contracts).
+
+### Keep three diagnostic cases apart
+
+First check whether the source was accepted. If a diagnostic points to a closing bracket, inspect the nested structures that came before it. Second, when execution starts and an exception appears, follow the [traceback](reading-python-tracebacks) to the operation and capture its actual arguments. Third, check ordinary wrong results as well. The function above could accidentally reverse the two operands without any syntax or execution exception on positive inputs. Tests that predict the result before running it reveal that class of defect.
+
+For practice, predict how a record count supplied as the text `"0"` behaves if no parser runs before this function. The equality guard will treat it differently from the integer zero, and division with that text still fails. This locates a missing type-conversion step rather than a missing arithmetic guard.
+
+## reading-python-tracebacks
+
+### Reconstruct the operation from its callers
+
+Suppose a report calls `format_item(row)`. That helper calls `unit_price(row["kind"])`. The price lookup raises `KeyError` for the key `"tea"`. Starting from the final error text, note the missing key and the frame containing the lookup. An earlier frame tells you which operation supplied that key. Go up one more level to identify which report row was selected. The sequence of frames answers both “where did the error arise?” and “how did this input reach it?”
+
+A missing lookup can have several ordinary causes. The export may include a category that the catalogue never contained. The loader may have discarded a valid category because it interpreted a heading incorrectly. A caller may also have passed a different catalogue. The traceback gives you a route for inspection. A [small reproduction](minimal-failing-input) retaining one problematic row and a small catalogue lets you test those alternatives.
+
+### Pay attention to exception chaining
+
+A loader can catch a low-level parse error and raise a field-level diagnostic with more context. In that case the displayed chain may contain both the original error and the translated one. Use the innermost relevant operation to explain what failed, and use the enclosing operation to explain its meaning to a caller. [Exception propagation across calls](exception-propagation-through-calls) describes the layers between them.
+
+Write down four facts before changing code: the error type, the lowest relevant line, the value read at that line, and the caller responsible for providing it. For a report played through two entry points, preserve which one reproduced the issue. That check can prevent fixing one caller while another still supplies the wrong value.
+
+## script-entry-points
+
+### Put reusable calculation in an importable function
+
+A small program can expose its calculation to tests while keeping reading and printing in its entry point. This example formats a measurement under a known scale without opening a file at import time.
+
+```python
+def format_measurement(millimeters):
+    return f"{millimeters / 1000:.2f} m"
+def main():
+    raw = input("Millimeters: ")
+    print(format_measurement(int(raw)))
+if __name__ == "__main__":
+    main()
+```
+
+Executing the saved file reaches `main()`. If you enter 1500, its calculated output is `1.50 m` after the prompt. Importing the file as a module defines both functions while the final condition evaluates false. Another module can call `format_measurement(1500)` directly. It can then compare the returned string without capturing a prompt or simulating keyboard input. The example deliberately keeps conversion inside the command boundary. A library function receiving a count still needs its own documented [input contract](function-contracts).
+
+### Test the normal forms separately
+
+A script can succeed when invoked directly and fail after packaging because it assumes a resource is in the current directory. Test the installed command from a different directory when that use is supported. A second test can import the reusable component and confirm that it does not print or request input. See [working directories and module resources](working-directory-and-module-resources) for the source of that difference.
+
+If two commands share the same calculation, they can define separate entry points calling one helper. That preserves each command's argument rules and success or error outputs. It also avoids putting CLI behavior into the code imported by libraries.
+
+## observing-side-effects
+
+### Trace both a returned answer and a change
+
+A quotation routine might receive a list of items, calculate a total, and write a progress message. The total is returned to its caller. The message goes to output independently of that return. If the routine also sorts the supplied list in place, any other name referring to that list observes the new order. A caller comparing only returned totals would miss the effect of rearranging the source.
+
+Try a tiny input with two rows in a meaningful order, such as entries for a withdrawal and later deposit. Compute the total and assert that it equals the expected amount. Separately assert whether the row order should be preserved. Use a [fresh fixture](independent-tests-and-fixtures) for each run so changed ordering from an earlier test cannot make the next one misleading.
+
+### Arrange effects at a clearly named boundary
+
+A useful split can expose one calculation that returns the total and another operation that decides what to print or store. A terminal command can print the total, a service can return it in a response, and a test can compare the same numerical result. If printing is itself part of the documented behavior, test that behavior with [captured output](capturing-output-from-a-test) in addition to checking the calculation.
+
+Some effects survive failure. A function can send a notification and then throw before returning its value. The caller sees the failure yet the notification already exists. Test the actual promised recovery, including whether repeating the action can send it twice. [Retry-safe contracts](retrying-a-function-safely) give a concrete way to reason about that case.
+
+## reading-operator-precedence
+
+### Draw an expression tree for a real calculation
+
+Suppose a delivery costs four credits plus three credits per kilogram, and a two-credit discount applies to the whole delivery. On a five-kilogram package the intended expression is `(4 + 3 * 5) - 2`. Within the first group, multiplication produces fifteen, addition makes nineteen, and subtraction gives seventeen. You can draw the root as subtraction with an addition result as its left child. The multiplication is a child of that addition.
+
+If the discount is per kilogram instead, the rule changes to `4 + (3 - 2) * 5`, giving nine. Values of one kilogram happen to produce five under both rules. A test only at that weight would miss the difference. [Choosing inputs with different expected results](testable-program-inputs) helps verify which interpretation is actually implemented.
+
+### Check precedence and grouping separately
+
+Precedence explains grouping for different operators. Associativity can decide the grouping of repeated operators, as in a chain of subtractions. Under a usual left-associative rule, `30 - 8 - 2` means `(30 - 8) - 2` and gives twenty. Parentheses can intentionally ask for `30 - (8 - 2)`, which gives twenty-four. See [associativity in an expression tree](theory-syntax-tree-and-associativity) for why the parse changes.
+
+Mixing arithmetic with conditions deserves the same care. Write “shipping is free if the subtotal reaches the threshold or a waiver was entered, and the destination is supported” as two named checks if the grouping is hard to read. Test a waived order with an unsupported destination. A [truth table](boolean-truth-tables) can expose what either grouping actually authorizes.
+
+## execution-order-and-arguments
+
+### Predict operations that change state
+
+Suppose `take()` removes the next item from a shared queue. The expression `compare(take(), take())` has a result depending on which items are removed in which order. For a queue containing first, second, and third, an ordinary Python positional call evaluates the first `take()` to first and the next to second before `compare` begins. Only third remains when the comparison body starts. The comparator's parameter names are irrelevant to which removal happened first.
+
+The queue helps illustrate another detail. If only first was available and the second removal raises an exception, the comparison never starts. The first removal already changed the queue. A caller whose operation requires consuming both items together needs a different [partial-failure contract](cleanup-on-partial-success). It can, for example, use an operation providing a complete pair as one documented action.
+
+### Move observable steps into names when useful
+
+Writing one statement for each take makes the order visible and gives you both values for inspection before the call. A trace can put queue contents and retained names in different columns. When comparing two interpretations, choose distinct elements and an input where the first acquisition succeeds but the second fails. Inputs with duplicate labels would obscure which value reached which argument.
+
+A comparison operator has grouping and evaluation rules too. A [short-circuit test](short-circuit-boolean-tests) can skip a later operand entirely. If one subexpression must happen for every accepted run, put that action at a deliberate point instead of relying on its appearance in the text. Test both a complete call and one where an earlier operation prevents later work.
+
+## naming-units-and-meanings
+
+### Put a conversion next to the unit change
+
+An upload interface can receive elapsed milliseconds and pass seconds to a timer API. Consider an input of 2500 milliseconds. Storing `delay_s = delay_ms / 1000` gives 2.5 seconds. Passing `delay_ms` directly would request 2500 seconds. When the receiving parameter is named only `delay`, the two calls can look equally plausible. Give conversion results their own names and carry the accepted unit into the [function contract](function-contracts).
+
+Use a nonround input to test the distinction. A delay of zero would pass many incorrect conversions. A delay of 2500 can reveal division by the wrong factor or an integer conversion that loses half a second. If an external interface accepts only whole seconds, decide whether the requested duration rounds up, rounds to nearest, or is rejected. [Rounding boundaries](truncation-floor-and-rounding) explain why the desired engineering rule matters.
+
+### Make the meaning of a count visible too
+
+Imagine a job processing twelve input rows. Nine are accepted, two invalid, and one unread after a failure. An unqualified `count` cannot tell the caller which population it describes. Separate `rows_read`, `rows_accepted`, and an expected total when the job reports those facts. Nine and eleven are both legitimate observations about the same run. The distinction becomes important when dividing accepted rows by the number examined.
+
+Check one report where a row has valid structure but is excluded by a filter. Does its presence increase rows read, rows accepted, both, or neither? Write a small example that makes these answers visibly different. The same care with names helps when documenting [rates alongside counts](data-showing-rates-and-their-counts).
+
+## local-intermediate-values
+
+### Separate a transformation from its use
+
+Consider a parcel cost based on two credits per started kilogram, plus a fixed charge. Someone entering 1400 grams needs a conversion to 1.4 kilograms and then a ceiling to two billable kilograms. Multiply that number by the rate and add the fixed charge afterward. With a four-credit fixed amount, the result is eight. The same rule applied to exactly 1000 grams gives six.
+
+Make a trace with the original grams, kilograms, billable kilograms, and credits. If the first incorrect value is one billable kilogram for 1400 grams, investigate the rounding operation. If two billable kilograms becomes six credits before the fixed charge, investigate the rate. The [representation of units](values-with-units) lets you give each intermediate a name expressing its meaning rather than its position in the routine.
+
+### Keep repeated observations consistent
+
+A well-chosen intermediate can also freeze one observation for use in several calculations. Suppose two deadlines in the same report are measured from the time at which the report started. Reading the clock separately for each deadline can shift their reference points. Capture the start once and pass it to the relevant functions. A [fake clock or explicit time](test-double-for-a-clock) makes that behavior straightforward to verify.
+
+An intermediate earns its name when it exposes a changing unit, a meaningful check, or a reusable observation. Use a direct expression for an operation whose components already tell the story. For calculations using shared or effectful sources, an explicit binding can make the sequence easier to audit than a deeply nested expression.
+
+## comments-that-explain-why
+
+### Write down the rule that would be lost
+
+A weekly report excludes the current day. Without context, someone might see the missing row and “fix” the loop to include it. A comment can record that the current day has incomplete observations and that the report compares seven completed days. A name like `last_completed_day` helps make that intent visible in the code. The comment can then concentrate on why partial days are excluded and where the day boundary comes from. See [conditions on dates and times](weekday-and-date-conditions) for the role of the chosen time zone.
+
+For another example, suppose a sort retains the input order when two inspection scores tie. The comment can explain that equal scores must remain in submission order so reviewers see the earlier observation first. That decision is more useful than a comment repeating which standard sort function is called.
+
+### Keep a test close to the rationale
+
+A comment establishes a reason. A test can preserve the relevant behavior when someone changes the implementation. For the weekly report, use data on both sides of midnight and one entry on the partially collected day. A [boundary test](boundary-test-cases) can check which rows appear, while an explanation can document why the boundary was chosen.
+
+Review the comment when the policy changes. If the report later supports an option to include a partial day, spell out which mode the statement applies to. Replace references to arbitrary line numbers with a stable concept or requirement where possible. The goal is that a maintainer reading the function can recover the important decision without reconstructing its history from scratch.
+
+## reading-sample-input-output
+
+### Read the sample as a small specification
+
+Suppose a fixture shows a first line containing `3` and the next three lines containing `2`, `4`, and `8`. The correct output is `14`. The heading or surrounding specification must say whether the first number tells the reader how many records follow. Summing every numeric line would produce seventeen. A [staged parsing trace](parse-a-text-record-with-checkpoints) can keep the count separate from the parsed data.
+
+Also inspect the printed format. If the sample's output is `14.00`, the task may require two decimal places even for whole amounts. If it shows two values on one line, their order is part of the representation. When using a sample as a test, compare its logical values or exact bytes according to what a consumer relies on. A sample may also omit final newline information when presented visually.
+
+### Add a sample that tells the two rules apart
+
+The first example cannot distinguish all totals that happen to agree. Suppose a program must compute the mean of its data. On values 2, 4, and 6, an integer implementation and a fractional implementation can both display four. Add a run with 2 and 3, whose mean is 2.5, and decide its spelling. Use a [well-defined output comparison](capturing-output-from-a-test) that preserves any meaningful whitespace and decimal places.
+
+When the whole input cannot be accepted, an example can document where the error appears. Give too few records for the declared count and check that the result identifies the incomplete input. Review empty data independently. An absent count and an explicit count of zero describe different inputs.
+
+## reading-pseudocode
+
+### Turn a vague step into an executable rule
+
+A description such as “look up the first lower price” leaves at least two questions. First could mean the earliest input position or the lowest value among eligible prices. Lower could mean strictly less than the target or no greater than it. Specify the result as “return the earliest index whose price is strictly below five, or report missing if none exists.” For prices 5, 3, 1, that returns index one. A minimum-price rule would return index two. See [first-match scans](first-match-scan) for the exact stopping condition.
+
+Show which state the procedure keeps. In an ordered loop, the current index starts at zero and advances only after a failed comparison. If it returns a valid index after a match, later indices have never been visited. This gives a simple argument for why the answer is first. Store enough detail in the [output contract](function-contracts) for another implementer to reproduce the same result.
+
+### Work through boundary and duplicate cases
+
+Try an empty sequence, a sequence containing price five only, and one containing the values 4, 4. The first two return missing. The duplicate case returns index zero, regardless of the repeated value. These cases distinguish index-based witnesses from functions returning values alone.
+
+Finally translate the description using the language's indexing convention. A requirement described with human row numbers can still use zero-based array indices and print one-based labels. Keep that final conversion in one clear place. A compact pseudocode trace is useful when it exercises the exact search order and an outcome where no result can be returned.
+
+## testable-program-inputs
+
+### Start from wrong implementations that seem plausible
+
+For a fixed service fee of five and a per-item charge of two, an implementation using seven per item gives the same answer for one item. Input three distinguishes them: eleven versus twenty-one. Another candidate could apply the fixed fee only after the first input line. If zero items form a valid request, determine whether its result is zero, five, or a distinct rejection under the stated policy. Testing zero is useful only after the expected behavior is known.
+
+The reasoning applies to many small bugs. For an ordered filter, choose input whose retained records are neither already sorted by label nor equal to each other. For a converter from seconds to milliseconds, choose a fractional number if the interface supports it. The [normal and boundary cases](boundary-test-cases) should cover the actual independent decisions.
+
+### Write independent expected results
+
+For a count algorithm, compute an expected answer by listing the accepted items. Avoid deriving the test expectation by repeating the production expression. Two copies of a mistaken expression can agree. A useful table has input, expected output, and a short explanation of what each row distinguishes. That explanation helps a reviewer recognize when a later edit removes an important case by accident.
+
+Practice with a rate of six percent applied to amounts of ten and fifty. The expected amounts are 0.6 and 3 under a fractional-rate convention. A first test of amount zero would fail to reveal an extra division by one hundred. [Ratios and fractional rates](ratio-and-percentage-input) specify which meanings must survive the conversion.
+
+## input-state-and-output
+
+### Track what an online calculation needs to remember
+
+Imagine reading one bank account adjustment at a time. The required output is the current balance after each adjustment. Start at an opening balance of ten and read \(+4\), \(-3\), and \(+2\). The program can hold one running balance. Each update produces fourteen, eleven, and thirteen. Because the state already summarizes the visited adjustments, this particular feature does not need a retained list of them. The same approach produces [prefix totals](prefix-total-scan) where intermediate answers matter.
+
+Change the requirement to output the largest withdrawal so far and the position where it occurred. A running balance alone cannot recover that information. Two histories of adjustments can reach the same balance and contain different withdrawals. Add the best eligible withdrawal and its position to the state. This is how output requirements guide a minimal representation.
+
+### Find dependencies that look like state from outside
+
+Whether elapsed time belongs to input or state depends on where it is obtained. A loop receiving a time as part of each observation has it in its inputs. A routine that samples a clock internally has an effectful dependency whose observations need to be controlled in a test. See [clock dependencies](dependency-arguments) for keeping that boundary explicit.
+
+To review a feature, write down which information arrives on each step, which facts are retained, and which results leave. Test two distinct histories ending in the same retained state. If the specification requires different outputs afterward, your proposed state representation may have discarded a necessary fact.
+
+## source-lines-and-logical-blocks
+
+### Mark the operation's owner on each line
+
+Here a loop computes a total and checks whether any individual order is large. The output needs to be emitted once, even when there are no orders. Indentation records what belongs under the loop and what happens afterward.
+
+```python
+amounts = [3, 12, 4]
+total = 0
+large = 0
+for amount in amounts:
+    total += amount
+    if amount >= 10:
+        large += 1
+print(total, large)
+```
+
+The total is nineteen and the large count is one. The inner increment runs only for twelve. The final print is not part of the loop, so it runs exactly once. If you place it under the loop after the conditional, three separate pairs are printed. If it is moved under the conditional, only the matching iteration prints. Predict which of those outputs you would get on an empty sequence. See [branch execution](if-else-branches) and [output as an effect](observing-side-effects) for the two decisions.
+
+### Use a trace when editing indentation
+
+Mark each statement as initialization, iteration, branch body, or finalization. This reveals common mistakes such as resetting the total on each pass or finalizing only when a branch was true. In languages using braces, the same tracing method follows braces and control keywords instead of indentation alone.
+
+A formatter can make conventional spacing consistent. It cannot infer which branch is meant to own a line when both arrangements are syntactically valid. A test with no inputs, two matching inputs, and mixed inputs exposes the difference. [Off-by-one and small loop cases](loop-off-by-one) are useful for similar errors around the first and last step.
+
+## local-and-global-lookup
+
+### Distinguish a read from a rebind
+
+A Python function can read a module's `limit` without qualifying the name when it has no conflicting local binding. Adding an assignment to `limit` changes the local-name analysis for that function. If a previous line in the same call then reads it before assigning it, Python can raise `UnboundLocalError`. Changing the module's value does not supply the missing local binding. This can be surprising when the assignment appears only in a later branch. See [names and binding](names-and-values) for the role of the right-hand read.
+
+A function can also mutate an object reached through a name without assigning that name. A call such as `labels.append("new")` changes the list while preserving the name binding. `labels = labels + ["new"]` binds the local name as part of assignment under the normal rules. Trace both operations to see which object is changed.
+
+### Give each call the value it is allowed to use
+
+For a subtotal function, pass a unit price as an argument. A caller can still obtain that price from a module setting or configuration file. Testing two prices then just requires two ordinary calls. This avoids depending on the order in which tests modify a shared module. [Explicit dependency arguments](dependency-arguments) extend the idea to clocks, readers, and other inputs.
+
+Use a deliberate example with separate prices of 3 and 5 and quantity 2. The two calls should yield 6 and 10. If both yield the value from one module setting, find where the computation still reads outside its intended input. Keeping the lookup boundary visible makes that test informative.
+
+## reproducible-program-runs
+
+### Inventory the inputs a launch can inherit
+
+A reporting command may accept only a filename on its literal command line, yet read additional information from its working directory, process environment, and system calendar. Start with one failed run and note the input file's relevant structure, the exact invocation, and the application's version. Record a named locale or zone when it changes the behavior. Keep the data needed to reproduce the issue separate from private source records. A small synthetic file can preserve the exact broken format without copying a real export.
+
+Compare two captures from machines producing different outputs. For example, a report using today's date with a user-local clock can differ near midnight despite identical input bytes. A [test clock](test-double-for-a-clock) with an explicit date and zone lets you reproduce the meaningful transition. If the program opens a relative path, also record where the path resolved, as explained by [working-directory rules](shell-working-directory-example).
+
+### Reduce the failure into a stable test
+
+A good reproduction preserves the output you observed and the result you expected. If a report missed its last row, try the smallest file with a final line terminator and another without it. If both show the defect, change one field at a time rather than rewriting the whole setup. This makes it easier to identify which observation actually caused the behavior.
+
+Once the defect is understood, turn the small input into a [regression test](regression-test-fixed-behavior). A later maintainer can use the test as executable evidence even after paths, sample dates, and tool versions change.
+
+## exit-status-and-output
+
+### Give a valid empty result its own interpretation
+
+Consider a command that reads a list of building rooms and prints rooms with a reservation today. A valid file with no reservations can produce empty standard output and a success status. A missing file can also produce no rooms, yet its nonzero status and diagnostic identify why the query did not run. This distinction is important when a script creates a daily report from the result. Treating both forms of empty output as a successful query could publish a blank report after an input failure.
+
+Write the three observations for each test case: the exit status, the data on standard output, and the diagnostic on standard error. A successful nonempty example verifies the output syntax, while a successful empty example verifies the zero-record contract. A failed read should verify both error reporting and the absence of a completed output. See [standard output and standard error](standard-output-and-standard-error).
+
+### Observe work completed before a failure
+
+A producer in a pipeline may write several valid records before failing. A reader receiving them can finish successfully even though it did not receive the complete input. The reported pipeline status depends on the shell's rules and settings. Test the actual arrangement using a synthetic producer that fails after one record. [Pipeline exit status](exit-status-through-a-pipeline) explains why the last command's status alone can be insufficient.
+
+For file generation, a complete output can be published after checking the producer's outcome. [Replacing a file after a complete write](atomic-file-replacement-example) is one practical way to keep the previous complete file available during generation.
+
+## values-printed-as-text
+
+### Compare the value with the representation you see
+
+A label displayed as `Oxford` can carry an extra space. Printing it at the end of a line makes the difference difficult to see. Represent both strings with quoted delimiters or compare their lengths. If they came from a delimited file, inspect the raw parsed fields before applying a cleanup rule. [Whitespace in text records](whitespace-in-text-records) explains why automatic trimming can also remove meaningful data.
+
+A numeric display can do something similar. Suppose two reported times are 1.234 seconds and 1.231 seconds. Displaying both with two decimal places gives 1.23 seconds. Their underlying values still compare differently. A test verifying the formatted label should compare the specified spelling. A test inspecting measurement order should compare the underlying numbers before formatting.
+
+### Test a boundary where different values look the same
+
+Choose an input close to the display precision. Confirm whether a result is rounded, truncated, or simply padded with zeros. Decide whether a different locale changes the decimal separator. A screen can present a value in language-appropriate format while the underlying export uses a stable representation for machines. See [parsing and formatting](parse-versus-format).
+
+When investigating an unexpected value, keep the parsed type and precise result in a short trace. Make a separate observation of the visible text. That lets you identify whether a change happened during input conversion, calculation, or final output rather than guessing from a display that has already hidden some distinctions.
+
+## import-time-bindings
+
+### Follow the two ways of reading a setting
+
+Imagine that a module has a numeric attribute `limit`. Setting that attribute to five creates a binding on the module. A qualified use such as `settings.limit` reads the module attribute at the moment the expression is evaluated. An import of that specific value into another module binds that importing module's local name to the object found during import. Reassigning the original attribute to eight does not automatically rebind that earlier name.
+
+When the exported object is a list, a different observation is possible. Two modules may both hold references to the same list. Mutating the list through either reference changes the contents they both read. Replacing the entire exported list is a new binding in the exporting module. [Name bindings and mutable objects](names-and-values) explain why the two scenarios differ.
+
+### Establish a dependable configuration boundary
+
+A background job can read all of its relevant settings at the start and pass them to the function doing the work. That lets each job use one coherent snapshot even if later jobs receive different settings. For a test, supply two distinct limits to consecutive runs and check their results. Refer to [passed configuration](separating-module-state-from-settings) for choices about where a value should be observed.
+
+Review top-level work too. An import may run initialization on the first successful load under its module name. Keep unrelated command actions behind a [script entry point](script-entry-points) so a test can import functions without starting a job.
+
+## command-arguments-as-strings
+
+### Trace the shell's work before parsing a number
+
+Suppose a report accepts a count and a filename. A normal shell invocation can hand it two arguments, even when the filename contains a space, if the name is quoted under that shell's rules. The Python receiver still sees text for both supplied values. A numeric count written as `007` can parse to seven. A record identifier with the same spelling may need to retain its leading zeros. See [shell argument formation](shell-command-and-program-arguments) for where argument boundaries come from.
+
+Try supplying the count as `0`, `2.5`, and `7` under a positive-integer policy. Zero can be valid integer text and still fail the policy. The spelling with a decimal point fails an ordinary integer parser. Seven passes both. [Parsing and domain validation](validating-parsed-values) gives the caller a distinct reason for each failure.
+
+### Verify the interface at the process boundary
+
+Unit tests can call the argument parser with a list of strings. A command integration test can additionally verify the real invocation, stdout, stderr, and exit result. A case containing spaces distinguishes a lost argument boundary from a parser error. A case with a missing argument is also distinct from an explicitly supplied empty string.
+
+When documenting a runnable example, name the shell or use an argument-array representation if quoting matters. Tell readers what each supplied value means and which are optional. Then verify an accepted example and at least one useful error so that somebody invoking the command can correct their input from the reported reason.
+
+## literal-values-and-computation
+
+### Choose which numbers are facts and which are results
+
+Suppose a display reports elapsed hours as minutes. An hour contains sixty minutes under that unit convention, so a conversion can use a named constant or a duration type. If a policy retains documents for fourteen days, that fourteen belongs to configuration or a named rule. Computing the supported hour count from the selected days preserves the relationship when policy changes. A second independently assigned number for the hour count could continue encoding the old policy after an edit.
+
+Try revising the window from fourteen to fifteen days in a feature test. A dependent hour value should move from 336 to 360. A fixture that changes the definition and checks retrieval at both boundaries is more useful than a test reading the default only. See [units in computations](values-with-units).
+
+### Preserve units and assumptions when inputs become configurable
+
+A default expression can be evaluated at a different time from the code using it. For example, a duration configured once at process startup can intentionally stay fixed during a job. A value read for each request can change as inputs arrive. [Default argument timing](default-arguments-and-policy) shows why a literal constant and a call such as “read the current day” have different lifetimes.
+
+When reviewing a number, ask which interface or rule owns it, what unit it has, and whether it ought to change independently. Give separate names to two equal numbers if their meanings differ. That distinction helps when a later change correctly updates one while leaving the other's policy intact.
+
+## python-repl-experiments
+
+### Use a fresh experiment for a disputed operation
+
+A small interpreter session can reveal exactly what type and value one operation gives. For a string `"2.50"`, try the conversion intended for whole counts and the one intended for decimal measurements separately. Record the precise accepted spelling and result. An experiment with a prepared variable can be copied into a test only if the initialization is included. Otherwise, a past assignment in the session can make the result differ from the script. See [reproducing a run](reproducible-program-runs).
+
+The differences between `print(value)`, `repr(value)`, and simply evaluating `value` can matter. An interactive console may display an expression result while an ordinary file discards that result when used as a statement. [Displaying a representation](values-printed-as-text) explains why escaped characters can be easier to inspect in one form.
+
+### Convert an investigation into a small check
+
+Suppose a list looks unexpectedly longer after you've tried the same code twice. Start a fresh interpreter and create the list once. Perform exactly one append and check the new result, then repeat from a new independent list. This separates a repeatable operation from accumulated state. When two names could share that list, make the second name explicit in the setup. Consult [state traces](tracing-program-state) for how to record which object changed.
+
+A saved test can use a small known example and an assertion on the actual returned value. That way, the next person can run the result without needing to reconstruct the sequence of interactive experiments.
+
+## code-as-transformations
+
+### Label the representation after each step
+
+Suppose a record arrives as the UTF-8 bytes for `"north,7"`. Decoding gives a string. A CSV reader gives two fields under its quoting rules. Validation can accept north as a location name and convert the second field to integer seven. A calculation using those values can report fourteen after multiplying by two. Each intermediate has a different type and a particular condition it guarantees for the next step.
+
+A superficially similar pipeline might concatenate the numeric field with itself and give the text `"77"`. The first differing state is therefore the result of conversion, even though the output looks wrong at the end. See [typed input records](typed-input-records) for keeping text labels and numerical fields separate.
+
+### Let each stage report its own failure
+
+With the input line `"north,six"`, decoding and splitting can both succeed. Numeric conversion supplies the first useful error. With a UTF-8 byte sequence cut inside an accented label, decoding can be the failing step instead. Distinguish those paths so the reported diagnostic names the correct boundary. [Structural and domain validation](structural-versus-domain-validation) explains why a numeric field that parses can still break a later rule.
+
+For a practice trace, use an empty quantity and a valid zero quantity. Decide whether each should be rejected or represented as absent before calculation. Put those expectations in the stage's contract so they remain testable even if a different file reader is installed.
+
+## equality-checking-and-updating
+
+### Record the value read by the decision
+
+A counter for completed tasks can be two just before a third completion. An equality test against three then evaluates false. After the update it evaluates true. A statement saving the Boolean before the increment can preserve that earlier false value as an observation, even though the count changes after it. To trace the program, write separate columns for the numeric count and the result of the comparison. See [program state by hand](tracing-program-state).
+
+Now suppose an interface needs to emit exactly one alert when completion first reaches three. A comparison after every update can work if counts advance one at a time and only once per completion. If a bulk update can advance from two to four, equality after that update misses the crossing. Checking both the prior and new relation to the threshold expresses that different requirement.
+
+### Check what the operator means to the language
+
+Python ordinary assignment targets a location and does not produce an equality result. The equality operator asks a question under the type's comparison rules. A list equality test can succeed on two separate lists with the same values. An identity test asks whether they refer to one object. [Object identity and equality](object-identity-versus-equality) covers that distinction.
+
+In a review, select examples that can distinguish checking before and after the change, including the last value below a threshold. If an action can be repeated, check its effects too. A false report and an unintended update are different defects.
+
+## mental-model-for-returning
+
+### Trace a value from the innermost call
+
+In `result = 2 + rate("west") * units`, the rate call needs to finish before its result can participate in multiplication. If it returns four and units is three, multiplication gives twelve and the addition produces fourteen. Draw the caller with a blank slot for the pending call's value. When execution returns, fill that slot and continue the expression. See [precedence and the expression tree](reading-operator-precedence) for which operation receives that value.
+
+If the call raises an exception, the multiplication is not performed and the outer assignment does not receive a new result from that expression. Earlier effects in the call can remain. A [traceback](reading-python-tracebacks) identifies the suspended callers that were active at the failure.
+
+### Choose exactly which operation a return ends
+
+A search helper can return from a loop when it reaches the first eligible item. That return exits the entire call, so instructions after the loop do not execute for a successful search. A break instead exits the nearest loop and can let the helper compute a message or perform another common step before returning.
+
+Use three items, with the middle one eligible, and predict which items are visited and what output is emitted. Then construct a no-match case. If the caller expects every match, the contract calls for retaining a result collection rather than returning at the first. See [first-match scans](first-match-scan) for the specific rule that makes the early return desirable.
+
+## annotated-worked-program
+
+### Walk through conversion and accumulation as separate operations
+
+For the row `"2,7"`, splitting yields the strings `"2"` and `"7"`. Converting creates integer values two and seven. Only then does the product become fourteen. The next row contributes five and the last twelve. Read the code in that order and write the total after each row: fourteen, nineteen, thirty-one. Retaining only the total is sufficient for the required result. A different interface asking for subtotals would keep or emit each line's product as well. See [accumulator invariants](tracking-loop-invariants-by-example).
+
+That invariant lets you check the algorithm with more than one example. Before reading a row, the accumulator equals the sum of the products for completed rows. A successful iteration adds exactly one product. At completion, all rows have contributed once. With no input rows, a zero total follows directly from initialization if the interface permits empty input.
+
+### Build tests for the cases that share a happy result
+
+Try a record `"0,7"` under two policies: zero quantity allowed and positive quantities required. The first expects no added cost, while the second expects a domain error. The conversion alone cannot distinguish those policies. Try another record containing an extra comma. It fails before checking the numeric contract. See [CSV with embedded commas](csv-records-and-embedded-commas) when the row format grows to support names containing separators.
+
+To use this routine in a larger program, return the total from a calculation and let the caller decide where to display it. A test can then assert the total independently of output formatting, and another can check the full command behavior.

@@ -1,0 +1,28 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{{ form_title }} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Platform record" %}</p>
+    <h1>{{ form_title }}</h1>
+    <p>{{ form_intro }}</p>
+  </header>
+
+  <form class="form-card" method="post" action="">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <div class="form-actions">
+      <button class="button button--primary" type="submit">
+        {% icon "square-pen" %}<span>{{ submit_label }}</span>
+      </button>
+      <a class="button button--secondary" href="{% url 'user_reviews:index' %}">
+        {% trans "Cancel" %}
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

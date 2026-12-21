@@ -1,0 +1,224 @@
+# Mathematical and Interdisciplinary Computer Science|extreme|clarke-tax,groves,algorithmic-mechanism-design
+
+## differential-privacy|Differential Privacy|dwork-dp,renyi-dp,dp-sgd
+Define differential privacy by neighboring datasets, calculate a composed Rényi guarantee, and explain clipping and noise in DP-SGD.
+
+### An adjacency relation defines whose participation is protected
+
+Fix an adjacency convention for datasets \(D,D'\), such as adding or removing one person’s record. A randomized mechanism \(M\) is \((\varepsilon,\delta)\)-differentially private if for every adjacent pair and measurable event \(S\),
+
+\[
+\Pr[M(D)\in S]\le e^\varepsilon\Pr[M(D')\in S]+\delta.
+\]
+
+Adjacency is symmetric, so the inequality also holds in the reverse direction. If one person contributes many rows, a record-level guarantee protects one row at a time. User-level adjacency and contribution bounds specify a different guarantee. Post-processing a private output without additional access preserves the guarantee.
+
+### Rényi divergence can make composition easier to account for
+
+At order \(\alpha>1\), Rényi differential privacy bounds the Rényi divergence of the output laws on neighbors. When each of \(T\) adaptive releases is conditionally \((\alpha,\rho_t)\)-RDP for every earlier transcript, the transcript has \(\rho=\sum_t\rho_t\). One conversion gives, for \(0<\delta<1\),
+
+\[
+\varepsilon=\rho+\frac{\log(1/\delta)}{\alpha-1}.
+\]
+
+For ten releases with \(\rho_t=0.02\) at order ten and \(\delta=10^{-6}\), the formula yields approximately \(1.735\). Other orders or stronger conversions can give a tighter result. The releases must match the accountant’s sampling and adjacency assumptions.
+
+### Clipping bounds a single contribution in private training
+
+DP-SGD clips each protected example’s gradient to an explicit norm bound before aggregation and adds calibrated Gaussian noise. The clipping threshold changes both sensitivity and the training signal. Subsampling can amplify privacy under a specified sampling model. Intermediate private releases and data-dependent tuning require accounting if their results reach the output. [Federated learning](cs-federated-learning) distinguishes user-level clipping from record-level clipping. [Fully homomorphic encryption](cs-fully-homomorphic-encryption) protects computation on ciphertext under its cryptographic assumptions, addressing a different disclosure channel.
+
+
+## federated-learning|Federated Learning Theory|fedavg,scaffold,secure-aggregation
+Calculate client drift for two quadratic objectives and distinguish optimization, secure aggregation, and user-level privacy in federated learning.
+
+### The weighting specifies the global objective
+
+For client losses \(F_i\) and weights \(p_i\) summing to one, the target is \(F(w)=\sum_i p_i F_i(w)\). Uniform client weights target a client average. Sample-proportional weights target a record average when the client losses are local sample means. Partial participation, unequal availability and different data distributions can bias the realized update away from the stated objective. With one exact local gradient step at a shared model and correct weights, averaging the steps equals a global gradient step.
+
+### Several local steps can drift even at the optimum
+
+Use two equally weighted clients with \(F_1(w)=\tfrac12(w-1)^2\) and \(F_2(w)=(w+1)^2\). Their global stationary point is \(w_*=-1/3\). There the local gradients are opposite, \(-4/3,4/3\). With common step size \(\eta\), the first moves average to zero. The second steps evaluate gradients at different local models and curvatures. The second gradients are \(-4/3+4\eta/3\) and \(4/3-8\eta/3\). Their averaged final position is
+
+\[
+\overline w_2=w_*+\tfrac23\eta^2.
+\]
+
+The drift persists even though the starting global gradient is zero. Control-variate methods such as SCAFFOLD estimate and correct part of the disagreement between local and global gradients.
+
+### Aggregation and disclosure have separate specifications
+
+Secure aggregation lets a service recover the sum of submitted updates under a protocol’s participation, dropout and trust assumptions. It can hide individual updates from that view while still revealing their sum. Making the released model insensitive to one client’s participation needs contribution bounds and a privacy analysis of all releases, as in [differential privacy](cs-differential-privacy). [Secure multiparty computation](cs-secure-multi-party-computation) develops the cryptographic abstraction behind computations on private client inputs. Both properties depend on explicitly stated models.
+
+
+## quantum-error-correction|Quantum Error Correction|stabilizer-thesis,surface-codes
+Derive stabilizer syndromes, distinguish detectable and logical Pauli errors, and explain why surface-code fault tolerance uses repeated measurement.
+
+### Commuting checks define a code space
+
+A stabilizer code chooses commuting Pauli generators \(S_i\) with common \(+1\) eigenspace and excludes minus the identity from the stabilizer group \(\mathcal S\). For a code state \(|\psi\rangle\) and a Pauli error \(E\), write \(S_iE=(-1)^{s_i}ES_i\). Then
+
+\[
+S_iE|\psi\rangle=(-1)^{s_i}E|\psi\rangle.
+\]
+
+Measuring the checks yields the syndrome bits \(s_i\), independent of the encoded state in this Pauli-error model. Distinct errors with the same syndrome need not require different recovery if their product is a stabilizer. Errors that commute with all checks have zero syndrome. Those acting nontrivially on the logical state are logical errors. The smallest weight of such an undetectable Pauli determines the stabilizer code’s distance.
+
+### Surface-code checks localize error strings
+
+In a planar layout of a surface code, local checks touch nearby data qubits. In the ideal measurement model, an error string can flip checks at its endpoints. Two strings with identical endpoints differ by a closed chain, or by a relative cycle when boundaries can absorb endpoints. Contractible differences of the appropriate type can act as stabilizers. A chain in a nontrivial homology class can implement a logical operator. The decoder selects a likely recovery class given measurements and a noise model.
+
+### Fault tolerance includes the measurement circuit
+
+A round can report an incorrect syndrome bit or propagate a fault through interactions. Repeated measurement compares syndromes across time, so a decoder can distinguish some data errors from transient measurement changes. An error threshold applies to a family of circuits and decoders under a specified noise model. [Quantum algorithm design](cs-quantum-algorithm-design) explains where logical operations are used. [Algebraic coding theory](cs-algebraic-coding-theory) provides the parallel notion of a syndrome and minimum distance for classical codes.
+
+
+## quantum-algorithm-design|Quantum Algorithm Design|qsvt,amplitude-amplification
+Describe what a block encoding grants, the constraints on singular-value transformations, and the rotation behind amplitude amplification.
+
+### A unitary can expose a normalized matrix as a block
+
+A block encoding of a matrix \(A\) embeds it into a unitary \(U\) using an ancilla initialized in \(|0\rangle\). In the exact square-matrix version,
+
+\[
+(\langle 0|\otimes I)U(|0\rangle\otimes I)=A/\alpha,
+\qquad \alpha\ge\|A\|.
+\]
+
+The scaling \(\alpha\) places singular values in \([0,1]\). The equation specifies selected input and output subspaces. Reading the entire matrix would generally require many measurements. Algorithmic speedups instead use coherent access through the unitary and obtain a particular output statistic or state.
+
+### Phase sequences implement polynomial transformations
+
+Quantum singular value transformation combines alternating uses of the block encoding and its adjoint with phases acting on the indicated subspaces. This lets admissible polynomials transform normalized singular values, with the input and output singular-vector subspaces selected according to parity. A polynomial must obey the degree, parity and boundedness conditions of the chosen construction. Approximating a step only outside a gap around a threshold can implement an approximate spectral filter. Smaller gaps can require higher degree and more calls, and building the original block encoding also has a cost. Hermitian instances allow analogous eigenvalue transformations with the appropriate functional calculus.
+
+### Amplitude amplification is a rotation in a two-dimensional subspace
+
+A state preparation with initial good-state probability \(p=\sin^2\theta\) has good and bad amplitudes \(\sin\theta,\cos\theta\). The usual reflections rotate this plane by \(2\theta\). After \(k\) iterations the success probability is \(\sin^2((2k+1)\theta)\). For known small positive \(p=\sin^2\theta\), choosing the appropriate iteration count gives constant success using \(O(1/\sqrt p)\) coherent iterations. The cost includes the reflections and preparation. [Quantum complexity theory](cs-quantum-complexity) asks what is efficient in a computational model. [Quantum error correction](cs-quantum-error-correction) addresses implementing those coherent steps despite physical faults.
+
+
+## computational-geometry|Computational Geometry|robust-predicates,cgal-arrangements
+Use a signed determinant to expose numerical failure near collinearity and connect adaptive exact predicates with arrangement construction.
+
+### Orientation is the sign of a determinant
+
+For points \(a,b,c\) in the plane, define
+
+\[
+\Delta=(b_x-a_x)(c_y-a_y)-(b_y-a_y)(c_x-a_x).
+\]
+
+A positive sign means \(c\) lies to the left of the directed line from \(a\) to \(b\), when the line is defined. The determinant is twice the signed area. Choosing \(a=(0,0),\ b=(1,1),\ c=(2,2+\eta)\) gives \(\Delta=\eta\). If the input has already rounded \(2+\eta\) to 2, even exact arithmetic judges the stored points collinear. Exact predicates resolve the geometry of the represented input. Measurement error is a separate model.
+
+### A certified filter spends extra work near degeneracy
+
+For floating-point inputs, compute a fast approximate determinant together with a rigorous error bound under the implementation’s arithmetic assumptions. If its magnitude exceeds that bound, its sign is reliable. Otherwise, adaptive expansion arithmetic or exact rational arithmetic can determine the sign of the represented inputs. A fixed geometric epsilon has a different meaning. Scaling coordinates by \(s\) multiplies the determinant by \(s^2\) and can change such a threshold’s answer even when orientation is unchanged.
+
+### Arrangements require consistent decisions between operations
+
+An arrangement decomposes the plane into vertices, edges and faces induced by input curves. A segment sweep must compare event order and maintain the vertical ordering of active segments. Inconsistent signs can give contradictory ordering or miss an intersection. Exact predicates establish decisions, and exact constructions may also be needed when derived intersections are fed back as inputs. The worst-case arrangement size can be quadratic for segments with many crossings, so robust arithmetic does not eliminate output-sensitive cost. [Differentiable rendering](cs-differentiable-rendering) uses geometric visibility boundaries. [Computer algebra](cs-computer-algebra) studies more general sign-invariant decompositions for polynomial constraints.
+
+## algorithmic-mechanism-design|Algorithmic Mechanism Design|clarke-tax,groves,algorithmic-mechanism-design
+Derive truthful bidding in VCG from its utility identity and see how exact welfare optimization constrains combinatorial auctions.
+
+### The allocation maximizes reported joint value
+
+Let \(a\) range over feasible outcomes, and let \(v_i(a)\) be participant \(i\)'s value with quasilinear utility \(v_i(a)-p_i\). A Vickrey–Clarke–Groves mechanism chooses \(a^*\) maximizing the reported sum. Write \(W_{-i}\) for the maximum reported welfare of the other participants in the feasible problem without \(i\). The Clarke pivot payment is
+
+\[
+p_i=W_{-i}-\sum_{j\ne i}\widehat v_j(a^*).
+\]
+
+Holding the other reports fixed, the participant’s true utility equals total welfare evaluated with its true value and the other reports, minus the fixed \(W_{-i}\). Truthful reporting makes the selected outcome maximize that objective. No alternative report can produce higher utility in this model. Feasibility and tie-breaking must be set independently of strategic choice outside the mechanism.
+
+### The payment measures a displaced opportunity
+
+Suppose two time slots can go together to a workshop worth 13 to participant A, or separately to participants B and C, who value their distinct slots at 7 and 5. The welfare-maximizing allocation gives both to A. Without A, the others could obtain 12. With A’s allocation they get zero, so A pays 12 and has utility 1. If A reports 11 for the bundle, B and C win with 12 and A gets zero. Any report by A that still wins the bundle leaves the pivot payment unchanged at 12.
+
+### Computational limits constrain the allocation rule
+
+For general bundle valuations, solving winner determination exactly can encode weighted set packing. Simply substituting an arbitrary polynomial-time approximation loses the maximization argument used above. Optimizing exactly over a fixed, report-independent restricted range can recover a related truthfulness proof with restricted welfare. [Hardness of approximation](cs-hardness-of-approximation) gives tools for analyzing achievable value. [Computational social choice](cs-computational-social-choice) shows how the incentive problem changes when there are rankings and no quasilinear transfers.
+
+## computational-social-choice|Computational Social Choice|gibbard,satterthwaite,moulin,voting-complexity
+Construct a majority cycle and connect unrestricted strategy-proofness, the median peak rule, and computational barriers to manipulation.
+
+### Majority comparisons can cycle
+
+Suppose three voters submit these strict orders over alternatives \(A,B,C\).
+
+\[
+A\succ B\succ C,\qquad B\succ C\succ A,\qquad C\succ A\succ B.
+\]
+
+A beats B by two votes, B beats C by two, and C beats A by two. Every individual ranking is transitive, but the aggregate majority relation is cyclic. A deterministic single-winner rule must resolve such profiles somehow. A scoring rule summarizes positions numerically. A Condorcet-consistent rule selects a candidate beating every other candidate when one exists.
+
+### A restricted domain changes incentives
+
+For at least three alternatives on the full domain of strict rankings, the Gibbard–Satterthwaite theorem makes every onto, deterministic, strategy-proof single-winner rule dictatorial. Domain restrictions change the conclusion. On a common ordered line, suppose preferences are single-peaked. For an odd number of voters, choosing the median reported peak is strategy-proof. Hold the other reports fixed. A voter can choose at most a point in the interval between the two central reports of the others. If its true peak is in that interval, truthful reporting selects the peak. Otherwise truth selects the closest endpoint in the direction of the peak, which single-peakedness makes best within the interval.
+
+### Hardness and incentives answer different questions
+
+A computational manipulation problem asks whether there is an allowed report making a designated outcome win, given a particular information model and tie rule. NP-hardness for a rule or variant is a worst-case statement. It can coexist with easy or tractable instances and does not remove the incentive to misreport in those cases. [Parameterized complexity](cs-parameterized-complexity) can distinguish effects of the number of candidates or manipulators. [Algorithmic mechanism design](cs-algorithmic-mechanism-design) proves truthful reporting in a model with transfers, using an assumption absent from ordinary elections.
+
+## topological-data-analysis|Topological Data Analysis|persistent-homology,persistence-stability
+Compute the lifetime of a hole in a four-point Rips filtration, then connect boundary reduction, diagrams, and stability.
+
+### A metric space determines a nested family of complexes
+
+The Vietoris–Rips complex \(\mathrm{VR}_\varepsilon(X)\) of a finite metric sample \(X\) contains a simplex when all pairs of its vertices are at distance at most \(\varepsilon\). At small scales the sample begins with isolated vertices. Larger scales add edges and fill cliques with simplices. Over a field, inclusions induce linear maps on homology, for example
+
+\[
+H_k(\mathrm{VR}_{\varepsilon_1}(X))
+\longrightarrow H_k(\mathrm{VR}_{\varepsilon_2}(X)),
+\qquad \varepsilon_1\le\varepsilon_2.
+\]
+
+Tracking classes through these maps records their birth and death scales. It distinguishes holes that persist over a range from artifacts of looking at a single scale.
+
+### A unit square gives an explicit interval
+
+Take the four corners of a Euclidean unit square. At \(\varepsilon=1\), the four side edges appear, forming one cycle and no filled triangles. The resulting first-homology class has rank one. At \(\varepsilon=\sqrt2\), both diagonal edges appear and the complex contains the full tetrahedron on the four vertices. The cycle is then a boundary. Its persistence interval is \([1,\sqrt2)\) and its diagram point is \((1,\sqrt2)\). The example uses a distance threshold on pairs. A ball-radius filtration can use a different scale convention.
+
+### Boundary reduction pairs births with deaths
+
+Process simplices in filtration order with faces before cofaces at ties. Over a field, column operations reduce the boundary matrix so that nonzero columns have distinct lowest pivots. A pivot pairs the birth simplex of a class with the later simplex that kills it. Choices within one level can alter ephemeral simplex pairings while leaving the diagram of nonzero lifetimes invariant. Stability results bound the bottleneck distance between diagrams for suitable perturbations of the filtration, for example by the sup norm for tame sublevel-set functions on a fixed space. [Homotopy theory in Advanced Mathematics](math-homotopy-theory) gives context for topological invariance. [Neural implicit geometry](cs-neural-implicit-geometry) illustrates why preserving holes matters in reconstruction.
+
+## algebraic-coding-theory|Algebraic Coding Theory|gallager-ldpc,arikan-polar,guruswami-sudan
+Derive the unique-decoding radius and relate sparse parity graphs, channel polarization, and interpolation-based list decoding.
+
+### A parity matrix defines the syndrome
+
+For a linear code over a finite field, choose a parity-check matrix \(H\). Codewords satisfy \(Hc=0\). Receiving \(y=c+e\) gives syndrome \(Hy=He\), a constraint on the error vector. If two distinct codewords were within distance \(t\) of the received word, they would be within \(2t\) of each other by the triangle inequality. Thus minimum Hamming distance \(d\) gives a guaranteed unique-decoding radius
+
+\[
+t=\left\lfloor\frac{d-1}{2}\right\rfloor.
+\]
+
+An algorithm still has to find that codeword. Different code families make different forms of decoding efficient.
+
+### Sparse checks and polarization exploit different structure
+
+An LDPC code uses a sparse parity matrix. Its bipartite Tanner graph connects symbols to parity checks. Iterative message passing combines channel evidence with local consistency. On tree neighborhoods, sum-product computes the corresponding marginals exactly. Cycles can feed evidence back, and finite-length performance depends on the graph and noise model. A polar code repeatedly combines and splits channels so their synthetic reliabilities separate. Encoding information in the reliable positions and freezing others supports successive-cancellation decoding. This is an asymptotic construction for specified channels, with practical behavior affected by block length and decoder.
+
+### List decoding changes the output guarantee
+
+Beyond the unique radius, a decoder may seek all codewords within a chosen distance subject to a list-size bound. For Reed–Solomon codes, the Guruswami–Sudan method constructs a polynomial in two variables that vanishes with prescribed multiplicity at received positions. Enough agreements imply that a candidate message polynomial is a factor in the appropriate sense, so factoring recovers candidates. The bound depends on rate and interpolation degree, and the list can require external information for a unique choice. [Quantum error correction](cs-quantum-error-correction) generalizes the syndrome idea to commuting measurements. [Computer algebra](cs-computer-algebra) explains tools for manipulating polynomial constraints and eliminating variables.
+
+## computer-algebra|Computer Algebra and Algorithmic Algebra|buchberger,collins-cad,faugere-f4,faugere-f5
+Compute a small elimination basis, compare the roles of F4 and F5, and explain real quantifier elimination with sign-invariant cells.
+
+### Leading-term cancellation exposes an elimination relation
+
+Work over the rationals in lexicographic order \(x>y\). For \(f=x^2-y\) and \(g=xy-1\), the least common multiple of the leading monomials is \(x^2y\). Their S-polynomial cancels this monomial.
+
+\[
+yf-xg=x-y^2.
+\]
+
+Set \(h=x-y^2\). Reducing \(g=xy-1\) by \(h=x-y^2\) gives \(y^3-1\), because \(g-yh=y^3-1\). Conversely, reduction of both original generators by \(h=x-y^2\) and \(y^3-1\) gives zero, so they generate the same ideal. The new leading monomials \(x,y^3\) are relatively prime. Buchberger’s coprime criterion proves that the pair is a Gröbner basis. The elimination ideal in \(\mathbb Q[y]\) is generated by \(y^3-1\).
+
+### Matrix reduction and signatures target different costs
+
+Buchberger’s method repeatedly selects pairs and reduces their S-polynomials. F4 groups selected reductions and carries them out through sparse linear algebra on monomial columns. This can expose several new leading terms at once. F5 attaches signatures encoding information about combinations of the original generators and uses criteria to skip certain redundant reductions. The speed depends on monomial order, intermediate degree and sparsity. None of these devices makes general polynomial ideal problems uniformly cheap.
+
+### Real feasibility also depends on order and signs
+
+Ideal elimination studies polynomial equalities. For real inequalities and alternating quantifiers, cylindrical algebraic decomposition divides coordinate space into cells projecting compatibly onto lower dimensions and arranged so the relevant polynomial signs can be determined cellwise. A quantified formula can be evaluated by checking the corresponding stacks of cells. Projection and lifting can have very high cost. [Computational geometry](cs-computational-geometry) explains exact sign decisions in lower-dimensional arrangements. [Automated theorem proving](cs-automated-theorem-proving) describes using arithmetic decision procedures in symbolic reasoning.

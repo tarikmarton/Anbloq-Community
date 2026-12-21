@@ -1,0 +1,107 @@
+<h2>Von einzelnen Zahlkörpern zu Familien</h2>
+<p>Die arithmetische Statistik untersucht, wie häufig arithmetische Invarianten in einer Familie auftreten.
+Dabei gehört die Zählvorschrift zur Frage. Für quadratische Zahlkörper ist eine natürliche Ordnung die
+nach dem Betrag der Körperdiskriminante \(D\). Unter jeder Diskriminantenschranke liegen nur endlich
+viele solche Körper. Reelle und imaginäre Körper betrachtet man getrennt, denn ihre
+Einheitengruppen haben verschiedene Ränge. Ein typisches Ziel ist der Grenzwert des Anteils
+von Körpern mit einer vorgegebenen \(\ell\)-primären Idealklassengruppe, wenn die
+Diskriminantenschranke \(X\) gegen unendlich geht.</p>
+
+<h2>Was die Idealklassengruppe misst</h2>
+<p>Im Ganzheitsring \(\mathcal O_K\) eines Zahlkörpers zerfallen von null verschiedene Ideale
+eindeutig in Primideale. Die Idealklassengruppe \(\operatorname{Cl}(K)\) misst, welche
+gebrochenen Ideale sich nicht durch ein einziges Körperelement erzeugen lassen.
+Sie ist der Quotient der Gruppe der von null verschiedenen gebrochenen Ideale durch die
+Untergruppe der Hauptideale. Ihre Ordnung ist die Klassenzahl. Ist sie eins, dann ist
+\(\mathcal O_K\) ein Hauptidealring und besitzt eindeutige Elementfaktorisation.</p>
+<p>In \(K=\mathbb Q(\sqrt{-5})\) hat der Ganzheitsring Diskriminante \(-20\).
+Das Ideal \(\mathfrak p=(2,1+\sqrt{-5})\) hat Norm \(2\). Wäre es ein Hauptideal,
+müsste es ein Element mit Norm \(2\) geben. Für \(a+b\sqrt{-5}\) ist die Norm
+\(a^2+5b^2\), und diese Gleichung hat für den Wert \(2\) keine ganzzahlige Lösung.
+Die Primzahl \(2\) verzweigt, also ist \(\mathfrak p^2=(2)\).
+Minkowskis Schranke \((2/\pi)\sqrt{20}&lt;3\) liefert in jeder Klasse ein ganzes Ideal
+von Norm höchstens \(2\). Die beiden Möglichkeiten sind das Einheitsideal und
+\(\mathfrak p\). Daher gilt \(\operatorname{Cl}(K)\cong\mathbb Z/2\mathbb Z\).
+Ein Verteilungsmodell muss erklären, welche solchen Gruppen bei variierendem \(K\) auftreten.</p>
+
+<h2>Cohen–Lenstra-Gewichte</h2>
+<p>Für eine feste ungerade Primzahl \(\ell\) und imaginär-quadratische Körper sagt die
+Cohen–Lenstra-Heuristik für eine endliche abelsche \(\ell\)-Gruppe \(G\) die Wahrscheinlichkeit
+\[
+ \mathbb P(\operatorname{Cl}(K)[\ell^\infty]\cong G)
+  =\frac{c_\ell}{|\operatorname{Aut}(G)|},
+ \qquad c_\ell=\prod_{j=1}^\infty(1-\ell^{-j})
+\]
+voraus. Die Gleichung ist eine Vorhersage für die nach Diskriminante gebildete Grenzverteilung.
+Für reell-quadratische Körper enthält das Gewicht zusätzlich einen Faktor \(1/|G|\)
+und die Normierung ändert sich. Das entspricht in der Heuristik dem zusätzlichen Rang der
+Einheiten. Für \(\ell=2\) beeinflusst bereits die Geschlechtertheorie die \(2\)-Ränge
+quadratischer Klassengruppen. Die obige Verteilung fordert ausdrücklich eine ungerade Primzahl.
+<cite data-source-url="https://doi.org/10.1007/BFb0099440" data-source-title="Henri Cohen und Hendrik Lenstra, Heuristics on class groups of number fields (1984)"></cite></p>
+<p>Der Nenner gewichtet Gruppen gleicher Ordnung unterschiedlich. Bei Ordnung neun hat
+die zyklische Gruppe sechs Automorphismen, weil ihr Erzeuger auf jede Einheit modulo neun
+abgebildet werden kann. Für \((\mathbb Z/3\mathbb Z)^2\) zählt man geordnete Basen.
+Es gibt acht Möglichkeiten für den ersten Vektor und sechs für den zweiten außerhalb seiner Geraden,
+also \(48\) Automorphismen. Die Heuristik erwartet die zyklische Gruppe damit achtmal so häufig.</p>
+<table>
+  <caption>Ausgewählte Gewichte für den 3-primären Teil in der imaginär-quadratischen Familie</caption>
+  <thead>
+    <tr><th scope="col">Gruppe</th><th scope="col">Automorphismen</th><th scope="col">Vorhergesagter Anteil</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">\(0\)</th><td>\(1\)</td><td>\(c_3\)</td></tr>
+    <tr><th scope="row">\(\mathbb Z/3\mathbb Z\)</th><td>\(2\)</td><td>\(c_3/2\)</td></tr>
+    <tr><th scope="row">\(\mathbb Z/9\mathbb Z\)</th><td>\(6\)</td><td>\(c_3/6\)</td></tr>
+    <tr><th scope="row">\((\mathbb Z/3\mathbb Z)^2\)</th><td>\(48\)</td><td>\(c_3/48\)</td></tr>
+  </tbody>
+</table>
+<p>Ein Modell liefert der Kokern einer zufälligen quadratischen Matrix über \(\mathbb Z_\ell\).
+Die Einträge sind bezüglich des Haarmaßes gleichverteilt, also an jeder endlichen Quotientenstufe
+gleichverteilt. Für wachsende Matrixgröße entsteht die Verteilung mit dem inversen Automorphismengewicht.
+Mit einer zusätzlichen Spalte erhält man das entsprechende Gewicht mit dem Extra-Faktor \(1/|G|\).
+Damit lässt sich die vorgeschlagene Verteilung unabhängig von Zahlkörpern konstruieren.
+Ihre Gültigkeit für Klassengruppen ist die arithmetische Frage.
+<cite data-source-url="https://math.mit.edu/~poonen/papers/bounded-ranks.pdf" data-source-title="Jennifer Park, Bjorn Poonen, John Voight und Melanie Matchett Wood, A heuristic for boundedness of ranks of elliptic curves, Abschnitt 4 (2019)"></cite></p>
+
+<h2>Ein bewiesenes Moment und kubische Körper</h2>
+<p>Ein Moment des Modells ist der Erwartungswert der Anzahl von Surjektionen auf eine fest gewählte
+Gruppe. Für das Ziel \(\mathbb Z/3\mathbb Z\) gibt es für jede endliche abelsche Gruppe
+\(G\) genau \(|G[3]|-1\) Surjektionen. Denn jede von null verschiedene lineare Form auf
+\(G/3G\) ist surjektiv, und \(|G/3G|=|G[3]|\).
+Der Satz von Davenport und Heilbronn besagt, dass der Mittelwert von
+\(|\operatorname{Cl}(K)[3]|\) für imaginär-quadratische Körper gegen \(2\) und
+für reell-quadratische Körper gegen \(4/3\) geht. Beide Werte stimmen mit dem jeweiligen
+Cohen–Lenstra-Moment überein.</p>
+<p>Der Grund für die Verbindung mit kubischen Körpern liegt in der Klassenkörpertheorie.
+Eine Untergruppe vom Index drei in \(\operatorname{Cl}(K)\) liefert eine unverzweigte
+zyklische Erweiterung dritten Grades von \(K\). Die nichttriviale quadratische
+Konjugation wirkt auf den Idealklassen durch Inversion, weil das Produkt eines Ideals
+mit seinem Konjugierten ein Hauptideal ist. Über \(\mathbb Q\) entsteht daraus eine
+Galois-Erweiterung mit Gruppe \(S_3\). Ihre kubischen Teilkörper sind zueinander isomorph.
+Für quadratische Fundamentaldiskriminanten entspricht die Zählung solcher kubischen
+Körper der Zählung der Index-drei-Untergruppen. Je zwei Surjektionen
+auf \(\mathbb Z/3\mathbb Z\) haben denselben Kern, wenn sie sich durch einen
+Automorphismus der Zielgruppe unterscheiden. Deshalb ist die Zahl der Kerne
+\((|\operatorname{Cl}(K)[3]|-1)/2\).
+<cite data-source-url="https://www.math.utoronto.ca/~ila/DH2.pdf" data-source-title="Harold Davenport und Hans Heilbronn, On the density of discriminants of cubic fields II (1971)"></cite></p>
+
+<h2>Warum die Zählordnung und die Fehlerterme zählen</h2>
+<p>In der Zählung kubischer Körper mit beschränkter Diskriminante lassen sich kubische Ringe durch
+Klassen binärer kubischer Formen parametrisieren. Für Zahlkörper zählt man die irreduziblen Formen,
+die zu maximalen Ordnungen gehören, modulo Basiswechsel. Das verhindert, dass ein Körper allein
+wegen vieler definierender Polynome häufiger gezählt wird. Geometrie der Zahlen schätzt die Zahl
+der Gitterpunkte in geeigneten Fundamentalbereichen. Lokale Bedingungen an Primzahlen kontrollieren,
+welche Ordnungen maximal sind. Schreiben \(N_+(X)\) und \(N_-(X)\) die Zahl der Isomorphieklassen
+kubischer Körper mit positiver beziehungsweise negativer Diskriminante vom Betrag höchstens \(X\),
+so lauten die Hauptterme von Davenport und Heilbronn
+\[
+ N_+(X)\sim\frac{X}{12\zeta(3)},\qquad
+ N_-(X)\sim\frac{X}{4\zeta(3)}.
+\]
+Unter dieser Zählordnung kommen Körper mit einem reellen und einem komplex konjugierten Paar von
+Einbettungen im Grenzwert dreimal so häufig vor wie total reelle kubische Körper.
+Spätere Arbeiten bestimmen auch Terme kleinerer Ordnung und erklären,
+warum numerische Häufigkeiten bei endlichen Diskriminantenschranken merklich vom Grenzwert abweichen können.
+Ein bewiesener Mittelwert prüft einen bestimmten Aspekt der Heuristik. Für die ganze
+Gruppenverteilung braucht man deutlich mehr Information, etwa weitere kontrollierte Momente.
+<cite data-source-url="https://arxiv.org/abs/1005.0672" data-source-title="Manjul Bhargava, Arul Shankar und Jacob Tsimerman, On the Davenport–Heilbronn theorems and second order terms (2013)"></cite></p>

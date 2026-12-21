@@ -1,0 +1,13 @@
+providers = ["python"]
+
+[variables]
+PYTHONUNBUFFERED = "1"
+
+[phases.setup]
+nixPkgs = ["...", "ffmpeg"]
+
+[phases.build]
+cmds = ["DJANGO_DEBUG=false DJANGO_SECRET_KEY=build-phase-placeholder DATABASE_URL=postgresql://build:build@localhost:5432/build python manage.py collectstatic --noinput"]
+
+[start]
+cmd = "python manage.py check --deploy && python manage.py migrate --noinput && python manage.py ensure_storage && python manage.py ensure_superuser && gunicorn anbloq.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 30"

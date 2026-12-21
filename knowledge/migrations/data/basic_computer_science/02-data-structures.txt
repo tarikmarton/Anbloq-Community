@@ -1,0 +1,221 @@
+# Data Structures and Memory Hierarchies|undergrad|mit6006,mit6046
+
+## dynamic-array-growth|Dynamic Array Growth and Capacity Hysteresis
+Count copies under geometric resizing and choose a shrink threshold that prevents repeated resizing around one boundary.
+
+### Bound all the copies in a growing array
+
+Begin with capacity one and double it whenever an append would exceed capacity. Before reaching capacity \(2^k\), growth has copied \(1+2+\cdots+2^{k-1}=2^k-1\) elements. The final capacity is less than twice the final size whenever growth occurred. Total work over \(n\) appends is therefore \(O(n)\), with one append possibly doing linear work. The same proof works for fixed growth factors above one, with a larger copy constant for factors nearer one. This is an [aggregate amortized bound](amortized-aggregate-analysis).
+
+### Separate shrinking from growing
+
+If an array shrinks as soon as it becomes half full, alternating insertion and deletion near a boundary can trigger repeated reallocations. Shrinking to half capacity at one-quarter occupancy leaves the new array roughly half full. Many appends or deletions must then occur before another resize. For a long-lived service, [amortized versus per-operation latency](amortized-versus-latency) explains when copying must be spread across operations rather than paid all at once.
+
+## amortized-versus-latency|Amortized Work and Per-Operation Latency
+Turn a resize spike into bounded background copying and account for accesses while two arrays coexist.
+
+### Averages permit a long individual operation
+
+A [growing array](dynamic-array-growth) can append with constant amortized work while one resize copies a million records. A caller with a fixed deadline cares about that single append. The cost guarantee needed is worst-case local work, or a statistical bound under an explicit workload. Either measure asks for more than the total work used in the standard amortized proof.
+
+### Schedule migration before the next boundary
+
+With old capacity \(n\) and a new buffer of capacity \(2n\), retain old elements temporarily and place new appends in the new buffer. Copy a bounded number of old slots per append. A monotone copy frontier suffices if the copied prefix is routed to the new buffer and the uncopied suffix to the old one. Overwrites must reach the authoritative location. After \(n\) appends, moving at least one old element per append has completed the migration. The memory allocator and concurrent readers still need their own bounds. [Memory reclamation](epoch-based-reclamation) explains when a retired buffer can be freed in a concurrent variant.
+
+## word-ram-model|The Word-RAM Model and Packed Representations
+Use a word-size assumption to justify constant-time address and digit access, and state where multiword costs reappear.
+
+### A word can encode an address
+
+A word-RAM has \(w\)-bit words and commonly assumes \(w\ge\lceil\log_2 n\rceil\) for addressing \(n\) locations. Fixed-size addition, comparison, shifts and bitwise operations are typical unit-cost instructions. A specific algorithm should say if it also assumes full-width multiplication or only its low word. A \(b\)-bit integer with \(b>w\) can span \(\lceil b/w\rceil\) words, restoring the need to account for carries and memory accesses.
+
+### Packed flags change the number of operations
+
+If \(n=1000\) Boolean flags are stored in 64-bit words, one bitwise intersection needs 16 word-level operations on the packed data. The last word has 24 padding bits. Masking them before a population count preserves cardinality. [Bitset dynamic programming](bitset-dynamic-programming) similarly loops over words while shifted bits can cross word boundaries. [External-memory analysis](external-memory-model) applies a separate model when movement between storage tiers dominates the count of these instructions.
+
+## heap-construction-linear|Linear-Time Binary Heap Construction|mit6006
+Explain why bottom-up heapification takes linear time by summing the heights of the subtrees actually repaired.
+
+### Start where children are already heaps
+
+Represent a binary heap in breadth-first array order. For a zero-based index \(i\), its children, when present, are \(2i+1\) and \(2i+2\). Leaves already satisfy the heap condition. Process internal nodes in reverse order. Sifting a key down swaps it with its smaller child in a min-heap until it is no larger than both children. When this starts, each child subtree is already a heap.
+
+### Most nodes have little room to move
+
+Although the root can move logarithmically far, about half of all nodes are leaves. In a perfect tree, the number of nodes of height at least \(h\) is at most \(n/2^h\), up to constant factors. Summing this count over \(h\ge1\) bounds total descent work by \(O(n)\), also for the complete tree used by an array heap. Repeated insertions only give the simpler \(O(n\log n)\) worst-case construction. [Indexed heaps](indexed-priority-queues) add inverse positions for priority changes, and [amortized aggregate analysis](amortized-aggregate-analysis) uses a related technique of summing the work that can really occur.
+
+## indexed-priority-queues|Indexed Priority Queues and Decrease-Key|mit6006
+Maintain a key-to-position map alongside a heap and use it to repair an entry after a priority change.
+
+### Track identities through swaps
+
+An ordinary binary min-heap locates the minimum at its root. Finding an arbitrary item by identity might require a full scan. An indexed heap stores both the heap array and an inverse map from item identifier to array index. Every heap swap updates the two affected map entries. After lowering a key, look up its location and sift up, because the only possible new order violation involves an ancestor. Raising a key instead requires a downward repair.
+
+### Distinguish replacement from duplicate entries
+
+Suppose the queue holds tentative distance \(7\) for a vertex and discovers distance \(4\). A decrease-key changes the stored key in \(O(\log n)\) time. An alternative implementation pushes a fresh pair and discards stale pairs when they reach the root, comparing against the distance table. This can increase queue size and changes memory bounds. Both approaches can implement [Dijkstra’s algorithm](dijkstra-invariants). [Bottom-up heap construction](heap-construction-linear) is useful when all initial priorities are available at once.
+
+## disjoint-set-union|Disjoint-Set Union and Path Compression|union-find,mit6046
+Maintain connectivity under insertions and explain how size-based linking and path compression share the cost of finding representatives.
+
+### Store each component as a rooted tree
+
+Every element begins as a singleton. To join two sets, first find their roots and attach a smaller rooted tree to the larger, updating the size at the surviving root. With linking by size alone, whenever an element’s depth grows through a root attachment, its component size at least doubles. Depth is thus at most \(\lfloor\log_2 n\rfloor\). Path compression additionally redirects visited nodes to the root during a find, reducing future traversals without changing set membership.
+
+### Use the representation for connectivity, not paths
+
+Joining endpoints of processed edges means two vertices share a root exactly when a path connects them through processed edges. With compression and size or rank linking, the standard amortized bound over a sequence is inverse-Ackermann per operation under the usual assumptions. The parent pointers need not describe input graph edges. [Kruskal’s algorithm](minimum-spanning-tree-cuts) uses the equivalence information to avoid cycles. [Rollback union-find](rollback-union-find) opts for easier undo when connectivity must be queried at several times.
+
+## rollback-union-find|Rollback Union-Find for Offline Connectivity|union-find,mit6046
+Answer connectivity queries across a sequence with removals by storing reversible unions and organizing edge lifetimes.
+
+### Record the changes that must be undone
+
+Use [disjoint-set union](disjoint-set-union) with size-based linking and skip compression. A successful union changes one root parent and the size of the surviving root. Put the old values on a stack. A snapshot is a stack length. Reverting to it restores those values in reverse order, including all effects of nested unions. Find takes logarithmic time because sizes at least double along a newly attached component’s history.
+
+### Decompose the active times
+
+An edge present from add time \(s\) to removal time \(t\) is active on \([s,t)\). Decompose that interval into disjoint nodes of a segment tree over operation indices. During a depth-first traversal, apply each node’s edges, answer queries at leaves and roll back when exiting the node. The unions on a root-to-leaf path represent precisely the active edges at that time. Each interval uses logarithmically many nodes. The entire sequence must be available beforehand. [Segment trees](segment-trees-and-lazy-updates) explain the interval decomposition used here.
+
+## balanced-search-trees|Balanced Search Trees and Rotations|mit6006
+Use a local rotation to preserve key ordering and derive why bounded height difference gives logarithmic depth.
+
+### A rotation preserves the order of subtrees
+
+Consider a node with key \(x\) and left child \(y<x\), with ordered subtrees \(A,B,C\): keys in \(A<y\), between \(y\) and \(x\) in \(B\), and above \(x\) in \(C\). A right rotation makes \(y\) the root of this fragment, \(x\) its right child, and moves \(B\) to the left of \(x\). Its inorder sequence remains \(A,y,B,x,C\). No search comparison changes its interpretation.
+
+### A local balance rule gives a global depth bound
+
+In an AVL tree, the children’s heights differ by at most one. A minimum-size tree of height \(h\) therefore has child heights \(h-1\) and \(h-2\), giving \(N(h)=1+N(h-1)+N(h-2)\) beyond the bases. Fibonacci-like growth gives \(h=O(\log n)\). Insertion or deletion repairs the affected ancestor path through appropriate rotations and height recomputation. [Order-statistic trees](order-statistic-trees) maintain subtree sizes through the same changes. A [page-oriented tree](b-tree-page-layout) uses a different branching rule when disk transfers dominate.
+
+## order-statistic-trees|Order-Statistic Trees and Augmented Nodes|mit6046
+Augment a balanced search tree with subtree sizes to look up ranks and maintain the counts through rotations.
+
+### Descend by counting the left side
+
+Assume distinct keys and store subtree size \(s(v)=1+s(v_l)+s(v_r)\), with size zero for an empty child. The root’s zero-based rank inside its subtree is \(s(v_l)\). For rank \(k\), descend left if \(k<s(v_l)\), return the root at equality, and otherwise descend right with \(k-s(v_l)-1\). For keys \(2,5,8,11,12\) with root \(8\), rank \(3\) reduces to rank \(0\) in the right subtree and returns \(11\).
+
+### Recompute metadata in dependency order
+
+After a rotation, update the former root’s size before its new parent’s, since the parent now depends on it. This works because the metadata is computed from constant-size summaries of children. [Balanced search trees](balanced-search-trees) bound the visited path by \(O(\log n)\). A [Fenwick tree](fenwick-trees) represents counts over fixed numeric positions rather than an evolving ordered set of keys.
+
+## trie-prefix-search|Prefix Tries and Path Compression|mit6006
+Use prefix structure to answer exact and prefix queries and compress unary runs without losing key boundaries.
+
+### Following a path represents consuming a prefix
+
+In a trie over a fixed alphabet, each edge consumes one symbol. A terminal flag states whether that prefix is a stored key. Inserting “atom” and “atomic” creates overlapping paths and requires separate terminal flags. To enumerate all stored keys beginning with “ato”, reach the prefix state and traverse its descendants. The work then depends on the prefix length, transition representation and number of reported characters.
+
+### Unary chains can become edge labels
+
+A maximal chain with no branch and no key boundary can be stored as a string segment on one edge. A prefix query can finish inside the label, while an exact query must end at a terminal state. On insertion, split a label at the first mismatch or new key end. This saves nodes on sparse strings and adds comparisons inside edges. [Finite automata](dfa-recognizers) share the idea of reading symbols through states. [Radix sorting](radix-and-counting-sort) organizes the same kind of keys by digits without keeping a maintained trie.
+
+## b-tree-page-layout|B-Trees, Page Layout, and Fan-Out|mit6046
+Estimate the branching factor of a page-oriented index and follow how a split propagates separator keys.
+
+### Fit many decisions in a page
+
+A B-tree node contains sorted separators and child pointers. After fetching one page, search within it to choose the child whose interval contains the key. With 4096 bytes, 128 bytes reserved for headers, and roughly 16 bytes per separator–pointer pair, about 248 pairs fit before slot metadata or variable key sizes. The exact format can use another child pointer and compress keys. Higher occupancy increases fan-out and reduces the number of [external-memory transfers](external-memory-model) along the search path.
+
+### Splits preserve the partition of the key space
+
+Inserting into a full node may split it into two occupied pages. The parent receives a separator covering the boundary and a pointer to the new page. A parent split can propagate to the root, where a fresh root adds one level. B+ trees store data records or record references at the leaf level. Linked leaves then support sequential range scans. [Index-only scans](covering-indexes) and [page reclamation](database-page-management) depend on the exact leaf payload and lifetime rules.
+
+## external-memory-model|The External-Memory Model and Block Transfers|mit6046,cache-oblivious
+Compare sequential scans and random accesses when the scarce resource is movement of entire blocks.
+
+### Specify the size of the memory and the unit of movement
+
+Let fast memory hold \(M\) records and one transfer move \(B\) adjacent records. Scanning a contiguous array of \(N\) records uses \(\Theta(\lceil N/B\rceil)\) transfers. Repeatedly visiting one record from unrelated blocks can require a transfer per access unless the working set or visit ordering provides reuse. Counting CPU instructions alone does not expose this difference.
+
+### Merge several runs per pass
+
+An external sort can sort memory-sized runs, then use one input block per run and one output block. With room for about \(M/B\) blocks, it can merge that many runs up to constants. Each pass reads and writes the data sequentially, reducing the run count by the merge fan-in. The number of passes depends on \(N/M\) and \(M/B\). [B-tree fan-out](b-tree-page-layout) uses a related block-size argument for random lookups. [Cache-oblivious layouts](cache-oblivious-layout) build locality without placing \(B\) directly in the algorithm.
+
+## cache-oblivious-layout|Cache-Oblivious Matrix Transposition|cache-oblivious
+Divide a transpose into cache-fitting rectangles without choosing a hardware-specific tile size.
+
+### The naive traversal gives one matrix unfavorable strides
+
+For row-major matrices, transposing by reading one whole source row writes successive elements into different output rows. A large leading dimension can put each store in another block. Traversing both matrices through rectangles keeps nearby rows and columns in the same active region. An explicit tiled implementation can pick a tile size for one level of a hierarchy.
+
+### Recursion contains subproblems at many sizes
+
+Recursively split the longer dimension of the source rectangle, transposing each part to its corresponding destination rectangle. At a scale where source and destination subrectangles fit in cache, consecutive rows consume blocks at close to scan efficiency under the usual tall-cache assumption \(M=\Omega(B^2)\) for square dense inputs. Smaller recursive calls inherit reuse without requiring the algorithm to know that scale. This analysis uses the [external-memory model](external-memory-model). The choice of base case and copying order still affects real [cache behavior](cache-miss-analysis) beyond the idealized transfer bound.
+
+## universal-hashing|Universal Hashing and Collision Expectations|mit6046
+Derive an expected chain size from pairwise collision probabilities and separate the hash seed from the chosen keys.
+
+### A random family can bound collisions for fixed pairs
+
+For two distinct \(d\)-bit keys, their XOR is a nonzero vector over \(\mathbb F_2\). Choose \(b\) independent, uniformly random binary row vectors and let the hash be their dot products with the key. A random row has dot product zero with that XOR with probability one-half. Therefore the two keys collide with probability \(2^{-b}\). The output can address a table with \(2^b\) buckets. A practical family can use a cheaper representation with a similar collision property.
+
+### Linearity of expectation handles the chain
+
+For one stored key among \(n\), sum indicator variables for the other keys colliding with it. Their expected sum is \((n-1)/2^b\), without requiring simultaneous independence of all collisions. The guarantee fixes the keys before choosing the random seed. Changing what an adversary learns changes the analysis. [Hash tables with open addressing](open-addressing-deletions) need stronger control over probe patterns, while [streaming sketches](count-min-sketch) use pairwise collision bounds to estimate counts.
+
+## open-addressing-deletions|Open Addressing, Tombstones, and Rebuilding|mit6006
+Explain why a deletion must preserve the probe path and distinguish live occupancy from occupied-or-deleted slots.
+
+### An empty slot certifies absence along a probe sequence
+
+In linear probing, search walks from the initial hash position until it finds the key or an unused slot. Suppose two keys start at index four and occupy slots four and five. Replacing the first with a never-used marker would make the second lookup stop too early at four. Mark the slot as a tombstone, which forces searches to keep probing.
+
+### Reuse a tombstone only after checking for duplicates
+
+During an insertion remember the first tombstone and continue until the key is found or an unused slot proves absence. Then update the existing entry or place the fresh key in the remembered slot. Bound the walk by the table size even if no unused slot remains. Tombstones can accumulate while the live load stays low, so rebuild based on both live size and occupancy including tombstones. [Robin Hood probing](robin-hood-hashing) needs compatible deletion behavior to preserve its displacement rule. [Amortized analysis](potential-method) can spread rebuild work over earlier changes.
+
+## robin-hood-hashing|Robin Hood Hashing and Probe Displacement|mit6006
+Use resident displacement to decide swaps and terminate unsuccessful searches early under a deletion policy that preserves the rule.
+
+### Equalize the probe distances during insertion
+
+In linear probing, a key’s displacement is the number of probe steps from its home bucket to its current slot, following the wraparound convention. If a key being inserted has traveled farther than the resident at an occupied slot, swap them and continue inserting the displaced resident. In a table with room, the walk eventually reaches an empty slot. Robin Hood insertion redistributes probe lengths among the keys instead of leaving all accumulated displacement with the most recent insertion.
+
+### A search can sometimes stop before an empty slot
+
+If a search has traveled distance \(d\) and finds a key at smaller displacement, a sought key farther along would have taken this slot when inserted. This reasoning uses an invariant preserved by insertion and by a compatible deletion scheme. Backward-shift deletion moves later displaced entries into the hole until a safe boundary. With ordinary tombstones, additional rules are necessary. Compare [open addressing](open-addressing-deletions) for the baseline probe argument and [cuckoo hashing](cuckoo-hashing) for a design with a constant number of candidate positions.
+
+## cuckoo-hashing|Cuckoo Hashing and Slot Assignment|cuckoo
+Interpret two-choice hashing as orienting edges toward storage slots and explain why insertion may require rebuilding.
+
+### Assign each key to one of two positions
+
+In the two-table variant, each key has one possible slot in either table. Think of slots as vertices and keys as edges joining their two candidates. Storing a key means choosing one endpoint, and each vertex may receive at most one edge. A connected component with more edges than vertices is impossible to assign. Conversely, a tree can assign each edge to its child relative to a chosen root. A component with one cycle assigns around the cycle and then outward along its trees.
+
+### Lookup stays small while insertion may move many keys
+
+A lookup checks both candidate locations. Insertion can occupy a candidate and move its displaced key to its alternative, continuing across the component. An excessive displacement chain can trigger construction with fresh hash seeds or a larger table. Useful performance bounds depend on load and the randomness model, as with [universal hashing](universal-hashing). This contrasts with the variable lookup lengths of [linear probing](open-addressing-deletions).
+
+## fenwick-trees|Fenwick Trees for Dynamic Prefix Sums|fenwick
+Decompose a prefix into low-bit blocks and derive the update route through the represented ranges.
+
+### A stored cell describes a suffix of a prefix
+
+Use positive indices. Entry \(F[i]\) holds the sum of the last \(\operatorname{lowbit}(i)\) data items ending at \(i\), where the low bit is the largest power of two dividing \(i\). To query a prefix ending at \(i\), add that entry and subtract its low bit to expose the remaining prefix. For \(i=13\), the query visits \(13,12,8\) and covers disjoint intervals \(13\), \(9\) through \(12\), and \(1\) through \(8\).
+
+### A point update visits every stored range that contains it
+
+After adding a delta at position \(i\), add the delta to \(F[i]\), then advance by its low bit and repeat through the valid range. This climbs to the next containing block. The low-bit scale increases along the route, giving logarithmic steps. A range sum uses the difference of two prefixes. [Segment trees](segment-trees-and-lazy-updates) support other associative operations and lazy updates. [Order-statistic trees](order-statistic-trees) handle evolving sets whose keys do not already occupy dense integer indices.
+
+## segment-trees-and-lazy-updates|Segment Trees and Lazy Range Updates|mit6046
+Represent intervals hierarchically and defer child updates while keeping every node’s aggregate correct.
+
+### Split the range into a logarithmic number of pieces
+
+A segment tree stores an aggregate for every node interval. A range query descends only into partially overlapping nodes and uses the stored value directly for complete coverage. At any depth, at most two intervals are cut by the query boundaries. This yields \(O(\log n)\) selected nodes and partial-level work for a contiguous query.
+
+### A lazy tag records work still owed to descendants
+
+For range addition and range sum, adding \(a\) to a covered interval of length \(k\) increases its sum by \(ak\). Save an additional pending \(a\) at the node. When a later query or update needs its children, push that tag down, updating both child sums and tags before clearing the parent’s. With operations such as assignment and addition, order of tag composition matters. [Fenwick trees](fenwick-trees) give a compact alternative for point updates and prefix sums. [Rollback connectivity](rollback-union-find) uses the same interval decomposition over time.
+
+## persistent-data-structures|Persistent Data Structures and Path Copying|persistent-ds
+Keep old versions of a tree by copying only the nodes whose contents or child pointers change.
+
+### A root names one immutable version
+
+Start with a balanced search tree whose nodes never change after construction. To insert an item, create nodes along the search path and reuse every unaffected subtree. If the original root represented keys \(2,4,6\), inserting \(7\) into a new version can leave the node for \(2\) shared by both roots. Following pointers from the old root still yields exactly the old contents. Rebalancing also constructs new nodes for each changed fragment.
+
+### Space grows with the changed frontier
+
+A root-to-leaf update in a balanced tree creates \(O(\log n)\) nodes. The number of simultaneously retained versions determines when shared nodes can be reclaimed. Reference counting or tracing can identify nodes unreachable from retained roots. [Balanced search trees](balanced-search-trees) explain the local transformations that path copying must preserve. [Snapshot isolation](snapshot-isolation-foundations) uses a related idea of historical visibility, with additional transaction rules to decide which versions a reader may observe.

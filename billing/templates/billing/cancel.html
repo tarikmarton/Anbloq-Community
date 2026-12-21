@@ -1,0 +1,26 @@
+{% extends "discussions/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if withdrawal %}{% trans "Withdraw from contract" %}{% else %}{% trans "Cancel contracts here" %}{% endif %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<div class="form-layout contract-form">
+  <header class="section-header">
+    {% if withdrawal %}
+      <h1>{% trans "Withdraw from contract" %}</h1>
+      <p><a href="{% url 'legal' %}#withdrawal">{% trans "Right of withdrawal" %}</a></p>
+    {% else %}
+      <h1>{% trans "Cancel contracts here" %}</h1>
+    {% endif %}
+    <p>{% trans "You can submit this form without signing in. We will email you a receipt." %}</p>
+  </header>
+
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <p><a href="{% url 'legal' %}#privacy">{% trans "Privacy policy" %}</a></p>
+    <button class="button button--primary" type="submit">{% if withdrawal %}{% trans "Confirm withdrawal" %}{% else %}{% trans "Cancel now" %}{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,223 @@
+# Formal Methods and Computer-Assisted Proof|extreme|iris
+
+## dependent-type-theory|Dependent Type Theory|martin-lof,hott-book
+Dependent types let a type express a property of a value. The introduction and elimination rules distinguish what a program constructs from what the type checker computes.
+
+### Judgments with a dependency
+
+In a typing judgment \(\Gamma\vdash t:A\), the context records the variables available to the term and its type. A dependent product \(\prod_{x:A}B(x)\) contains functions whose result lies in a family indexed by the input. A dependent sum \(\sum_{x:A}B(x)\) contains a pair of a witness and an element of the corresponding fiber. Its second projection has a type mentioning the first. Under Curry–Howard, the product expresses a universal statement and the sum can carry constructive existence data.
+
+### Vector concatenation as a typed invariant
+
+Write \(\mathrm{Vec}(A,n)\) for vectors with a length index. Concatenation can receive a type that describes how lengths combine.
+
+\[
+\mathrm{append}:\prod_{m,n:\mathbb N}
+  \mathrm{Vec}(A,m)\to\mathrm{Vec}(A,n)\to\mathrm{Vec}(A,m+n).
+\]
+
+In a recursion on the first vector, the empty branch returns the second vector. If addition reduces on its first argument, the required length reduces to that of the second input. In the nonempty branch, the constructor adds one to the length delivered by the inductive call. If an arithmetic identity is propositional rather than definitional under the chosen definitions, explicit transport along a proof reconciles the types.
+
+### Universes and conversion govern what can run
+
+A predicative hierarchy places \(\mathcal U_i\) in \(\mathcal U_{i+1}\). The rules specify where dependent products live and whether a smaller type can be used at a higher level. Judgmental equality is the conversion relation used during checking. An inhabitant of an identity type is an additional mathematical term that can be used by elimination. This distinction matters for [cubical type theory](cs-homotopy-type-theory), for automated proof [elaboration and unification](cs-automated-theorem-proving), and for the computational behavior of [language semantics](cs-programming-language-semantics).
+
+
+## homotopy-type-theory|Homotopy Type Theory in Computation|cubical,hott-book
+Cubical type theory gives computational rules for paths, transport and univalence. These rules let a change of representation act on actual values.
+
+### Paths have faces and composition
+
+In a cubical presentation, a path in a type is described over an interval dimension, with its two endpoints constrained. Substituting a face value selects one endpoint. Filling and composition operations extend compatible partial cubes and transport values through families of types. The interval is part of the cubical structure. Treating it as an ordinary inductive two-element datatype would lose the intermediate dimension and the rules that support composition.
+
+### Transport across a change of representation
+
+For an equivalence \(e:A\simeq B\), univalence supplies a path between the types. In suitable cubical systems, gluing constructs that path from the equivalence. Its transport implements the underlying map, with the precise computation equality governed by the system’s rules.
+
+\[
+\operatorname{transport}_{\operatorname{ua}(e)}(a)\simeq e(a).
+\]
+
+Here the symbol between the values denotes agreement up to a path. For the Boolean equivalence that interchanges the two values, transport interchanges them. The example tests computational content directly. A reflexivity path would instead transport each Boolean to itself. Conversion and propositional computation rules specify exactly what an implementation may simplify during type checking.
+
+### Higher generators give elimination rules
+
+A higher inductive circle has a point and a generating loop. Its eliminator requires data for the point and a compatible path for the loop. Higher-dimensional generators similarly impose boundary data. The [mathematical treatment of homotopy type theory](math-homotopy-type-theory) uses these rules to calculate the circle’s fundamental group. In an implementation the central concerns are which equalities normalize and how to verify compositions of faces. Those build on [dependent type theory](cs-dependent-type-theory) and the operational part of [language semantics](cs-programming-language-semantics).
+
+
+## temporal-logic-and-model-checking|Temporal Logic and Model Checking|model-checking,mu-calculus
+Temporal logics distinguish properties of executions from properties of branching choices. A Büchi product turns violations of an LTL formula into accepting cycles.
+
+### Properties of a path and of a tree
+
+A linear-time request–response requirement can be written as
+
+\[
+\mathrm G(\mathrm{request}\to\mathrm F\,\mathrm{grant}).
+\]
+
+On one execution each request must eventually have a grant. A request followed by an infinite loop with no grant is a counterexample. In CTL*, explicit path quantifiers can also assert that from every reachable state there exists a path to a good state. A system with an exit from a loop may satisfy that condition even though an execution stays in the loop forever. The distinction matters in protocols whose scheduler is nondeterministic.
+
+### Counterexamples as accepting cycles
+
+Translate the negation of the LTL formula into a Büchi automaton over state-label sequences. Take the synchronous product with the transition system. A violating execution now corresponds to an infinite run that visits accepting product states infinitely often. In a finite graph such a run exists exactly when an initial state can reach a strongly connected component containing an accepting state and a cycle through it. The search supplies a finite prefix and a repeating cycle. A singleton component needs a self-loop to supply the cycle. Fairness restrictions must also be included in the acceptance test if they constrain the desired executions.
+
+### Alternating fixed points give parity conditions
+
+The modal μ-calculus expresses reachability with a least fixed point and indefinite persistence with a greatest one. Nesting them can require an alternation of priorities. A parity game implements model checking as a choice of successors on syntactic and system states, with the recurring priorities determining the winner. This connects semantic fixed points to [abstract interpretation](cs-abstract-interpretation), protocol promises to [distributed consensus](cs-distributed-consensus), and state-space verification to [hardware verification](cs-formal-hardware-verification).
+
+
+## abstract-interpretation|Abstract Interpretation|cousot,polyhedra
+Abstract interpretation computes sound approximations to program behavior. A widening makes the analysis terminate even when exact iteration keeps producing new bounds.
+
+### Soundness as an order relation
+
+Take concrete states to be sets and abstract states to be elements of an ordered domain. A concretization \(\gamma(a)\) gives every state represented by an abstract value. When abstraction and concretization form a Galois connection, they obey
+
+\[
+\alpha(S)\sqsubseteq a \quad\Longleftrightarrow\quad S\subseteq\gamma(a).
+\]
+
+An abstract transfer function is sound if applying it and concretizing covers every concrete transition from the old concretization. At a loop head, a post-fixpoint of the abstract transfer joined with the entry states represents an invariant. Induction on the number of loop iterations proves that every reachable state lies in it.
+
+### Why plain iteration may fail to terminate
+
+Start at zero and repeatedly increment an integer variable without a guard. In the interval domain the upper bound walks through zero, one, two and so on. An interval widening can replace a growing upper endpoint by infinity at once. The result loses precision but is stable under another increment. For loops with guards or tests, a later narrowing can recover useful bounds if supported by sound transfers. Convergence of the abstract iteration is separate from termination of the analyzed program.
+
+### Relational constraints survive some joins
+
+If two variables start equal and are incremented together, a convex polyhedral domain can keep the relation \(x=y\) even when both individual ranges become unbounded. Intervals would retain only separate bounds. Polyhedral joins can use a convex hull, which may include states absent from either branch. That precision loss is intentional and needs to be considered when interpreting results. The same distinction between a sound overapproximation and a real violation matters for [eBPF verification](cs-ebpf-verification), [verification conditions](cs-deductive-program-verification), and [autonomous-system reachability](cs-autonomous-system-verification).
+
+
+## separation-logic|Separation Logic|reynolds-separation
+Separation logic reasons about disjoint ownership of memory. The frame rule turns one local heap proof into a proof valid in a larger context.
+
+### The separating conjunction has heap semantics
+
+Model a heap as a finite partial map from addresses to values. A points-to assertion describes a cell the proof owns. For \(P*R\) to hold, split the current heap into disjoint heaps satisfying the two assertions. Ordinary conjunction checks both on the same heap. With exact one-cell assertions, \(x\mapsto v*y\mapsto w\) entails that the addresses differ, because a cell cannot belong to both parts of the split.
+
+### Updating one cell and preserving another
+
+A command storing a new value in a location can be proved locally. If it accesses only the specified resources and modifies no program variable free in the framed assertion, the frame rule gives
+
+\[
+\frac{\{P\}\ C\ \{Q\}}{\{P*R\}\ C\ \{Q*R\}}.
+\]
+
+Use the local triple that a store at the owned cell replaces its old value. Framing the cell at the other address then says its value is unchanged. The rule relies on locality of the language semantics, including the treatment of faults and allocation. Sharing through aliases must be represented explicitly in the resource assertions before applying it.
+
+### Inductive predicates describe a changing heap shape
+
+A list predicate can unfold to an owned node separated from the tail predicate, or to the empty heap at the terminator. A traversal may use a list-segment predicate together with the remaining tail. Joining the segments re-establishes the full shape after a step. Shape analysis approximates such predicates automatically, while a deductive proof can state richer invariants. Concurrent sharing adds the need for protocols and permissions, developed in [concurrent separation logic](cs-concurrent-separation-logic). For the underlying triples and approximation techniques, compare [deductive verification](cs-deductive-program-verification) and [abstract interpretation](cs-abstract-interpretation).
+
+## concurrent-separation-logic|Concurrent Separation Logic|iris
+Concurrent separation logic uses invariants and ghost resources to connect local thread proofs. Iris makes these obligations explicit through a semantics of resource composition.
+
+### Ghost state records protocol knowledge
+
+Resources can describe physical heap cells or logical facts that do not exist in machine memory. For a monotone counter, an authoritative ghost value \(n\) represents the current count. A fragment \(m\) can express a lower bound. In a resource algebra based on the maximum of natural numbers, compatible fragments combine by maximum and a valid authoritative–fragment pair satisfies
+
+\[
+\operatorname{valid}(\bullet n\cdot\circ m)\ \Longrightarrow\ m\le n.
+\]
+
+Increasing the authoritative value preserves all previously issued lower bounds. This is an example of a frame-preserving update. Its legality is checked against resources other threads might hold, including fragments absent from the local proof context.
+
+### An invariant ties the ghost value to memory
+
+Place the physical counter cell and the corresponding authoritative resource in an invariant. At an atomic increment a thread can open the invariant, relate the actual transition to a ghost update, and restore it with the new value. A thread that has retained an old lower-bound fragment can still combine it with information learned later. Opening an invariant across arbitrary steps would expose shared resources to conflicting uses. Iris uses masks and rules governing atomicity to restrict when invariants may be opened and how they are restored.
+
+### Local proof rules still need a protocol
+
+A proof of a lock, queue or counter needs an invariant that captures the state promised by its interface. Logical atomicity can present a multi-step operation as an atomic transition to clients under a suitable specification. At the system level this relates to [linearizability](cs-linearizability-testing). The underlying heap split comes from [separation logic](cs-separation-logic), while the machine-level interpretation of atomic accesses depends on the [memory model](cs-weak-memory-models).
+
+## automated-theorem-proving|Automated Theorem Proving|superposition,miller-patterns,z3
+Automated theorem proving searches for derivations in an inference system. Superposition, higher-order unification and SMT address different sources of proof search.
+
+### Equality can move a proof forward
+
+In first-order reasoning, superposition combines resolution-style refutation with equality replacement. An eligible equality is oriented using a term ordering and replaces a matching subterm after unification. The ordering and literal selection rules are part of the completeness argument. They restrain inference that would otherwise repeatedly expand terms in both directions. For a small ground example, suppose a refutation contains
+
+\[
+f(a)=b,\qquad P(f(a)),\qquad \neg P(b).
+\]
+
+Replacing equal terms yields a contradiction between the two predicate literals. In non-ground clauses the calculus must also account for variable substitutions and the scope of a selected position.
+
+### Higher-order variables can stand for functions
+
+Unification of first-order terms can build a most general substitution by solving equations between a finite set of term constructors and variables. Higher-order variables can instead occur in function position and may require abstraction in their solution. Full higher-order unification does not have a general decision procedure. Pattern fragments impose restrictions such as applying a free variable only to distinct bound variables. Those restrictions support decidable unification and make them valuable in [dependent-type elaboration](cs-dependent-type-theory).
+
+### SMT combines Boolean search with theories
+
+An SMT solver can search a Boolean abstraction of a formula and ask a theory solver whether the selected atoms are jointly consistent. For example, bounds \(x-y\le1\) and \(y-x\le-2\) add to \(0\le-1\), so their conjunction is impossible. The conflict can be recorded as a Boolean clause. Arithmetic, arrays and bit-vectors have different theory procedures and encodings. Learned conflicts can guide the search, while proof certificates can be checked separately. That distinction relates to [proof complexity](cs-proof-complexity) and to [deductive verification](cs-deductive-program-verification).
+
+## refinement-type-systems|Refinement Type Systems|liquid-types,programming-refinements
+Refinement types strengthen ordinary types with logical predicates. Subtyping becomes implication, and a restricted predicate language makes inference tractable.
+
+### Subtyping asks for entailment
+
+A refined type \(\{v:T\mid p(v)\}\) contains values of base type \(T\) satisfying a predicate. To use it where a weaker predicate \(q\) is required, the type checker proves
+
+\[
+\Gamma\land p(v)\quad\Longrightarrow\quad q(v).
+\]
+
+Here the context supplies facts from earlier bindings and branch conditions. A solver proves the implication by checking that its antecedent together with the negated conclusion is unsatisfiable. The arithmetic theory in the solver must match the program semantics. In particular, an unbounded-integer proof does not automatically justify modular machine arithmetic.
+
+### An array bound follows from two facts
+
+Suppose the context contains \(0\le i\) and \(n\le |a|\). In the true branch of a test \(i<n\), transitivity yields \(0\le i<|a|\), the refinement expected by a checked array lookup. In the false branch the lower and upper facts alone do not produce the strict upper bound. The type rule identifies which branch supplies the missing fact. It can also make the array length an index tied to a returned value.
+
+### Finite qualifiers turn inference into solving
+
+Liquid types restrict unknown refinements to combinations of a finite set of templates. Program typing generates constrained implications whose predicates can be approximated by removing incompatible qualifiers. The chosen templates limit what the inference can express. Stronger invariants may require new qualifiers or explicit annotations. The connection to [abstract interpretation](cs-abstract-interpretation) is a finite space of candidate facts, while [automated theorem proving](cs-automated-theorem-proving) discharges implications. Richer [dependent types](cs-dependent-type-theory) can express specifications beyond the solver fragment at the cost of requiring more explicit proof.
+
+## program-synthesis|Program Synthesis|sygus,sketching
+Program synthesis searches a defined language for an implementation that meets a specification. Counterexamples gradually turn universal correctness into constraints on the search.
+
+### Grammar and semantics jointly specify a task
+
+A syntax-guided instance supplies a grammar \(G\) for candidate programs and a semantic relation \(\varphi\). The desired result satisfies
+
+\[
+\exists f\in G\quad\forall x\quad \varphi(f,x).
+\]
+
+The grammar can exclude a mathematically valid but unwanted answer. It can also make a specification unrealizable in the chosen language. A program sketch fixes some structure and leaves selected expressions or constants as holes. Both forms make the search space part of the problem definition.
+
+### Counterexamples remove entire classes of guesses
+
+For a function that clamps negative integers to zero, first trying the identity satisfies all nonnegative examples. A negative input refutes it. The constant zero then handles that counterexample but fails on a positive input. A grammar with an order test and a conditional can express the intended behavior. In CEGIS the synthesis phase finds a candidate on the current finite sample. The verification phase asks whether the negation of the specification has any input for that candidate. Such an input enlarges the sample and excludes every candidate that would fail on the same case.
+
+### Termination and verification have distinct premises
+
+With a finite candidate space and exact subsolvers, each new counterexample removes at least one candidate. With an unbounded grammar, the search can keep increasing expression size. A finite sample alone proves correctness only when the verification query is discharged. Quantifier structure, theory fragments and arithmetic bit widths can determine whether that query is feasible. The verifier uses ideas from [deductive program verification](cs-deductive-program-verification) and [SMT solving](cs-automated-theorem-proving). The candidate language and cost make the approach closely related to [superoptimization](cs-superoptimization).
+
+## deductive-program-verification|Deductive Program Verification|dijkstra-wp,hoare
+Deductive verification turns control flow into logical obligations. A loop invariant bridges one-step reasoning and a claim about all executions reaching the exit.
+
+### Work backward from the required state
+
+For a deterministic assignment in an idealized language with total expressions, the weakest precondition of a postcondition is substitution.
+
+\[
+\operatorname{wp}(x:=e,Q)=Q[e/x].
+\]
+
+Sequential composition applies transformers in reverse order. A conditional generates requirements for each branch under the corresponding guard. In a language where expressions may fault or arithmetic is bounded, the generated condition must include these effects. Substitution must also avoid capturing bound variables.
+
+### An invariant deserves a preservation calculation
+
+To sum the integers from zero through one less than a fixed limit \(n\), start \(i=s=0\). The body adds the current index to the sum and increments the index while it is below the limit. Use \(2s=i(i-1)\) together with \(0\le i\le n\). Writing the new state with primes gives
+
+\[
+2s'=2(s+i)=i(i-1)+2i
+=i(i+1)=i'(i'-1).
+\]
+
+The initial state satisfies the relation, preservation follows from the calculation, and at exit the bounds and false guard force \(i=n\). Total correctness additionally follows from the strictly decreasing nonnegative variant \(n-i\) on enabled steps.
+
+### From one proof to a verification workflow
+
+A verification-condition generator separates initialization, preservation and exit into solver goals. A failed proof can indicate an actual counterexample or an invariant too weak to draw the required conclusion. [Abstract interpretation](cs-abstract-interpretation) can infer candidate invariants, [SMT solving](cs-automated-theorem-proving) can discharge arithmetic entailments, and [separation logic](cs-separation-logic) adds local specifications when program state includes dynamically allocated memory.

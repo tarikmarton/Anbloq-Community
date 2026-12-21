@@ -1,0 +1,12 @@
+{% extends "discussions/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Too many attempts" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<section class="empty-state">
+  <h1>{% trans "Too many attempts" %}</h1>
+  <p>{{ rate_limit_message }}</p>
+</section>
+{% endblock %}

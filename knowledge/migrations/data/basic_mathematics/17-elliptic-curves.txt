@@ -1,0 +1,148 @@
+# Elliptic Curves|graduate|elliptic
+
+## weierstrass-equations|Weierstrass Equations and Nonsingularity
+A short Weierstrass equation defines a smooth elliptic curve when its discriminant is nonzero. The condition detects repeated cubic roots.
+
+Over characteristic different from two and three, use \(y^2=x^3+ax+b\). An affine singularity must have \(y=0\), with \(x\) a common root of the cubic and its derivative. In the projective closure the point \(O=[0:1:0]\) is nonsingular and serves as the chosen origin.
+
+\[\Delta=-16(4a^3+27b^2),\qquad \Delta\ne0.\]
+
+### Scaling changes the coefficients but preserves the curve
+
+Substitute \(x=u^2x'\), \(y=u^3y'\) with \(u\ne0\). The new coefficients are \(u^{-4}a,u^{-6}b\), and the new discriminant is \(u^{-12}\Delta\). Its vanishing is invariant. The [group law](elliptic-group-law) uses the origin and the cubic geometry.
+
+## elliptic-group-law|The Chord and Tangent Law on an Elliptic Curve
+A line meets a smooth Weierstrass cubic in three points with multiplicity. Reflecting the third point gives the sum of the first two.
+
+For finite points \(P,Q\) with different \(x\)-coordinates, let \(m\) be the slope of their line. Substitution in \(y^2=x^3+ax+b\) yields a cubic in \(x\) whose three roots sum to \(m^2\). Reflecting in the \(x\)-axis gives the following coordinates.
+
+\[x(P+Q)=m^2-x(P)-x(Q),\qquad
+ y(P+Q)=m(x(P)-x(P+Q))-y(P).\]
+
+### The tangent formula recovers a double
+
+On \(y^2=x^3-x+1\), the tangent at \(P=(0,1)\) has slope \(-1/2\), hence \(2P=(1/4,-7/8)\). The vertical-line case sums to \(O\). Associativity follows by identifying the curve with its [degree-zero divisor classes](picard-group), where addition already comes from divisor sum.
+
+## elliptic-torsion|Prime-to-Characteristic Torsion on Elliptic Curves
+Prime-to-characteristic torsion on an elliptic curve has two independent cyclic directions over an algebraic closure.
+
+Multiplication by \(n\) has degree \(n^2\). Its differential at the origin is multiplication by \(n\), so it is separable when \(n\) is prime to the characteristic. The kernel then has exactly \(n^2\) geometric points. Comparing kernel sizes at the prime powers dividing \(n\) gives its structure.
+
+\[E[n]\simeq(\mathbb Z/n\mathbb Z)^2.\]
+
+### Seeing all the points of order two
+
+On \(y^2=f(x)\) in odd characteristic, a finite point satisfies \(P=-P\) precisely when \(y=0\). The three distinct roots of \(f\) give the three nonidentity two-torsion points. These points need not be rational over the base field. Their permutations are already a [Galois action on torsion](tate-modules).
+
+## elliptic-isogenies|Isogenies and Kernels of Elliptic Curves
+An isogeny is a nonconstant morphism of elliptic curves preserving the origin. It is a group homomorphism with finite kernel.
+
+A nonconstant morphism of smooth projective curves is finite and surjective. Preserving origins makes it a homomorphism, by the rigidity of morphisms from products of complete curves. For a separable isogeny over an algebraic closure, the number of kernel points equals its degree. An inseparable morphism can have fewer geometric kernel points.
+
+\[\widehat\phi\circ\phi=[\deg\phi],\qquad \phi\circ\widehat\phi=[\deg\phi]\]
+
+for the dual isogeny \(\widehat\phi\).
+
+### Two degrees to keep distinct
+
+For \([n]:E\to E\), the degree is \(n^2\), and this map is its own dual. When \(n\) is prime to the characteristic, the degree agrees with the size of [\(E[n]\)](elliptic-torsion). In characteristic \(p\), [Frobenius](elliptic-frobenius) is an example of an inseparable isogeny.
+
+## weil-pairing|The Weil Pairing on Elliptic Torsion
+The Weil pairing is a nondegenerate alternating pairing of prime-to-characteristic torsion into roots of unity. It describes determinants of Galois actions.
+
+For \(\gcd(n,\operatorname{char}K)=1\), the pairing \(e_n:E[n]\times E[n]\to\mu_n\) is bilinear and Galois equivariant. In a basis \(P,Q\), \(e_n(P,Q)\) is a primitive \(n\)-th root. Alternation makes the exponent after applying a matrix its determinant.
+
+\[e_n(aP+bQ,cP+dQ)=e_n(P,Q)^{ad-bc}.\]
+
+### Determinants remember the base-field action
+
+Applying a Galois element to \(P,Q\) also applies it to their root-of-unity pairing. Therefore the determinant of its torsion matrix equals the [cyclotomic character](cyclotomic-character) modulo \(n\). Passing to inverse limits yields the determinant of a [Tate-module representation](tate-modules).
+
+## elliptic-frobenius|Frobenius and Point Counts on Elliptic Curves
+The Frobenius endomorphism of an elliptic curve over a finite field determines its point count through a quadratic characteristic polynomial.
+
+For \(E/\mathbb F_q\), the \(q\)-power Frobenius \(\pi\) fixes exactly the \(\mathbb F_q\)-points. The endomorphism \(1-\pi\) is separable since its derivative is the identity. Thus its kernel size equals its degree. On an \(\ell\)-adic Tate module for \(\ell\nmid q\), Frobenius has determinant \(q\) and trace \(a_q\).
+
+\[a_q=q+1-\#E(\mathbb F_q),\qquad \det(T-\pi)=T^2-a_qT+q.\]
+
+### Counting over extension fields
+
+If \(\alpha,\beta\) are the characteristic roots, then \(q^r\)-power Frobenius acts by \(\pi^r\) and \(\#E(\mathbb F_{q^r})=q^r+1-\alpha^r-\beta^r\). These same roots give the local factor appearing in [the Langlands comparison](adv-langlands).
+
+## hasse-bound|The Hasse Bound for Elliptic Curves
+The point count of an elliptic curve over a finite field differs from the field size plus one by at most twice the square root of that size.
+
+The degree on endomorphisms of an elliptic curve is a nonnegative quadratic form. For integers \(m,n\), using the Frobenius trace and degree gives \(\deg([m]-[n]\pi)=m^2-a_qmn+qn^2\). If the discriminant of this form were positive, it would take negative values on some rational ratio \(m/n\), contradicting nonnegative degree.
+
+\[|a_q|\le2\sqrt q,\qquad |\#E(\mathbb F_q)-(q+1)|\le2\sqrt q.\]
+
+### A quick check at five
+
+For \(y^2=x^3-x\) over \(\mathbb F_5\), the five affine \(x\)-values give \(1,1,2,2,1\) points respectively. With the origin this totals eight, so \(a_5=-2\). The bound is consistent with the characteristic roots having magnitude \(\sqrt q\). See [Frobenius](elliptic-frobenius).
+
+## elliptic-good-reduction|Good and Bad Reduction of Elliptic Curves
+Good reduction means an elliptic curve extends to a smooth elliptic curve over the residue field of a discrete valuation ring.
+
+An integral Weierstrass equation whose discriminant is a unit yields a smooth reduced curve. When a chosen equation has discriminant divisible by the prime, a change of integral model may still remove that divisibility. A minimal integral model has good reduction exactly when its discriminant is a unit.
+
+\[\text{good reduction}\quad\Longleftrightarrow\quad v(\Delta_{\mathrm{min}})=0.\]
+
+### A visible bad prime
+
+For \(y^2=x^3-x\) the displayed discriminant is \(64\), so every odd prime gives good reduction directly. At two, the model is singular and already minimal because its discriminant valuation is below twelve. Good reduction controls when [torsion representations](tate-modules) are unramified away from the torsion prime.
+
+## mordell-weil|The Mordell–Weil Theorem and Rank
+The rational points of an elliptic curve over a number field form a finitely generated abelian group. The rank counts independent directions of infinite order.
+
+The proof combines finiteness of \(E(K)/mE(K)\) for a fixed \(m\ge2\), called weak Mordell–Weil, with a descent using heights. Choose representatives of the finite quotient. Writing a point as \(mQ+R\) for one representative \(R\) bounds the height of \(Q\) by a smaller multiple of the height of the original point plus a fixed error.
+
+\[E(K)\simeq E(K)_{\mathrm{tors}}\oplus\mathbb Z^r.\]
+
+### Why the descent yields generators
+
+Repeatedly reduce the height until the resulting point lies in a fixed bounded-height set. That set is finite over \(K\) by [Northcott finiteness](northcott-theorem). Together with the coset representatives it generates the group. Descent and [Selmer groups](elliptic-selmer) help bound the rank.
+
+## canonical-height-elliptic|The Canonical Height on an Elliptic Curve
+The Néron–Tate height turns the approximate growth of coordinate height under doubling into an exact quadratic relation.
+
+Using the logarithmic projective height \(h\) of the \(x\)-coordinate (with \(x(O)=\infty\)), set \(\widehat h(P)=\tfrac12\lim_{n\to\infty}4^{-n}h(x([2^n]P))\). The degree-four duplication formula gives \(h(x(2P))=4h(x(P))+O(1)\). Hence successive normalized heights differ by a summable geometric bound.
+
+\[\widehat h([m]P)=m^2\widehat h(P).\]
+
+### Why zero height detects torsion over a number field
+
+The canonical height differs from half the coordinate height by a bounded term. If it vanishes, the multiples of \(P\) have bounded coordinate height, so only finitely many occur by [Northcott](northcott-theorem). Thus \(P\) is torsion. An analogous limiting idea gives [dynamical canonical heights](dynamical-canonical-height).
+
+## elliptic-descent|The Kummer Map for Elliptic Curve Descent
+The Kummer map turns rational points modulo a multiplication map into first Galois cohomology classes.
+
+Let \(n\) be prime to the characteristic and choose \(Q\in E(K^{\mathrm{sep}})\) with \(nQ=P\in E(K)\). Then \(\sigma Q-Q\) belongs to \(E[n]\). These differences form a cocycle, and changing \(Q\) by an \(n\)-torsion point changes it by a coboundary.
+
+\[E(K)/nE(K)\hookrightarrow H^1(K,E[n]),\qquad
+ [P]\longmapsto[\sigma\mapsto\sigma Q-Q].\]
+
+### Detecting divisibility
+
+If the class is zero, there is \(T\in E[n]\) with \(\sigma Q-Q=\sigma T-T\). Then \(Q-T\) is rational and still maps to \(P\). Thus the kernel consists precisely of \(n\)-divisible rational points. Local Kummer maps give the tests defining the [Selmer group](elliptic-selmer).
+
+## elliptic-selmer|Selmer Groups as Local Descent Conditions
+A Selmer group collects cohomology classes coming from local points at every completion and bounds the rational points modulo multiplication.
+
+Start with \(H^1(K,E[n])\). At each place \(v\), restrict a class to \(H^1(K_v,E[n])\) and require it to lie in the image of \(E(K_v)/nE(K_v)\). The subgroup satisfying all these tests is \(\mathrm{Sel}^{(n)}(E/K)\).
+
+\[0\to E(K)/nE(K)\to\mathrm{Sel}^{(n)}(E/K)\to\operatorname{Sha}(E/K)[n]\to0.\]
+
+### Interpreting a possible excess
+
+The first map is induced by the global [Kummer map](elliptic-descent). The last term consists of globally nontrivial torsor classes that are trivial at each completion and killed by \(n\). Thus a Selmer computation can give a larger bound than the rational quotient itself. Selmer groups over towers are central in [Iwasawa theory](adv-iwasawa).
+
+## elliptic-functions|Elliptic Functions and the Weierstrass Function
+A meromorphic periodic function for a rank-two complex lattice descends to a complex torus. The Weierstrass function gives coordinates on the corresponding cubic.
+
+For a lattice \(\Lambda\subset\mathbb C\), construct \(\wp(z)\) from the double-pole sum corrected by subtracting the constant \(\omega^{-2}\) in each nonzero lattice term. This correction makes the series converge normally away from lattice points. Its derivative is odd and has triple poles.
+
+\[(\wp'(z))^2=4\wp(z)^3-g_2\wp(z)-g_3.\]
+
+### Why a polynomial relation appears
+
+The Laurent expansions show the poles cancel in the difference after choosing \(g_2,g_3\) from the lattice sums. The remaining elliptic function is entire and bounded on a fundamental parallelogram, hence constant by [Liouville’s theorem](liouville-entire). Its constant is fixed by the expansion. This leads to the complex uniformization used in [modular curves](modular-curves).

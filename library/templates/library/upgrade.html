@@ -1,0 +1,38 @@
+{% extends "library/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Library" %} · Anbloq{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <header class="section-header">
+    <h1>{% trans "Library" %}</h1>
+    {% if not existing_files and not legacy_uploads %}<p>{% trans "No files yet" %}</p>{% endif %}
+  </header>
+  {% if existing_files %}
+  <section class="form-card">
+    <h2>{% trans "Your existing files" %}</h2>
+    <p>{% trans "You can still download and delete your files after Premium ends. Uploading, editing, and sharing require an active subscription." %}</p>
+    <ul>
+      {% for file in existing_files %}
+      <li>
+        <a href="{% url 'library:download' file.id %}">{{ file.name }}</a>
+        <form method="post" action="{% if file.is_trashed %}{% url 'library:delete' 'file' file.id %}{% else %}{% url 'library:trash' 'file' file.id %}{% endif %}">
+          {% csrf_token %}<button class="button button--secondary" type="submit">{% trans "Delete" %}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if existing_files.has_previous %}<a href="?page={{ existing_files.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
+    {% if existing_files.has_next %}<a href="?page={{ existing_files.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+  </section>
+  {% endif %}
+  {% if legacy_uploads %}
+  <section class="form-card">
+    <h2>{% trans "Uploaded files" %}</h2>
+    <ul>{% for upload in legacy_uploads %}<li>
+      <a href="{% url 'download_premium_upload' upload.pk %}">{{ upload.original_name }}</a>
+      <form method="post" action="{% url 'delete_premium_upload' upload.pk %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% trans "Delete" %}</button></form>
+    </li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

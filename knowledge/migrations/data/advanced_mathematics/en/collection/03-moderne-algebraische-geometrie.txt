@@ -1,0 +1,193 @@
+# Modern Algebraic Geometry|extreme|dag
+
+## derived-algebraic-geometry|Derived Algebraic Geometry|dag,higheralgebra
+Derived intersections retain Tor groups, and cotangent complexes keep the equations needed to describe infinitesimal deformations.
+
+### Intersecting without discarding the higher terms
+
+Ordinary affine base change uses \(B\otimes_A C\). If the two maps meet nontransversely, this tensor product can forget the higher homology of a resolution. Derived algebraic geometry replaces it by the derived tensor product and regards the resulting complex or derived ring as part of the geometry. With a cohomological grading, in the discrete-ring case one has
+
+\[H^{-i}(B\otimes_A^{\mathbf L} C)=\operatorname{Tor}_i^A(B,C).\]
+
+The ordinary [fiber product](fiber-products) is recovered by truncation. For transverse regular intersections, the positive Tor groups vanish and there is no extra homology.
+
+### The derived intersection of a point with itself
+
+Set \(A=k[x]\) and \(B=C=A/(x)\). Resolve \(B\) by \(A\xrightarrow{x}A\) in degrees \(-1,0\). Tensoring by \(C\) gives \(k\xrightarrow{0}k\). Thus the classical intersection is a point, while the derived intersection also has one copy of \(k\) in cohomological degree \(-1\). In a Koszul model the extra generator is exterior and records the repeated equation in degree \(-1\). This small calculation is the [Tor](tor) counterpart of remembering an excess intersection.
+
+### Infinitesimal lifting and derived moduli
+
+The cotangent complex \(L_{X/S}\) represents derivations into square-zero extensions. For a local complete intersection in a smooth ambient scheme, its two-term presentation is the conormal term \(I/I^2\) mapping to the restricted ambient differentials. The map is given by differentiating the defining equations. The dual recovers the [Zariski tangent space](zariski-tangent) and includes groups for obstructions to lifting. Derived stacks also retain homotopies of maps and descent data, so they can record obstructions in families even when the classical moduli space looks well behaved. [Higher categories](adv-higher-category-theory) organize this coherence. [Virtual fundamental classes](adv-enumerative-algebraic-geometry) are a concrete use of the extra deformation data.
+
+## higher-category-theory|Higher Category Theory|htt,higheralgebra
+Higher categories replace sets of arrows by mapping spaces, with composition and adjunctions defined coherently up to homotopy.
+
+### Composition with a space of choices
+
+An \(\infty\)-category in the quasi-category model is a simplicial set with fillers for all inner horns. A \(2\)-simplex fills the horn consisting of two successive arrows and exhibits a composite. Higher fillers relate different ways of choosing composites. The mapping space \(\operatorname{Map}_{\mathcal C}(x,y)\) retains homotopies between arrows and subsequent homotopies. Taking only connected components of these spaces gives the ordinary homotopy category \(h\mathcal C\).
+
+\[\operatorname{Hom}_{h\mathcal C}(x,y)=\pi_0\operatorname{Map}_{\mathcal C}(x,y).\]
+
+### A pullback that remembers a loop
+
+In the \(\infty\)-category of spaces, the pullback of two basepoint maps into \(S^1\) is the based loop space \(\Omega S^1\). One model consists of paths from the first basepoint to the second, because the equality of their images is supplied by a path. The components are indexed by \(\mathbb Z\), and each is contractible by lifting loops to the real line. The strict pullback of the same literal maps of spaces is just a point. The universal property is formulated in mapping spaces so it retains the path witnessing agreement of the composites. Compare [ordinary limits](limits-colimits) and [path lifting](path-lifting).
+
+### Adjunctions at the mapping-space level
+
+An adjunction \(F\dashv G\) gives a natural equivalence between \(\operatorname{Map}_{\mathcal D}(F x,y)\) and \(\operatorname{Map}_{\mathcal C}(x,G y)\). Passing to \(\pi_0\) yields an [ordinary adjunction](adjunctions), but coherence lives in the original spaces. For spaces, suspension and loops are adjoint in the pointed category. On iterating suspension to form spectra, suspension becomes invertible, giving one of the defining properties of [stable categories](adv-stable-infinity-categories). Applying the same higher ideas to descent yields [higher topoi](adv-infinity-topos-theory).
+
+## moduli-spaces-and-algebraic-stacks|Moduli Spaces and Algebraic Stacks|stacks,keelmori
+Stacks track families and automorphisms under base change, while coarse moduli spaces retain the corresponding geometric isomorphism classes.
+
+### The data should glue together with its isomorphisms
+
+A moduli problem assigns to each base scheme a groupoid of families. An isomorphism on each overlap is part of the descent data, and the isomorphisms must compose consistently on triple overlaps. An algebraic stack has a representable diagonal and admits a smooth surjection from a scheme. A Deligne–Mumford stack in the usual setting has an étale atlas and unramified diagonal. For an object over a geometric point, the fiber of the diagonal over two copies of that object is its automorphism group scheme.
+
+### A line and a section
+
+The quotient stack \([\mathbb A^1/\mathbb G_m]\) for the scalar action parametrizes [line bundles](line-bundles-divisors) with a section. A trivialization writes the section as a function, and changing the trivialization rescales that function. Over a field a nonzero section is fixed only by the identity, while the zero section is fixed by every nonzero scalar. Thus the two kinds of geometric objects have different inertia even though both have simple orbit descriptions.
+
+\[\operatorname{Aut}(L,s)=
+ \begin{cases}
+ 1,&s\ne0,\\
+ \mathbb G_m,&s=0
+ \end{cases}
+ \qquad\text{over a field}.\]
+
+The quotient is an Artin stack. Its positive-dimensional stabilizer at the zero section obstructs the unramified-diagonal condition for a Deligne–Mumford stack.
+
+### What a coarse space forgets
+
+Under suitable finiteness hypotheses such as finite inertia, a coarse space in the Keel–Mori setting is universal for maps to algebraic spaces and agrees with geometric isomorphism classes on algebraically closed fields. This does not preserve stabilizers and does not in general supply a universal family. Compare the [representing-space condition](moduli-functors), which requires the universal family and naturality on all bases. Moduli of curves, [modular curves](modular-curves), and the bundle stacks of [geometric Langlands](adv-geometric-langlands) make the difference operational. A [derived enhancement](adv-derived-algebraic-geometry) can additionally record obstruction directions.
+
+## birational-geometry|Birational Geometry|bchm,stacks
+Birational geometry compares models of the same function field and uses the canonical divisor to guide contractions and flips.
+
+### Same functions and different exceptional loci
+
+Two integral varieties are birational if they contain isomorphic dense opens, equivalently if their function fields are isomorphic over the base. The models can differ over smaller closed subsets. For a smooth surface \(S\), blow up a smooth point to obtain \(f:\widetilde S\to S\) with exceptional curve \(E\simeq\mathbb P^1\). On one affine chart the map sends \((u,v)\mapsto(x,y)=(u,uv)\). The Jacobian factor in \(dx\wedge dy=u\,du\wedge dv\) vanishes once on \(E\).
+
+\[K_{\widetilde S}=f^*K_S+E,\qquad E^2=-1,\qquad K_{\widetilde S}\cdot E=-1.\]
+
+The last equality follows since a line bundle pulled back from \(S\) has degree zero on the contracted curve. It tells the canonical divisor which way this modification can be contracted.
+
+### The minimal model program
+
+For a suitable pair \((X,\Delta)\) in characteristic zero, the program studies extremal rays with negative intersection with \(K_X+\Delta\). A divisorial contraction removes a divisor. A small contraction has no exceptional divisors. In the small case a flip replaces the model over the same contraction base by one where the sign of the relative canonical intersection is favorable. The models on the two sides agree in codimension one, but the intersection data on the exceptional curves change.
+
+### Endpoints depend on the pair
+
+A minimal model has a nef log canonical divisor, meaning it has nonnegative degree on every proper curve. For pairs in the other regime, a Mori fiber space captures the contraction toward a lower-dimensional base. Precise existence and termination statements depend on the pair and hypotheses. For varieties of log general type, the Birkar–Cascini–Hacon–McKernan results provide the relevant existence and finite generation theorems in characteristic zero. [Algebraic singularity theory](adv-algebraic-singularity-theory) supplies the discrepancy conditions that allow the steps. [Divisors](divisors-curves), [normalization](normalization), and [smoothness](jacobian-criterion) are prerequisites for reading the local computations.
+
+## algebraic-singularity-theory|Algebraic Singularity Theory|multiplier,bchm
+Resolutions make singular equations comparable through multiplicities and discrepancies, which determine multiplier ideals and log canonical thresholds.
+
+### Two integers on each exceptional divisor
+
+Over a field of characteristic zero, resolve a divisor \(D\) on a smooth variety \(X\) by \(f:Y\to X\) so that its total transform has simple normal crossings. Write the pullback multiplicities as \(m_i\) and the coefficients of the relative canonical divisor as \(a_i\), with \(a_i=0\) for strict transforms. The difference \(a_i-cm_i\) for a coefficient \(c\) of \(D\) measures the discrepancy of \((X,cD)\). The threshold of log canonicity at a point is the smallest \((a_i+1)/m_i\) among divisors with \(m_i>0\) whose centers contain the point.
+
+\[\mathcal J(X,cD)=f_*\mathcal O_Y\!\left(K_{Y/X}-\lfloor cf^*D\rfloor\right).\]
+
+Thus the same coefficients determine the multiplier ideal. The floor is applied to the divisor coefficient by coefficient.
+
+### Resolving an ordinary cusp
+
+For \(y^2=x^3\), the first blow-up chart \(x=u,y=uv\) gives the total equation \(u^2(v^2-u)\), so the first exceptional multiplicity and discrepancy are \(2,1\). The strict transform is smooth but tangent to \(u=0\). Blowing up the tangent point in the chart \(u=vw\) gives \(v^3w^2(v-w)\). The second exceptional divisor has \(m=3,a=2\). At the remaining triple point the third blow-up has multiplicity \(3+2+1=6\) and discrepancy \(2+1+1=4\). The separated transforms now have normal crossings.
+
+\[\operatorname{lct}_0(y^2-x^3)=\min(1,2/2,3/3,5/6)=5/6.\]
+
+### Different invariants of the same point
+
+The [Jacobian criterion](jacobian-criterion) detects the singular point, and [normalization](normalization) parametrizes the cusp by one coordinate. The threshold detects how the divisor sits in a smooth ambient surface, using the exceptional contributions. Conditions expressed by discrepancies are used in [birational geometry](adv-birational-geometry) to control which singularities occur on new models.
+
+## tropical-geometry|Tropical Geometry|tropical,berkovich
+Valuations turn polynomial cancellation into polyhedral constraints, and initial degenerations distinguish genuine tropical points from spurious intersections.
+
+### A cancellation constraint in weight space
+
+Let \(K\) be an algebraically closed valued field, and use the convention that a sum's valuation is at least the minimum of the valuations of its summands. For a Laurent polynomial \(f=\sum c_u X^u\), evaluation at a torus point of valuation vector \(w\) gives term values \(v(c_u)+\langle u,w\rangle\). If exactly one is smallest, it cannot cancel by the [valuation inequality](valuations). The tropical hypersurface is the set where the minimum is attained at least twice.
+
+\[\min_u\{v(c_u)+\langle u,w\rangle\}\quad\text{is attained by at least two terms}.\]
+
+### The three rays of a tropical line
+
+For \(1+x+y\) with unit coefficients, the three regions of ties are \(w_x=0\le w_y\), \(w_y=0\le w_x\), and \(w_x=w_y\le0\). To lift a point of the last ray with \(w_x=w_y<0\) in the value group, choose \(x\) of that value and set \(y=-1-x\). The strictly smaller value of \(x\) gives the same value for \(y\) by the ultrametric property. The two lowest terms cancel in the equation. A similar one-term construction handles the other rays.
+
+### A whole ideal imposes more than its chosen generators
+
+For a subvariety of a torus, take the closure of valuation vectors. The fundamental theorem characterizes it by initial ideals containing no monomial in the corresponding Laurent setting. Intersecting only the tropical hypersurfaces of some generators can leave extra points if those generators do not form a tropical basis. This is related to the dependence of [initial ideals](grobner-bases) on a chosen order or weight. For curves with suitable semistable models, [Berkovich skeleta](adv-non-archimedean-analytic-geometry) carry metric graph information, and tropicalization can map those graphs into real space. The chosen embedding can contract parts of the graph.
+
+## non-archimedean-analytic-geometry|Non-Archimedean Analytic Geometry|conradadic,berkovich
+Rigid, Berkovich, and adic spaces provide analytic models for complete valued fields where ordinary point-set topology loses information.
+
+### Functions on an analytic disk
+
+Over a complete nonarchimedean field \(K\), the Tate algebra \(K\langle T\rangle\) consists of series \(\sum a_nT^n\) with \(a_n\to0\). The coefficient condition is exactly uniform convergence of the series on the closed disk in the Gauss norm. This is stronger than the convergence condition for a formal power series. The norm is multiplicative. For a nonzero series one scales by a largest coefficient, reduces an integral norm-one series to a nonzero polynomial in the residue field, and uses that the product of the reductions is nonzero.
+
+\[\left\|\sum_n a_n T^n\right\|_{\mathrm{Gauss}}=\max_n|a_n|.\]
+
+### One space and several ways to represent its points
+
+Rigid geometry glues functions along admissible covers in a Grothendieck topology. A disk can be analytically connected even though its set of rational points is totally disconnected. A Berkovich affinoid includes bounded multiplicative seminorms such as the Gauss norm itself. In an adic space, continuous valuations can take values in ordered groups beyond the real numbers. One specifies a subring of integral elements to control which valuations are allowed. Rational domains described by inequalities between valuations are basic opens in the adic picture.
+
+### The radius moves along a path of seminorms
+
+On \(K[T]\), the seminorm \(\sum a_n T^n\mapsto\max |a_n|r^n\) for \(0\le r\le1\) describes a family of Berkovich points. At \(r=0\) it is evaluation at zero, and at \(r=1\) it is the Gauss point. This family is continuous because evaluation of each polynomial seminorm varies continuously in \(r\). It explains how points beyond \(K\)-valued evaluations add connected paths. Semistable analytic curves include analogous graph skeleta, related to [tropical geometry](adv-tropical-geometry). Adic geometry also provides the language for [perfectoid spaces](adv-perfectoid-geometry). The disk series calculation uses the underlying [nonarchimedean convergence criterion](p-adic-power-series).
+
+## hodge-theory|Hodge Theory|delignehodge,voisin
+Hodge theory decomposes cohomology by differential form type and records degeneration through filtrations, weights, and periods.
+
+### Pure structures for compact Kähler manifolds
+
+On a compact [Kähler manifold](adv-kahler-geometry), each de Rham class has a harmonic representative. The Kähler identities imply that harmonic forms split into bidegrees. In cohomological degree \(n\), complex conjugation interchanges the \(H^{p,q}\) and \(H^{q,p}\) summands. The Hodge filtration consists of the summands with first index at least the filtration index.
+
+\[H^n(X,\mathbb C)=\bigoplus_{p+q=n}H^{p,q}(X),\qquad
+ F^aH^n=\bigoplus_{p\ge a}H^{p,n-p}(X).\]
+
+### A filtration that varies while the lattice stays fixed
+
+For \(E_\tau=\mathbb C/(\mathbb Z+\tau\mathbb Z)\) with \(\operatorname{Im}\tau>0\), \(dz\) has periods \(1,\tau\) on the two chosen cycles. In their dual basis, \(F^1H^1\) is spanned by the vector \((1,\tau)\). The integral lattice is identified across marked tori while this line moves. Changing the marking acts by a modular transformation. This is the simplest period-map model behind higher-dimensional period domains, where the Gauss–Manin connection obeys Griffiths transversality. The connection sends a filtered section into the preceding filtration step tensored with one-forms.
+
+### Weights appear after removing a boundary
+
+For a complex algebraic variety that is open or singular, Deligne's mixed Hodge structure combines an increasing weight filtration with a decreasing Hodge filtration. Each graded weight piece is pure of that weight. For \(\mathbb C^\times\), \(H^1\) has weight two with a generator represented by \(dz/z\). Its residues on the compactification record the removed points. By comparison \(H^1\) of a smooth projective curve has weight one. The differential forms of [de Rham cohomology](de-rham-cohomology) give one realization, while [motives](adv-theory-of-motives) seek algebraic explanations for the decompositions that different realizations share.
+
+## mirror-symmetry|Mirror Symmetry|hms,auroux
+Mirror symmetry relates symplectic curve counts on one Calabi–Yau manifold to complex-geometric periods and categories on another.
+
+### The two kinds of data
+
+In this setting the A-side depends on symplectic geometry, including areas of curves and counts of pseudoholomorphic maps. The B-side depends on complex structures and periods of holomorphic forms. A mirror pair relates coordinate systems on the respective moduli spaces. The resulting mirror map is essential when interpreting coefficients of a period calculation as the invariants of the other manifold.
+
+### Checking the exchange on a quintic
+
+A smooth quintic threefold \(X\) in \(\mathbb P^4\) has \(h^{1,1}=1\) by the hyperplane theorem. There are \(\binom94=126\) homogeneous monomials of degree five in five variables. Removing the one equation scaling and the \(24\)-dimensional projective coordinate group gives \(101\) dimensions of complex-structure deformations, agreeing with \(h^{2,1}=101\). The mirror has these Hodge numbers reversed. This example matches the exchange between Kähler parameters and complex-structure parameters.
+
+\[h^{1,1}(X)=h^{2,1}(X^\vee),\qquad
+ h^{2,1}(X)=h^{1,1}(X^\vee).\]
+
+A stronger numerical comparison uses the periods of the mirror family to calculate the genus-zero invariants on \(X\). One check is the \(2{,}875\) lines on a generic quintic. Higher-degree coefficients require the contribution of multiple covers to be separated before they can be interpreted as counts of embedded curves.
+
+### Why there is a categorical formulation
+
+Homological mirror symmetry proposes an equivalence between suitable forms of the [Fukaya category](adv-fukaya-categories) on the A-side and the [derived category](derived-categories) of coherent sheaves on the B-side. Morphism complexes on the A-side come from [Floer theory](adv-floer-homology), and higher composition counts holomorphic polygons. On the B-side derived morphisms remember extension groups. The comparison specifies enhancements and completion operations, and a proven instance depends on the manifolds and the categories chosen. [Enumerative geometry](adv-enumerative-algebraic-geometry) explains how virtual counts can remain meaningful without a generic smoothly cut-out moduli space.
+
+## enumerative-algebraic-geometry|Enumerative Algebraic Geometry|behrendfantechi,mnop
+Virtual fundamental classes turn deformation and obstruction data into intersection numbers for curves and sheaves.
+
+### Dimension before counting
+
+For a smooth projective target \(X\), stable maps of genus \(g\), class \(\beta\), and \(n\) markings form a moduli stack. Stability makes automorphism groups finite. Riemann–Roch for the pulled-back tangent bundle and the deformation dimension of the domain give the virtual dimension
+
+\[\operatorname{vdim}_{\mathbb C}\overline{\mathcal M}_{g,n}(X,\beta)
+=(1-g)(\dim X-3)+\int_\beta c_1(T_X)+n.\]
+
+The actual dimension can jump. A perfect obstruction theory allows the intrinsic normal cone to define a cycle of the expected dimension even in the presence of excess deformations. This is a use of a two-term version of the [cotangent complex](adv-derived-algebraic-geometry).
+
+### The degree-one test in the plane
+
+For \(\mathbb P^2\), degree one, genus zero, and two marked points, the formula gives \(-1+3+2=4\). Requiring each marked point to land at a general fixed point has complex codimension two per mark. The line through the two points is unique, and a degree-one parametrization with those image markings is unique up to domain isomorphism. Here the evaluation constraints meet in the expected zero dimension, giving the ordinary count \(1\).
+
+### GW and DT compactify different objects
+
+Gromov–Witten theory integrates insertions on moduli of stable maps, which track the domain and its possible degenerations. Donaldson–Thomas theory on a threefold uses moduli such as ideal sheaves of one-dimensional subschemes and retains their embedded and zero-dimensional structure. The GW/DT correspondence relates generating functions built from these two moduli problems. In toric threefold settings the correspondence has precise formulations with change of variables and normalization. To read the resulting numbers, it matters whether an invariant is defined by a moduli stack, curve maps, or ideal sheaves. See [algebraic stacks](adv-moduli-spaces-and-algebraic-stacks), [Riemann–Roch](riemann-roch), and [mirror symmetry](adv-mirror-symmetry).

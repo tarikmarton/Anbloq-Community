@@ -1,0 +1,339 @@
+## loop-accumulators
+
+### Prove why the total represents exactly the prefix
+
+Start at zero and add the next observation in order. With readings 6, minus 2, and 9, the state after the first two steps is four. The negative input still produces a legitimate sum. Before reading position \(i\), the accumulator is the sum of the \(i\) earlier values. The base case is the empty sum zero. Each step extends that prefix by one, so the value after the final iteration is the required total. [Loop invariant preservation](proof-loop-invariant-preservation) explains how to verify that step.
+
+### Decide what can be merged later
+
+A sum from one batch and a sum from another can be added for exact integer arithmetic. A maximum needs a separate empty rule, and an average needs both the sum and count to merge chunks correctly. Choosing the current state from the final query avoids retaining unnecessary detail or discarding useful data.
+
+Test inputs consisting of one value, a mix of positive and negative values, and an empty collection. For a maximum, include a list containing only negative values so an erroneous initial zero appears. See [a running minimum](running-minimum) for a selection problem with the same initialization concern.
+
+## loop-counters
+
+### Choose the event that qualifies as one increment
+
+Consider a job receiving five records, one empty, one rejected, and three accepted. A received count increases on every record. A parsed count can exclude the empty record and still include the rejected one. An acceptance count increases only after the domain rule succeeds. Moving an update across a continue changes which of those populations it represents. Write a trace with as many counters as the final report actually exposes. See [break and continue](break-and-continue) to locate which statements a rejected item can skip.
+
+### Distinguish records and distinct keys
+
+Given labels north, north, west, an event counter reaches three. A counter of distinct labels reaches two by adding an increment only when membership is first established. If an input stream can replay records, decide whether a repeated identifier should count as a new event or the original one. See [frequency maps](dictionary-count-frequencies).
+
+Test one duplicate and one item that fails a required rule. Use a completed batch with no acceptable records to check the return and initialization path too. If the count is a denominator, documenting precisely which event increments it also helps avoid mixing eligible inputs with successful outcomes.
+
+## for-in-and-while-loops
+
+### Choose whose state determines whether another step exists
+
+A known sequence of measurements gives one input per step until exhausted. A for loop can let the iterator supply those values directly. A search monitoring an evolving numeric interval may need to repeat while the interval still contains candidates. In that case the while condition describes valid state and the body's update must shrink or move the interval. [Termination measures](termination-measures) helps make the intended progress explicit.
+
+### Consider zero and one ordinary iterations first
+
+A while loop such as “while remaining is positive” with a starting count zero never enters its body. A for loop over no items has the same number of body executions. Neither case performs initialization or cleanup placed only inside the body. Decide which steps need to occur outside it.
+
+Try a collection with one item and a state-driven loop beginning one unit from its stopping bound. Determine how many times the condition is checked and how many updates actually run. If the body can skip an update through a continue, check whether another path still makes progress. See [loop progress conditions](loop-progress-conditions) for the reasoning behind termination.
+
+## counting-with-range
+
+### Derive positions from the starting point and stride
+
+The sequence `range(3, 14, 4)` yields 3, 7, and 11 because each next value adds four and the next 15 would reach or exceed the excluded stop. For `range(12, 1, -4)` the values are 12, 8, and 4. The next zero lies outside the decreasing progression. Write the first, last, and hypothetical next value when investigating a boundary. [Half-open slice bounds](sequence-slice-boundaries) use a similar stop convention in forward indexing.
+
+### Use small examples to check direction and range length
+
+A range ending at its starting point is empty for either nonzero direction. A positive step with a larger start than stop is also empty. Python rejects step zero because it cannot describe a progressing arithmetic sequence.
+
+If you use a range to visit positions in a list of length \(n\), the ordinary forward indices use start zero and stop \(n\). A reverse traversal can start at \(n-1\) when \(n>0\) and use an excluded stop of minus one. Verify the zero-length and single-item cases before using the indices. [Off-by-one errors](loop-off-by-one) are easiest to see at those lengths.
+
+## enumerating-values-with-indices
+
+### Keep the source position when reporting an error
+
+A parser receives a first line with a valid station, a blank line, and a third line with an invalid count. Enumerating before filtering the blank makes the diagnostic refer to line three. Filtering first makes that bad record the second retained input. Both positions have a meaning. The first helps the user locate the original text, while the second could locate it in an already filtered series. Choose which one gets returned as part of [the reader's result](typed-file-record-results).
+
+### Translate the position only at the display boundary
+
+A zero-based array index can support direct lookup. A printed line number can start at one. If enumeration itself starts at one, don't use the result as a list offset without translating it. In a test, place an invalid record directly after an ignored row so both expected positions visibly differ.
+
+The same idea applies when selecting a first match. Preserve the original index through a transformation if the result points back into the input. If that input can be reordered later, a stable identifier may be needed instead of an offset. See [stable identifiers](stable-identifiers-for-collections) for distinguishing an item's identity from its current position.
+
+## zip-and-paired-iteration
+
+### Make the shape agreement part of the contract
+
+Suppose readings [6, 8, 10] are meant to pair with labels [north, south]. Python's usual zip emits two pairs and stops when the shorter source ends. The last reading is no longer represented in the result. This might be expected when a view uses only matching positions. It is a data error when every reading needs a label. Python's strict mode reports a mismatch as the iterator runs toward exhaustion. The construction of the iterator alone does not verify all lengths. See [iterator exhaustion](iterator-exhaustion).
+
+### Handle alignment through the right representation
+
+If input sources are sized, compare lengths first where the interface requires that check. When sources are streamed, plan what happens to already-produced pairs if a mismatch appears later. A completed export can wait for validation before publication. Compare [atomic file replacement](atomic-file-replacement-example).
+
+Equal lengths still do not prove that two collections align semantically. Two lists sorted under different rules can pair incorrect readings while both contain two values. If records have IDs or times, joining by the matching key rather than a list position can express the intended relationship. Test one extra value and one order disagreement separately.
+
+## break-and-continue
+
+### Trace each control transfer across one loop
+
+A reader sees an empty row, a valid row, a stop marker, and another valid row. The empty row can use continue to skip parsing while leaving the loop ready to read again. The valid row is processed. A break at the marker exits the loop, so the last row is never seen. If a received count increments before checking the marker, it can include the marker. A saved count should increase only after action succeeds. [Loop counters](loop-counters) explains why update placement changes the result.
+
+### Watch the nearest enclosing structure
+
+Breaking from an inner loop exits only that loop, whereas returning from a helper ends the entire call. In a nested grid search, a break on the matching column can still allow the outer loop to proceed to another row. Compare [stopping a nested search](nested-loop-early-exit).
+
+Write test inputs with a skip first, a stop before a later ordinary item, and no stop at all. Assert the ordered processed records and any final output. Also check whether a while-loop continue bypasses the update deciding when the loop ends. A for loop over a normal finite iterator advances according to its own rules, while a while loop often relies on an explicit state change.
+
+## loop-else-in-python
+
+### Use loop completion to encode a failed search
+
+Try a Python loop searching for the first item with a valid confirmation marker. If it finds one, it assigns that item and executes break. If input ends with no mark, its else block can report that no confirmation is available. An empty input has the same no-match result because no break occurs. The else block concerns how the loop ended, even if it is visually near an if inside the body. See [first-match scans](first-match-scan).
+
+### Check exit paths other than exhaustion
+
+Returning directly inside the loop ends the function and skips code that would execute afterward. An exception propagating out also interrupts ordinary completion. If an otherwise matching item fails a structural check and uses continue, the loop continues and may eventually reach its else block.
+
+Construct one sequence with a valid item first and later ones, one with only rejected items, and one empty. Verify the selected item or documented missing response in each. If several reasons can prevent any match, an explicit structured result may preserve useful information. [Break and continue](break-and-continue) helps trace which branch allowed normal completion.
+
+## nested-loop-pairs
+
+### Derive a pair count from modeled roles
+
+To combine three rooms and four time slots, visit all four slots for each room. That gives twelve pairs because the roles are distinct. For choosing two teammates from one list, index pairs can require first index less than second to avoid choosing the same position twice or reversing the combination. With four people, the first index has three later partners, then two and one, giving six choices. [Counting unordered combinations](choose-k-unordered) gives the corresponding formula.
+
+### Check what identity means when values repeat
+
+A list of tool sizes 2, 2, and 5 can contain two independent tools of equal size. If the rule chooses two distinct positions, the pair made from the two twos is valid. If it chooses two distinct sizes, that pair is outside the rule. A [testable pseudocode specification](reading-pseudocode) states exactly which pairs are emitted.
+
+Try empty input, one item, and values with two equal entries. Compare the ordered output with a hand-derived list. When both source lengths can grow, keeping their sizes visible in the bound avoids assuming a square grid. See [two input sizes](two-input-size-costs).
+
+## loop-off-by-one
+
+### Write the intended visited indices before the loop
+
+An array with values A, B, and C uses indices 0, 1, and 2. Starting at 1 skips A. Stopping at a condition allowing 3 attempts one index beyond the array. For a slice of adjacent pairs, a loop using index \(i\) and \(i+1\) can visit \(i=0,1\) only. Its stopping bound is therefore smaller than the bound for visiting single values. See [adjacent pair iteration](adjacent-pair-iteration).
+
+### Test the empty input and the smallest meaningful case
+
+A length-one sequence performs one ordinary element visit and zero pair comparisons. A length-zero sequence performs neither. For a scan beginning by reading its first element, use a guard for an allowed empty input.
+
+Try a table storing header plus data rows. If a source line number begins at one and the row offset begins at zero, preserve both roles during translation. Where slots are partitioned into batches, the end of one half-open batch should be the beginning of the next. [Half-open slices](sequence-slice-boundaries) make coverage and overlap easy to check on paper. Use distinctive names at the first and last positions so each missing visit is observable.
+
+## loop-progress-conditions
+
+### Write down what must get closer to finishing
+
+A worker with seven records remaining can process at most three per step. The remaining sizes become four, one, and zero when the last batch uses its available count. If progress requires at least one consumed record on each successful pass, that nonnegative remainder strictly decreases. This makes a useful termination argument. [Remaining work as a measure](proof-termination-by-remaining-work) describes how a decreasing count relates to a proof rather than just one observed trace.
+
+### Handle interruptions without hiding an infinite retry
+
+If a read fails and the continue branch leaves remaining unchanged, an ordinary attempt might never move toward zero. Either reject an unrecoverable failure or give retries a separate bounded counter under the caller's contract. The state would then record both remaining work and available attempts.
+
+Test one batch not divisible by the batch size and a failure on the final record. Check that the exact target cannot be skipped by subtraction. A condition testing equality with zero can keep looping after a negative result unless the budget or update prevents that state. [Fixed-size batches](fixed-size-batches) gives concrete edge fixtures.
+
+## filtering-with-loops
+
+### Preserve exactly the items satisfying the predicate
+
+A scan of names ["B", "A", "B", "C"] keeping entries different from A should give B, B, C under an order-preserving filter. Replacing the output with a set loses the second B and may change order. Sorting the retained values can also differ from filtering alone. Read the output contract and make a sample with repeated values and distinctive positions. [Ordered and unordered collection equality](ordered-and-unordered-collection-equality) explains why different assertions answer different questions.
+
+### Name and test the selection rule independently
+
+For a predicate selecting temperatures at least 20, try 19, 20, and 21. The output should retain both 20 and 21 with the original values, without changing them during selection. A follow-up transformation can map those values to another scale. [Transforming an item in a loop](map-transform-loop) describes that second operation.
+
+If filtering stands before a later validation step, be explicit about whether it can conceal invalid data. A field missing its temperature could be treated as ineligible, or it could be a required error. Include that case and verify the reported result. If the goal needs original row positions, enumerate before selecting.
+
+## map-transform-loop
+
+### Track one output position for every input
+
+A conversion mapping speeds from meters per second to kilometers per hour multiplies each reading by 3.6. Readings 0, 1, and 2 correspond to 0, 3.6, and 7.2. The output positions stay attached to the input positions under a normal map. If one reading is absent in the middle, preserving an absent result at that same position lets consumers align with timestamps. Dropping it would also perform a filter. [Values with units](values-with-units) describes how to preserve the intended conversion scale.
+
+### Choose what the map does when an input fails
+
+For a per-row parser, decide whether the first invalid item aborts the whole operation or whether each row contributes a success or error result. A list of per-row results can still preserve one position per input. An entire export may require a complete accepted collection before becoming visible. See [staged parsing](parse-a-text-record-with-checkpoints) and [published replacement](atomic-file-replacement-example).
+
+Give tests distinct inputs, an empty list, and one bad value between two good ones. Zero and equal repeated values can obscure a missing transformation or accidental reordering.
+
+## list-comprehensions-by-example
+
+### Read the iteration and filter before evaluating the result
+
+In `[len(word) for word in words if word.strip()]`, iteration chooses a word and the predicate checks whether its stripped spelling is nonempty. The result expression still measures the original word, including surrounding spaces. If the input is [" tea ", " ", "rice"], the output is 5 and 4, whereas measuring the trimmed words gives 3 and 4. [Whitespace in text records](whitespace-in-text-records) explains why those results reflect different rules.
+
+### Compare with an explicit loop when the steps are hard to see
+
+An ordinary loop can name the stripped word, skip it when empty, and append the measured value. Translating to a comprehension can preserve that sequence when its structure stays clear. A [mapping pass](map-transform-loop) and a [filtering pass](filtering-with-loops) can help you derive the expected result before combining them.
+
+Check whether a function in the result expression runs for discarded items. The selection predicate can prevent it from being evaluated at all. If computation creates effects or must produce diagnostics for discarded items, put that work at a deliberate point. Test with one passing value and one input you expect the comprehension to skip.
+
+## mutating-a-list-during-iteration
+
+### Trace the current offset and the shifted contents
+
+Start with ["x", "x", "y"]. A normal index-based walk at position zero sees x and removes it. The list becomes ["x", "y"], with the second x now at zero. An iterator proceeding to position one can see y next, leaving one x unprocessed. Inserting a value before the current position can cause a previously visited item to be seen again. Draw the list after the structural change and mark the next offset. [Zero-based indexing](zero-based-indexing) explains why the original index meanings no longer apply.
+
+### Pick a strategy that matches the ownership
+
+If a consumer only needs the kept values, build a separate result while traversing the original list. If other callers share the original and expect its contents to change, first compute the new contents and then replace that list's items deliberately. Copying just the outer structure is sufficient for a stable list of entries but can share nested objects. See [shallow copies](shallow-container-copies).
+
+Test two consecutive removable items at the start and at the end, plus a case where every element remains. Also check whether the original is expected to stay unchanged.
+
+## first-match-scan
+
+### Preserve the identity of the first witness
+
+Suppose an input is [open, blocked, open], and the predicate selects open entries. A front-to-back scan returns the position zero and can stop before reading the others. A reverse scan reaches position two first. If each entry shares a display value with another, returning its position or record ID keeps which one was selected visible. [Front and back scans](front-and-back-scans) gives the order distinction.
+
+### Make completion distinct from a valid match with an empty value
+
+If `None` is a legitimate matching item, returning it for both matching and missing is ambiguous. Returning a found indicator and value or a distinct sentinel supplies a more useful result. Test an empty input, all failed predicates, a first-position match, and a valid match whose payload is null.
+
+For a lazy source, early completion may leave entries unread. The caller is responsible for the source lifetime according to its contract. [Iterator exhaustion](iterator-exhaustion) explains why a consumed prefix and a fully consumed iterator leave different state for a later step.
+
+## running-minimum
+
+### Prove the remembered value is an observed minimum
+
+A scan over 5, minus 2, and 1 can start with five, update to minus two, and leave that result unchanged at one. After processing each position, the stored value is the smallest among those read. The first observed value satisfies that statement for a one-element prefix. Comparing it with the next element preserves the claim after expanding the prefix. An [invariant at exit](proof-loop-exit-combines-with-an-invariant) then converts the prefix claim to the full result.
+
+### Keep a position when it matters which value won
+
+On scores 4, 2, 2, the first minimum appears at position one. Updating only for strictly smaller values retains it through position two. Using a smaller-or-equal comparison instead saves the last tie. [Indexed iteration](enumerating-values-with-indices) lets the result include the chosen position.
+
+Use tests with ties, all positive values, and an allowed empty source. A fabricated initial zero would falsely win on all positive input. The empty result can be a documented missing value, an error, or an initial value supplied by the caller. Choose it according to the domain rather than relying on an arbitrary extreme.
+
+## folding-boolean-results
+
+### Look for a witness or a counterexample
+
+An “any” query asking if an export has an invalid row can stop as soon as such a row is found. An “all” query asking if its rows are valid can stop when it finds the same counterexample. Both can return different Boolean values after examining the same prefix. When there are no rows, any is false and all is true under standard empty-fold rules. [Quantified conditions](universal-and-existential-tests) explains why no counterexample exists for the empty universal claim.
+
+### Retain a useful record when the caller needs evidence
+
+A Boolean result alone does not identify the offending row. A first-match helper can return the row and its position. If the report must include all failed rows, a single short-circuit check cannot supply them. Plan the traversal from the output contract. See [first-match scans](first-match-scan).
+
+For a test, supply valid, invalid, valid and observe that the third predicate need not run. This is especially useful when the source is consumed as it is read. Add a separate rule for input that must exist and be nonempty if an empty list should not count as a successful validation.
+
+## prefix-total-scan
+
+### Retain a sum at every boundary
+
+Given values 3, minus 2, 4, and 6, start a prefix table at zero. The next entries are 3, 1, 5, and 11. Entry \(P_j\) is the sum of exactly the first \(j\) values. This makes the sum over offsets \([1,3)\) equal to \(P_3-P_1=5-3=2\). It includes minus two and four. The initial zero makes a range from zero use the same subtraction rule. See [range-sum lookups](prefix-sum-range-lookups).
+
+### Choose how much of the output to retain
+
+If a dashboard only needs the current running total, it can emit each prefix without keeping the whole table. If callers need arbitrary range queries later, retain the boundaries. An update to an early input can change several later prefix values, so treat this as a construction for static inputs unless there is a suitable update strategy.
+
+Try an empty range with identical endpoints. Subtracting the same prefix returns zero. A full range uses entries at its two outer boundaries. Verify both and use different negative and positive terms where a mistaken end index would be visible. [Half-open slices](sequence-slice-boundaries) gives the index convention.
+
+## loop-running-average
+
+### Keep the sum and count together
+
+If observations arrive as 4, 6, and 20, the first two average five. Combining five with twenty by taking their average gives 12.5, whereas the correct average after all three is ten. The earlier mean describes two observations. Retaining sum ten and count two allows adding the new value and incrementing the count. [Weighted and unweighted means](data-unweighted-means-and-weighted-means) explains how these summaries combine.
+
+### Specify which observations the denominator includes
+
+If a sensor can produce an explicit absent value, skipping it should leave both the sum and observed count unchanged. A real zero still increments that count. From 4, absent, and 0, the observed mean is two. Filling the absent slot with zero would instead give \(4/3\) under that substitution policy.
+
+Test a first real zero and a collection with no valid observations. A no-observation mean needs a useful result defined by the caller's interface. If the numeric scale is large or many values are processed, also consider the precision of the retained sum. See [binary floating-point rounding](binary-fraction-rounding).
+
+## grouping-items-in-a-loop
+
+### Sort and group solve different problems
+
+Suppose four checkout records give the pairs `(north, 3)`, `(west, 2)`, `(north, 5)` and `(east, 1)`. A grouping dictionary maps north to `[3, 5]` even though a west record interrupts the input. A loop that closes the current group whenever the region changes would produce two separate north runs. Such a loop works when records are already sorted by region or when the boundaries themselves carry meaning. Sorting the entire source first may be infeasible for a stream. See [contiguous runs](counting-symbol-runs) for the consecutive case and compare its memory use to retaining a collection per key.
+
+### Keep the state your final question requires
+
+If all you report is regional volume, keep north at eight using a running sum, with a counter only if you also need a mean. Preserving both original north records is necessary if people can inspect individual checkouts in the output. A missing region needs an explicit policy. Group it under a designated unknown category if it remains part of the total, or reject the record with its line number if a region is mandatory. Test two equal regions separated by another region, a new region on the final record, and input with no records. The [running-total pattern](loop-accumulators) is the state update used inside each regional bucket.
+
+## loop-retry-budget
+
+### Count attempts from the first call
+
+A budget of three attempts schedules the original call and at most two further calls. Write down the sequence with a failing operation and record each time the callable executes. A loop named `for retry in range(3)` can accidentally permit four calls when someone places the first attempt outside it. On success during attempt two, return immediately and check that the scheduled delay for attempt three never starts. Treat “maximum attempts” and “maximum retries” as separate terms when documenting a public interface. A [counter-based while loop](loop-counters) makes the boundary clear if execution can leave early.
+
+### Choose failures that can clear before another call
+
+A temporary connection failure on a read might justify another attempt. A malformed record generally remains malformed until its data changes. Test a scripted sequence of transient error, transient error, success, and record both the number of calls and delay positions. For a call that writes data, the absence of a response leaves open the possibility that the write succeeded. Retrying such a call safely depends on the operation's [idempotency contract](idempotent-state-transitions). Also consider elapsed time where callers have their own deadline. If the next delay exceeds the remaining time, stop and preserve the latest cause for the caller.
+
+## iterating-over-lines
+
+### Keep line boundaries distinct from record contents
+
+A text file containing `alpha\n\nbeta` has three logical lines in Python's ordinary line iteration. The middle one is blank and the last one has no terminal newline. If every physical line forms a record, apply validation before discarding the blank line or it will vanish from the audit trail. If blank lines are allowed separators, preserve the original line numbers when reporting errors. For a space-sensitive format, remove only the line ending. A general whitespace strip can turn ` name` into `name` and produce a different record. The treatment of line endings depends on [how the text file was opened](reading-a-text-file-explicitly).
+
+### Keep ownership of the stream explicit
+
+In Python a file iterator reads progressively. Assigning that iterator to another variable shares the current position. Consuming the first line to inspect a header means the next loop starts after it. If an inner parser gets the same stream and calls `next`, the caller's subsequent read skips what the parser consumed. Open with a context manager when your function owns the file. A parser that receives an open stream can usually leave its lifetime to the caller. Test an empty file, a blank record, and a final line without a newline to exercise three different situations. See [iterator exhaustion](iterator-exhaustion) for what a second pass observes.
+
+## flattening-nested-sequences
+
+### Write the desired output order before coding
+
+Consider rows `[[3, 1], [], [8, 6, 4]]`. Visiting each row in input order and each element in row order produces `[3, 1, 8, 6, 4]`. An empty row contributes zero elements, so its position can no longer be inferred from the flattened list. If downstream code needs that information, include coordinate pairs such as `(2, 0, 8)` or preserve row lengths alongside the values. Write down whether flattening removes a single layer or all nested layers. Applied once to `[[[3]], [[8, 6]]]`, it should leave `[[3], [8, 6]]`. See [nested-loop traversal](nested-loop-pairs) for the order.
+
+### Count work by what appears in each row
+
+For \(r\) rows of lengths \(\ell_1,\ldots,\ell_r\), an ordinary nested loop visits the rows and copies \(\sum_i\ell_i\) elements. A table of one million empty rows still requires visiting one million containers, even though no values are produced. Returning a generator keeps the intermediate output small when consumers can process values as they arrive. A consumer that needs random access must eventually materialize the values or choose a different representation. Test both ragged rows and leading empty rows. Mathematically rectangular examples can hide a loop that incorrectly uses the length of the first row for every row.
+
+## fixed-size-batches
+
+### Decide whether the final short batch is valid
+
+With a capacity of three, the input `A B C D E F G` yields `ABC`, `DEF`, and `G` if every item is required. A fixed-width matrix reader may reject the last batch. A background worker may send it immediately when a finite source closes, or apply a maximum wait while a source remains open. A capacity of zero is an invalid input because it cannot produce a useful batch. In addition to testing capacity one, test an empty source, eight records at capacity four, and seven records at capacity four. The [half-open interval convention](sequence-slice-boundaries) keeps those slice boundaries easy to inspect.
+
+### Clear the right object after publishing a batch
+
+If a generator yields a mutable list and then calls `clear` on it, code holding the yielded batches shares the same object. Later inspection can show every batch empty or filled with subsequent records. Give each published batch its own list, or yield an immutable tuple when the consumer expects a snapshot. A batch size of \(b\) controls temporary storage if the consumer keeps up. If that consumer appends all batches to a collection, the combined storage still grows with the total input. Read about [shared mutable objects](object-identity-versus-equality) to trace the list identity across a yield.
+
+## adjacent-pair-iteration
+
+### Print the pairs before deciding what they mean
+
+Given readings `[4, 7, 7, 3]`, the adjacent pairs are `(4,7)`, `(7,7)`, and `(7,3)`. Subtracting the first value from the second yields `[3,0,-4]`. When detecting a strict decrease, only the final pair qualifies. For \(n \ge 1\) readings, there are exactly \(n-1\) differences. A singleton contains no transition, and an empty input has none either. Use equal neighboring values in tests to detect mistakes between a strict comparison and an inclusive one. A matching [two-input iteration technique](zip-and-paired-iteration) works if the two inputs are offset by one position.
+
+### Use a saved previous reading with a one-pass source
+
+An indexed array allows access to positions \(i\) and \(i+1\). For a stream, take the first reading as the previous value, then process each incoming reading before replacing the previous value. Updating first would compare the reading with itself and return zero at every step. With timestamped records, the interpretation may depend on the distance between the two timestamps. A drop of four units over one second has a different rate from four units over one hour. Test what happens at a missing or duplicated timestamp before dividing by the elapsed time. The [iterator contract](iterator-exhaustion) explains why a streaming source may not support replay.
+
+## nested-loop-early-exit
+
+### Predict exactly how many candidates are checked
+
+Consider a row-by-row search of `[[4, 9], [], [9, 2]]` for nine. The first hit is row zero, column one after two comparisons. In Python a `break` in the inner loop exits that loop alone. If the outer loop continues and overwrites the result, it can report the nine in row two. Returning the coordinates from a small search function ends both loops and gives callers a simple contract. Test an empty table and a hit in the last column of the last row to confirm that the search continues when it should. See [exiting a loop](break-and-continue) for the scope of `break`.
+
+### Clarify whether iteration order is a public promise
+
+A caller asking for any matching entry permits a different search order. A caller that expects the first match in row-major order may use that position to report a deterministic diagnostic. Replacing the row container with a hash-based collection or splitting the search among workers can change the first reported result. A sentinel such as `None` is useful when a valid position can include zero, since a falsey coordinate component still represents a hit. If matches are rare, most executions still inspect nearly the entire table. The [nested loops](nested-loop-pairs) define that worst-case cost.
+
+## iterator-exhaustion
+
+### Trace a shared cursor through two names
+
+After `walk = iter([5, 7, 11])`, calling `next(walk)` produces five. Assign `other = walk` and call `next(other)`. The result is seven because both names refer to the same cursor. Converting `walk` to a list now produces `[11]` and consumes the last item. A subsequent conversion produces an empty list. In contrast, calling `iter` twice on the original list creates two independent cursors. This example tests the difference between an iterable that can supply new iterators and an iterator with its own progress. The same distinction matters when [iterating over file lines](iterating-over-lines).
+
+### Choose replay explicitly in a two-pass algorithm
+
+Suppose one loop totals amounts and another computes each amount as a percentage of the total. Reading a generator in the first loop consumes it, so the second loop cannot do the calculation. If the source is small, preserve a list when obtaining it. If it is large and stable, a callable that reopens the source might be better. An externally changing source can produce inconsistent passes unless both reads use the same snapshot. Add a test that passes a generator expression rather than an ordinary list. A streaming [running average](loop-running-average) serves a different purpose and can be maintained with constant retained state.
+
+## front-and-back-scans
+
+### Check what happens when pointers meet
+
+For an input such as `[r, a, d, a, r]`, compare indices zero and four, then indices one and three. At index two both pointers identify the same position, so no pair remains. A mismatch on the first comparison proves that `[r, a, d, a, t]` fails immediately under exact symbol comparison. If the comparison ignores punctuation or case, specify the normalization first and test characters that can expand to more than one code point. The [range boundary convention](sequence-slice-boundaries) can represent untouched positions as a slice, so you can check whether the loop skipped a needed comparison.
+
+### Prove each alternative still reduces the remaining region
+
+Some two-pointer loops advance both pointers on a match and only one when conditions do not match. State which remaining candidates can be ruled out before moving either pointer. In a sorted pair-sum search, a current sum below the target lets you discard the smallest remaining value, because pairing it with any smaller right-side value would only reduce the sum. That reasoning requires sorted input. Test an odd and an even length, repeated values, and a no-solution case. An invariant for [progress conditions](loop-progress-conditions) is that each iteration reduces the interval's length by at least one.
+
+## minimum-and-maximum-together
+
+### Initialize both extremes from a real element
+
+For `[-7, -4, -9]`, begin at `(-7,-7)`, update the largest to \(-4\), then update the smallest to \(-9\). Starting either extreme at zero would allow a result that never occurred in an all-negative or all-positive data set. If the input is empty, define whether to raise an error, return a documented sentinel or carry a separate “has data” flag. Test a singleton and a sequence with the largest value first to exercise the initialization. The [sentinel-loop pattern](sentinel-branching) offers a useful comparison when the stream contains an explicit end marker.
+
+### Count comparisons if the cost matters
+
+One pass that compares every new value independently to both bounds performs two comparisons after initialization per value. A paired method first orders two new values, then compares the smaller to the current minimum and the larger to the current maximum. That uses three comparisons per pair, with an extra step for an unpaired final item if present. For a small in-memory array, clearer code usually matters more than this constant factor. When returning indices as well as values, use an intentional equality rule. Strict updates retain the first occurrence. See [strict and inclusive comparisons](inclusive-and-exclusive-tests) for why adding equality changes this result.

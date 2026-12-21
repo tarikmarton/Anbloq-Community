@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="knowledge-prose"{% if page.content_language %} lang="{{ page.content_language }}"{% endif %} dir="auto">{{ document.html }}</div>
+{% if document.references %}
+  <section class="article-references" aria-labelledby="article-sources-title">
+    <h2 id="article-sources-title">{% trans "References" %}</h2>
+    <ol>
+      {% for source in document.references %}
+        <li id="source-{{ source.number }}"><a href="{{ source.url }}" rel="nofollow ugc noopener noreferrer">{{ source.title }}</a> <a href="#reference-{{ source.number }}" aria-label="{% trans 'Back to citation' %}">↩</a></li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}

@@ -1,0 +1,281 @@
+# Complex Analysis|undergrad|complex
+
+## holomorphicity|Complex Differentiability and the Cauchy–Riemann Equations
+Complex differentiability means the real linear derivative is multiplication by a complex number. The Cauchy–Riemann equations express that restriction.
+
+Write \(f(x+iy)=u(x,y)+iv(x,y)\). A real derivative represents multiplication by \(a+ib\) exactly when its matrix has rows \((a,-b)\) and \((b,a)\). Equating the entries to the partial derivatives gives the equations. If the real components are differentiable, these conditions are sufficient at the point.
+
+\[u_x=v_y,\qquad u_y=-v_x.\]
+
+### Why conjugation is different
+
+The function \(f(z)=\bar z\) has derivative matrix \(\operatorname{diag}(1,-1)\), so it fails the equations everywhere. Multiplication by \(i\) is a quarter-turn and preserves the needed matrix form. Holomorphicity on an open set gives much more than existence of the derivative, through the [Cauchy integral formula](cauchy-integral-formula).
+
+## power-series|Complex Power Series and the Convergence Disk
+A complex power series converges absolutely inside a disk and diverges outside it. Boundary points must be examined separately.
+
+For \(\sum a_n(z-z_0)^n\), the root test gives a radius \(R=(\limsup |a_n|^{1/n})^{-1}\), with the usual zero and infinity conventions. On every smaller closed disk, a summable geometric sequence bounds the tails and gives [uniform convergence](uniform-convergence). The differentiated series has the same radius.
+
+\[R^{-1}=\limsup_{n\to\infty}|a_n|^{1/n}.\]
+
+### One circle, different limits
+
+For \(\sum_{n\ge1} z^n/n\) the radius is one. At \(z=1\) the series diverges by the harmonic test, while at \(z=-1\) it converges conditionally. Inside the disk it equals \(-\log(1-z)\) with the branch normalized at zero, obtained by integrating the geometric series.
+
+## contour-integrals|Complex Contour Integrals
+A contour integral combines function values with oriented tangent increments. It changes sign on reversing the path.
+
+For a piecewise smooth path \(\gamma:[a,b]\to\mathbb C\), define \(\int_\gamma f(z)\,dz=\int_a^b f(\gamma(t))\gamma'(t)\,dt\). Smooth orientation-preserving changes of parameter preserve the value. If \(f\) has a holomorphic primitive \(F\) near the path, the chain rule gives the endpoint difference.
+
+\[\left|\int_\gamma f(z)\,dz\right|
+ \le \operatorname{length}(\gamma)\sup_\gamma|f|.\]
+
+### A closed curve with a nonzero integral
+
+On the unit circle, \(\gamma(t)=e^{it}\), the integrand for \(f(z)=1/z\) is constantly \(i\), so the result is \(2\pi i\). This precludes a primitive on the punctured plane. The obstruction is measured by [winding number](winding-number).
+
+## cauchy-theorem|Cauchy’s Theorem and Primitives
+Holomorphic functions have zero integrals around null-homologous contours. In a simply connected domain, this gives a global primitive.
+
+On a triangle contained in the domain, Goursat’s proof subdivides into four triangles. If the boundary integral were nonzero, a nested sequence of triangles could retain a fixed normalized lower bound because interior edges cancel. At their limiting point, complex differentiability approximates the function by an affine map whose boundary integral is zero. The remainder makes the normalized integrals tend to zero.
+
+\[\int_{\partial\Delta}f(z)\,dz=0.\]
+
+### From closed curves to path independence
+
+In a simply connected domain, deformation reduces closed path integrals to zero. Consequently integrating \(f\) from a fixed point to \(z\) is independent of the path and differentiates to \(f\). The punctured plane example in [contour integration](contour-integrals) shows the role of the domain.
+
+## cauchy-integral-formula|Cauchy’s Integral Formula and Derivative Bounds
+A holomorphic function inside a disk is determined by its boundary values. Differentiating the integral gives estimates for all derivatives.
+
+If \(f\) is holomorphic near the closed disk bounded by \(\gamma\), then for \(z\) inside, integrate \(f(w)/(w-z)\). Subtracting \(f(z)\) in the numerator removes the singularity. [Cauchy’s theorem](cauchy-theorem) kills that regular part, and the remaining integral of \(1/(w-z)\) is \(2\pi i\).
+
+\[f^{(n)}(z)=\frac{n!}{2\pi i}\int_\gamma
+                     \frac{f(w)}{(w-z)^{n+1}}\,dw.\]
+
+### Bounding a derivative at the center
+
+At the center \(z\) of a circle of radius \(R\), the formula gives \(|f^{(n)}(z)|\le n!M/R^n\) for \(M=\max_\gamma|f|\). For a globally bounded entire function, let \(R\to\infty\) with \(n=1\) to obtain a constant function. This is the core estimate in [Liouville’s theorem](liouville-entire).
+
+## identity-theorem|The Identity Theorem
+Two holomorphic functions on a connected domain coincide if their agreement set accumulates inside the domain.
+
+At an interior zero of a nonzero analytic germ, the first nonzero Taylor term has finite order \(m\). Factoring out \((z-a)^m\) leaves a holomorphic factor nonzero in a neighborhood of \(a\). Thus zeros are isolated unless the germ vanishes. The points with zero germ form an open and closed subset when the domain is connected.
+
+\[f(z)=(z-a)^m g(z),\qquad g(a)\ne0.\]
+
+### Boundary accumulation is different
+
+On the unit disk, \(\sin(1/(1-z))\) has zeros \(1-1/(n\pi)\) accumulating only at the boundary point \(1\). There is no interior accumulation. Uniqueness of [analytic continuation](analytic-continuation) uses the same theorem on overlapping open sets.
+
+## maximum-modulus|The Maximum Modulus Principle
+A nonconstant holomorphic function on a connected domain cannot attain its maximum absolute value at an interior point.
+
+At the center of a disk, Cauchy’s formula gives the average of the values on its circle. If \(|f|\) is bounded above by its value’s magnitude at the center, equality in the average requires every boundary value on a small circle to have the same modulus and argument as the central value. The [identity theorem](identity-theorem) then gives constancy.
+
+\[f(a)=\frac1{2\pi}\int_0^{2\pi}f(a+re^{it})\,dt.\]
+
+### Minimum modulus needs nonvanishing
+
+Apply the result to \(1/f\) when \(f\) has no zeros to rule out an interior minimum of \(|f|\) for nonconstant \(f\). At a zero the reciprocal has a pole, so the argument does not apply. This distinction enters the proof of [Schwarz’s lemma](schwarz-lemma).
+
+## liouville-entire|Liouville’s Theorem for Entire Functions
+An entire function bounded on the complex plane is constant. The freedom to enlarge the Cauchy contour makes the derivative vanish.
+
+For \(|f|\le M\), the [Cauchy estimate](cauchy-integral-formula) gives \(|f'(a)|\le M/R\) for every \(R>0\) and every center \(a\). Letting \(R\) grow shows \(f'\equiv0\).
+
+\[\sup_{\mathbb C}|f|<\infty\quad\Longrightarrow\quad f\text{ is constant}.\]
+
+### A nonconstant polynomial must have a root
+
+If a polynomial \(P\) of positive degree had no root, \(1/P\) would be entire. It tends to zero at infinity and is bounded on a large disk by continuity, hence bounded everywhere. Liouville would make \(1/P\) constant, a contradiction. This proof uses complex differentiability rather than algebraic factorization.
+
+## laurent-series|Laurent Series on Annuli
+Laurent expansions use both positive and negative powers. The negative powers record behavior at a missing center.
+
+A holomorphic function on \(r<|z-a|<R\) can be recovered from the two circles enclosing a compact subannulus. Expand each corresponding Cauchy kernel as a geometric series in the appropriate ratio. The coefficient of \((z-a)^n\) is independent of the chosen radius \(\rho\) inside the annulus.
+
+\[c_n=\frac1{2\pi i}\int_{|w-a|=\rho}\frac{f(w)}{(w-a)^{n+1}}\,dw
+ \quad(n\in\mathbb Z).\]
+
+### Distinct expansions for one rational function
+
+For \(1/(z-1)\), inside \(|z|<1\) the expansion is \(-\sum_{j\ge0}z^j\), while outside \(|z|>1\) it is \(\sum_{j\ge0}z^{-j-1}\). The separating circle contains the pole, so the two Laurent expansions are valid on different annuli. The coefficient \(c_{-1}\) is the [residue](residue-theorem).
+
+## isolated-singularities|Removable Singularities, Poles, and Essential Singularities
+The principal part of a Laurent series classifies an isolated singularity as removable, polar, or essential.
+
+If every negative coefficient vanishes, the Taylor series extends across the center. If finitely many are nonzero and \(c_{-m}\ne0\) is the lowest one, the function has a pole of order \(m\). Infinitely many nonzero negative terms define an essential singularity.
+
+\[z\sin(1/z)=1-\frac{1}{3!z^2}+\frac{1}{5!z^4}-\cdots.\]
+
+### Boundedness detects removability
+
+If \(f\) is bounded near a puncture, take the radius in the [Laurent coefficient formula](laurent-series) to zero. For \(m\ge1\), this gives \(|c_{-m}|\le M\rho^m\to0\), so all negative coefficients vanish. The displayed function fails this bound and has an essential singularity.
+
+## residue-theorem|Residues and the Residue Theorem
+The residue is the coefficient of the reciprocal first power. Contour integrals around isolated singularities sum these coefficients with winding numbers.
+
+On a sufficiently small circle centered at a singular point \(a\), every Laurent monomial integrates to zero except \((z-a)^{-1}\). In a larger domain, deforming the contour to small circles around singularities gives the residue formula, provided the deformation stays inside the domain.
+
+\[\frac1{2\pi i}\int_\gamma f(z)\,dz
+ =\sum_a \operatorname{Ind}(\gamma,a)\operatorname{Res}_{z=a}f(z).\]
+
+### A pole with a higher-order principal part
+
+For \(f(z)=e^z/z^2\), expanding \(e^z=1+z+\cdots\) gives principal part \(z^{-2}+z^{-1}\). The residue is one regardless of the coefficient of \(z^{-2}\). The same coefficient calculation applied to a logarithmic derivative counts zeros in [the argument principle](argument-principle).
+
+## winding-number|Winding Number and Continuous Arguments
+Winding number counts the net turns of an oriented closed curve about a point it avoids.
+
+Along a continuous path \(\gamma\) avoiding \(a\), lift \((\gamma(t)-a)/|\gamma(t)-a|\) to a continuous argument in \(\mathbb R\). For a closed curve, the argument changes by an integral multiple of \(2\pi\). For a piecewise smooth curve, the logarithmic derivative integral computes that integer.
+
+\[\operatorname{Ind}(\gamma,a)=\frac{1}{2\pi i}\int_\gamma\frac{dz}{z-a}.\]
+
+### Opposite traversals cancel
+
+Traversing a circle twice anticlockwise and once clockwise gives winding number one about its center. The integer is unchanged under deformations that avoid the point. This lift is a special case of [path lifting](path-lifting) for the covering \(\mathbb R\to S^1\).
+
+## argument-principle|The Argument Principle
+The winding number of the image of a contour under a meromorphic function counts zeros minus poles, with multiplicity.
+
+Near a zero of order \(m\), \(f(z)=(z-a)^m g(z)\) with \(g(a)\ne0\). Thus \(f'/f=m/(z-a)+g'/g\). At a pole of order \(m\), the coefficient is instead \(-m\). With a positively oriented simple contour enclosing finitely many such points and no zeros or poles on it, the [residue theorem](residue-theorem) gives
+
+\[\frac1{2\pi i}\int_\gamma \frac{f'(z)}{f(z)}\,dz=N_{\mathrm{zeros}}-N_{\mathrm{poles}}.\]
+
+### Counting without solving
+
+For \(f(z)=z^3/(z-2)\) on the unit circle, the result is three because the pole is outside. The image curve winds three times even though its shape is not a circle. Continuous perturbations of such a nonvanishing boundary image prove [Rouché’s theorem](rouche-theorem).
+
+## rouche-theorem|Rouché’s Theorem and Perturbed Zeros
+If a perturbation is smaller than a holomorphic function on a contour, it preserves the number of interior zeros.
+
+Assume \(f,g\) are holomorphic in a neighborhood of a simple closed contour and its interior, with \(|g|<|f|\) on the boundary. Then \(f+tg\) is nonzero there for \(0\le t\le1\). The winding number of the boundary image is constant in \(t\), so the [argument principle](argument-principle) gives equal zero counts.
+
+\[|g(z)|<|f(z)|\text{ on }\gamma\ \Longrightarrow\
+  N_{\mathrm{inside}}(f+g)=N_{\mathrm{inside}}(f).\]
+
+### A cubic with three interior roots
+
+On \(|z|=1\), \(5z^3\) has magnitude five and \(|z+1|\le2\). Thus \(5z^3+z+1\) has three roots inside the unit disk, counted with multiplicity. The method proves a count without computing a single root.
+
+## schwarz-lemma|Schwarz’s Lemma and Holomorphic Disk Maps
+A holomorphic self-map of the unit disk fixing zero cannot increase distance from zero. Equality at a nonzero point forces a rotation.
+
+For \(f(0)=0\), the function \(g(z)=f(z)/z\) extends holomorphically to zero. On \(|z|=r<1\), it has absolute value at most \(1/r\). The [maximum modulus principle](maximum-modulus) extends the bound inside, and \(r\uparrow1\) gives \(|g|\le1\).
+
+\[|f(z)|\le |z|,\qquad |f'(0)|\le1.\]
+
+### Translating the center of the estimate
+
+If equality holds at any nonzero \(z\), or if \(|f'(0)|=1\), then \(g\) is constant of modulus one. Conjugating by [disk automorphisms](mobius-transformations) gives the Schwarz–Pick inequality for arbitrary points. The origin condition is therefore a convenient normalization.
+
+## mobius-transformations|Möbius Transformations and the Projective Line
+A fractional linear transformation is an automorphism of the projective line. Its coefficients form an invertible matrix up to overall scaling.
+
+The map \(z\mapsto(az+b)/(cz+d)\) extends to \(\mathbb P^1\), sending a zero of the denominator to infinity and treating infinity via homogeneous coordinates. Multiplication of its projective matrices gives composition. The determinant condition ensures an inverse.
+
+\[\mathrm{Aut}_{\mathrm{M\ddot obius}}(\mathbb P^1(\mathbb C))=\mathrm{PGL}_2(\mathbb C).\]
+
+### Exchanging a disk and a half-plane
+
+The Cayley map \(z\mapsto(z-i)/(z+i)\) sends the upper half-plane to the disk and \(i\) to zero. This follows because points above the real axis are closer to \(i\) than to \(-i\). Fractional linear changes of coordinate also conjugate [rational dynamics](rational-maps) on the projective line.
+
+## branches-logarithm|Branches of the Complex Logarithm
+A logarithm branch exists on domains where the winding obstruction vanishes. Choosing a cut specifies a continuous argument.
+
+On a connected open set \(U\subset\mathbb C^\times\), a holomorphic logarithm \(L\) has \(L'=1/z\). Conversely if every closed integral of \(1/z\) in \(U\) vanishes, integrating from a fixed point defines a primitive. Choosing the starting constant so that \(e^{L(z_0)}=z_0\) gives \(e^L=z\) everywhere.
+
+\[\int_\gamma dz/z=2\pi i\,\operatorname{Ind}(\gamma,0).\]
+
+### Roots inherit the choice
+
+On the plane slit along the nonpositive real axis, choose \(-\pi<\arg z<\pi\). Then \(e^{L(z)/2}\) is a holomorphic square root positive on positive reals. Continuing around a loop enclosing zero flips its sign. This is a basic example of [monodromy](monodromy).
+
+## analytic-continuation|Analytic Continuation Through Overlapping Domains
+Analytic continuation extends a holomorphic germ by agreeing on overlaps. Uniqueness on one overlap still allows different results along different paths.
+
+If two holomorphic functions agree on a nonempty open subset of a connected overlap, the [identity theorem](identity-theorem) makes them agree throughout that overlap. A chain of overlapping disks along a path therefore extends the germ step by step, as long as no singularity blocks the needed disks.
+
+\[\log z=\log z_0+\int_{z_0}^z \frac{dw}{w}\quad\text{along a chosen path}.\]
+
+### A continuation can remember the path
+
+Starting at \(1\) with value zero, taking the path once around the unit circle adds \(2\pi i\) while returning to the starting point. Thus a continuation along paths need not be a single-valued function on the original plane domain. The resulting action is described by [monodromy](monodromy).
+
+## harmonic-functions|Harmonic Functions and Conjugates
+Real and imaginary parts of holomorphic functions are harmonic. A local harmonic conjugate is obtained by integrating a closed one-form.
+
+If \(u,v\) satisfy the [Cauchy–Riemann equations](holomorphicity), differentiate and use equality of mixed derivatives to obtain \(u_{xx}+u_{yy}=0\). Conversely for harmonic \(u\), the one-form \(-u_y\,dx+u_x\,dy\) is closed. On a simply connected planar domain it is exact, giving a harmonic conjugate \(v\).
+
+\[\Delta u=0,\qquad dv=-u_y\,dx+u_x\,dy.\]
+
+### A harmonic function without a single-valued conjugate
+
+On the punctured plane, \(u(z)=\log|z|\) is harmonic. Its conjugate differential integrates to \(2\pi\) on the unit circle, so a global \(v\) does not exist there. This is the same obstruction as for a [branch of logarithm](branches-logarithm).
+
+## poisson-kernel|The Poisson Kernel on a Disk
+The Poisson kernel recovers harmonic values in a disk from their boundary data. Approaching the boundary concentrates the kernel at the chosen angle.
+
+On the unit circle let \(P_r(t)=(1-r^2)/(1-2r\cos t+r^2)\). Its geometric expansion is \(1+2\sum_{n\ge1}r^n\cos(nt)\). For continuous boundary data \(g\), convolving with this kernel gives the harmonic extension, since each \(r^n\cos(n\theta)\) and \(r^n\sin(n\theta)\) is harmonic.
+
+\[u(re^{i\theta})=\frac1{2\pi}\int_0^{2\pi}P_r(\theta-t)g(e^{it})\,dt.\]
+
+### One frequency stays one frequency
+
+For \(g(e^{it})=\cos(3t)\), the integral gives \(r^3\cos(3\theta)=\operatorname{Re}z^3\). Positivity, mass one, and concentration near zero explain why arbitrary continuous data are recovered uniformly at the boundary. Compare [approximate identities](approximate-identities).
+
+## montel-theorem|Montel’s Theorem and Normal Families
+Locally bounded holomorphic families admit subsequences converging uniformly on compact subsets.
+
+On a compact set strictly inside the domain, choose slightly larger disks and a common bound on those disks from local boundedness. The [Cauchy derivative estimate](cauchy-integral-formula) controls derivatives on smaller disks and gives equicontinuity. [Arzelà–Ascoli](arzela-ascoli) followed by a diagonal argument over a compact exhaustion gives a locally uniform subsequence.
+
+\[f_{n_j}\longrightarrow f\qquad\text{uniformly on each compact subset}.\]
+
+### Domain boundaries remain outside the conclusion
+
+The functions \(z^n\) converge uniformly on every closed disk of radius \(r<1\), yet at \(z=1\) they stay one. This boundary point does not belong to the open disk used in Montel’s theorem. The compact-open mode of convergence keeps that distinction explicit in normal-family arguments.
+
+## principal-value|Cauchy Principal Values
+A Cauchy principal value uses a symmetric prescription around a singularity. The prescription may cancel diverging contributions.
+
+For an interior singularity at \(a\), integrate on the interval with \((a-\varepsilon,a+\varepsilon)\) removed and take \(\varepsilon\downarrow0\). The ordinary improper integral requires both sides to converge independently. A principal value instead couples their cutoffs.
+
+\[\operatorname{PV}\int_{-1}^{1}\frac{dx}{x}=0.\]
+
+### A different cutoff changes the result
+
+Removing \((-\varepsilon,2\varepsilon)\) gives \(-\log2\) for the same integrand and endpoints. This follows by evaluating \(\log|x|\) on both pieces. The result therefore depends on the stated prescription, unlike an absolutely convergent [improper integral](improper-integrals). In contour problems, small semicircles account for related half-residue terms.
+
+## conformal-maps|Conformal Maps and Critical Points
+A holomorphic map with nonzero derivative preserves oriented angles locally. A zero derivative creates branching instead.
+
+Near \(a\), \(f(a+h)-f(a)=f'(a)h+o(|h|)\). Multiplication by a nonzero complex number rotates and dilates by a constant factor, so tangent angles are unchanged. If the first nonzero Taylor term has degree \(m>1\), its leading argument is multiplied by \(m\).
+
+\[f(a+h)=f(a)+c h^m+O(h^{m+1}),\qquad c\ne0.\]
+
+### A square map away from its critical point
+
+The map \(z\mapsto z^2\) is conformal near every nonzero point but branches at zero. On a sector of angle less than \(\pi\) it is one-to-one and doubles the opening of that sector at the missing vertex. The change in local degree leads to [ramification of maps](ramification-riemann-surfaces).
+
+## riemann-surfaces|Riemann Surfaces and Holomorphic Charts
+A Riemann surface is a one-dimensional complex manifold. Its transition maps are holomorphic, so differentiation makes sense across charts.
+
+Take a Hausdorff second-countable space with local charts in \(\mathbb C\). Where two charts overlap, require the change of coordinate to be biholomorphic. A function is holomorphic when its expression in every chart is holomorphic. The chain rule makes this independent of which chart is used to check it.
+
+\[\mathbb P^1(\mathbb C)=\mathbb C\cup\{\infty\},\qquad w=1/z\text{ near }\infty.\]
+
+### Reading a zero at infinity
+
+In the \(z\)-chart the function \(1/z\) has a pole at zero. In the chart centered at infinity it is just \(w\), with a simple zero. Chart transitions turn both statements into local Taylor or Laurent statements. Compare [projective space](projective-space) over arbitrary fields.
+
+## ramification-riemann-surfaces|Ramification Indices of Holomorphic Maps
+The ramification index is the order of the first nonzero local term of a nonconstant holomorphic map between Riemann surfaces.
+
+Choose coordinates vanishing at a point and its image. Write the map as \(w=z^e u(z)\) with \(u(0)\ne0\). On a small disk \(u\) has a holomorphic \(e\)-th root, so changing the source coordinate to \(z u(z)^{1/e}\) puts the map in the form \(w=z^e\).
+
+\[e_P=\operatorname{ord}_P(f-f(P))\quad\text{in local coordinates}.\]
+
+### Two ramified points on a sphere
+
+For \(f(z)=z^d\) on the projective line, the local degree is \(d\) at zero. At infinity, reciprocal coordinates again give \(w\mapsto w^d\), so there is a second ramified point. At nonzero finite points the derivative is nonzero. These indices are the local contributions in [Riemann–Hurwitz](riemann-hurwitz).

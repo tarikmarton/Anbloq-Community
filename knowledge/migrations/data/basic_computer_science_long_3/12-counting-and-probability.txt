@@ -1,0 +1,502 @@
+## counting-nonoverlapping-cases
+
+### Turn an overlapping classification into exclusive cases
+
+A course offers work in Python and SQL. A student can use both, so adding counts of the two languages double-counts such students. Divide the union into Python only, SQL only and both. These categories are disjoint by construction and cover everyone using either language. See [inclusion–exclusion for two sets](inclusion-exclusion-two-sets).
+
+```text
+Python users 14, SQL users 9, both 4
+Python only: 10
+SQL only: 5
+Both: 4
+Total with at least one: 19
+```
+
+### Test coverage separately from absence of overlap
+
+A classification with just two “only” cases has no overlap but misses dual-language users. If counting everyone, add a neither case. Draw one witness for every region the task allows.
+
+## multiplication-rule-for-choices
+
+### Compare a rectangular choice space with a branching one
+
+If any of three covers can pair with either of two bindings, every cover creates two distinct combinations and there are six. If one cover supports only the sewn binding, the count changes to five. Products apply when the number of choices per branch is equal. See [Cartesian products](cartesian-products-as-pairs).
+
+```text
+Cover A: spiral, sewn → 2
+Cover B: spiral, sewn → 2
+Cover C: sewn → 1
+Valid combinations: 2+2+1=5
+```
+
+### Count completed decisions
+
+Two routes through a decision tree can yield the same final object if earlier choices leave no trace. Check whether every path identifies a distinct output. Otherwise count equivalence classes or make the representation distinguish paths.
+
+## ordered-choices-without-replacement
+
+### Track how many choices remain after the first pick
+
+Assign chair and note-taker from four distinct people, with one role per person. There are four choices for chair. For each chair there are three eligible note-takers, giving twelve ordered assignments. The pair AB differs from BA because roles reverse. See [unordered combinations](choose-k-unordered).
+
+```text
+Chair A: AB, AC, AD
+Chair B: BA, BC, BD
+Chair C: CA, CB, CD
+Chair D: DA, DB, DC
+```
+
+### Recognize when the product needs a restriction
+
+If one person cannot write notes, choosing that person for chair changes the remaining eligible count. Sum branch counts then. For unrestricted assignments of \(k\le n\) roles, \(n(n-1)\cdots(n-k+1)\) gives the total.
+
+## choose-k-unordered
+
+### Divide by the number of orders for each subset
+
+Choosing three reviewers from five gives \(5\cdot4\cdot3=60\) ordered lists. Under an unordered contract, each group of three distinct reviewers appears in six orders, so the answer is ten. See [ordered choices](ordered-choices-without-replacement) to check the starting count.
+
+```text
+One group {A,B,C} appears as
+ABC  ACB  BAC  BCA  CAB  CBA
+60 lists ÷ 6 lists per group = 10 groups
+```
+
+### Check edge values and when equal multiplicity fails
+
+There is exactly one zero-person selection, the empty set. No selection of six distinct reviewers exists from five. If elements have duplicate values and the output ignores their identity, different groups can have different numbers of distinct orders.
+
+## binomial-recursion-counts
+
+### Split by one distinguished element
+
+To choose three of six items, separate choices that contain the sixth item from choices that exclude it. Including it leaves two choices among five, giving ten groups. Excluding it leaves three among five, also giving ten. See [unordered combinations](choose-k-unordered).
+
+```text
+Include item 6 → choose 2 of remaining 5 → 10
+Exclude item 6 → choose 3 of remaining 5 → 10
+Total: 20
+```
+
+### Set boundaries before filling a table
+
+The terms satisfy \(\binom nk=\binom{n-1}{k-1}+\binom{n-1}k\) away from the boundaries. Set the empty selection count to one and out-of-range counts to zero. Every valid subset enters exactly one case, proving the sum.
+
+## equally-likely-outcomes-model
+
+### List favorable elementary outcomes directly
+
+For two independent fair six-sided dice, each ordered pair has probability \(1/36\). A sum of three occurs on pairs \((1,2)\) and \((2,1)\). A sum of seven occurs on six different pairs. The integer sums have unequal probabilities despite equiprobable ordered pairs. See [Cartesian products](cartesian-products-as-pairs).
+
+```text
+Sum 3: 2 pairs → 2/36
+Sum 7: 6 pairs → 6/36
+Sum 12: 1 pair → 1/36
+```
+
+### Identify what would break the counting model
+
+If one die is biased, the pairs need their actual probability weights. If two outcomes are dependent, multiplying marginal probabilities may also fail. Explain why the chosen elementary states are equally likely before using a favorable-over-total count.
+
+## complement-probability-by-example
+
+### Count the absence of a success across independent trials
+
+Suppose each of three independent tests has probability one quarter of flagging a record under the stated model. The event of at least one flag has a simple complement: no flags in any of the three. Each failure probability is three quarters. See [independent and disjoint events](independence-vs-disjointness).
+
+```text
+No flag: (3/4)^3 = 27/64
+At least one flag: 1 - 27/64 = 37/64
+Simply adding 3×(1/4) would count multiple flags repeatedly
+```
+
+### Separate the complement identity from an independence assumption
+
+The complement rule always holds for an event and its complement. The product used to evaluate the complement requires independence here. If tests share the same underlying fault, no-flag probability may be larger.
+
+## conditional-probability-with-counts
+
+### Form the denominator from the condition first
+
+A table of twenty deliveries contains eight rainy trips. Three rainy trips and two dry trips are late. Given rain, the late proportion is \(3/8\), because non-rainy trips are outside the restricted sample. Given lateness, the rain proportion has denominator five instead. See [Bayes' rule from counts](bayes-rule-with-a-table).
+
+```text
+                  Late  On time   Total
+Rain                3       5       8
+Dry                 2      10      12
+P(late given rain)=3/8    P(rain given late)=3/5
+```
+
+### Check the condition has positive probability
+
+If a sample contains no rainy trips, the sample conditional proportion given rain has a zero denominator. It cannot be recovered by interpreting the numerator zero as probability zero. Test the orientation using an asymmetric table.
+
+## independence-vs-disjointness
+
+### Use one example for each relationship
+
+On a uniform die, let A be even and B be multiple of three. Their intersection is outcome six, with probability \(1/6=(1/2)(1/3)\), so they are independent. The events even and odd have no shared outcome, but each has positive probability. See [conditional probability](conditional-probability-with-counts).
+
+```text
+Even ∩ multiple of 3 = {6}
+Even ∩ odd = {}
+P(even)P(odd)=1/4, which differs from zero
+```
+
+### Check conditional behavior when the event occurs
+
+Given a positive-probability event B, independence means the probability of A stays the same after restricting to B. Two disjoint positive-probability events cannot satisfy this. A zero-probability event can be independent without supporting a conditional ratio.
+
+## probability-without-replacement
+
+### Update sample counts after observing the first draw
+
+A bag holds three black and two white tiles. The chance of two black draws without replacement is \((3/5)(2/4)=3/10\). After a black draw the total drops to four, and the black count drops to two. A first white draw would instead leave three black tiles. See [successive choices](multiplication-rule-for-choices).
+
+```text
+Path black → black: (3/5)(2/4)=3/10
+Path white → black: (2/5)(3/4)=3/10
+Chance second draw black: 3/10+3/10=3/5
+```
+
+### Reconcile marginal and conditional results
+
+The second draw can have the same marginal color probabilities as the first even though the draws are dependent. With replacement the original probabilities would hold on each branch. Draw the two-stage tree to verify which model applies.
+
+## total-probability-via-groups
+
+### Multiply rates by group frequencies before adding
+
+Suppose one inspection line handles three quarters of items and has failure rate two percent. A second line handles one quarter and fails at six percent. The total rate is \(0.75\cdot0.02+0.25\cdot0.06=0.03\). See [combining unequal group rates](group-rates-and-overall-rates).
+
+```text
+For 1000 items at the stated rates
+Line A: 750 items × .02 = 15 failures
+Line B: 250 items × .06 = 15 failures
+Overall: 30
+1000 = 3%
+```
+
+### Confirm the groups partition the population
+
+Counting overlapping groups would repeat items in the weighted sum. Missing group assignments need a row if those items belong to the population. The law of total probability follows by partitioning the target event into contributions by group.
+
+## bayes-rule-with-a-table
+
+### Count true positives and false positives in the same population
+
+In a hypothetical batch of one thousand records, ten contain defects. A detector flags eight defective records and ninety-nine of the remaining clean records. Among flagged records, the defective fraction is \(8/107\), about 7.48 percent. The sensitivity among defective records is eighty percent. See [conditional probability with counts](conditional-probability-with-counts).
+
+```text
+                     Flag   No flag   Total
+Defective              8        2       10
+Clean                 99      891      990
+Total                107      893     1000
+```
+
+### Change prevalence while keeping conditional flag rates fixed
+
+Lower prevalence gives clean records more opportunities to contribute false positives. To recompute the predictive probability for another population, apply the conditional flag rates to its new population mix and divide by all flags.
+
+## expectation-as-weighted-average
+
+### Compute the long-run average of a value that need not occur
+
+A game yields zero points with probability three quarters and eight points with probability one quarter. Its expected score is two points, even though a single game can never yield two. Expectation weights each possible value by its probability. See [discrete probability tables](probability-mass-as-a-table).
+
+```text
+Outcome       0       8
+Probability   3/4     1/4
+Contribution  0       2
+Expected score: 2
+```
+
+### Use linearity even when sums are dependent
+
+Two games with the same marginal expected score have expected total four regardless of whether their scores move together. Dependence matters for spread and tail probabilities. Distinguish the expected total from the probability of reaching a target.
+
+## indicator-variables-for-counts
+
+### Rewrite a count using one zero-or-one variable per event
+
+Three sensors might fail together during a shared outage. Let each indicator be one if its sensor fails during a period. If all three fail exactly on outages of probability one fifth, each indicator has expected value one fifth. Linearity gives expected count three fifths even in this dependent case. See [expectation](expectation-as-weighted-average).
+
+```text
+Outcome no outage: indicators (0,0,0), count 0, probability 4/5
+Outcome outage:    indicators (1,1,1), count 3, probability 1/5
+Expected count: 3/5
+```
+
+### Distinguish expected count from chance of any event
+
+The example has chance one fifth of any sensor failure. Three fifths counts expected sensor failures per period. A probability of at least one failure needs information about joint events. Check both quantities for a shared cause.
+
+## variance-by-two-point-example
+
+### Center before squaring the deviations
+
+A variable takes values two and eight with equal probability. Its mean is five and its squared deviations are both nine. The variance is nine and the standard deviation is three in the same units as the readings. See [expectation as an average](expectation-as-weighted-average).
+
+```text
+Value      2    8
+Mean       5    5
+Deviation -3    3
+Squared    9    9
+Variance   9
+```
+
+### Distinguish shifts and rescaling
+
+Adding ten to both outcomes moves the mean by ten and leaves the variance unchanged. Multiplying outcomes by two multiplies deviations by two and variance by four. Test both transformations to detect formulas based on raw squared values alone.
+
+## probability-of-a-union-bound
+
+### Compare the bound with the actual overlapping union
+
+Suppose events A and B have probabilities 0.2 and 0.3, with overlap 0.1. The probability of either is 0.4. The union bound gives at most 0.5 using just the individual probabilities. It remains valid even when the events depend on one another. See [inclusion–exclusion](inclusion-exclusion-two-sets).
+
+```text
+Only A: 0.1
+Both: 0.1
+Only B: 0.2
+Exact union: 0.4
+Upper bound without overlap data: 0.2+0.3=0.5
+```
+
+### Clip bounds that exceed one
+
+Many overlapping rare events can yield a bound above one. The inequality remains true but gives little practical information. When exact overlap is available, inclusion–exclusion can tighten it. Test disjoint events to see when equality holds.
+
+## binomial-count-in-small-samples
+
+### Separate the count of arrangements from the probability per arrangement
+
+In four independent trials with success probability one quarter, exactly two successes can occupy six position pairs. Any one such pattern has probability \((1/4)^2(3/4)^2=9/256\). Multiplying by six gives \(27/128\). See [counting unordered combinations](choose-k-unordered).
+
+```text
+Success pairs: {1,2}, {1,3}, {1,4}, {2,3}, {2,4}, {3,4}
+Each complete success/failure pattern: 9/256
+Total: 54/256 = 27/128
+```
+
+### Check whether all those patterns share the same probability
+
+If success probabilities vary by trial, a pattern using early positions can have a different probability from a pattern using late positions. Dependence also invalidates the binomial model. Write the probability of one pattern before multiplying by a count.
+
+## expected-wait-for-a-success
+
+### Count the trial on which the first success occurs
+
+Let independent trials succeed with probability one quarter. If \(T\) counts trials through the first success, \(P(T=1)=1/4\) and \(P(T=2)=(3/4)(1/4)\). Conditioning on the first failure gives \(E[T]=1+(3/4)E[T]\), hence four trials. See [expectation](expectation-as-weighted-average).
+
+```text
+T=1: 1/4
+T=2: 3/16
+T=3: 9/64
+T≥4: (3/4)^3 = 27/64
+```
+
+### Read the convention and finite limits carefully
+
+Counting failures before success subtracts one from the mean. A maximum of four attempts creates a different stopping time with a possible no-success outcome. At success probability zero there is no finite expected wait under the unlimited model.
+
+## random-variable-from-an-outcome
+
+### Group elementary outcomes that produce the same value
+
+Toss two fair independent coins and let \(X\) count heads. The outcomes HT and TH are distinct elementary outcomes with the same value one. The count distribution therefore puts twice as much probability at one as at zero. See [equally likely outcomes](equally-likely-outcomes-model).
+
+```text
+HH → 2
+HT → 1
+TH → 1
+TT → 0
+P(X=0,1,2) by value: 1/4, 1/2, 1/4
+```
+
+### Keep the underlying outcome available for other questions
+
+The variable \(X\) cannot tell you whether the first toss was heads when the count is one. Another random variable can record that fact on the same sample space. Two variables defined on one space can be dependent even if they have the same marginal distribution.
+
+## probability-mass-as-a-table
+
+### Check the entire mass before calculating summaries
+
+A delivery is delayed by zero, one or four minutes with probabilities 0.5, 0.3 and 0.2. The probabilities sum to one. A delay above one occurs with probability 0.2, and the expected delay is 1.1 minutes. See [weighted expectation](expectation-as-weighted-average).
+
+```text
+Delay minutes    0    1    4
+Probability      .5   .3   .2
+Weighted term    0    .3   .8
+Sum of weighted terms = 1.1
+```
+
+### Combine repeated values before reading the table
+
+If several elementary outcomes yield the same delay, add their probability contributions before treating each value as one row. Check for negative weights, units that differ between rows and a missing mass total. A rounded display table can sum to slightly less or more than one.
+
+## probability-by-cumulative-weights
+
+### Assign a half-open range to each integer weight
+
+With positive weights two, five and three, a uniformly drawn integer from zero through nine can map to A for zero and one, B for two through six, and C for seven through nine. Every outcome receives as many positions as its weight. See [half-open ranges](sequence-slice-boundaries).
+
+```text
+A: [0,2) → 2 positions
+B: [2,7) → 5 positions
+C: [7,10) → 3 positions
+Boundary tests: 1→A, 2→B, 6→B, 7→C
+```
+
+### Validate weights and search for the first boundary above the draw
+
+A zero weight contributes an empty interval and must never be returned. A collection with no positive total has no valid draw. Large static tables can search increasing cumulative ends using a strict comparison.
+
+## simulation-versus-enumeration
+
+### Use an exact answer to calibrate a simulation
+
+Three independent fair tosses yield eight equally likely ordered outcomes. Exactly two heads occur on HHT, HTH and THH, so their probability is three eighths. An independent simulation can estimate the same probability by recording whether each triple belongs to that event. See [binomial counts](binomial-count-in-small-samples).
+
+```text
+Exact estimate by enumeration: 3
+8 = .375
+Example simulation: 381 successes in 1000 trials → .381
+Difference from exact answer: .006
+```
+
+### Describe what sampling uncertainty means
+
+Different independent runs can give differing estimates. Increasing sample size generally reduces the variability of the estimated proportion. If an exact small case disagrees persistently, inspect trial independence, outcome generation and the event check. Save a seed for replay.
+
+## choosing-uniform-sample-for-a-list
+
+### Specify whether positions or distinct values are equally likely
+
+Selecting a uniformly random position from `[red, red, blue]` returns red with probability two thirds. Choosing uniformly among distinct values gives red one half. The discrepancy comes from the two red positions counted separately in the first model. See [sets and sequences](sets-and-sequences-distinct).
+
+```text
+Position 0 → red
+Position 1 → red
+Position 2 → blue
+Color probabilities: red 2/3, blue 1/3
+```
+
+### Test the sampling range and its empty case
+
+Draw an index from zero through length minus one. An inclusive upper bound equal to length can point outside the list. An empty list offers no possible sample and needs an explicit outcome. Validate repeated values against the intended population.
+
+## frequency-estimates-from-samples
+
+### Compare uncertainty at two sample sizes
+
+Suppose seven of ten independent observations succeed and seven hundred of one thousand succeed. Both proportions equal 0.7. The usual plug-in standard error for an independent Bernoulli mean is \(\sqrt{\hat p(1-\hat p)/n}\). It is approximately 0.145 for ten and 0.0145 for one thousand. See [checking fairness](checking-fairness-with-sample-size).
+
+```text
+Successes   Trials  Estimate   Approximate standard error
+7            10     .70        .145
+700        1000     .70        .0145
+```
+
+### Check when the independence model fits
+
+Repeated measurements from the same unit can correlate and reduce effective information. A sampling method with selection bias can stay wrong even as its variance shrinks. Document which population and which sampling unit generated the proportion.
+
+## group-rates-and-overall-rates
+
+### Weight each rate by its actual denominator
+
+A group of ten observes nine successes. A group of ninety observes forty-five. Equal group weights yield 70 percent, while equal individual weights yield \(54/100=54\%\). Which average answers the question depends on whether groups or individuals are the unit of interest. See [total probability](total-probability-via-groups).
+
+```text
+Group   successes   total   rate
+A                9      10    90%
+B               45      90    50%
+Combined        54     100    54%
+```
+
+### Carry counts forward when recombining partial reports
+
+Averaging rounded displayed percentages can introduce error even if weights are known. Store numerator and denominator for each group where possible. Treat empty groups explicitly because they have no individual rate to average.
+
+## birthday-pair-count-by-example
+
+### Count pairs and then relate them to collision events
+
+For six independent uniform choices among thirty labels, there are fifteen unordered pairs of draws. Each pair matches with probability \(1/30\), so the expected number of matching pairs is one half. This expectation also gives an upper bound on the chance of at least one collision. See [indicator variables](indicator-variables-for-counts).
+
+```text
+Number of pairs: 6×5/2 = 15
+Match probability per pair: 1/30
+Expected matches: 15/30 = .5
+Three identical labels create three matching pairs
+```
+
+### Keep pair counts distinct from the probability of any match
+
+Collision events among different pairs can overlap. The exact any-match probability under uniform independent draws can be computed from the product for all labels distinct. Test sample size one, which has no pairs.
+
+## counting-strings-with-limited-symbols
+
+### Count strings by specifying which positions differ
+
+Over alphabet A, B and C, require a length-four string with exactly one A. There are four positions for A. Each of the other three positions independently admits B or C, giving \(4\cdot2^3=32\) strings. See [multiplication of choices](multiplication-rule-for-choices).
+
+```text
+A at position 0: A___ with 8 completions
+A at position 1: _A__ with 8 completions
+A at position 2 or 3: another 16 completions
+All four cases are disjoint
+```
+
+### Modify the count if restrictions connect adjacent positions
+
+Forbidding consecutive B symbols eliminates some completions inside each case. Independent position choices then require a more detailed state describing the previous letter. Verify a proposed formula against enumeration for short strings.
+
+## counting-paths-on-a-grid
+
+### Choose which moves carry the vertical steps
+
+To travel from \((0,0)\) to \((3,2)\) using one-step east and north moves, every route contains three east and two north moves. Choose the two positions for north among five, giving ten routes without obstacles. See [unordered combinations](choose-k-unordered).
+
+```text
+Example N E E N E visits (0,1),(1,1),(2,1),(2,2),(3,2)
+North positions: 0 and 3
+Count: choose(5,2)=10
+```
+
+### Subtract paths through a blocked point when they split cleanly
+
+If \((1,1)\) is blocked, a route through it has two ways to reach it and three ways to finish from it. That eliminates six paths, leaving four. With multiple blocked points, a route can visit more than one and require overlap correction.
+
+## sampling-and-keeping-a-replay-seed
+
+### Record the run identity as well as the initial seed
+
+A test shuffles twenty fixed records and fails on only one permutation. Keeping the original ordered input and the seed makes it possible to rerun the same shuffle with the same generator and implementation. An extra random call before shuffling may change the resulting order. See [sequences of events](sequences-of-events).
+
+```text
+Saved metadata: seed, generator name/version, initial records
+Also preserve the failing order for an implementation-independent replay
+Use a separate source for unrelated random choices
+```
+
+### Distinguish a reproducible experiment from independent repetitions
+
+Reinitializing the generator from the same seed produces repeated samples under fixed conditions. A simulation estimating uncertainty should vary seeds or use a controlled independent stream. Replay the failing sequence during debugging, then use fresh cases when measuring behavior.
+
+## checking-fairness-with-sample-size
+
+### Compare observations against a concrete chance model
+
+Under independent fair flips, exactly four heads in five trials has probability \(5/32\). At least four has probability \(6/32\), adding the all-heads case. A high observed proportion at this size is therefore unsurprising. See [small binomial samples](binomial-count-in-small-samples).
+
+```text
+Four heads: 5 strings × 1/32 = 5/32
+Five heads: 1 string × 1/32 = 1/32
+At least four heads: 6/32 = 18.75%
+```
+
+### Decide which outcomes count as equally extreme
+
+A two-sided fairness assessment generally considers unexpectedly few heads as well. Pick the sampling plan before examining results, and preserve the count of all trials. Repeatedly checking after many sample sizes changes the interpretation of a simple fixed-sample calculation.

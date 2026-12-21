@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if language_versions|length > 1 %}
+  <nav class="{{ switch_class }}" aria-label="{% trans 'Content language' %}">
+    {% for version in language_versions %}
+      <a class="button {% if version.code == content_language %}button--primary{% else %}button--ghost{% endif %}"
+         href="{{ version.path }}" lang="{{ version.code }}" hreflang="{{ version.code }}"
+         {% if version.code == content_language %}aria-current="page"{% endif %}>{{ version.code|language_name_local }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

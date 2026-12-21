@@ -1,0 +1,119 @@
+{% load i18n lucide %}
+<details class="library-item-actions">
+  <summary aria-label="{% blocktrans with name=item.name %}Actions for {{ name }}{% endblocktrans %}">
+    {% icon "ellipsis" %}
+  </summary>
+  <div class="library-item-actions__menu">
+    {% if is_trash %}
+      <form action="{% url 'library:restore' item.library_kind item.id %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit">{% icon "rotate-ccw" %}<span>{% trans "Restore" %}</span></button>
+      </form>
+      <form action="{% url 'library:delete' item.library_kind item.id %}" method="post" data-confirm-message="{% trans 'Permanently delete this item? This cannot be undone.' %}">
+        {% csrf_token %}
+        <button class="library-action--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Delete permanently" %}</span></button>
+      </form>
+    {% else %}
+      {% if item.library_kind == "file" %}
+        <a href="{% url 'library:download' item.id %}">{% icon "download" %}<span>{% trans "Download" %}</span></a>
+      {% endif %}
+
+      {% if item.is_owner %}
+        <form action="{% url 'library:favorite' item.library_kind item.id %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit">
+            {% icon "bookmark" %}
+            <span>{% if item.is_favorite %}{% trans "Remove from favorites" %}{% else %}{% trans "Add to favorites" %}{% endif %}</span>
+          </button>
+        </form>
+      {% endif %}
+
+      {% if item.can_edit %}
+        <details class="library-submenu">
+          <summary>{% icon "square-pen" %}<span>{% trans "Rename" %}</span></summary>
+          <form action="{% url 'library:rename' item.library_kind item.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label>
+              <span>{% trans "New name" %}</span>
+              <input name="name" value="{{ item.name }}" maxlength="{% if item.library_kind == 'folder' %}180{% else %}255{% endif %}" required>
+            </label>
+            <button class="button button--primary" type="submit">{% trans "Save name" %}</button>
+          </form>
+        </details>
+      {% endif %}
+
+      {% if item.is_owner %}
+        <details class="library-submenu">
+          <summary>{% icon "move" %}<span>{% trans "Move" %}</span></summary>
+          <form action="{% url 'library:move' item.library_kind item.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label>
+              <span>{% trans "Destination" %}</span>
+              <select name="destination">
+                <option value="">{% trans "My files" %}</option>
+                {% for destination in destination_folders %}
+                  <option value="{{ destination.id }}">{{ destination.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <button class="button button--primary" type="submit">{% trans "Move item" %}</button>
+          </form>
+        </details>
+
+        <details class="library-submenu">
+          <summary>{% icon "share-2" %}<span>{% trans "Share" %}</span></summary>
+          <form action="{% url 'library:share' item.library_kind item.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label>
+              <span>{% trans "Anbloq username" %}</span>
+              <input name="recipient" maxlength="150" placeholder="{% trans 'username' %}" autocomplete="off">
+            </label>
+            <label>
+              <span>{% trans "Permission" %}</span>
+              <select name="permission">
+                <option value="view">{% trans "Can view" %}</option>
+                <option value="edit">{% trans "Can edit" %}</option>
+              </select>
+            </label>
+            <label class="library-checkbox">
+              <input type="checkbox" name="create_link" value="1">
+              <span>{% trans "Create or update share link" %}</span>
+            </label>
+            <p class="library-action-note">{% trans "Share links are view-only." %}</p>
+            <button class="button button--primary" type="submit">{% trans "Update sharing" %}</button>
+          </form>
+          {% if item.share_url %}
+            <div class="library-share-link">
+              <label for="share-link-{{ item.id }}">{% trans "Share link" %}</label>
+              <div>
+                <input id="share-link-{{ item.id }}" value="{{ item.share_url }}" readonly>
+                <button class="button button--secondary" type="button" data-copy-target="share-link-{{ item.id }}" data-copied-label="{% trans 'Copied' %}">{% trans "Copy" %}</button>
+              </div>
+              <form action="{% url 'library:revoke_link' item.library_kind item.id %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="library-action--danger" type="submit">{% trans "Remove link" %}</button>
+              </form>
+            </div>
+          {% endif %}
+          {% if item.user_share_count %}
+            <p class="library-action-note">
+              {% blocktrans count counter=item.user_share_count %}Shared with {{ counter }} member.{% plural %}Shared with {{ counter }} members.{% endblocktrans %}
+            </p>
+          {% endif %}
+        </details>
+
+        <form action="{% url 'library:trash' item.library_kind item.id %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="library-action--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Move to trash" %}</span></button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</details>

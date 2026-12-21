@@ -1,0 +1,219 @@
+# Computer Vision, Robotics, and Autonomous Systems|extreme|barrier-functions,hj-reachability
+
+## simultaneous-localization-and-mapping|Simultaneous Localization and Mapping|factor-graphs,orbslam
+Formulate SLAM as weighted nonlinear least squares and see how loop closures, gauge fixing, and landmark elimination affect the solution.
+
+### A factor graph expresses the measurement model
+
+Let \(X\) denote robot poses and \(L\) the coordinates of landmarks. An odometry factor links two poses, whereas a camera factor can link a pose and a landmark through its reprojection error. With conditionally independent Gaussian errors in the chosen local coordinates, the maximum-likelihood estimate minimizes
+
+\[
+\sum_i r_i(X,L)^\top\Sigma_i^{-1}r_i(X,L).
+\]
+
+Here \(r_i\) is predicted minus observed measurement in the appropriate coordinates, and \(\Sigma_i\) its noise covariance. Rotations require an update on their manifold, usually evaluated through a local tangent-space parameterization. Fixing one pose can remove the global rigid-motion gauge for a metric reconstruction. A monocular reconstruction without metric scale also has a scale ambiguity.
+
+### A loop closure connects distant points in the trajectory
+
+Suppose a robot recognizes a corridor it passed fifty steps earlier. A verified match adds a factor between the two corresponding poses, while odometry already connects them through a long chain. A correction distributed along that chain can reduce drift. A false closure can instead deform the map. Geometric checks and robust losses mitigate some errors, and the graph can be inspected to identify which residuals remain inconsistent. Residual weighting matters because a single high-confidence edge can dominate several weaker measurements.
+
+### Bundle adjustment exploits block sparsity
+
+At a fixed linearization, different landmarks often have independent parameter blocks given the poses. Eliminating their increments via the Schur complement yields a smaller pose system whose fill-in connects poses sharing landmarks. Back-substitution recovers the landmark increments. Tracking visibility and relinearization costs helps choose between local and global optimization. [Multiple view geometry](cs-multiple-view-geometry) provides pairwise constraints used to initialize geometry, and [neural 3D reconstruction](cs-neural-3d-reconstruction) illustrates a different scene representation that still relies on camera alignment.
+
+
+## neural-3d-reconstruction|Neural 3D Reconstruction|nerf,gaussian-splatting
+Derive front-to-back compositing and compare how radiance fields and 3D Gaussian splatting represent, render, and fit a scene.
+
+### A ray collects light through transmittance
+
+A neural radiance field predicts volume density \(\sigma_i\) and color \(c_i\) at samples along a camera ray, with color allowed to depend on direction. For a ray segment of length \(\delta_i\), define opacity \(\alpha_i=1-e^{-\sigma_i\delta_i}\). With no additional background term, discretized rendering gives
+
+\[
+C=\sum_i T_i\alpha_i c_i,\qquad
+T_i=\prod_{j<i}(1-\alpha_j).
+\]
+
+\(T_i\) is the fraction of transmittance remaining before sample \(i\). With opacities 0.25 and 0.8, their color weights are 0.25 and 0.60. A background would get weight 0.15. Keeping the order matters because the near sample attenuates all farther contributions.
+
+### Projected Gaussian primitives use related compositing
+
+3D Gaussian splatting represents the scene by anisotropic primitives with position, covariance, opacity and appearance. A rasterizer approximates their projected 2D footprints, groups them by screen tiles and uses a depth ordering to accumulate colors. This replaces repeated neural-field sampling with a visible primitive workload. It also introduces approximations, for example when one depth per primitive cannot match the ordering at every covered pixel. Primitive density, sorting and projected footprint size then matter for memory and runtime.
+
+### Images constrain rays more directly than surfaces
+
+Photometric loss can fit the training viewpoints with incorrect depth if density and appearance trade off. Sparse viewpoints, reflections and uncertain camera poses make the ambiguity stronger. Held-out views test rendering; reliable geometric evaluation needs geometric evidence such as depth, silhouettes or a known scene. [Differentiable rendering](cs-differentiable-rendering) explains which gradients supply these constraints. [Neural implicit geometry](cs-neural-implicit-geometry) explains surface representations with an explicit zero level set rather than a rendered density field.
+
+
+## differentiable-rendering|Differentiable Rendering|nvdiffrast,edge-sampling
+Use a moving visibility boundary to explain missing gradients in inverse graphics and compare rasterization and path-sampling estimators.
+
+### The inverse objective differentiates through image formation
+
+Let \(\theta\) collect scene parameters and \(R(\theta)\) denote a renderer. With an observed image \(y\), one inverse problem minimizes \(\tfrac12\|R(\theta)-y\|_2^2\). Its gradient involves the renderer’s Jacobian applied in reverse to the image residual. Smooth shading and interpolation supply ordinary derivatives at many fixed-visibility pixels. When a silhouette crosses a pixel, the identity of the visible surface can change abruptly.
+
+### A moving edge contributes at the integration boundary
+
+Consider a single normalized pixel on the interval \([0,1]\). It sees foreground intensity \(f\) on the left of an edge at \(a\in(0,1)\) and background intensity \(b\) on the right. Its area-averaged value and derivative are
+
+\[
+I(a)=af+(1-a)b,\qquad \frac{dI}{da}=f-b.
+\]
+
+For nearly every fixed sample location, differentiating the pointwise constant intensity with respect to the edge location gives zero. Averaging those pointwise derivatives misses the change due to the moving boundary. The derivative of the pixel integral captures the contrast multiplied by the change of covered area. In higher dimensions this gives boundary contributions at silhouettes and occlusions.
+
+### Choose a gradient consistent with the rendering model
+
+Differentiable rasterizers can use antialiasing over projected coverage to provide gradients near silhouettes. Differentiable light transport can explicitly sample visibility edges and account for changes along light paths. The two settings differ in image model, cost and variance. Albedo and lighting can also trade off without changing the image, so stable gradients alone cannot make all scene parameters identifiable. [Neural 3D reconstruction](cs-neural-3d-reconstruction) gives examples of differentiable image fitting. [Computational geometry](cs-computational-geometry) explains why robust orientation and incidence decisions matter when visibility changes.
+
+
+## model-predictive-control|Model Predictive Control for Robotics|mpc-book,mppi
+Solve a constrained one-step controller, then connect receding-horizon feedback, terminal conditions, and path-integral trajectory optimization.
+
+### A finite horizon supplies the next action
+
+At the measured state \(x_0\), a model predicts \(x_{k+1}=f(x_k,u_k)\) for candidate actions. A model predictive controller minimizes
+
+\[
+\sum_{k=0}^{H-1}\ell(x_k,u_k)+V_f(x_H)
+\]
+
+subject to the dynamics and state and input constraints. It applies the first control and solves again from the next measured state. For a one-step indoor cart model \(x_1=x_0+u\), minimize \(x_1^2+\rho u^2\) with \(\rho>0\) and \(|u|\le b\). The stationary point is \(-x_0/(1+\rho)\). Convexity makes clipping this value into \([-b,b]\) the constrained optimum. The next state becomes the next problem’s measured initial value.
+
+### Feasibility and stability span several horizons
+
+A plan can end near a constraint with no feasible continuation. Under nominal model assumptions, a control-invariant terminal set can supply a terminal action when the horizon shifts. A compatible terminal cost can provide a Lyapunov-style decrease. With uncertainty, robustness needs additional design, such as disturbance bounds and tightened constraints. A feasible solve at one time does not by itself certify every later solve. The safety conditions in [formal verification of autonomous systems](cs-autonomous-system-verification) refer directly to reachable states.
+
+### Path-integral control estimates trajectory updates by sampling
+
+Model predictive path integral control evaluates perturbed candidate sequences through rollouts and gives lower-cost trajectories larger exponential weights under its sampling and dynamics assumptions. Numerically, subtracting the lowest sampled cost before exponentiation preserves normalized weights and improves scaling. Very small weights on all but one trajectory indicate poor effective sample size. Bounds and safety constraints still need a policy for feasibility. [Diffusion-based robot policies](cs-diffusion-robot-policies) likewise execute short prefixes, while learning candidate actions from demonstrations.
+
+
+## diffusion-robot-policies|Diffusion-Based Robot Policies|diffusion-policy,ddpm
+Model a conditional distribution over action sequences, explain why demonstrations support multiple modes, and trace the receding-horizon execution loop.
+
+### Action chunks preserve coordination across steps
+
+An imitation dataset pairs observations \(o\) with demonstrated action chunks \(a_0=(a_0^1,\ldots,a_0^H)\). Training corrupts a chunk through a schedule, for example
+
+\[
+a_t=\sqrt{\bar\alpha_t}\,a_0+\sqrt{1-\bar\alpha_t}\,\epsilon,
+\qquad \epsilon\sim\mathcal N(0,I).
+\]
+
+A denoiser receives the noisy sequence, diffusion time and an encoded observation. Sampling reverses those noise stages to produce a temporally coordinated action sequence. Diffusion time indexes denoising steps, independently of the real control cycle. [Score-based generative modeling](cs-score-based-generation) explains why denoising can approximate the conditional distribution.
+
+### Averaging modes can create an implausible motion
+
+In a tabletop sorting task, demonstrations can move a gripper around a divider on either side. Under squared loss, directly predicting the mean of two valid action trajectories could send it toward the divider. Conditional sequence sampling can select one coherent mode if the model learned it. Predictions across the chunk are correlated, which also avoids choosing left in one step and right in the next merely because individual action predictions were sampled independently.
+
+### Execute a prefix and replan with new observations
+
+A controller can execute only \(K<H\) actions of the predicted chunk, then observe again and draw a new chunk. Longer prefixes improve temporal consistency and reduce the frequency of expensive sampling. Shorter prefixes react sooner to disturbances. Repeated sampling may still alternate between choices without information about prior commitments. Distribution shift after a missed grasp, actuator limits and inference overruns require separate evaluation. [Offline reinforcement learning](cs-offline-reinforcement-learning) estimates long-term returns from fixed logs. [Model predictive control](cs-model-predictive-control) replans under an explicit dynamics model, and [formal verification](cs-autonomous-system-verification) describes how to enforce a separate safety constraint.
+
+## autonomous-system-verification|Formal Verification of Autonomous Systems|barrier-functions,hj-reachability
+Derive a barrier inequality, check it for a speed-limited cart, and compare feedback certificates with worst-case reachability.
+
+### A barrier turns safety into a differential condition
+
+Let a control-affine model satisfy \(\dot x=f(x)+g(x)u\). Define the safe set by \(h(x)\ge0\), with differentiable \(h\). A feedback law can be constrained by
+
+\[
+\nabla h(x)^\top(f(x)+g(x)u)\ge-\alpha(h(x)).
+\]
+
+Under regularity assumptions, feasibility within the actuator bounds and a suitable increasing \(\alpha\) with \(\alpha(0)=0\), this condition can guarantee forward invariance. For the choice \(\alpha(h)=kh\) with \(k>0\), the inequality implies \(h(x(t))\ge e^{-kt}h(x(0))\) along a valid trajectory. This follows by multiplying the differential inequality by \(e^{kt}\) and integrating.
+
+### The model determines which boundary constraints are feasible
+
+A cart with controllable velocity \(\dot x=u\) must remain at \(x\le b\). Set \(h=b-x\). Then \(u\le k(b-x)\), so at the boundary the allowable velocity points inward or is zero. If acceleration is the actual input, the first derivative of the same \(h\) depends on velocity and cannot be set directly. A certificate then has to account for braking distance, velocity and available acceleration. Sampling delay and errors can also invalidate a continuous-time argument unless the certificate includes a margin or an appropriate discrete-time model.
+
+### Reachability makes disturbance quantifiers explicit
+
+Backward reachability asks from which states an unsafe region can be reached under specified control and disturbance choices. A Hamilton–Jacobi formulation can compute a value function for the associated dynamic game, including whether a controller can keep a system safe against bounded disturbances. Grid cost grows rapidly with dimension. A barrier certificate proves a selected set invariant under explicit conditions and can be cheaper to enforce, though finding such a barrier can be difficult. [Model predictive control](cs-model-predictive-control) adds performance objectives and predictions. [Model checking](cs-temporal-logic-and-model-checking) uses reachable states too, with a different representation of time and transitions.
+
+## neural-implicit-geometry|Neural Implicit Geometry|deep-sdf,occupancy-networks
+Distinguish signed distance from occupancy, derive the local Eikonal property, and track how sparse observations affect a recovered surface.
+
+### An implicit field specifies a level set
+
+An implicit surface is \(S=\{x:f(x)=0\}\). A signed distance convention can take \(f<0\) inside the object and \(f>0\) outside, with magnitude the Euclidean distance to the boundary. Occupancy networks instead predict whether a point is inside, often extracting a level set at a probability threshold of 0.5. Many scalar fields share a zero level set. They may yield different gradients and different estimates of how far a point is from that surface.
+
+### Signed distance has a local gradient constraint
+
+Near a smooth portion of a surface where the closest point is unique and the field is differentiable, move along the outward normal by \(s\). Signed distance changes by exactly \(s\) within the tubular neighborhood. Distance is locally 1-Lipschitz there, so the unit directional derivative establishes
+
+\[
+\|\nabla f(x)\|_2=1.
+\]
+
+This is the Eikonal relation for the signed distance in the regular region. At loci with several nearest boundary points the classical gradient may fail to exist. A learned field can penalize violations at sampled regular locations, but this constrains derivatives and leaves boundary placement to the data and other terms.
+
+### Reconstruction must explain measurements and missing space
+
+An observed depth return constrains a surface point. The same ray also gives evidence for free space before the return. Regions behind it may remain ambiguous. A smooth learned prior may close holes in a way that explains the visible data but changes object topology. Grid resolution limits the thin components that a mesh extraction procedure can recover. [Neural 3D reconstruction](cs-neural-3d-reconstruction) uses appearance and density to explain images. [Topological data analysis](cs-topological-data-analysis) offers tools to inspect connected components and holes across scales in sampled geometry.
+
+## robust-computer-vision|Robust Computer Vision|randomized-smoothing,ood-baseline
+State the randomized smoothing certificate with statistical bounds and separate adversarial robustness, input shift, and abstention in evaluation.
+
+### A certificate specifies a norm and a decision rule
+
+Let a base image classifier \(f\) predict labels, and define its Gaussian-smoothed prediction by the most probable label of \(f(x+\epsilon)\) with \(\epsilon\sim\mathcal N(0,\sigma^2 I)\). Suppose the chosen class has noise probability at least \(p_A\) and every other class has probability at most \(p_B<p_A\). The smoothed decision is constant for perturbations with Euclidean norm less than
+
+\[
+R=\frac{\sigma}{2}\bigl[\Phi^{-1}(p_A)-\Phi^{-1}(p_B)\bigr].
+\]
+
+\(\Phi\) is the standard normal distribution function. The certificate follows because shifting the mean of an isotropic Gaussian changes the probability of every measurable decision region within bounds determined by the shift norm. A halfspace aligned with the shift is extremal for the relevant Gaussian likelihood ratio. The guarantee applies to the smoothed decision and requires the stated probability bounds.
+
+### Sampling uncertainty affects the reported certificate
+
+In practice labels come from finitely many noisy evaluations. Selecting a winner and estimating its probability from the same observations requires accounting for selection. One procedure selects the candidate on a separate sample, then computes a one-sided binomial confidence bound for that candidate on independent samples. Using the complement as a bound on the competitors can certify some examples. The classifier can abstain when the evidence does not yield a positive radius. Report certified accuracy at specified radii across the evaluation set, including abstentions in the denominator.
+
+### Distribution shifts need a separate test
+
+A certificate around one image need not cover a camera replacement, changed object prevalence or an unknown class. A separate out-of-distribution detector may reject an unusual input, with thresholds and error rates dependent on its validation population. [Bayesian deep learning](cs-bayesian-deep-learning) explains predictive uncertainty and calibration under a specified distribution. [Equivariant networks](cs-equivariant-neural-networks) can guarantee consistency for selected transformations of the modeled input, such as rotations represented by their group action, which is a different type of guarantee.
+
+## multiple-view-geometry|Multiple View Geometry|multiple-view,five-point
+Derive the calibrated epipolar equation and explain pose disambiguation, scale freedom, and the limits of triangulation.
+
+### An epipolar line follows from coplanarity
+
+Consider calibrated cameras with the transformation \(X_2=RX_1+t\). The image rays \(x_1,x_2\) are normalized homogeneous image coordinates, so \(X_1=\lambda_1x_1\) and \(X_2=\lambda_2x_2\). Then \(x_2,Rx_1,t\) lie in a common plane. Introduce the matrix \([t]_\times\) whose action is cross product with \(t\). Coplanarity gives
+
+\[
+x_2^\top E x_1=0,\qquad E=[t]_\times R.
+\]
+
+For a fixed first ray, \(Ex_1\) defines the corresponding line in the second normalized image, except at its degeneracies. The fundamental matrix expresses the analogous relation in pixel coordinates using the intrinsics.
+
+### Pose and depth require geometry beyond the equation
+
+Essential-matrix estimation uses correspondences and its rank-two structure with equal nonzero singular values. Minimal calibrated solvers can yield several candidates. Decomposition gives discrete pose ambiguities. The cheirality test triangulates points and checks for positive depth in both views. A two-view calibrated monocular reconstruction still has a common scale freedom. Scaling \(t\) and all reconstructed depths by the same positive factor leaves image coordinates unchanged. With pure rotation, recovery of translation and triangulation from baseline are unavailable.
+
+### Several views refine the initial reconstruction
+
+Small triangulation angles make depth sensitive to image noise. Broad viewpoint coverage and reliable correspondences help. Structure from motion typically alternates adding views and tracks with bundle adjustment that minimizes reprojection residuals. [Simultaneous localization and mapping](cs-simultaneous-localization-and-mapping) exploits related factors under sequential localization and loop closure. [Neural 3D reconstruction](cs-neural-3d-reconstruction) may take these estimated cameras as input, so systematic pose errors can distort later appearance fitting.
+
+## decentralized-multi-agent-planning|Decentralized Multi-Agent Planning|dec-pomdp,decentralized-control
+Explain decentralized information constraints with a two-agent example and show why finite-horizon cooperative planning can be NEXP-complete.
+
+### A team chooses policies with local information
+
+In a Dec-POMDP, a latent state evolves according to the joint action, each agent receives a local observation, and the team shares a reward. Agent \(i\) acts by a policy based on its own action–observation history \(h_i\). For horizon \(H\), the team jointly optimizes
+
+\[
+\max_{\pi_1,\ldots,\pi_m}
+\mathbb E_\pi\left[\sum_{t=0}^{H-1}r(s_t,a_t)\right],
+\qquad a_{i,t}\sim\pi_i(\cdot\mid h_{i,t}).
+\]
+
+Policies are designed together and executed with separate information. A belief given all agents’ observations describes a centralized controller with extra information, so its optimal value can be an upper bound without giving usable local policies.
+
+### Unshared observations can lower the optimum
+
+Two inspection robots independently receive fair bits \(b_1,b_2\) identifying which of two zones each sensor covers. Suppose the team gets reward one only if the first robot selects the second robot’s sensor zone, and it has no communication or observation of that bit. Even with agreed common randomness independent of the bits, the second bit remains fair conditional on everything the first robot sees. Its success probability is therefore one half. A centralized policy that reads both bits succeeds with certainty. The gap results from the information structure and would change if the robots could exchange a message before acting.
+
+### Policy trees grow with the observation history
+
+A deterministic local policy tree branches on future observations. Joint evaluation sums over hidden states, observations and actions induced by those local prescriptions. In the standard finite-horizon setting with a fixed number of agents at least two, the decision problem is NEXP-complete under the assumptions of the cited theorem. Structured geometry, explicit communication or restricted policy classes can make particular instances manageable. [Model predictive control](cs-model-predictive-control) replans an individual trajectory. [Distributed consensus](cs-distributed-consensus) uses a protocol with different communication and agreement guarantees, which can be modeled explicitly if available to the team.

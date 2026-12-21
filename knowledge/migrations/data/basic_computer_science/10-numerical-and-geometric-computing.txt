@@ -1,0 +1,227 @@
+# Numerical and Geometric Computing|graduate|higham,shewchuk
+
+## floating-point-rounding|Floating-Point Spacing and Rounding
+Calculate how representable spacing grows with magnitude and interpret a rounded operation under its normal-range assumptions.
+
+### The significand has a fixed bit budget
+
+For binary floating point with \(p\) significand bits, consecutive numbers in the binade \([2^e,2^{e+1})\) are spaced \(2^{e-p+1}\) apart. At \(e=p\) that spacing is two. Adding one to \(2^p\) therefore produces an exact sum halfway between two representable values. Round-to-nearest with ties to even returns \(2^p\). A positive increment can vanish because its size is below the precision available at the larger magnitude.
+
+### Use a relative error model within its stated range
+
+For round-to-nearest without overflow or problems near underflow, a rounded result can be modeled as \(z(1+\delta)\) with \(|\delta|\le 2^{-p}\), when \(z\) is the exact result. Subnormal spacing, special values and directed rounding need their own handling. The model bounds one operation. Accumulation across operations needs an algorithmic argument. [Compensated summation](compensated-summation) addresses lost low-order additions. [Forward and backward error](forward-backward-error) place a computed result in relation to exact mathematics.
+
+## cancellation-and-stable-formulas|Cancellation and Stable Formula Design
+Rewrite a difference of nearby computed quantities to preserve meaningful digits, then check its domain and other numerical risks.
+
+### Subtracting estimates can expose their prior errors
+
+For large positive \(x\), the expression \(\sqrt{x^2+1}-x\) is small even though both terms are large. If the rounded square root equals \(x\), their subtraction gives zero. The cancellation may occur even when the subtraction itself is exact, because information was already lost in the rounded operands.
+
+### Rationalize the difference under suitable conditions
+
+Multiplying numerator and denominator by the conjugate gives
+
+\[
+\sqrt{x^2+1}-x=\frac{1}{\sqrt{x^2+1}+x}.
+\]
+
+For positive large \(x\), the denominator adds quantities of the same sign and the formula retains the small result more faithfully. Squaring \(x\) can still overflow, so a robust implementation can compute the norm-like denominator with scaling. The best rewrite can differ for negative \(x\). [Floating-point spacing](floating-point-rounding) explains the lost increment. [Condition numbers](condition-numbers) separate sensitivity of the mathematical problem from avoidable error introduced by a formula.
+
+## condition-numbers|Condition Numbers and Sensitivity
+Estimate how input perturbations affect an exact output and distinguish a sensitive task from an unstable implementation.
+
+### Derivatives predict small relative changes
+
+For differentiable scalar \(f\) at nonzero \(x\) and nonzero \(f(x)\), the local relative condition number is \(|xf'(x)/f(x)|\). For \(f(x)=x^2\) it equals two. For \(f(x)=x-c\) it is \(|x/(x-c)|\) when only \(x\) varies, potentially huge near \(c\). A small relative uncertainty in the input can then become a large relative uncertainty in the output through exact arithmetic alone.
+
+### Define which norm and perturbations matter
+
+For solving \(Ax=b\) with nonsingular \(A\), the norm condition number \(\|A\|\|A^{-1}\|\) bounds sensitivity to perturbations in \(b\) under a consistent norm. Sensitivity to perturbing \(A\) has additional conditions. A small residual can coexist with a poor solution when \(A\) is ill conditioned. [Forward and backward error](forward-backward-error) track the difference between those quantities. [Singular values](singular-value-decomposition) expose the extreme stretching directions for the two-norm.
+
+## forward-backward-error|Forward Error, Backward Error, and Residuals
+Evaluate a computed linear solution by both its distance from the true result and the smallest input change making it exact.
+
+### A residual supplies a specific backward perturbation
+
+For \(Ax=b\), an approximate solution \(\widehat x\) has residual \(r=b-A\widehat x\). It exactly solves the problem with right-hand side \(b-r\). Thus \(\|r\|/\|b\|\) measures a relative data perturbation when only \(b\) may change and \(b\ne0\). If entries of \(A\) may change too, other backward error definitions apply.
+
+### Convert the residual using the inverse operator
+
+The forward error is \(x-\widehat x=A^{-1}r\). A tiny residual controls it only in combination with a bound on \(A^{-1}\). For \(A=\operatorname{diag}(1,10^{-6})\), an error of one in the second coordinate gives residual magnitude \(10^{-6}\) in that coordinate. A backward stable method can still face this limitation on sensitive problems. [Conditioning](condition-numbers) quantifies the amplification. [QR least squares](qr-least-squares) avoids a formulation that squares a relevant condition number.
+
+## compensated-summation|Compensated Summation and Lost Low Bits
+Track rounding lost by repeated addition and compare sequential, pairwise, and compensated summation.
+
+### A running total can hide a string of small contributions
+
+When adding many small numbers to a large partial sum, a single addition can round back to that sum. Losing each contribution separately can matter even when their aggregate would be visible. Pairwise summation first combines terms in a balanced tree, reducing the depth at which rounding errors accumulate. For suitably bounded arithmetic, the resulting error analysis depends on logarithmic depth rather than the number of sequential additions.
+
+### Carry an estimate of the last rounding loss
+
+In Kahan-style compensation, subtract a stored compensation from the next term before adding it. Recover an estimate of the rounding in the new sum by comparing the apparent increment with the requested increment. Save that estimate for the following iteration. Precise expression order is part of this method, so simplification assuming exact real arithmetic can discard the needed correction. [Floating-point rounding](floating-point-rounding) explains the lost increment. [Cancellation](cancellation-and-stable-formulas) still matters for sums whose exact result is small relative to the absolute term sizes.
+
+## lu-factorization-pivoting|LU Factorization with Partial Pivoting|trefethen-bau,higham
+Track the permutation in Gaussian elimination and show why selecting a larger pivot avoids an unnecessarily large multiplier.
+
+### Store elimination as lower and upper factors
+
+Gaussian elimination subtracts a multiple of a pivot row from rows below it. For a nonsingular matrix with row swaps, record \(PA=LU\), where \(P\) is the accumulated permutation, \(L\) stores elimination multipliers and \(U\) is upper triangular. Solve \(Ly=Pb\) by forward substitution, then \(Ux=y\) by backward substitution. Several right-hand sides can reuse the same factorization.
+
+### A small leading pivot can amplify intermediate work
+
+For first column \((10^{-8},1)^\top\), using the top entry as pivot gives multiplier \(10^8\). Partial pivoting swaps in the largest available magnitude in the column, keeping the multiplier at most one in magnitude. It often improves numerical behavior, although growth in \(U\) can still influence error. [Backward error](forward-backward-error) describes the numerical guarantee to examine, while [QR factorization](qr-least-squares) uses orthogonal transformations for a related class of problems.
+
+## qr-least-squares|QR Factorization for Least Squares|trefethen-bau,higham
+Reduce an overdetermined system to a triangular solve and explain why forming normal equations can amplify conditioning.
+
+### Orthogonal coordinates preserve residual length
+
+For a full-column-rank matrix, write the thin factorization \(A=QR\) with orthonormal columns of \(Q\). Decompose \(b\) into its projection onto those columns plus a perpendicular residual. Minimizing \(\|Ax-b\|_2\) is equivalent to choosing \(x\) so \(Rx=Q^\top b\). For \(A=(1,1)^\top\) and \(b=(1,3)^\top\), this yields \(x=2\). The remaining error is perpendicular to the column because its two components sum to zero.
+
+### Avoid squaring the spread of singular values
+
+Normal equations use \(A^\top A\), whose two-norm condition number is the square of that of full-rank \(A\). QR can work directly using orthogonal transformations such as Householder reflections. Rank-deficient systems need additional choices for a solution, often based on a [singular value decomposition](singular-value-decomposition). [Condition numbers](condition-numbers) explain why two mathematically equivalent formulations can give different numerical results.
+
+## singular-value-decomposition|Singular Values, Rank, and Low-Rank Approximation|trefethen-bau
+Interpret the SVD as orthogonal changes of coordinates around directional scaling and choose a truncation by an error norm.
+
+### Separate bases from directional stretch
+
+Write \(A=U\Sigma V^\top\). Right singular vectors choose input directions. Their images point in the corresponding left singular directions with nonnegative stretches \(\sigma_i\). For a diagonal matrix with entries \(5,2,0\), the nonzero stretches are \(5,2\) and the third input axis lies in the nullspace. Small nonzero singular values distinguish exact full rank from practically sensitive inversion under [condition numbers](condition-numbers).
+
+### A truncation discards controlled directions
+
+Keeping the \(k\) largest singular values yields a best rank-\(k\) approximation in spectral and Frobenius norms. In spectral norm the discarded error is \(\sigma_{k+1}\), and in Frobenius norm it is the square root of the sum of discarded squares. A threshold should reflect the task and noise units rather than exact zero tests on computed values. [Principal component analysis](principal-component-analysis) uses the same directions for centered observations. [Quantum algorithm design](adv-quantum-algorithm-design) transforms singular values through a different access model.
+
+## conjugate-gradient|Conjugate Gradient and Krylov Subspaces|trefethen-bau
+Follow one conjugate-gradient step and connect the method’s energy minimization to spectral conditioning.
+
+### Minimize a quadratic with a positive-definite Hessian
+
+For symmetric positive definite \(A\), solving \(Ax=b\) is equivalent to minimizing \(\tfrac12 x^\top Ax-b^\top x\). From \(x_0\), the initial residual \(r_0=b-Ax_0\) is the negative gradient. The first step along \(r_0\) uses length \((r_0^\top r_0)/(r_0^\top Ar_0)\). For \(A=\operatorname{diag}(1,2)\), \(b=(1,1)^\top\), and \(x_0=0\), the length is \(2/3\) and the new residual is \((1/3,-1/3)^\top\).
+
+### Later directions avoid undoing previous minimized components
+
+Search directions are conjugate with respect to \(A\), meaning distinct directions have zero \(A\)-inner product. The iterates minimize over expanding Krylov spaces generated by \(r_0,Ar_0,\ldots\), in exact arithmetic. Actual convergence depends on the spectrum and rounding. A preconditioner can improve the effective [conditioning](condition-numbers). [Sparse matrix formats](sparse-matrix-formats) supply the matrix–vector operation without forming a dense inverse.
+
+## sparse-matrix-formats|Sparse Matrix Layout and Matrix–Vector Products|trefethen-bau,cache-oblivious
+Compute one sparse row from compressed index arrays and explain how traversal order affects locality and construction.
+
+### Store nonzeros and row boundaries
+
+Compressed sparse row storage keeps a value array, a column-index array of matching length, and a row-pointer array. The interval between consecutive row pointers gives that row’s nonzeros. If row zero stores column \(1\) with value \(4\) and column \(3\) with value \(-2\), the product entry is \(4x_1-2x_3\). An empty row has equal pointers and contributes zero. The total arithmetic is proportional to the number of stored entries plus row output work.
+
+### The best orientation depends on the operation
+
+CSR streams values and indices when multiplying by a vector, while accesses into the vector can be irregular. Column-oriented storage makes transposed traversal simpler. Appending arbitrary new entries into a compressed region may shift a large suffix, so construction often accumulates coordinates before sorting and compressing. [Cache analysis](cache-miss-analysis) explains locality of indirect reads. [Conjugate gradient](conjugate-gradient) repeatedly applies the sparse operator and thus magnifies its layout costs.
+
+## fast-fourier-transform|Radix-Two FFT and Linear Convolution|cooley-tukey,mit6046
+Derive the even–odd decomposition of the discrete Fourier transform and choose padding to recover an ordinary convolution.
+
+### Split the input by index parity
+
+For even length \(n\), let \(E_k,O_k\) be the length-\(n/2\) transforms of even and odd input positions. With \(\omega=e^{-2\pi i/n}\), the first half of output has \(X_k=E_k+\omega^kO_k\), and its partner is \(X_{k+n/2}=E_k-\omega^kO_k\). The sign change follows from \(\omega^{n/2}=-1\). Recursing to length one for powers of two gives \(O(n\log n)\) operations. For input \((1,0,1,0)\), the odd transform vanishes and the result is \((2,0,2,0)\).
+
+### Product in frequency represents circular convolution
+
+At length \(n\), the inverse transform of the pointwise product identifies indices modulo \(n\). To multiply polynomials with \(a,b\) coefficients, pad to at least \(a+b-1\) first. This prevents circular wraparound from adding high coefficients to low ones. [Polynomial interpolation](polynomial-interpolation) gives another view of evaluation and recovery. [Cache-oblivious transposition](cache-oblivious-layout) addresses layout choices relevant to blocked transform implementations.
+
+## polynomial-interpolation|Polynomial Interpolation and Uniqueness|mcs,cooley-tukey
+Construct a polynomial from distinct evaluation points and prove uniqueness by counting possible roots.
+
+### Basis polynomials isolate individual samples
+
+For distinct \(x_0,\ldots,x_d\) in a field, construct the polynomial \(L_j\) as the product of \((x-x_i)/(x_j-x_i)\) over \(i\ne j\). The denominators are nonzero. This basis function is one at \(x_j\) and zero at every other chosen point. Summing \(y_jL_j(x)\) therefore interpolates \((x_j,y_j)\) with degree at most \(d\). The points \((0,1),(1,3),(2,7)\), for instance, give \(x^2+x+1\).
+
+### Two different polynomials would have too many roots
+
+Their difference would be a nonzero polynomial of degree at most \(d\) with \(d+1\) roots. That is impossible by repeated factoring of the linear root factors. This algebraic uniqueness holds in a [finite field](finite-field-arithmetic) as long as the evaluation points are distinct. [Streaming fingerprints](streaming-fingerprints) reverse the argument to bound the chance of agreement at a random point.
+
+## polynomial-euclidean-algorithm|The Euclidean Algorithm for Polynomials|mcs
+Compute a polynomial gcd by remainders and explain which division operations depend on the coefficient field.
+
+### Remainders preserve common divisors
+
+Over a field, divide \(f\) by nonzero \(g\) to write \(f=qg+r\) with \(\deg r<\deg g\) unless \(r=0\). Every common divisor of \(f,g\) divides \(r\), and every common divisor of \(g,r\) divides \(f\). Thus each step preserves the gcd up to multiplication by a nonzero scalar. Degrees strictly decrease, so the last nonzero remainder can be normalized to a monic gcd.
+
+### A two-step example exposes a shared factor
+
+Dividing \(x^3-1\) by \(x^2-1\) with quotient \(x\) leaves \(x-1\). The next division has remainder zero since \(x^2-1=(x+1)(x-1)\). Keeping track of each remainder as a linear combination gives an extended algorithm. The field assumption makes leading coefficients invertible, including in [finite fields](finite-field-arithmetic). [Computer algebra](adv-computer-algebra) considers elimination when several variables prevent a single degree from organizing all divisions.
+
+## finite-field-arithmetic|Finite Fields from Polynomial Remainders|mcs,mit6046
+Construct four field elements from a binary polynomial and derive an inverse using its defining relation.
+
+### Irreducibility makes every nonzero class invertible
+
+Modulo the irreducible polynomial \(x^2+x+1\) over \(\mathbb F_2\), every class has a representative of degree below two. The four classes are \(0,1,\alpha,\alpha+1\), where \(\alpha\) denotes the class of \(x\). The polynomial has no root in \(\{0,1\}\), proving irreducibility in degree two. Add coefficients modulo two. Multiply as polynomials, then reduce using the relation \(\alpha^2=\alpha+1\).
+
+### A concrete inverse follows from that relation
+
+Multiplying \(\alpha(\alpha+1)\) gives \(\alpha^2+\alpha=1\). For larger constructions, the extended [polynomial Euclidean algorithm](polynomial-euclidean-algorithm) finds inverses because a nonzero representative is relatively prime to an irreducible modulus. Reducing modulo four instead gives a ring with zero divisors, so it does not implement these four field elements. [Polynomial interpolation](polynomial-interpolation) and [Reed–Solomon codes](reed-solomon-codes) need divisions by nonzero differences.
+
+## numerical-root-bracketing|Root Bracketing and the Bisection Error Bound|higham
+Keep a sign-changing interval around a continuous root and turn interval width into a rigorous stopping condition.
+
+### Opposite signs provide an invariant
+
+If \(f\) is continuous on \([a,b]\) with opposite signs at the endpoints, the interval contains a root. Evaluate at the midpoint. If the midpoint is exactly a root, stop. Otherwise keep the half whose endpoints still have opposite signs. For \(f(x)=x^2-2\) on \([1,2]\), the first midpoint \(1.5\) is above the root, leaving \([1,1.5]\).
+
+### Width gives an error without estimating the derivative
+
+After \(k\) exact halvings the interval width is \((b-a)/2^k\), and its midpoint is within half that width of some enclosed root. A double root can lack a sign change, so bracketing first requires evidence suited to the problem. Floating point can also make a computed midpoint equal an endpoint. [Interval arithmetic](interval-arithmetic) can certify signs in uncertain calculations. [Condition numbers](condition-numbers) explain why a tiny function residual alone may give poor position accuracy.
+
+## robust-orientation-predicates|Orientation Tests and Floating-Point Filters|shewchuk
+Use the sign of a two-dimensional determinant as a geometric predicate and fall back to stronger arithmetic near zero.
+
+### Orientation identifies which side of a directed line contains a point
+
+For points \(a,b,c\), use the determinant of vectors \(b-a,c-a\). A positive sign means a counterclockwise turn for standard Cartesian axes. For \(a=(0,0),b=(2,1),c=(1,2)\), the determinant is \(2\cdot2-1\cdot1=3\). Collinear points give zero. The sign scales by the square of a common positive coordinate scaling.
+
+### A certified fast path needs an error bound
+
+Compute an approximate determinant and a rigorous bound on the arithmetic error under stated representation assumptions. If the magnitude exceeds that bound, the sign is certified. Otherwise use an adaptive or exact evaluation to resolve the stored input. A fixed tolerance is a different question and can change its answer under rescaling. [Segment intersection](segment-intersection) uses several orientation decisions, and [advanced computational geometry](adv-computational-geometry) follows their role in larger arrangement algorithms.
+
+## segment-intersection|Segment Intersection by Orientation and Bounds|shewchuk
+Classify a proper two-segment crossing and handle collinear overlap with exact endpoint conventions.
+
+### The endpoints must straddle both supporting lines
+
+For noncollinear endpoint tests, segments \(ab\) and \(cd\) cross properly when \(c,d\) lie on opposite sides of the line through \(a,b\), and \(a,b\) lie on opposite sides of the line through \(c,d\). The two straddles ensure the unique line intersection lies in the interior of each segment. The diagonals of a square satisfy both tests and meet at its center.
+
+### A zero determinant requires a containment test
+
+When an endpoint lies on the other line, first decide whether it lies within the closed coordinate bounds of the segment. Collinear segments can overlap, touch at one endpoint or be disjoint. Comparing projected intervals on an axis with nonzero length handles the nondegenerate collinear case. Zero-length segments reduce to point containment. [Robust orientation](robust-orientation-predicates) protects the sign decisions. [Convex hull construction](convex-hull-monotone-chain) relies on the same turn convention.
+
+## convex-hull-monotone-chain|Convex Hulls by Monotone Chains|shewchuk,mit6046
+Maintain lower and upper boundaries of a point set using a stack and a precise policy for collinear points.
+
+### A wrong turn reveals a middle point above the lower boundary
+
+Sort distinct planar points lexicographically. Sweep left to right and tentatively append each point to the lower chain. If the last triple makes a clockwise turn, remove its middle point and test again before appending. With the standard orientation, that turn places the middle point above the direct segment connecting its neighbors. It cannot be a lower extreme in the current prefix. An increasing stack of counterclockwise turns records the current lower boundary.
+
+### Each point enters and leaves each stack at most once
+
+Construct the upper chain by scanning in reverse with the same turn convention. Combine the two without duplicating endpoints. Popping collinear triples keeps only extreme endpoints of a straight run. A policy retaining boundary points must also handle all-collinear data consistently. Sorting dominates at \(O(n\log n)\). The stack work follows [aggregate amortized analysis](amortized-aggregate-analysis). [Orientation predicates](robust-orientation-predicates) determine which points survive every local turn test.
+
+## barycentric-coordinates|Barycentric Coordinates and Triangle Interpolation|trefethen-bau,shewchuk
+Express a point as an affine combination of triangle corners and detect when interpolation becomes numerically sensitive.
+
+### Three weights reproduce position and sum to one
+
+For noncollinear \(a,b,c\), solve \(p=\lambda_a a+\lambda_b b+\lambda_c c\) with \(\lambda_a+\lambda_b+\lambda_c=1\). Subtracting \(a\) gives a two-by-two linear system in \(\lambda_b,\lambda_c\). At \(a=(0,0),b=(1,0),c=(0,1),p=(1/4,1/2)\), weights are \((1/4,1/4,1/2)\). For a point inside or on the triangle all three are nonnegative. Each coordinate also agrees with a ratio of signed triangle areas.
+
+### Attribute interpolation inherits the geometry’s conditioning
+
+Interpolate a scalar attribute using the same weighted sum of corner values. A nearly collinear triangle has a small area determinant, potentially making weights very sensitive to small position errors. Exact orientation can still classify the represented geometry while interpolation needs care about precision. [Condition numbers](condition-numbers) explain sensitivity of the two-by-two solve. [Perspective-correct interpolation](perspective-interpolation) changes the weights used after projection.
+
+## interval-arithmetic|Interval Arithmetic and Outward Rounding|higham
+Compute enclosures that contain all exact results and see how dependent operands can widen an interval without any rounding failure.
+
+### The output covers all allowed operand values
+
+For summing intervals, add their lower endpoints and upper endpoints. For products, take the minimum and maximum of the four endpoint products. With \([-2,3]\) and \([4,5]\), the product lies in \([-10,15]\). A floating-point implementation must round lower bounds downward and upper bounds upward to retain this enclosure. A reciprocal requires checking whether the denominator interval contains zero.
+
+### Repeated appearances may refer to the same value
+
+For \(x\in[1,3]\), directly evaluating \(x-x\) with two interval operands gives \([-2,2]\), though substituting any common \(x\) gives zero. The broad result is valid but forgets dependence. Rewriting, subdivision or a richer arithmetic representation can tighten it. [Interval analysis](interval-analysis) has an analogous precision issue when tracking program variables. [Root bracketing](numerical-root-bracketing) can use certified interval signs to preserve its invariant.

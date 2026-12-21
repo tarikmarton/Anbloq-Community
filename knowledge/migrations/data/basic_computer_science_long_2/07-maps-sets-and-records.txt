@@ -1,0 +1,299 @@
+## dictionary-lookups
+
+### Distinguish a missing key from a stored empty value
+
+A directory can contain `{"A8": "", "B3": "north"}`. Looking up A8 with a default empty string returns the same result as looking up absent key C2 with that default, even though the directory contains A8. Check key membership when presence has meaning or use a sentinel beyond the set of valid values. If missing data indicates a broken reference, indexed lookup's exception can make the distinction explicit. See [missing values and sentinels](missing-values-and-sentinels).
+
+### Check the key type at the boundary
+
+The integer key 12 and the string key `"12"` are distinct in an ordinary Python dictionary. A lookup from form text needs the same conversion policy used when inserting keys. Leading zeros may be meaningful for textual identifiers. Converting `"012"` to twelve would merge them under a numeric policy. Test a present empty value, an absent key and two visibly similar keys. See [stable identifiers](stable-identifiers-for-collections).
+
+## dictionary-count-frequencies
+
+### Trace when a key first appears
+
+For readings `[4, 1, 4, 4, 1, 8]`, the count of four moves through one, two and three. The count of one becomes two and eight appears at the end with one. A dictionary increment can read zero as the starting count for an absent key. Keep the invariant that after \(k\) readings all counts sum to \(k\). It catches paths that skip or double-process records. See [loop accumulators](loop-accumulators).
+
+### Keep an explicit equivalence rule
+
+Suppose some readings arrive as integer four and some as the string `"4"`. Decide whether the histogram distinguishes them or uses one parsed number. If parsing fails, account for rejected observations so a reported total is still interpretable. Tied counts need a secondary sort key if the report requires reproducible ordering. Test empty data and two distinct keys with the same count. See [categorical histograms](histograms-from-category-counts).
+
+## set-membership-and-duplicates
+
+### Trace what is lost by collapsing equal values
+
+A collection of visit labels `[west, east, west, north]` has four events and three distinct labels. The predicate “has any west visit” can use a set, but computing visit totals needs multiplicities. Converting to a set before counting changes the answer for west from two to one. A pair of different events with the same region still represents two visits. See [dictionary frequency counts](dictionary-count-frequencies).
+
+### Select identifiers before adding objects
+
+If events are mutable records, use an immutable event identifier as the set key. A key made from the region alone would collapse events from the same region. Two deliveries of the same event can intentionally share a key if the task is deduplication. Test equal values from different events and duplicate deliveries of one event. If input order must survive, retain an output sequence alongside membership. See [deduplication in input order](deduplicating-in-input-order).
+
+## set-union-intersection-difference
+
+### Use an overlap that distinguishes all three results
+
+For teams \(A=\{2,4,7\}\) and \(B=\{4,8\}\), union contains two, four, seven and eight. Intersection contains just four. Removing B from A leaves two and seven, while removing A from B leaves eight. If these sets are access lists, a rule requiring both conditions uses intersection. A rule requiring access through either uses union. Keep the subtraction direction tied to the question. See [subset constraints](checking-subset-constraints).
+
+### Check empty, disjoint and contained inputs
+
+Two nonempty disjoint inputs have empty intersection. An empty set union any team yields that team unchanged. If B is contained in A, their intersection equals B and their union equals A. These identities give tests without choosing concrete storage order. For quantities such as copies in two warehouses, set union discards frequencies, so decide which model applies before combining. See [multiset differences](multiset-difference-with-counts).
+
+## symmetric-difference-for-changes
+
+### Separate changed membership by direction
+
+If yesterday's active IDs were \(\{3,5,9\}\) and today's are \(\{5,7,9\}\), the symmetric difference contains three and seven. It communicates that something changed but does not reveal which was an arrival. Today's set minus yesterday's gives seven as added. Reversing the operands gives three as removed. Compute the directional results first if people need to interpret the report. See [ordinary set difference](set-union-intersection-difference).
+
+### Check whether the change lives in fields or membership
+
+If ID five stays in both sets but its name changes, symmetric difference over IDs cannot report the edit. Compare the records for keys in the intersection to detect that case. Use the same ID policy across both snapshots. A reused identifier can look like a changed record when it actually refers to a replacement. Test an addition, removal and edit together. See [stable identifiers](stable-identifiers-for-collections).
+
+## checking-subset-constraints
+
+### Return the missing subset when diagnosis matters
+
+A field validator requires `{id, title}`. For provided fields `{title, date}`, the subset check fails and subtracting provided fields from required fields gives `{id}`. This directly explains the error. Extra fields need a separate decision. A validator rejecting every extra field enforces equality of key sets, whereas an extensible input may accept date. Test a record containing all mandatory fields and one extra. See [set difference](set-union-intersection-difference).
+
+### Pair key coverage with checks on values
+
+A record containing an empty title satisfies a pure key subset check. Whether it meets the schema depends on the value rule for title. Check keys before retrieving them to avoid treating absence as an empty value. The empty requirement set is a subset of every set, which is useful when a feature has no mandatory extensions. Test missing and present-but-empty separately. See [records with optional fields](records-with-optional-fields).
+
+## dictionary-insertion-order
+
+### Trace updates, removals and reinsertions
+
+Insert keys S, N and E in that order into a Python dictionary. Updating N's value leaves its position in the iteration order. Deleting N and inserting it again puts it after E. A report relying on first sighting can use insertion order if its construction process is controlled. A report ordered by key needs a separate sorting step. See [stable ordering in practice](stable-ordering-in-practice).
+
+### Use a sort key whenever input order can vary
+
+Two files can contain the same key-value pairs in different orders and produce dictionary values that compare equal. Serializing them in insertion order can still produce different output. For deterministic report rows, sort by the intended output fields, with an explicit tie rule. Keep numeric sorting distinct from sorting textual numbers. Test equivalent dictionaries built in opposite order. See [converting maps to rows](converting-maps-to-rows).
+
+## dictionary-keys-versus-values
+
+### Trace which position survives a projection
+
+In `{"A": 8, "B": 8, "C": 2}`, keys are unique while the values include two eights. Iterating over the dictionary yields A, B and C in insertion order in Python. The items view retains which labels own the two equal values. Construct a report from items when both identity and amount are required. See [reversing a mapping](invert-a-mapping).
+
+### Estimate the cost of the right membership operation
+
+A lookup can check whether a key is present using the dictionary's hash index. A test asking whether any record has value eight generally needs to inspect values or maintain a reverse index. Such an index should be updated when a record changes or is removed. Test updating A from eight to six while B remains at eight. See [dictionary lookups](dictionary-lookups) and [live views and snapshots](mapping-snapshots-and-views).
+
+## grouped-records-with-maps
+
+### Build independently owned buckets
+
+For events `(air, 8)`, `(rail, 1)` and `(air, 5)`, the air group contains eight and five in that order. Allocate a list on first encounter with each distinct key. If every key uses a shared default list, both groups see all three values. Test groups with distinct contents and mutate one after construction to find accidental aliasing. See [mutable default arguments](mutable-default-arguments) for another source of shared storage.
+
+### Pick the lightest summary that still supports the query
+
+If the output needs sum by transport mode, air can keep thirteen and rail one. A later request for the original event within air needs full records or another index. For grouped averages, maintain both sum and count because bucket sizes differ. Define whether a missing label becomes a group or is rejected with its record ID. See [categorical histograms](histograms-from-category-counts).
+
+## invert-a-mapping
+
+### Trace a many-to-one mapping before choosing the result type
+
+Suppose A and C belong to red while B belongs to blue. A comprehension storing one key per color would keep only the last red key. A reverse index needs red mapped to A and C, and blue to B. If the problem requires a mathematical inverse delivering one key, reject duplicate target values explicitly. Test the many-to-one case before accepting a single-key inverse. See [grouping records with maps](grouped-records-with-maps).
+
+### Keep the reverse direction consistent under edits
+
+If C changes to blue, remove C from the red bucket and add it to blue. Decide whether empty buckets are observable. If the mapping is the authoritative version and writes are rare, rebuilding the reverse index can avoid partially applied updates. A maintained index pays off when readers repeatedly ask for membership. Include updates and deletion in tests. See [two-pass index building](two-pass-index-building).
+
+## overriding-settings-with-maps
+
+### Resolve only the keys a later layer provides
+
+Suppose defaults are `{"limit": 20, "timeout": 10}` and a user supplies `{"limit": 0}`. If zero means unlimited, the effective limit is zero while the timeout remains ten. A truthiness-based merge would substitute twenty. Decide separately whether an explicit null clears a setting. Preserve each key's source if people need to diagnose results assembled from several layers. See [unset, empty and zero values](unset-empty-zero).
+
+### Define whether merging descends into nested records
+
+If defaults hold both `width` and `height` inside a display section, a shallow replacement with only a new width can discard height. An explicit per-field merge preserves height when the configuration schema calls for that behavior. Lists may need entirely different semantics, such as replacement rather than concatenation. Test a nested partial override and an unknown key. See [shallow container copies](shallow-container-copies).
+
+## mapping-snapshots-and-views
+
+### Compare a view and a copied sequence after one change
+
+Starting from `{"north": 4}`, save `keys = mapping.keys()` and `snapshot = tuple(mapping)`. Adding south makes the live keys view include it. The tuple still contains north alone. Which result is appropriate depends on when the reader is supposed to observe the mapping. A view is useful for inspecting current contents. A dated report typically needs a snapshot. See [dictionary keys and values](dictionary-keys-versus-values).
+
+### Check how much of a snapshot is frozen
+
+Copying a mapping duplicates its outer entries but can preserve references to lists held as values. Mutating such a list may change earlier reports that retain those references. Capture immutable values when records must remain stable, or define a deeper snapshot with the necessary ownership semantics. Also avoid adding or removing keys while iterating a live view when the implementation does not support that change. See [immutable record snapshots](immutable-record-snapshots).
+
+## composite-dictionary-keys
+
+### Test values that cross component boundaries
+
+A site code and a local account number can form a key such as `("ab", "12")`. Joining the parts without a delimiter would collide with `("a", "b12")`. A tuple preserves both positions and their equality. If key components need normalization, apply it separately to each before storage and lookup. Keeping display labels outside the key lets them change without breaking references. See [stable collection identifiers](stable-identifiers-for-collections).
+
+### Check validity beyond immutability of the outer key
+
+A Python tuple containing a list still cannot act as a dictionary key because the list itself is unhashable. Freeze the list only when its order and duplicates truly define identity. If identity does not care about order, choose a representation that expresses that relation explicitly. Test two equal composite keys built independently and two differing in just one field. See [hashable values](hashable-value-basics).
+
+## record-fixed-fields
+
+### Use names to make same-type fields distinguishable
+
+With the raw pair `(125, 40)`, a consumer may not know whether it represents width then height or the reverse. A named record can expose those names and include the unit in documentation. Test a non-square example and verify the returned values by field name. If dimensions are always positive, validate that requirement where records enter the model. See [values with units](values-with-units).
+
+### Determine what equality means for records
+
+Two records with equal dimensions may still represent separate objects if each has a durable identity. Comparing all record fields produces a different relation from comparing IDs. A newly added diagnostic flag should not accidentally change the business rule for equal dimensions. Define which equality relation is used at each call site. Test one pair with different IDs and equal measurements, then change only a descriptive field. See [records and value equality](records-and-value-equality).
+
+## records-with-optional-fields
+
+### Represent absence according to the actual operation
+
+An update payload can omit an apartment number to leave the existing value untouched. An explicit null might clear that number. An empty string may be invalid, while the string zero can be an apartment label. If a parser replaces all three falsey or missing outcomes with one default, it destroys those distinctions. Test each case against a record with a previous value. See [missing, empty and zero](unset-empty-zero).
+
+### Document constraints that depend on several fields
+
+A pickup order might omit a delivery address, while a delivery order requires one. Marking address optional in storage captures the available shapes but does not enforce the relationship to order type. Use a validator that can see both fields. Test a pickup with no address and a delivery with the same omission. If more order modes appear, distinguish missing data from an intentionally inapplicable field. See [decision tables](decision-tables-for-rules).
+
+## maps-and-sets-for-joins
+
+### Derive the output multiplicity by key
+
+Suppose left events are `(A, open)` and `(A, close)`. The right side contains `(A, east)` and `(A, west)`. An inner join matching only A produces four pairs. Building an index that stores one right row per key drops half of them. If the right key must be unique, detect the duplicate when building the index. See [building a reverse index](invert-a-mapping) for the one-versus-many distinction.
+
+### Choose how unmatched input should appear
+
+A set of right keys suffices when the question is which left events have any match. If output also shows the right-side value, use an index carrying the row or rows. If left rows without a match must remain in the report, provide an explicit absent-right representation. Test duplicate keys on both sides, one unmatched left item and a right row unused by any left item. See [dictionary lookups](dictionary-lookups).
+
+## set-of-visited-states
+
+### Mark a discovered state at a consistent point
+
+In a graph with edges A to B, A to C, B to D and C to D, a breadth-first search can queue D once by marking it when enqueued from B. Marking only when removed from the queue can enqueue D from C as well. A separate check on removal can still give a correct traversal, with more queue work. Test this diamond along with a self-loop. See [adjacency lists](adjacency-list-records).
+
+### Include all state needed for future moves
+
+If a route can traverse a barrier only after finding a key, reaching location L with and without the key represents two different states. A visited set keyed only by L can discard a viable route because a prior visit lacked the key. Use a stable pair of location and inventory condition. Test a route requiring a return to L after the key is found. See [composite keys](composite-dictionary-keys).
+
+## using-a-map-for-caching
+
+### Build the key from every answer-changing input
+
+A formatting function can produce different output for the same amount under different locales. A cache keyed only by amount can return the previous locale's formatting. Include locale and any format policy in the key, or use a cache scoped to the locale explicitly. Test two different contexts with equal amounts, then repeat the first call and verify that it reuses the correct result. See [composite dictionary keys](composite-dictionary-keys).
+
+### Choose when a saved result is still valid
+
+A cache for immutable arithmetic results can keep an entry as long as storage permits. A cache for a versioned catalogue needs an invalidation strategy when the underlying record changes. A failed lookup can have a different lifetime from a successful one. Test the same key before and after an update, including a record that did not exist initially. See [negative cache results](lookup-cache-negative-results).
+
+## ordered-and-unordered-collection-equality
+
+### Compare three representations on one example
+
+The sequences `[red, blue, red]` and `[blue, red, red]` differ by order. Their bags agree because they have equal counts for each color. Their sets also agree, and the set would still agree if one of the red entries disappeared. Use sequence comparison for a route, multiplicity comparison for counted items, and set comparison for active tags. Test a pure reordering and a pure multiplicity change. See [membership and duplicates](set-membership-and-duplicates).
+
+### Choose equality before constructing a hash or fingerprint
+
+Sorting can make an unordered comparison reproducible when values have a meaningful total order. Converting to a set removes duplicates, so it is unsuitable when counts matter. An order-independent encoding should serialize equivalent collections consistently, with unambiguous boundaries between component values. Use the same equality basis for the representation and tests. See [subtracting inventories with counts](multiset-difference-with-counts).
+
+## collection-keys-and-case-folding
+
+### Preserve display text while resolving lookup keys
+
+Suppose an application compares user-entered categories without case distinctions. A stored label can keep the submitted spelling while its dictionary key uses case folding. In Python, the folded forms of `"Straße"` and `"STRASSE"` agree. The resulting collision needs an explicit policy if the records previously had different identities. Test both spellings at insertion and lookup. See [case-folded comparisons](comparing-case-folded-text).
+
+### Keep comparison policy tied to the domain
+
+Case folding is designed for caseless text comparisons. A protocol identifier with strict byte equality follows different rules. Even when case folding is wanted, canonically equivalent combining sequences can require normalization as part of the key policy. Store one consistently transformed key, and compare changes to the policy against real existing collisions. Test a composed and decomposed spelling alongside a case-only pair. See [normalization and equality](normalization-and-text-equality).
+
+## queue-of-records
+
+### Separate the payload from the identifier
+
+A queue can contain jobs `(17, parse, 2)` and `(18, parse, 4)`, where the third field is the attempt number. If job seventeen must be retried, decide whether the original identity stays with the new attempt. Counting attempts and counting jobs then answer different questions. Include the identifier when recording failures so a caller can follow the entire history. See [sequence-backed queues](queue-of-sequence-operations).
+
+### Define the boundary between waiting and finished
+
+A worker can dequeue a job and stop before storing completion. A queue that forgets an item at dequeue time may lose that job, while acknowledgement-based systems can deliver it again. The processing contract should say which outcomes imply completion and how duplicate attempts are handled. Test a failure after retrieval and before acknowledgement. See [retrying a function safely](retrying-a-function-safely).
+
+## two-pass-index-building
+
+### Allow an input reference to point forward
+
+Consider rows declaring A's parent as C, declaring B, then declaring C. A one-pass resolver encounters C too early unless it records deferred work. A first pass can build all three ID entries, and a second validates A's target. Check duplicate IDs while constructing the index because an overwritten entry can make the outcome depend on row order. See [dictionary lookups](dictionary-lookups).
+
+### Validate relationship constraints after lookup
+
+Resolving every parent ID still does not prove the result is a tree. The references A to C and C to A both resolve but form a cycle. Use a traversal that detects cycles if the relationship forbids them. Test one forward reference, a missing parent and a cycle with all identifiers present. If the input is a generator, preserve required fields or reopen a stable source for the second pass. See [iterator exhaustion](iterator-exhaustion).
+
+## collection-sizes-and-memory
+
+### Count or measure the representation as well as values
+
+A list of a thousand references to one shared string retains one string object through those references. A list of a thousand separately allocated strings can retain much more memory even when the list length is the same. An outer-container size calculation does not automatically include reachable values. Identify whether aliases are shared before summing retained sizes. See [repeating sequences](repeating-sequences).
+
+### Distinguish retained data, allocation peaks and processing rate
+
+Grouping a million records into a dictionary can retain full records as well as newly allocated buckets. Summing numeric totals per key can keep state proportional to distinct keys instead. If the source is streamed, peak memory may stay small when each record is discarded after its update. Test a workload with few distinct keys and another with nearly one key per record. See [grouped records](grouped-records-with-maps).
+
+## histograms-from-category-counts
+
+### Tell readers which total supports the percentages
+
+Suppose a survey has five yes, three no and two missing entries. Among known responses, yes is \(5/8=62.5\%\). Among all submissions, the yes proportion is \(5/10=50\%\). Both are legitimate summaries if their denominators are stated. Preserve the missing count so readers can distinguish the questions. See [dictionary frequency counts](dictionary-count-frequencies).
+
+### Keep expected zero categories visible when useful
+
+A report comparing two periods may use a common category order. If no record has a particular expected label in one period, emit a zero for that category. Handle unknown labels explicitly so a spelling mistake does not silently become an extra bar. Test a missing category, an unknown label and an empty input. If no valid denominator exists for percentages, use a separate undefined outcome. See [converting maps to rows](converting-maps-to-rows).
+
+## partitioning-records-by-key
+
+### Check whether each record has exactly one destination
+
+Suppose tickets carry a priority of high or normal. Placing each ticket in its priority bucket makes disjoint groups if the input contains each ticket once and the key assignment gives exactly one result. Tags behave differently because a ticket can belong to both a photo group and a transport group. Compare the sum of bucket lengths with the input count when the intended model is a partition. See [grouping records with maps](grouped-records-with-maps).
+
+### Make the fallback rule cover every input
+
+If priority may be absent, a residual group can preserve that ticket for later repair. Silently dropping it violates exhaustive coverage. If two rules can assign different buckets, decide which rule wins before processing. Test an ordinary record, one satisfying two rules and one satisfying none. Check bucket membership as well as sizes because moving two tickets in opposite directions leaves sizes unchanged. See [exhaustive conditions](exhaustive-conditions).
+
+## multiset-difference-with-counts
+
+### Compute quantities before dropping exhausted keys
+
+If inventory has five bolts and two nuts while a withdrawal requests three bolts and four nuts, remaining bolts equal two. The nut request exceeds available stock. A mathematical bag difference truncated at zero leaves no nuts, while an inventory transaction may reject the whole request or record a shortage of two. State which semantics the operation promises. See [set union, intersection and difference](set-union-intersection-difference).
+
+### Choose whether zero counts are stored or omitted
+
+A bag mapping can omit keys whose count reached zero, with reads treating missing keys as zero. An audit may retain explicit zero to show a previously tracked item. Validate that incoming adjustments obey the allowed signs. Test exact withdrawal, overdraw and a request for an unknown item. When orders affect several items, verify whether failure on the second should keep the first unchanged. See [dictionary frequency counts](dictionary-count-frequencies).
+
+## immutable-record-snapshots
+
+### Freeze every value that the reader can change
+
+A report takes a snapshot of `{"id": 12, "tags": ["draft"]}`. Making a new mapping preserves its initial keys but can still share the list of tags. Updating the original list then changes the report. Store the tag values as an immutable sequence when the snapshot is supposed to remain historical. If the sequence contains mutable records, choose how to freeze their fields too. See [shallow container copies](shallow-container-copies).
+
+### Distinguish a snapshot from read-only access
+
+A read-only view can prevent edits through one interface while reflecting ongoing changes through the owner. A dated snapshot should preserve the state actually observed at its capture point, with consistency across related fields if the data can change concurrently. Test both attempts to modify the returned result and later changes to its source. See [dictionary views and snapshots](mapping-snapshots-and-views).
+
+## lookup-cache-negative-results
+
+### Distinguish missing data from failed retrieval
+
+Suppose a catalogue has no record for code B7. Caching that successful absence can avoid repeated work. A timed-out catalogue request gives no evidence that B7 is absent. Caching it as missing would make the service seem to have lost data until expiry. Store an explicit status or reserve a sentinel for confirmed absence. See [error results and exceptions](error-results-and-exceptions).
+
+### Define how a newly inserted record becomes visible
+
+A positive cache and a negative cache can use different expiry or invalidation rules. When B7 is created, invalidate its old absence marker after the creation commits if the cache must reflect it promptly. Test an actual miss followed by insertion and then another lookup. Include a temporary error to verify it does not overwrite a previously known value without a policy. See [caches made from a mapping](using-a-map-for-caching).
+
+## converting-maps-to-rows
+
+### Choose row fields and order separately
+
+A frequency map `{"z": 8, "m": 12, "a": 8}` can become rows sorted by descending count and then ascending label, yielding m, a, z. Iteration order would start with z under the original insertion order. If people compare exports between runs, keep the secondary order stable so equal counts do not create false differences. See [dictionary insertion order](dictionary-insertion-order).
+
+### Preserve types while formatting
+
+A report row can carry a numeric count twelve until a serializer formats it. Turning it into text before sorting can make twelve appear before eight under lexical ordering. Include separate, explicitly named columns for labels, counts and optional percentages, then validate the names against the consumers' contract. Test ties, counts below and above ten, and an empty mapping. See [lexical and numerical ordering](lexicographic-and-numeric-order).
+
+## stable-identifiers-for-collections
+
+### Test a rename without changing identity
+
+A record with ID 42 might change its display name from North Gate to Main Gate. References keyed by the ID still resolve. References keyed by the old display name can fail or accidentally attach to a different record if the name is reused. Test by creating two records with the same display name and renaming just one. See [composite dictionary keys](composite-dictionary-keys) for cases where identity belongs to a namespace.
+
+### Decide whether a replacement inherits references
+
+Deleting a record and creating another at the same list position does not justify reusing its identity. Durable links and past events may still refer to the earlier object. A scoped ID can combine collection identity and a never-reused local value. When merging sources, define which identifiers can be compared across them. Test one stored foreign reference after a deletion and reinsertion. See [two-pass index building](two-pass-index-building).

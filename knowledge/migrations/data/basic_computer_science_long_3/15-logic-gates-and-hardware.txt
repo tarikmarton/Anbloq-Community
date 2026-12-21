@@ -1,0 +1,515 @@
+## representing-booleans-as-signals
+
+### Separate the logical label from the electrical level
+
+In an active-low control signal, a valid low voltage means the control is asserted. A valid high level means it is deasserted. The same voltages on an active-high control have the opposite meanings. Check the logic family's input thresholds and active convention before tracing state. See [gate truth tables](reading-gate-truth-tables).
+
+```text
+Active-high: low→inactive, high→asserted
+Active-low:  low→asserted, high→inactive
+A voltage between guaranteed levels has no promised digital interpretation
+```
+
+### Draw the intended value at the receiving input
+
+Thresholds for an output driver and its receiver matter together. A schematic bubble or suffix can show inversion but does not replace checking the receiver's specification. Test reset and idle levels as well as an ordinary assertion.
+
+## reading-gate-truth-tables
+
+### Keep the input ordering fixed through a four-row test
+
+A two-input gate accepts four input assignments. An implication gate for A implies B is false only when A is high and B is low. Swapping the physical inputs changes which row is false even though there is still one false row. See [implication and its converse](implication-and-its-converse).
+
+```text
+A B    A implies B
+0 0         1
+0 1         1
+1 0         0
+1 1         1
+```
+
+### Use asymmetric cases to check wiring
+
+A truth table for AND cannot reveal a swap of its two inputs because AND is symmetric. A gate or composed rule with asymmetric inputs can. Test all rows for a small network and state the polarity assumed by each column.
+
+## building-or-with-nand
+
+### Calculate the inverted inputs before combining them
+
+Feeding A to both inputs of NAND produces the inversion of A. Repeat with B. NAND of those two inverted values evaluates \(\neg(\neg A\land\neg B)=A\lor B\). This construction applies De Morgan's law using a single gate type. See [De Morgan's laws in code](de-morgan-in-code).
+
+```text
+A B    NAND(A,A)  NAND(B,B)   Final NAND
+0 0        1          1           0
+0 1        1          0           1
+1 0        0          1           1
+1 1        0          0           1
+```
+
+### Separate logical equivalence from timing
+
+Adding intermediate gates adds propagation delay. The truth table describes the stable output after signals settle. A short intermediate glitch during changing inputs needs a timing analysis beyond the table.
+
+## exclusive-or-gate-and-inequality
+
+### Read XOR as a different-input result
+
+Two status bits agree on zero-zero and one-one, so XOR is low in both cases. It goes high when one bit is low and the other high. For a word, bitwise XOR marks every differing position. See [bitwise toggling](bitwise-xor-to-toggle).
+
+```text
+0 XOR 0 = 0
+0 XOR 1 = 1
+1 XOR 0 = 1
+1 XOR 1 = 0
+Word example: 1010 XOR 1100 = 0110
+```
+
+### Distinguish parity from detecting any difference
+
+XOR of many bits reports an odd number of ones. If a comparison word contains two differences, reducing all its bits with XOR yields zero even though the words differ. Detect any difference by comparing the entire difference word with zero.
+
+## half-adder-by-example
+
+### Store a one-column result in two outputs
+
+Adding two input bits can produce zero, one or two. XOR gives the low bit of the result, while AND gives the carry. For input one and one, sum bit zero and carry one encode binary ten. See [column addition](binary-carry-by-columns).
+
+```text
+A B    Carry Sum
+0 0      0    0
+0 1      0    1
+1 0      0    1
+1 1      1    0
+```
+
+### Check the reconstruction identity in every row
+
+The integer sum should equal \(2C+S\). A half adder assumes no carry entering from a lower position. When an incoming bit can be one, a full adder's third input changes both the truth table and the circuit.
+
+## full-adder-by-example
+
+### Trace both the sum bit and outgoing carry
+
+With inputs A, B and carry in of one, zero and one, the total is two. The sum bit is zero and the outgoing carry is one. For three ones the total is three, producing one in both outputs. See [a half adder](half-adder-by-example).
+
+```text
+A B Cin   Total  Carry Sum
+1 0  1       2      1   0
+1 1  1       3      1   1
+0 0  1       1      0   1
+```
+
+### Relate parity and majority to the two outputs
+
+The low bit records odd parity among the three inputs. The carry is high when at least two inputs are high. A test that checks only the sum bit can miss carry mistakes that become visible in the next column.
+
+## ripple-carry-delay-by-example
+
+### Choose operands whose carry crosses several positions
+
+Adding one to `0111` generates a carry in the least significant column and passes it through the next two columns. The high column receives it and emits a one. An input with zero in the next column can stop carry propagation sooner. See [binary carries](binary-carry-by-columns).
+
+```text
+Add 0111 + 0001
+Position 0: 1+1 → sum 0, carry 1
+Position 1: 1+0+1 → sum 0, carry 1
+Position 2: same, carry 1
+Position 3: 0+0+1 → sum 1, carry 0
+```
+
+### Specify when the output is safe to sample
+
+A ripple path moves a signal through a series of dependent gates. Worst-case settling includes the longest relevant path and depends on physical implementation. Test stable logical behavior and analyze timing separately.
+
+## multiplexer-selects-a-value
+
+### Use a selector value that detects input order
+
+In a four-way multiplexer, suppose input values are 9, 4, 7 and 2. If selector bits encode ordinary binary indices, selector `10` takes input two and returns seven. Reversing the selector bits would instead pick input one. See [reading binary integers](writing-integers-in-base-two).
+
+```text
+Selector  Input   Value
+00        D0       9
+01        D1       4
+10        D2       7
+11        D3       2
+```
+
+### Decide which signals are replicated across a wider value
+
+Selecting a four-bit data word can use one selector controlling the same choice for every data bit. Give each input a distinct pattern during testing so swapped input positions and crossed bit channels produce visible errors.
+
+## decoder-selects-one-output
+
+### Follow which output line becomes asserted
+
+A two-bit selection `01` activates output Y1 of a two-to-four active-high decoder. The other three are low. With an enable signal, disabling the block can keep all outputs low regardless of selection. See [one-hot internal states](one-hot-state-encoding).
+
+```text
+With outputs listed Y3 Y2 Y1 Y0
+Code 00 → 0001
+Code 01 → 0010
+Code 10 → 0100
+Code 11 → 1000
+```
+
+### Check signal polarity and decoding conditions
+
+In an active-low decoder, one output may be low when selected and the others high. A test for exactly one high would then be wrong. Verify the enable behavior and compare the pattern using the output ordering in the interface.
+
+## combining-gates-into-combinational-logic
+
+### Name and test the intermediate terms
+
+A toy alarm output is high when an enable bit is high and either a door or a window bit indicates open. Write the intermediate OR before applying the enable AND. That makes it easy to see why the open window has no effect when disabled. See [Boolean flow by predicates](predicate-functions).
+
+```text
+Enable Door Window   Open  Alarm
+0      0    1          1      0
+1      0    1          1      1
+1      0    0          0      0
+1      1    1          1      1
+```
+
+### Verify logical function and settling independently
+
+A combinational network's stable result depends on current inputs. Signals along different paths can still settle at different moments. Use truth-table cases for correctness and timing checks before using the output as a sampled control.
+
+## sequential-logic-and-history
+
+### Show identical current inputs with different stored states
+
+A bit that toggles at each clock edge when enabled retains its value while disabled. With enable low, a circuit starting at zero returns zero and one starting at one returns one. The current input alone cannot determine the output. See [a binary counter](binary-counter-as-a-circuit).
+
+```text
+Before edge  Q=0, enable=1 → Q becomes 1
+Next edge    Q=1, enable=0 → Q remains 1
+Next edge    Q=1, enable=1 → Q becomes 0
+```
+
+### Provide a reset or initial condition for test traces
+
+Without initial state, several traces can satisfy the same transition rule. Test reset followed by a sequence of holds and toggles. Write the state on each side of the clock edge to avoid using the next state as its own input.
+
+## latch-and-flip-flop-timing
+
+### Change data within the latch's open interval
+
+A high-transparent D latch can reflect input changes while its enable is high. A rising-edge D flip-flop captures data around the rising edge and keeps the sampled state between edges. If data changes after the capture while the latch remains open, their outputs can diverge. See [setup and hold](setup-and-hold-in-simple-terms).
+
+```text
+Start data=0
+Rising edge samples 0
+Data changes to 1 during high interval
+Open latch may follow 1. The flip-flop retains 0 until a later sample.
+```
+
+### State timing assumptions around each event
+
+Real devices have propagation and observation windows. A data change too close to a sampling edge cannot be treated as a reliable ordinary value. Use a known margin for a trace intended to illustrate stable behavior.
+
+## register-load-and-hold
+
+### Compute next state from enable and data together
+
+For a four-bit register holding `0011`, a rising edge with enable low leaves `0011` even if the input reads `1010`. With enable high at the next valid edge and data unchanged, the register becomes `1010`. See [multiplexer selection](multiplexer-selects-a-value) for one possible next-state implementation.
+
+```text
+Edge    Enable   Data    Before   After
+1          0     1010    0011     0011
+2          1     1010    0011     1010
+3          0     0000    1010     1010
+```
+
+### Check priority when reset and load overlap
+
+A register with reset may prioritize clearing over loading. State whether reset is synchronous or asynchronous and how it interacts with enable. Test simultaneous requests under the specified priority and verify all bits update together.
+
+## binary-counter-as-a-circuit
+
+### Trace a state transition at the width boundary
+
+A three-bit up counter adds one to its stored state on each enabled clock edge. After `110` comes `111` and then `000` if the design wraps. A low enable can hold any of those states for an extra cycle. See [wraparound counters](wrapping-integer-counters).
+
+```text
+edge  state before  enable  state after
+1     110           1       111
+2     111           0       111
+3     111           1       000
+```
+
+### Derive a signal from the intended edge of the counter
+
+Detecting state seven differs from detecting the transition from seven to zero. A wrap indicator can use both state seven and enable under this model. Test the held maximum to distinguish that signal from a simple equality check.
+
+## reading-a-finite-state-circuit
+
+### Read next state and output as separate functions
+
+A toy request receiver uses idle and busy states. In idle, a request starts busy. In busy, a done signal returns to idle. The output “occupied” can depend only on the current busy bit. See [state transition tables](state-transition-table).
+
+```text
+State  Input condition   Next state   Occupied before update
+Idle   request=1        Busy         0
+Busy   done=0           Busy         1
+Busy   done=1           Idle         1
+Idle   request=0        Idle         0
+```
+
+### Test simultaneous and irrelevant inputs explicitly
+
+A busy-state request may be ignored or queued under different designs. An idle-state done signal likewise needs a rule. Resolve every accepted input combination before treating a partial table as a full hardware or software specification.
+
+## mealy-and-moore-output-rules
+
+### Observe output before the state updates
+
+Suppose a request bit can trigger a grant in idle. A Mealy output can depend on idle and the current request together. A Moore design can enter a grant state when the request is sampled and derive output solely from occupying that state. See [reading a state circuit](reading-a-finite-state-circuit).
+
+```text
+Before sample: state idle, request=1
+Mealy example may already assert grant
+Moore example changes to grant state at sample, then asserts
+The output definitions are distinct even if both accept the request
+```
+
+### Compare interface timing from a complete trace
+
+Replacing one form with another can shift when an observer sees a signal. Specify whether the output is registered and how to handle a request changing near an edge. Test assertion, reset, and completion events in the same timing model.
+
+## setup-and-hold-in-simple-terms
+
+### Locate the entire interval of required stability
+
+For an illustrative capture at 20 nanoseconds, suppose setup is 2 nanoseconds and hold is 1. Input data must remain stable through the required window from 18 to 21. An arrival at 19 violates setup, and a transition at 20.5 violates hold. See [edge-triggered sampling](latch-and-flip-flop-timing).
+
+```text
+Sample edge: 20 ns
+Required stability starts: 18 ns
+Required stability ends: 21 ns
+Transitions at 17 and 22 alone satisfy this example
+```
+
+### Account for the consequences of a violation
+
+The captured result may fail to match a simple digital expectation and can become metastable. Timing budgets must also consider delays, clock relationships and uncertainty in real devices. Do not infer guarantees from the nominal edge alone.
+
+## synchronizing-a-single-control-bit
+
+### Trace a lasting request across two receiving edges
+
+A standard single-bit synchronizer samples an asynchronous control through two flip-flops clocked by the destination. When a request arrives with adequate margin for the first sample and remains high, the second stage receives the first stage's value on the following edge. See [setup and hold](setup-and-hold-in-simple-terms).
+
+```text
+Initially Q1=0, Q2=0
+Edge 1 samples steady request=1: Q1=1, Q2=0
+Edge 2: Q1=1, Q2=1
+If arrival is close to an edge, visibility can be delayed
+```
+
+### Use this scheme for a sustained single-bit level
+
+Two stages reduce the risk of visible metastability but do not guarantee capture of a short pulse. Separately synchronizing the bits of a word cannot guarantee a coherent word. For those tasks, use a protocol designed for transfer.
+
+## clock-period-and-frequency
+
+### Convert units before taking a reciprocal
+
+A 40 megahertz clock gives forty million cycles per second. Its period is \(1/(40\cdot10^6)\) seconds, or twenty-five nanoseconds. Three complete cycles take seventy-five nanoseconds. See [values and units](values-with-units) for avoiding a frequency-period mix-up.
+
+```text
+Frequency     Period
+20 MHz        50 ns
+40 MHz        25 ns
+80 MHz        12.5 ns
+Doubling frequency halves period
+```
+
+### Compare a stage delay with the whole available budget
+
+A twenty-nanosecond combinational delay appears to fit a twenty-five-nanosecond period. Launch delay, setup time and clock uncertainty can consume the remaining five. Use a defined timing budget before declaring a clock rate sufficient.
+
+## addressing-a-byte-array
+
+### Count all addresses touched by one word
+
+Reading a four-byte word beginning at address 12 consumes byte addresses 12 through 15. Address 16 is the first byte outside that word. If the machine imposes alignment, address 13 may be disallowed or require a different access path. See [sequence slice boundaries](sequence-slice-boundaries).
+
+```text
+Word at 12: addresses 12,13,14,15
+Next adjacent word starts at 16
+Last full aligned word in a 20-byte array starts at 16
+```
+
+### Separate stored bytes from numeric interpretation
+
+The same four bytes can decode differently under little-endian and big-endian order. Bounds checks need the full access width, not just the first byte. Test a request beginning inside the array whose last bytes would extend beyond it.
+
+## address-bits-and-memory-size
+
+### Calculate the number of positions and their units
+
+Ten address bits select 1024 distinct positions numbered from zero through 1023. With byte-addressable memory this covers 1024 bytes. If each address instead designates a sixteen-bit word, the same number of positions holds 2048 bytes. See [unsigned range by width](unsigned-range-for-width).
+
+```text
+Address bits: 10
+Addressable positions: 2^10 = 1024
+Last position: 1023
+Bytes represented depend on the addressing unit
+```
+
+### Check mapped capacity separately from address encoding
+
+An address space can reserve positions for devices or leave some unused. Available memory can therefore be less than the number of representable positions. Test the highest valid mapped position and the first unmapped one.
+
+## ram-read-write-address
+
+### Track the address independently of data
+
+In a simple synchronous write model, a write-enable clock edge with address three and data nine updates cell three. Changing the address to five with write disabled leaves cell five unchanged. A later read of three returns nine under the stated interface. See [register load and hold](register-load-and-hold).
+
+```text
+Before: cell3=4, cell5=8
+Write enabled, address 3, data 9 → cell3=9
+Write disabled, address 5, data 2 → cell5 remains 8
+```
+
+### Specify what a simultaneous read can observe
+
+A memory interface can return old data, new data or an unspecified value for same-address read and write under particular modes. Test according to the chosen memory specification. Also verify when the requested data becomes available after its address changes.
+
+## register-versus-memory-roles
+
+### Trace where a numerical result is actually stored
+
+A toy CPU loads the value seven from memory location 40 into register R1. Adding two to R1 changes the register to nine. Memory at 40 stays seven until an explicit store writes the new register value back. See [a fetch, decode and execute trace](fetch-decode-execute-by-example).
+
+```text
+Before: memory[40]=7
+LOAD R1,[40] → R1=7
+ADD R1,2 → R1=9
+STORE [40],R1 → memory[40]=9
+```
+
+### Distinguish register names from address numbers
+
+The identifier R1 selects a register, while memory address one selects a position in a separate address space in this toy model. Trace operands according to their addressing modes. Test that modifying a loaded value alone does not update its source.
+
+## fetch-decode-execute-by-example
+
+### Keep program bytes and operand effects on separate lines
+
+In a toy machine with one-word instructions, let the word at program address five encode adding three to R2. If R2 held six, execution writes nine to R2 and normally advances the program counter to six. Fetching, decoding and arithmetic answer different questions. See [toy instruction fields](instruction-fields-in-a-toy-processor).
+
+```text
+Fetch instruction at PC=5
+Decode opcode ADD, destination R2, immediate 3
+Execute: R2=6+3=9
+Next PC=6
+```
+
+### Test control-flow and invalid-opcode outcomes too
+
+A branch can choose a next program counter other than the sequential one. Some instruction encodings are reserved and require a defined fault. Keep instruction length in the model when calculating the next address.
+
+## instruction-fields-in-a-toy-processor
+
+### Decode one declared layout without guessing
+
+Suppose an eight-bit toy word has two opcode bits, two register bits and four unsigned immediate bits from the high end down. The word `10 01 0110` selects opcode two, register one and immediate six. These meanings come from the toy specification. See [extracting bit fields](extracting-a-bit-field).
+
+```text
+Word: 10010110
+Bits 7–6: 10 → opcode 2
+Bits 5–4: 01 → register 1
+Bits 3–0: 0110 → immediate 6
+```
+
+### Check interpretation after extracting bits
+
+The same immediate pattern can mean a signed or unsigned value depending on opcode. Test a high immediate bit and a reserved opcode. If the instruction spans several bytes, decode file or instruction order before applying the field positions.
+
+## program-counter-and-branch-target
+
+### State whether the offset is measured from the current or next address
+
+In a toy word-addressed machine, suppose PC is 20, a branch is one word long and the displacement is minus three relative to the next instruction. The sequential address is 21 and the taken target is 18. See [signed integer fields](twos-complement-reading).
+
+```text
+Current PC = 20
+Sequential PC = 21
+Taken PC = 21 - 3 = 18
+Fall-through when condition false: 21
+```
+
+### Test direction and offset units
+
+An offset measured in bytes can yield a different target in a word-addressed description. Include a negative displacement, zero displacement and one untaken branch. Decode the displacement with signedness before adding it.
+
+## instruction-latency-and-throughput
+
+### Follow several independent operations through a pipeline
+
+Suppose an operation produces its result three cycles after starting, and the unit can accept a fresh independent operation each cycle. Starts at cycles zero, one and two finish at three, four and five. Its latency is three cycles while steady initiation spacing is one cycle. See [pipeline dependencies](pipeline-data-dependency).
+
+```text
+Operation   Start   Result ready
+A            0       3
+B            1       4
+C            2       5
+```
+
+### Measure dependent work separately
+
+If B needs A's result, it may have to wait until cycle three in this model. Repeated dependent operations expose latency. Independent streams expose throughput and shared-resource limits. State whether there are enough operations to reach steady behavior.
+
+## pipeline-data-dependency
+
+### Match a consumer's read to a producer's readiness
+
+Consider adding R1 and R2 into R3, then multiplying R3 by R4. The latter depends on the new R3 value. If its execution needs that value before writeback, a forwarding path or stall may supply the correct operand. See [instruction latency and throughput](instruction-latency-and-throughput).
+
+```text
+ADD produces R3 at end of cycle 3
+MUL needs R3 during execution
+With access beginning cycle 4 via forwarding, it may start then
+With no forwarding, wait for register write timing
+```
+
+### Check the actual data dependence at each operand
+
+An unrelated instruction using R5 can proceed earlier if resources permit. A branch or memory effect introduces additional constraints. Choose one dependent sequence and one with identical instruction kinds but disjoint registers.
+
+## memory-address-aliases
+
+### Compare two routes to the same stored resource
+
+In a toy mapping, virtual locations 100 and 500 can both refer to the same underlying byte. Writing through location 100 then reading 500 observes the same updated byte under ordinary coherent memory semantics. Different names or addresses alone do not prove independence. See [object identity and equality](object-identity-versus-equality).
+
+```text
+Before: both view underlying byte X with value 4
+Write 8 via address 100
+Read via address 500 → 8 after observing the write
+An unmapped address has a separate failure outcome
+```
+
+### Check when mapping and access policy can change
+
+Aliases may differ in permissions or lifetime. If one mapping is removed, another can still refer to the underlying resource. Test read and write permissions and interpret observed ordering according to the actual memory model.
+
+## verifying-a-small-logic-network
+
+### Compare outputs against an independent reference table
+
+A circuit designed to implement two-input XOR should produce one only for mismatched inputs. Build the expected table from that definition, then evaluate the implementation for every two-bit input. A reference table derived by copying the implemented gate expression can repeat the same design error. See [XOR and inequality](exclusive-or-gate-and-inequality).
+
+```text
+Input 00 → 0
+Input 01 → 1
+Input 10 → 1
+Input 11 → 0
+```
+
+### Extend verification to reachable states when memory is involved
+
+A sequential circuit needs starting states and input sequences as well as individual combinations. An exhaustive combinational table does not check transition history. Verify reset, cycles and outputs around each transition under the stated timing assumptions.

@@ -1,0 +1,497 @@
+## numerics-absolute-and-relative-error
+
+### Calculate two error measures for the same approximation
+
+Suppose the exact length is 80 units and the approximation is 78. The absolute error is two units. Relative to the exact value the error is \(2/80=0.025\), or 2.5 percent. If the exact length were eight and the same absolute error occurred, the relative error would be 25 percent. See [numerical test tolerances](tolerances-in-numeric-tests).
+
+```text
+Exact       Approximate   Absolute error   Relative error
+80          78            2                .025
+8           6             2                .25
+0           2             2                undefined by division
+```
+
+### State how near-zero cases are judged
+
+A relative criterion is unsuitable at an exact zero unless defined with a fallback. A test can use an absolute scale tied to meaningful measurement resolution. Always state the denominator convention.
+
+## numerics-precision-and-accuracy
+
+### Compare repeated estimates against a known reference
+
+Suppose a calibrated reference is 10 and one method reports 8.01, 8.00 and 8.02. These values agree closely with each other but show substantial bias relative to the reference. A second method might spread around ten more widely. See [absolute and relative error](numerics-absolute-and-relative-error).
+
+```text
+Reference 10
+Method A reads 8.01,8.00,8.02 → close repeatability, biased values
+Method B reads 9.8,10.2,10.0 → wider spread, mean 10
+```
+
+### Ask what additional digits establish
+
+Printing more digits does not improve a measuring instrument or a biased algorithm. Inspect input quality, repeated variation and error against a reference separately.
+
+## numerics-error-after-rounding-intermediate-values
+
+### Compare a rounded intermediate sum with final rounding
+
+Three values each equal 0.34. In exact decimal arithmetic their sum is 1.02, which rounds to 1.0 at one decimal. Rounding each first yields three values of 0.3 and a total of 0.9. The choice of rounding point changes the reported amount. See [decimal input and money](decimal-input-and-money).
+
+```text
+Raw: .34 + .34 + .34 = 1.02 → 1.0
+Early rounding: .3 + .3 + .3 = .9
+Difference between policies: .1
+```
+
+### Document exceptions such as required row rounding
+
+A specification may require rounding each line item to its smallest unit. In that case use the required policy and test the aggregate. Otherwise preserve adequate working precision and round the final display deliberately.
+
+## numerics-floating-point-spacing-next-value
+
+### Read spacing around a binary power boundary
+
+In normal binary64 arithmetic, adjacent representable values immediately above one differ by \(2^{-52}\). Immediately below one the spacing is \(2^{-53}\) because the exponent interval is smaller. The relative scale is roughly comparable, while absolute distances change. See [binary fraction rounding](binary-fraction-rounding).
+
+```text
+Around 1
+Previous representable value: 1 − 2^-53
+Current value: 1
+Next representable value: 1 + 2^-52
+```
+
+### Choose a reference suitable for the operation
+
+A fixed decimal tolerance may become too tight at large magnitudes. Use a scale-aware criterion with explicit near-zero handling and check boundary powers. Inspect the documented rounding model for the environment.
+
+## numerics-subtracting-two-nearly-equal-squares
+
+### Derive an equivalent expression that avoids squaring first
+
+For \(a=10001,b=10000\), the exact difference \(a^2-b^2\) is 20001. The factorization \((a-b)(a+b)\) gets that result from the small exact difference one and sum 20001. At larger scales, rounding each squared value can discard information before subtraction. See [intermediate rounding](numerics-error-after-rounding-intermediate-values).
+
+```text
+Direct: 100020001 − 100000000 = 20001
+Factored: (10001−10000)(10001+10000) = 1×20001
+Equal real expressions can incur different floating-point errors
+```
+
+### Account for information already lost at input
+
+If both rounded inputs have become the same floating-point value, factorization cannot restore their original difference. Compare against a higher-precision reference and test the scale where the inputs remain distinct.
+
+## numerics-overflow-while-computing-a-norm
+
+### Divide by the maximum before squaring
+
+With binary64 values \(3\cdot10^{200}\) and \(4\cdot10^{200}\), squaring either can overflow although their Euclidean norm \(5\cdot10^{200}\) is finite. Scale by \(m=4\cdot10^{200}\), evaluate the norm of \(0.75,1\), then multiply by \(m\). See [Euclidean distance](numerics-max-and-euclidean-distance).
+
+```text
+Scale m=4e200
+Scaled vector (0.75, 1)
+Scaled norm 1.25
+Final norm 5e200
+```
+
+### Check zero and non-finite inputs explicitly
+
+Scaling the zero vector by its largest component would divide by zero. Define how infinities and NaNs are handled or use a thoroughly tested norm routine. Test small magnitudes susceptible to underflow too.
+
+## numerics-sum-small-terms-before-large
+
+### Use representable values to exhibit order dependence
+
+In binary64 round-to-nearest with ties to even, \(2^{53}+1\) rounds to \(2^{53}\). Adding a second one sequentially can repeat that loss. Combining the ones first produces two, and \(2^{53}+2\) is representable. See [parallel floating-point reduction](parallel-float-reduction-and-repeatability).
+
+```text
+(((2^53)+1)+1) can give 2^53
+((2^53)+(1+1)) gives 2^53+2
+Exact total is 2^53+2
+```
+
+### Evaluate the summation strategy against input patterns
+
+Pairwise or compensated summation can reduce error under appropriate assumptions. Ordering small same-sign terms first helps in this case. Mixed signs and cancellation need their own checks against a trusted reference.
+
+## numerics-sign-change-to-root-interval
+
+### Construct the bracket and verify continuity
+
+For \(f(x)=x^2-10\), values at three and four are minus one and six. The function is continuous, so the closed interval contains a root. A sign test by itself would not prove this for a function with a jump. See [choosing a bisection iteration budget](numerics-precision-needed-for-bisection).
+
+```text
+f(3)=-1
+f(4)=6
+f(3.5)=2.25 → keep [3,3.5]
+At each step retain a bracket with opposite signs or an exact root
+```
+
+### Recognize roots that do not change sign
+
+The function \((x-2)^2\) touches zero at two and is positive nearby. Absence of a sign change does not establish absence of a root. The bracket method applies where its hypotheses hold.
+
+## numerics-precision-needed-for-bisection
+
+### Translate an interval width into a step budget
+
+Start with width one. Each successful bisection halves the remaining width. After ten steps it is \(2^{-10}=0.0009765625\). Returning the midpoint gives a location error no greater than half the width if the target remains bracketed. See [sign-change brackets](numerics-sign-change-to-root-interval).
+
+```text
+Initial width 1
+After 5 steps: 1/32
+After 10 steps: 1/1024
+Midpoint error bound after 10 steps: 1/2048
+```
+
+### Account for finite precision termination
+
+At a small enough scale the computed midpoint may equal an endpoint. Stop with a documented precision limit if no progress is possible. Check both the computed residual and the location requirement when they mean different things.
+
+## numerics-newton-one-step-by-example
+
+### Work one update from the tangent approximation
+
+For \(x^2-10=0\), start with \(x_0=3\). The value is minus one and the derivative is six, so Newton's formula gives \(x_1=3+1/6=19/6\). Its residual is \(361/36-10=1/36\). See [residual and location](numerics-root-residual-and-location).
+
+```text
+x0 = 3
+f(x0) = -1, derivative 6
+x1 = 19/6 ≈ 3.1667
+f(x1) = 1/36
+```
+
+### Handle a derivative that makes the step unreliable
+
+A near-zero derivative can produce a large step. A method that maintains a bracket can combine faster steps with a safeguarded alternative. Test the chosen strategy outside the easy starting neighborhood, where the initial tangent can be a poor guide.
+
+## numerics-root-residual-and-location
+
+### Show why a small residual can coexist with a large error
+
+For \(f(x)=10^{-6}(x-3)\), using \(x=4\) gives residual \(10^{-6}\) but location error one. Rescaling a function rescales residuals without moving its root. Interpret a residual using local sensitivity or a bracket. See [relative and absolute error](numerics-absolute-and-relative-error).
+
+```text
+Root r=3
+Approximation x=4
+Error in x: 1
+Residual value: 0.000001
+Multiplying the equation by a constant changes only the residual scale
+```
+
+### Use a lower bound on slope where the proof supports it
+
+If the derivative magnitude stays at least \(m>0\) between root and approximation, the mean value theorem gives location error at most residual magnitude divided by \(m\).
+
+## numerics-fixed-point-iteration-by-example
+
+### Unroll the error of a simple contracting map
+
+For \(g(x)=(x+6)/3\), the fixed point is three. Starting at zero produces two, \(8/3\) and \(26/9\). Subtracting three shows every step divides the signed error by three. See [bottom-up recurrence evaluation](bottom-up-recurrence-evaluation).
+
+```text
+x0=0, error -3
+x1=2, error -1
+x2=8/3, error -1/3
+x3=26/9, error -1/9
+```
+
+### Check the iteration map separately from the equation
+
+Another map with the same fixed point can repel nearby iterates. For example \(3+2(x-3)\) doubles the error. An algebraic rearrangement must be analyzed as a numerical iteration. Plotting the map against the identity can help locate where its slope changes the local behavior.
+
+## numerics-linearly-interpolating-two-values
+
+### Use a distance fraction to combine endpoint values
+
+Between samples \((2,9)\) and \((6,17)\), the point \(x=3\) is one quarter of the way across. The interpolated value is \(9+(17-9)/4=11\). The weights \(3/4\) and \(1/4\) sum to one. See [weighted averages](expectation-as-weighted-average).
+
+```text
+Interval [2,6], x=3
+Fraction (3−2)/(6−2)=1/4
+Weighted value (3/4)×9 + (1/4)×17 = 11
+```
+
+### Decide what to do outside the calibration interval
+
+Extending the same line beyond both samples is extrapolation and involves an additional assumption. Equal endpoint positions make the slope undefined. Test each endpoint and one outside input.
+
+## numerics-interpolating-versus-fitting
+
+### Compare exact passage through samples with a shared trend
+
+Data \((0,0),(1,2),(2,2)\) can be interpolated by joining consecutive points. At \(x=1\) the result is exactly two. Their ordinary unweighted least-squares line is \(y=x+1/3\) and gives \(4/3\) there, with nonzero residuals by design. See [least squares through the origin](numerics-weighted-sample-fit-through-origin).
+
+```text
+Points (0,0),(1,2),(2,2)
+Piecewise interpolation at 1: 2
+Line with slope 1 and intercept 1/3: 4/3
+Fit residuals at x=0,1,2: -1/3, 2/3, -1/3
+```
+
+### Decide what measurement error means for the problem
+
+Interpolation is useful for points meant to be honored exactly. A fitted model can represent a smoother trend under noisy observations. Evaluate it using appropriate held-out or independently trusted values.
+
+## numerics-forward-difference-derivative
+
+### Derive the approximation's error on a quadratic
+
+For \(f(x)=x^2\), the forward difference at two is \(\big((2+h)^2-4\big)/h=4+h\) in exact arithmetic. With \(h=0.1\) the estimate is 4.1. The derivative is four. See [the symmetric central difference](numerics-central-difference-symmetry).
+
+```text
+h=0.1 → estimate 4.1
+h=0.01 → estimate 4.01
+Exact error in this example equals h
+```
+
+### Choose size with rounding as well as truncation in mind
+
+In finite precision, two nearly equal evaluations can subtract inaccurately, and a step so small that \(2+h\) rounds to two gives no progress. Test steps at several scales to locate both regimes.
+
+## numerics-central-difference-symmetry
+
+### Cancel the terms that arrive with opposite sign
+
+For \(f(x)=x^3\) at \(x=2\), the exact derivative is twelve. Expanding both \(f(2+h)\) and \(f(2-h)\) shows their difference is \(24h+2h^3\). Dividing by \(2h\) leaves \(12+h^2\), so halving \(h\) divides the exact truncation error by four. See [forward differences](numerics-forward-difference-derivative).
+
+```text
+h=0.2 → estimate 12.04
+h=0.1 → estimate 12.01
+Error ratio 0.04 ÷ 0.01 = 4
+```
+
+### Check whether both evaluations are available
+
+Near the edge of a measured domain a symmetric step can leave the supported range. At tiny \(h\), subtraction and prior rounding can dominate. Test both smooth behavior and the domain boundary.
+
+## numerics-rectangle-rule-on-a-short-interval
+
+### Use a monotone integrand to bracket its integral
+
+On \([0,2]\), use two width-one rectangles for \(f(x)=x\). The left heights are zero and one, giving total one. The right heights are one and two, giving three. The exact area is two. See [trapezoidal integration](numerics-trapezoidal-rule-by-example).
+
+```text
+Left: 1×0 + 1×1 = 1
+Right: 1×1 + 1×2 = 3
+Exact integral: 2
+The increasing function lies between the two constant approximations
+```
+
+### Keep the width factor with each evaluation
+
+Unequal panels require different widths. A mean of heights alone has the wrong units for an area. Use monotonic reasoning only where the function maintains that property.
+
+## numerics-trapezoidal-rule-by-example
+
+### Average endpoint heights on each panel
+
+Integrate \(f(x)=x^2\) on \([0,2]\) with width-one panels. The first has endpoint heights zero and one, giving area 0.5. The second has heights one and four, giving 2.5. The total three is above the exact \(8/3\). See [rectangle rules](numerics-rectangle-rule-on-a-short-interval).
+
+```text
+Panel [0,1]: (0+1)/2 = .5
+Panel [1,2]: (1+4)/2 = 2.5
+Approximation: 3
+Exact: 8/3, so error is 1/3
+```
+
+### Identify when the rule is exact or biased
+
+Linear segments integrate exactly by this rule. For a convex graph a straight secant is above it. Test a linear function first and refine the partition on a curved function.
+
+## numerics-euler-step-on-a-trace
+
+### Evaluate the slope at the old state
+
+For \(y'=-2y\), initial \(y=3\) and a step of 0.1, Euler's rule gives \(3+0.1(-6)=2.4\). At the next step the slope uses 2.4, yielding 1.92. The exact solution after two steps is \(3e^{-0.4}\), about 2.011. See [intermediate rounding](numerics-error-after-rounding-intermediate-values).
+
+```text
+t=0, y=3, slope -6
+t=.1, y≈2.4, slope -4.8
+t=.2, y≈1.92
+Exact at .2 ≈ 2.011
+```
+
+### Inspect stability and accumulated error
+
+The model's numerical multiplier for each step is \(1-2h\). Large steps can make its magnitude exceed one despite decay in the exact solution. Test several step sizes and compare with the known solution.
+
+## numerics-residual-for-a-linear-system
+
+### Multiply the proposed solution back into the equations
+
+Let the equations be \(2x+y=7\) and \(x+3y=6\). A candidate \((3,1)\) produces left sides seven and six, giving zero residual. A candidate \((2,1)\) produces five and five, leaving residual \((2,1)\) under \(r=b-Ax\). See [matrix–vector products](numerics-matrix-vector-product-by-rows).
+
+```text
+Candidate (3,1): Ax=(7,6), residual=(0,0)
+Candidate (2,1): Ax=(5,5), residual=(2,1)
+```
+
+### Relate residual to error using the problem's sensitivity
+
+A small residual can coexist with a larger solution error for a poorly conditioned system. Report an appropriate residual norm and scaling, and use error estimates where available.
+
+## numerics-matrix-vector-product-by-rows
+
+### Match each row to one output coordinate
+
+Multiply the two-row matrix with rows `[1,3,-2]` and `[4,0,5]` by vector `[2,1,3]`. The first output is \(2+3-6=-1\). The second is \(8+0+15=23\). See [parallel work by rows](parallel-splitting-matrix-work-by-row).
+
+```text
+Input vector length: 3
+Row zero dot: -1
+Row one dot: 23
+Result shape: length 2
+```
+
+### Test non-square and zero-row shapes
+
+A square matrix can conceal a transpose error. A row of zeros should yield zero independent of other rows. Verify dimension matching before using a flattened or sparse representation. An input with a fourth coordinate violates the three-column contract even if the extra coordinate happens to be zero.
+
+## numerics-dot-product-sign-and-angle
+
+### Distinguish angle sign from vector length
+
+The dot product of \((2,1)\) and \((-1,3)\) is one. Both vectors are nonzero, so the normalized dot product is \(1/\sqrt{50}\), a positive cosine corresponding to an acute angle. Replacing the second vector by \((1,-2)\) gives dot product zero. See [normalizing vectors](numerics-normalizing-a-nonzero-vector).
+
+```text
+(2,1)·(-1,3) = -2+3 = 1
+(2,1)·(1,-2) = 2-2 = 0
+Negating a vector reverses the sign of its dot product
+```
+
+### Keep the zero vector out of angle calculations
+
+Its dot product is always zero, but division by its norm is undefined. Near orthogonality, choose a scale-aware tolerance and compare with vector normalization and data uncertainty.
+
+## numerics-max-and-euclidean-distance
+
+### Find cases where metric choice changes the ordering
+
+Relative to the origin, point A at \((3,3)\) has maximum-coordinate distance three and Euclidean distance \(\sqrt{18}\). Point B at \((4,0)\) has distance four under both. A is closer in maximum distance, while B is closer in Euclidean distance. See [absolute and relative error](numerics-absolute-and-relative-error).
+
+```text
+A: max norm 3, Euclidean ≈ 4.243
+B: max norm 4, Euclidean 4
+Nearest point changes by metric
+```
+
+### State the interpretation and coordinate scales
+
+Maximum distance bounds every coordinate separately. Euclidean distance combines squared displacements. If coordinates use different units, convert or scale them under a justified model before comparing.
+
+## numerics-normalizing-a-nonzero-vector
+
+### Verify the result by taking its norm again
+
+The vector \((6,8)\) has length ten, so normalization yields \((0.6,0.8)\). Its squared length is \(0.36+0.64=1\). Positive rescaling of the original does not change its unit direction in exact arithmetic. See [avoiding intermediate overflow](numerics-overflow-while-computing-a-norm).
+
+```text
+Norm of (6,8) = 10
+Unit vector = (.6,.8)
+Norm of (3,4) = 5
+Same unit vector for this positive scaling
+```
+
+### Choose a policy for zero and very small magnitude
+
+Division by the zero norm is undefined. Very small rounded components can force a policy about unreliable input direction. Check direction and compare the norm with one using a documented tolerance.
+
+## numerics-solving-a-two-by-two-system-by-elimination
+
+### Write the linear combination that removes one unknown
+
+For \(x+2y=8\) and \(3x+y=9\), subtract the second equation from three times the first. This gives \(5y=15\), so \(y=3\) and \(x=2\). Substitute both to verify the solution. See [linear-system residuals](numerics-residual-for-a-linear-system).
+
+```text
+3×equation one: 3x+6y=24
+Subtract equation two: 5y=15
+y=3, x=2
+Verify: 2+6=8 and 6+3=9
+```
+
+### Inspect the pivot before dividing
+
+Parallel equations can give zero times the remaining variable, with either consistency or contradiction depending on the right side. Near-zero pivots can make computations sensitive. Test a uniquely solvable and a dependent pair.
+
+## numerics-rank-deficient-data-columns
+
+### Exhibit a nonzero combination that vanishes
+
+If two feature columns in a design matrix are \(c_1=(1,2,4)\) and \(c_2=(2,4,8)\), the second is twice the first. Multiplying by coefficient vector \((2,-1)\) therefore yields zero. Fitting with both columns can give multiple coefficient choices with identical predictions. See [matrix multiplication by row](numerics-matrix-vector-product-by-rows).
+
+```text
+c2=2c1
+A(2,-1)=0
+If coefficients a produce a prediction, a+t(2,-1) produce the same prediction in exact arithmetic
+```
+
+### Distinguish exact dependence from ill conditioning
+
+Nearly proportional columns need not be exactly dependent, yet coefficients can change drastically with small data perturbations. Use a scale-aware rank assessment and document the threshold.
+
+## numerics-weighted-sample-fit-through-origin
+
+### Compute the coefficient from weighted sums
+
+For samples \((1,2),(2,5)\) with positive weights one and two, minimize \(\sum_i w_i(y_i-bx_i)^2\). The slope is \(\sum_i w_i x_i y_i/\sum_i w_i x_i^2\), giving \(22/9\). See [interpolation and fitting](numerics-interpolating-versus-fitting).
+
+```text
+Numerator: 1×1×2 + 2×2×5 = 22
+Denominator: 1×1² + 2×2² = 9
+Slope ≈ 2.444
+```
+
+### Check the model restriction and degenerate inputs
+
+If all positively weighted inputs have zero \(x\), the denominator is zero and the slope cannot be identified. A free-intercept model answers a different fitting question. With the second weight reduced to zero and the first held fixed, the fit must pass through the sole positively weighted observation and the origin. Its slope becomes two.
+
+## numerics-holding-dimension-and-scale-in-a-test
+
+### Change numerical scale while keeping the operation shape
+
+A Euclidean norm test can use \((3,4)\), its scaled version \((3\cdot10^{100},4\cdot10^{100})\) and a very small version. The norm scales by the magnitude of the common factor in exact arithmetic. The vector length and shape stay the same. See [overflow in norms](numerics-overflow-while-computing-a-norm).
+
+```text
+Base norm 5
+Large norm 5e100
+Small norm 5e-100 for a factor 1e-100
+Use tolerances appropriate to each scale
+```
+
+### Test dimension separately from magnitude
+
+A routine may also behave differently for empty, singleton or high-dimensional inputs. Vary one property at a time to identify why a check fails.
+
+## numerics-testing-invariant-under-a-unit-conversion
+
+### Compare outputs after converting their units consistently
+
+A rectangle four metres by two metres has area eight square metres. Expressing its sides as four hundred and two hundred centimetres yields eighty thousand square centimetres. Dividing by ten thousand returns eight square metres. See [values with units](values-with-units).
+
+```text
+Scale length by 100
+Scale area by 100² = 10000
+400×200 = 80000 cm²
+80000 cm² = 8 m²
+```
+
+### Use a dimensionally correct tolerance
+
+Converting an area tolerance uses the square of the length factor as well. Include noninteger measurements and validate output units. Preserve the original problem under the transformed inputs.
+
+## numerics-reading-results-with-error-and-budget
+
+### Give an approximation an interpretable bound
+
+A root solver ends with a valid bracket \([1.41,1.42]\), returning midpoint 1.415. The bracket gives location error at most 0.005 for a root it contains. A useful result also says which stop condition was reached and how many steps were used. See [bisection budgets](numerics-precision-needed-for-bisection).
+
+```text
+Returned value 1.415
+Bracket width .01
+Guaranteed midpoint error under the bracket assumption ≤ .005
+Report budget and actual iteration count
+```
+
+### Label an unfinished computation explicitly
+
+Exhausting the budget can still yield a usable bound with a status indicating the requested tolerance was not achieved. Distinguish measured residual from guaranteed error and preserve the assumptions.

@@ -1,0 +1,30 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block title %}{% if form_title %}{{ form_title }}{% else %}{% trans "New blog" %}{% endif %} · Anbloq{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'discussions/js/dependent-subcategories.js' %}" defer></script>
+  <script src="{% static 'discussions/js/post-composer-commands.js' %}?v=20261101-3" defer></script>
+  <script src="{% static 'discussions/js/post-composer-media.js' %}?v=20261121-1" defer></script>
+  <script src="{% static 'discussions/js/post-image-upload.js' %}?v=20261107-1" defer></script>
+  <script src="{% static 'discussions/js/post-visual-editor.js' %}?v=20261107-1" defer></script>
+  <script src="{% static 'discussions/js/post-composer.js' %}?v=20261121-1" defer></script>
+  <script src="{% static 'discussions/js/source-editor.js' %}?v=20261026-1" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% if form_eyebrow %}{{ form_eyebrow }}{% else %}{% trans "Create" %}{% endif %}</p>
+    <h1>{% if form_title %}{{ form_title }}{% else %}{% trans "New blog" %}{% endif %}</h1>
+    <p>{% if form_intro %}{{ form_intro }}{% else %}{% trans "Choose a forum, label the blog type, and give readers enough context to respond with structure." %}{% endif %}</p>
+  </header>
+
+  <form class="form-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <button class="button button--primary" type="submit">{% icon "square-pen" %}<span>{% if submit_label %}{{ submit_label }}{% else %}{% trans "Publish blog" %}{% endif %}</span></button>
+  </form>
+</div>
+{% endblock %}

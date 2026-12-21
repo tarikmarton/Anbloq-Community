@@ -1,0 +1,299 @@
+## function-contracts
+
+### Separate the promises made by caller and function
+
+An integer pack size can be positive while an order quantity can also be zero. For `packs_needed(10, 4)` the contract should promise three packs because two hold eight and three hold twelve. State whether the input includes partially used packs, which would change the problem. Write the postcondition as \((r-1)b<q\le rb\) for \(q>0\), with zero handled separately. This identifies the smallest valid result and rules out an implementation that always adds one. See [function postconditions](postconditions-in-functions).
+
+### Turn the promises into boundary tests
+
+For pack size four, test orders zero, one, four, five and eight. They distinguish empty input, the first pack, exact division and the transition to another pack. Test zero pack size separately according to the public error policy. If errors have names or structured fields, specify the properties callers need and leave incidental message punctuation outside the contract. A review should find every input assumption either validated or documented for callers. See [function preconditions](preconditions-in-functions).
+
+## parameters-and-arguments
+
+### Bind each supplied expression before executing the body
+
+In `paint(width, height, coats=1)` there are three parameters. The call `paint(4, coats=2, height=3)` first evaluates the supplied values and binds width to four, coats to two and height to three. Inside the body their order in the call has no effect on the calculation \(4\cdot3\cdot2=24\). A caller using three positional arguments must follow declaration order. Test a mixed call and one that gives height by both position and name, which Python rejects during binding. See [using keyword arguments](keyword-arguments-by-example).
+
+### Treat the value and its object separately
+
+Passing a list supplies a reference to that object in Python. Reassigning the parameter to an empty list changes where the local name points. Calling `clear()` on it modifies the caller-visible object if both names still refer to that list. Trace both examples using the same initial list `[3, 1]`, then inspect the caller's variable after each call. This distinction is part of the public interface even when both implementations return the same result. See [input ownership](input-ownership-in-functions).
+
+## keyword-arguments-by-example
+
+### Make similarly typed options distinguishable at the call site
+
+Suppose a data preview accepts a positive row limit and a positive byte limit. The call `preview(data, 80, 2000)` leaves the units implicit. With `preview(data, row_limit=80, byte_limit=2000)` a reviewer can verify the truncation policies independently. Python can enforce that callers use these names by placing the options after `*` in the signature. Test a long narrow record list and a single very wide row so swapping the limits changes at least one expected result. See [parameters and arguments](parameters-and-arguments).
+
+### Treat published parameter names as interface commitments
+
+A caller might supply `row_limit` from a configuration mapping using `**settings`. Renaming the parameter to `max_rows` then changes the accepted input even if all numeric results stay the same. A compatibility transition can accept both names, report conflicting values explicitly, and document when the old spelling stops working. Use a distinctive sentinel to distinguish an absent option from zero or a deliberately supplied null if those are valid. See [argument unpacking](unpacking-arguments-at-a-call) and [versioning a function contract](versioning-a-function-contract).
+
+## returning-multiple-values
+
+### Use a small example that checks every component
+
+A scan that locates a minimum and its index could return `(2, 1)` for `[5, 2, 2, 7]` when ties select the first position. Interchanging those components silently returns a valid-looking pair of integers. Use a case where they differ, and document whether the position is zero-based. When the scan accepts an empty input, either define a separate result shape or give the exception a clear domain meaning. See [zero-based indexing](zero-based-indexing) and [finding both extremes](minimum-and-maximum-together).
+
+### Choose a result shape that survives more callers
+
+A pair is natural when two parts are always used together, as in `divmod(19, 4)` returning quotient four and remainder three. If a scan later needs tie count, input extent or units, every fixed-size unpacking assignment would need a change. An immutable result with named fields can let readers select only what they need. Test the published field values directly to detect accidental swaps. [Decision results with a reason](result-records-for-decisions) illustrate another use of an explicit result record.
+
+## mutable-default-arguments
+
+### Trace the default object across separate calls
+
+The function `def remember(value, seen=[]):` evaluates its empty-list default when the definition executes. If its body appends each value and returns the list, a first call with seven returns `[7]`. A second call with nine appends to the same object, so a reference saved from the first return now also observes `[7, 9]`. To make each no-argument call independent, default to `None` and allocate with `if seen is None` inside the body. See [mutable values](mutable-values).
+
+### Keep deliberate sharing explicit
+
+A function may allow callers to pass one list intentionally for several operations. Under that design, the explicit list is reused across calls even when the default path creates a new list each time. Test both routes. Replacing the guard by `seen = seen or []` would allocate a replacement when a caller explicitly provides an empty list, defeating that sharing policy only at the start. An optional argument with a valid null value needs a different sentinel. See [missing values and sentinels](missing-values-and-sentinels).
+
+## pure-functions-by-example
+
+### Check repeated calls and shared inputs
+
+A function converting centimetres to metres can calculate `length / 100` from its argument alone. A pricing function that looks up a changing exchange rate performs another kind of calculation even if it returns a number of the same type. To isolate the calculation, pass the rate as an argument. Then eighty units at a rate of 1.25 yield one hundred on every call given those inputs. See [dependency arguments](dependency-arguments) for how to supply data or a provider explicitly.
+
+### Watch for mutation behind convenient operations
+
+A median helper that sorts the caller's list in place can return the correct median three for `[8, 1, 3]` while changing the list to `[1, 3, 8]`. If the caller uses arrival order later, its behavior changes. Use a sorted copy when the input must stay unchanged, and test both the result and the input after calling. Inputs reachable through nested references may also change if a shallow copy shares elements. See [in-place sorting and sorted copies](in-place-sort-and-sorted-copy) and [shallow copies](shallow-container-copies).
+
+## side-effects-in-functions
+
+### Trace the result and the changed state separately
+
+Suppose `take_next(queue)` removes the first item from `[5, 9]` and returns five. Its output and the resulting queue `[9]` are separate observations. Substituting `peek_next(queue)` can leave the output identical for one call while breaking the next call, since five still sits at the head. Test a second operation to expose the difference and define what happens to an empty queue. The contracts for [sequence-based queues](queue-of-sequence-operations) provide a concrete comparison.
+
+### Decide where an operation can leave partial work
+
+Imagine a helper mutates two collections, removing a work item from pending and appending it to complete. A failure between the two operations loses the record from both. Reversing the order can temporarily place it in both. If they are persistent tables, a transaction can make the change atomic under the chosen isolation rules. For a local transformation, building the result before publishing it may be sufficient. See [ownership of function inputs](input-ownership-in-functions) to decide which objects the caller can still observe.
+
+## preconditions-in-functions
+
+### Derive a precondition from the method being used
+
+A two-pointer search for a target sum can discard the smallest value when its sum with the largest is already too small. This elimination is justified only if all remaining partners are no greater than the current largest. An unsorted input breaks that property. For instance, a target of nine exists in `[1, 8, 2]`, while an implementation assuming sorted order may miss it by discarding one. See [front-and-back scans](front-and-back-scans) for the proof obligation.
+
+### Put validation where the guarantee enters
+
+Sorting or checking sortedness at each call can erase the benefit of a faster search. An internal helper can accept a previously validated sequence when the callers and ownership permit that guarantee. A user-facing entry point can reject unsorted input or sort it itself if the public meaning permits reordering. Test a bad input containing an otherwise valid answer. An empty sequence may still satisfy sortedness and require its own defined result. See [function contracts](function-contracts) for which guarantees belong to the public boundary.
+
+## postconditions-in-functions
+
+### Assert the properties that identify a valid result
+
+For sorting, checking only that the result is ordered allows a broken implementation that returns an empty list every time. Sorting `[8, 2, 2]` also requires the same multiset of values, including both twos. A stable sort of records adds an order promise for values with equal keys. Build a test where the duplicate keys have different labels so you can observe that promise. See [stability in practice](stable-ordering-in-practice).
+
+### Distinguish an allowed result from a unique result
+
+A function may return any index containing a requested value. On `[4, 2, 4]` the result can be zero or two under that contract. A test demanding zero creates an undocumented requirement. Check index bounds and check that the indexed value equals four. If a caller relies on the earliest result, change the public postcondition to require it and add a repeated-value case. Define how absence is represented separately. See the [first-match scan](first-match-scan) for the stricter rule.
+
+## return-versus-print
+
+### Separate a calculation from its presentation
+
+Suppose `subtotal(3, 7)` produces twenty-one. Code that wants to add a five-unit delivery charge needs the number as a return value. A function that only prints twenty-one to standard output can look right during a manual run but supplies `None` to its Python caller if it reaches the end without an explicit return. Verify the result directly, then test the user-facing code that prints the total twenty-six. See [function contracts](function-contracts) for the difference between return values and observable effects.
+
+### Leave formatting choices close to the reader
+
+A numeric result can be formatted as currency in a command-line tool and serialized as data in a web handler. Printing from the pricing calculation hard-codes formatting and can add unwanted output for users calling it in a loop. Keep intentional diagnostics distinct from program output. A function whose purpose is exclusively display can still return useful status information if the caller needs it. Test one call in isolation and another with standard output captured. See [formatting and parsing](parse-versus-format).
+
+## default-arguments-and-policy
+
+### Name what omission actually means
+
+A library exporting measurements may use `precision=2` to mean two digits after the decimal point. With a reading of 13.874, omission yields 13.87 while specifying zero can yield 14. Applying `precision or 2` silently makes the zero-digit option impossible. Decide whether `None` means a machine-readable export with no rounding, an inherited system setting, or an invalid input, then use an explicit check. See [missing, empty and zero values](unset-empty-zero) for other places where an omission differs from an explicit choice.
+
+### Keep the resolved policy inspectable
+
+During a move from a local export to an external job, the receiving worker may run with a different default. If repeatability matters, save or send the resolved precision along with the job. A documented change from two digits to three may also change downstream snapshots. Test the omitted case, explicit zero and a non-default choice against a value whose third digit changes the display. See [changing function contracts](versioning-a-function-contract) for managing callers that rely on an established default.
+
+## retrying-a-function-safely
+
+### Sketch success that the caller never receives
+
+A client asks a service to create export job `Q7`. The service saves the job, then the connection closes before its reply arrives. From the client side this looks like failure. If a repeated call creates a fresh job it can produce two exports. Under an idempotency contract, the service remembers the first result for a stable request identifier and returns it on a repeat. Concurrency matters because two in-flight calls can otherwise both create the job. See [idempotent state transitions](idempotent-state-transitions).
+
+### Classify failures with an observable test
+
+An invalid date range is a predictable input error. Retrying the same range adds load without resolving it. A test double can produce a temporary timeout and then success, or simulate a persisted result followed by a lost reply. In the second case verify the job count, the repeated identifier, and the returned job identity. Use a maximum elapsed time or an attempt budget so failure is observable and bounded. See [retry budgets for loops](loop-retry-budget) to trace the scheduling.
+
+## dependency-arguments
+
+### Control a dependency that normally changes between runs
+
+Imagine checking whether a permit expires at noon. Supplying a clock whose `now()` method returns a fixed instant lets a test distinguish 11:59:59, 12:00:00 and 12:00:01 without waiting. Decide whether the exact expiry is already invalid. Pass a single instant if the calculation needs one reading. Pass a clock only if several readings have distinct meaning. This changes how clearly the caller can see the function's requirements. See [pure functions and predictable results](pure-functions-by-example).
+
+### Give the dependency a narrow, realistic interface
+
+A helper that only loads an item by ID can accept a lookup function instead of an entire repository object. Its test substitute should represent documented outcomes, such as an item with a valid ID, no record, and an error the caller may need to handle. If the real lookup can return a result representing absence, a substitute that always raises on absence can hide a contract mismatch. Include an integration check for the adapter. See [returning failures or raising exceptions](error-results-and-exceptions).
+
+## callbacks-as-arguments
+
+### Observe the order and the arguments of calls
+
+A parser receives records numbered one through four and calls an observer only for rejected records. With invalid records two and four, a recording observer should see `[(2, reason_a), (4, reason_b)]` in that order if the parser's interface promises input order. An observer attached before validation might see all four records or incomplete reasons. Decide whether emitted records are snapshots or mutable references that later processing can alter. See [ownership of a function input](input-ownership-in-functions).
+
+### Document what happens when the callback fails
+
+A display hook may be incidental to the computation. A callback that durably saves each rejected record is essential to an audit. Catching every callback exception would make those designs behave alike even though their failure requirements differ. Test with a callback that succeeds once and fails on its second call. Check the visible sequence of events and whether the parser reports how far it got. See [functions with visible side effects](side-effects-in-functions).
+
+## returning-functions-and-state
+
+### Trace two closures created by separate calls
+
+Calling `make_threshold(10)` can return a function that accepts a value when it reaches ten. A second factory call with twenty produces an independent check. Sending fifteen to each should yield true and false respectively. This tests the captured threshold even though both returned objects implement identical code. A factory can capture the threshold directly when it remains immutable. See [binding a name to a value](names-and-values).
+
+### Decide when the state is read
+
+Suppose a factory receives a dictionary of thresholds and the caller later changes the limit from ten to twenty. A returned check can read the dictionary each time or store a snapshot of the numeric limit at construction. A check for fifteen after the update distinguishes the behaviors. A shallow container copy may still share mutable settings under nested keys, so define the depth the result promises to freeze. See [shallow container copies](shallow-container-copies).
+
+## recursion-versus-repeated-calls
+
+### Distinguish separate tasks from unfinished dependent work
+
+Computing factorial for inputs two and four by making two separate top-level calls evaluates two tasks. Inside the second computation, `factorial(4)` awaits `factorial(3)` and ultimately needs its returned six to multiply by four. Each caller has work to resume. An ordinary loop over a list can issue several independent factorial calls, but it does not share their parameter frames. Trace the calls and returns separately when the same function name appears repeatedly. See [tracing nested calls](tracing-nested-calls).
+
+### Test the simplest case and a depth-sensitive case
+
+For nonnegative integers, recursion can stop at zero with the result one. A step that passes the original argument forever creates new frames without moving toward that case. Check an input of one to exercise both a recursive call and the stopping condition. A much larger input may exhaust the interpreter's stack even when the rule terminates mathematically. An accumulator in an iterative form can preserve the numerical result without the same call depth. See [loop progress conditions](loop-progress-conditions).
+
+## tracing-nested-calls
+
+### Record who receives each return value
+
+Suppose `label(3)` first calls `double(3)`, which returns six, then calls `format_id(6)`, which returns `"ID-06"`. A trace should show the label frame waiting while each dependency runs. Its parameter can still be three even when a dependency receives six. Write the return destination next to each result to avoid reading an intermediate integer as the final output. See [function parameters and arguments](parameters-and-arguments).
+
+### Trace the failure path with the same frames
+
+If `double` raises while called by `label`, formatting never begins unless a surrounding handler decides how to continue. A record of calls shows which routines executed. A traceback additionally shows where the exception escaped. Test a helper that returns a usable value and one that raises, then examine whether an outer layer should handle the error or preserve it. See [reading Python tracebacks](reading-python-tracebacks) for how the frames appear.
+
+## composing-two-functions
+
+### Check domains where the functions meet
+
+Suppose a measurement arrives as text, a parser returns an integer centimetre reading, and a converter divides the integer by one hundred to give metres. On `"250"` the composition produces 2.5. Passing the raw text directly to the converter violates its input contract, even though both functions are individually valid. Write each intermediate type and unit next to the composition. For changes in order, check whether the intermediate result still satisfies the next function's requirements. See [values with units](values-with-units).
+
+### Preserve each failure's useful meaning
+
+A parse can fail for `"twenty"` while a range check can reject the successfully parsed value \(-5\). A composed interface may produce one error representation with different reasons so callers can respond appropriately. An intermediate failure should prevent subsequent steps from working on a placeholder unless recovery is explicitly part of the design. Test one input for each boundary and a successful input that exercises every stage. See [error results and exceptions](error-results-and-exceptions).
+
+## error-results-and-exceptions
+
+### Give the caller enough information to react
+
+A search over a file can conclude that a requested identifier is missing after reading every record. An unreadable file instead leaves the search incomplete. A caller can offer a create action for a missing record and report access failure for an unreadable file. Returning `None` for both prevents that distinction. A result record can encode ordinary domain outcomes, while an exception may carry a system failure through unrelated layers. See [returning a decision with a reason](result-records-for-decisions).
+
+### Handle failures at a boundary that has context
+
+A low-level decoder can identify an invalid field offset without knowing whether the overall import should stop or skip that record. An importer can make that policy decision and attach the original line number. Test two malformed records separated by a valid one under both fail-fast and skip-invalid contracts when your importer supports both. Record which side effects occur before the error. See [validating parsed values](validating-parsed-values) for another place where errors acquire domain meaning.
+
+## single-responsibility-in-a-helper
+
+### Separate changeable rules in a concrete example
+
+An order summary turns order lines into a subtotal and presents the subtotal using the reader's currency format. A new rounding policy changes the amount calculation. A new locale changes decimal separators without changing the underlying amount. A helper returning the numeric subtotal makes these two changes independently testable. A formatting helper can still accept the amount and locale together as part of one presentation responsibility. See [returning versus printing](return-versus-print).
+
+### Keep an invariant inside the operation that owns it
+
+Breaking one operation into helpers can make its state harder to follow if each helper mutates a shared object. For example, validating an address and replacing its previous value may belong to one public update that promises no mutation on failure. Extract a pure validator if it is useful on its own and keep the decision to commit in the update operation. Test an invalid address after an existing valid value is set. See [function side effects](side-effects-in-functions).
+
+## writing-function-docstrings
+
+### Write what a reader needs to call safely
+
+Suppose `reading_at(index)` gets a value by zero-based position. A docstring can say which collection is read, which positions are accepted, how missing readings are represented, and whether an out-of-range value raises. “Gets reading at index” repeats the name and leaves all four questions unresolved. A call using position zero with a missing reading demonstrates the difference between a successful read and an invalid position. See [zero-based indexing](zero-based-indexing) for the boundary to make explicit.
+
+### Choose examples that exercise a guarantee
+
+If the function accepts negative indexes, an example with index minus one teaches that policy. If negatives raise, the example can show the expected exception type. An example with a middle positive position confirms little about either boundary. Keep syntax examples runnable and avoid implying a precise error message unless callers are allowed to rely on it. Update the docstring and the tests in the same change when a function's [public contract](function-contracts) changes.
+
+## scoping-a-helper-name
+
+### Move the name to the scope that owns its assumptions
+
+An import function may include a helper that builds a diagnostic path by adding the current row number. Defining it inside the import keeps the local context visible, and callers elsewhere cannot accidentally reuse it with an unrelated row counter. If several importers need the same path format, pass the row number explicitly and put the helper in a shared module with a narrow interface. Try calling it with two independent row numbers in a test. See [returning functions with captured state](returning-functions-and-state).
+
+### Consider lifecycle and access together
+
+A helper that accumulates row diagnostics should allocate a new collection for each import when diagnostics belong to a single run. Hoisting the collection to module scope can mix results between requests. Test one import that rejects a row and another that accepts every row in the same process. The second diagnostic list should be empty under this contract. A helper name alone does not enforce data ownership. See [public interfaces and private helpers](public-and-private-helpers).
+
+## variadic-arguments
+
+### Trace the collected values and the identity case
+
+In Python, `def total(*amounts)` binds a tuple containing all extra positional values. A call `total(8, 1, -2)` can sum the tuple to seven. The call `total()` supplies the empty tuple, so accepting it can naturally mean returning zero. A mean has no similar identity because dividing by the length would divide by zero. Decide whether at least one value is required and test absence. See [loop accumulators](loop-accumulators) for reasoning about identity values.
+
+### Specify how an iterable enters the interface
+
+The argument in `total([8, 1, -2])` is a single list, so the collected tuple has length one. Use `total(*sequence)` only when expansion matches the interface. If the input can be very large or infinite, a function taking an iterable directly can consume values progressively, whereas argument unpacking must collect them before entry. Test both a fixed list and a generator. See [unpacking at a call site](unpacking-arguments-at-a-call).
+
+## unpacking-arguments-at-a-call
+
+### Match each value to the signature before running
+
+For `box(width, length, *, label)` and `dimensions = (3, 5)`, a call with `box(*dimensions, **{"label": "A"})` binds width three, length five and label A. Extending the mapping with a width key gives conflicting arguments. Python rejects that call before the function body runs. This matters if the mapping came from user settings. Validate allowed keys and required choices where they enter the system. See [keyword arguments](keyword-arguments-by-example).
+
+### Know which operations consume the source
+
+Evaluating `*source` reads all elements before the call. If `source` is an iterator, a later attempt to iterate it may see nothing. Using an iterable parameter can be simpler when the caller owns a stream and the callee needs only part of it. Test a two-element generator with predictable reads and check what remains after the call. See [iterator exhaustion](iterator-exhaustion) for how to reason about aliases for one cursor.
+
+## overloaded-interface-forms
+
+### Choose examples that make accepted forms unambiguous
+
+A duration converter could accept an integer number of seconds, or a quantity and explicit unit. With these rules `duration(90)` and `duration(1.5, "min")` both represent ninety seconds. An ambiguous `duration("90")` needs a decision about strings, including whitespace and invalid units. Consider a pair of separately named constructors when their accepted inputs or error policies grow apart. See [coercion and explicit conversion](coercion-and-explicit-conversion).
+
+### Resolve inputs into one internal representation
+
+Once conversion succeeds, the underlying duration can be stored in a defined unit such as milliseconds with a stated rounding rule. Test fractional values below one millisecond and negative values according to the domain. Running shared tests through both entry forms can reveal divergent rounding or validation. Do not let an overload intended for scalar input inadvertently accept an iterable character by character. See [values with units](values-with-units) for why the stored unit is part of the invariant.
+
+## public-and-private-helpers
+
+### Identify the feature external callers depend on
+
+A parser might publicly promise records with three named fields, while internally splitting strings and converting numbers. Changing the splitting method in a future version need not affect callers if the field values and parse errors remain consistent. Tests checking calls to a particular internal splitter can pin an implementation detail while missing a regression in returned records. Test a valid row, an incomplete row and a quoted separator through the public parser. See [writing function contracts](function-contracts).
+
+### Treat unadvertised access as a compatibility question when needed
+
+A Python name beginning with an underscore signals an internal convention, although code can still import it explicitly. If real callers depend on such a helper, moving it may affect them. Decide whether to offer a supported public operation or document the existing boundary and coordinate migration. For the public API, specify the types, units and error behavior that callers may use. See [changing a contract safely](versioning-a-function-contract).
+
+## versioning-a-function-contract
+
+### Find observable changes beyond the parameter list
+
+A function can keep accepting integer prices and still break callers by returning cents where it previously returned dollars. For a price of one hundred and twenty cents the old result is 1.20 dollars and the new result is 120 cents. A compatibility layer can expose an explicitly named cents operation and preserve old units during a transition. Test the same input against both entry points and include the unit in the expected result. See [values with units](values-with-units).
+
+### Preserve the relevant meaning of failures and defaults
+
+Changing a missing record from an ordinary result to an exception affects callers that previously checked one field. Adjusting a default page size affects clients that omit the argument. List each observable change and construct a test for both existing and new consumers. If both versions share a core implementation, their adapters can present the intended behavior independently. See [default arguments as policy](default-arguments-and-policy) and [error results and exceptions](error-results-and-exceptions).
+
+## result-records-for-decisions
+
+### Represent supporting facts separately from the verdict
+
+A loan-period rule in a library may allow renewal when no hold exists and the renewal count is below two. For a book held by another reader after one renewal, a result can carry `allowed=False` and a stable reason code for the hold. When both conditions fail, decide whether a single reason takes priority or all applicable reasons appear. Give the display layer the facts needed to explain the decision. See [decision tables](decision-tables-for-rules).
+
+### Test which observations remain valid over time
+
+If the rules later add a reason, code branching on a stable verdict can still work without relying on a specific text message. For a persistent audit, keep the input facts or a version of the rule so a past verdict can be understood under the rule applied at the time. Test a permitted case, a single failing condition and a combined failure. See [record equality](records-and-value-equality) to decide which fields identify equivalent results.
+
+## input-ownership-in-functions
+
+### Use an alias to test an ownership promise
+
+Suppose the caller saves a reference to a list of coordinates and hands the list to `normalize`. If the contract promises preservation, both names should still show the original after normalization. Making a shallow outer copy can be insufficient when normalizing by assigning elements of an inner list. Start with `[[4, 2], [7, 3]]` and inspect the first inner pair after transforming. See [shallow container copies](shallow-container-copies).
+
+### Define when changes become observable
+
+An explicitly in-place function can accept caller-owned storage to avoid allocating a large copy. When the third element is invalid, decide whether the first two may already be transformed. If the operation promises all-or-nothing behavior, validate the needed properties before mutating or stage the changes separately. Also consider repeat calls on the same object. Test an input with valid leading elements and a bad last element to exercise partial work. See [side effects in functions](side-effects-in-functions).
+
+## tests-for-function-invariants
+
+### Express a property with a clear scope
+
+A stable deduplication function on lists should return an ordered subsequence containing exactly one occurrence of every distinct input value. Keeping only the first element passes several repetition-only examples, but fails on `[4, 4, 7, 4, 8]`. The result there should be `[4, 7, 8]`. Idempotence gives a useful secondary property, since applying deduplication again should preserve the result. By itself it would also allow a function that always returns an empty list. See [deduplication in input order](deduplicating-in-input-order).
+
+### Build property checks that produce useful counterexamples
+
+Generate short lists from a small alphabet to observe many repeated values and empty cases. For n up to five and values zero through two, there are \(\sum_{n=0}^{5}3^n=364\) lists. Each can be tested against independent checks for order, coverage and uniqueness. Consider unhashable inputs separately if they are advertised. When a failure occurs, show the original list and the violated property. See [function postconditions](postconditions-in-functions).

@@ -1,0 +1,331 @@
+# Web Application Fundamentals|undergrad|http-semantics,html-forms
+
+## web-route-matches-a-request|Matching a Web Request to a Route
+A web application maps request targets and often methods to handlers. The route decides which application code receives the request.
+
+### Trace two paths
+
+A books collection at `/books/` can list entries, while `/books/17/` selects one book. Match the path shape before interpreting the identifier. See [host, path, and query](network-url-host-path-and-query).
+
+### Distinguish failed matches from absent records
+
+The handler for a well-formed book path can still find no book. A malformed path may not reach that handler. A [structured result](result-records-for-decisions) can help distinguish those outcomes in code and logs.
+
+## web-parameter-from-a-path|Reading a Path Parameter in a Web Route
+A path parameter derives a value from one part of a route. Its parsed type and domain bounds depend on the routing and application contracts.
+
+### Trace a resource identifier
+
+A route accepting a numeric identifier can parse the segment 17 and find the associated record. A nonnumeric segment may fail during routing or validation. [Parsing and validation](validating-parsed-values) explain those two stages.
+
+### Check which role the value has
+
+A project's identifier may need both team and project segments if numbers are only locally unique. [Composite keys](composite-dictionary-keys) describe that identity rule within storage.
+
+## web-filters-in-query-parameters|Representing Page Filters in Query Parameters
+A query can describe a view of a collection, such as its search text, sort order, or selected subset.
+
+### Trace two filters
+
+A books path can list all books. A query requesting author Ada and year 2024 narrows the visible list according to defined semantics. [URL components](network-url-host-path-and-query) identify where these filter values occur.
+
+### Give omission and repetition a rule
+
+An absent sort field may default to newest. Multiple values could be a supported list or an invalid input depending on the parameter. See [optional fields](records-with-optional-fields) for making the distinction explicit.
+
+## web-resource-representation|A Web Resource and Its Representations
+A resource can be identified by an endpoint while several representations convey some of its state.
+
+### Trace a catalogue entry
+
+One book can appear as an HTML page for readers and as structured fields for a program. Both may store the same record ID. The [representation metadata](network-http-content-type) tells a receiver how to interpret each result.
+
+### Name differences deliberately
+
+A display might use a formatted date while a data export supplies a structured timestamp. [Parsing and formatting](parse-versus-format) explains why these outputs need separate contracts even when they represent the same source.
+
+## web-browser-form-input-pairs|Form Fields as Submitted Name-Value Pairs
+A form submission serializes participating controls under form rules. The server receives values and assigns them types and domain meanings.
+
+### Trace a submitted count
+
+A control named quantity can send text showing seven. The receiving handler converts it to an integer and applies a valid range. See [typed input records](typed-input-records) for that boundary.
+
+### Check omitted controls
+
+Some controls may contribute no submitted value in a particular state. A default may then apply, or the field may be required according to the web contract. [Absent and empty input](unset-empty-zero) guides tests for the two cases.
+
+## web-get-form-for-search|A Search Form That Produces a Shareable URL
+A search form can express a read operation through query values on a GET request. The resulting URL can carry the chosen search state.
+
+### Trace one search
+
+A form with q supplied as algebra can produce a books URL with that query. Opening the URL later can request the same filter against whatever content exists then. [Query parameters](web-filters-in-query-parameters) supply the state.
+
+### Keep sensitive information out of the URL
+
+URLs can remain in history and be copied. Treat search values appropriate for a shareable location separately from private form data. See [diagnostic context and privacy](logging-without-repeating-sensitive-inputs).
+
+## web-post-and-redirect-after-save|Redirecting After a Successful Form Submission
+A successful state-changing form can redirect to a readable result so subsequent page refreshes request its representation.
+
+### Trace the request sequence
+
+A form creates a draft. The server can issue a 303 response directing the client to fetch the draft's page. Refreshing that GET reads the selected resource. [HTTP method intent](network-http-method-intent) explains the separate operations.
+
+### Verify the failure case separately
+
+An invalid submission can return field-specific feedback with entered values available for correction. A redirect alone does not deduplicate repeated submissions. See [protecting drafts on error](protecting-user-drafts-on-an-error) and the operation's retry contract.
+
+## web-server-validation-of-form-fields|Server Validation for Form Data
+A server interprets submitted values under its own current application rules. Browser-side checks can help guide users before sending.
+
+### Trace a valid-looking quantity
+
+A value of six can satisfy a numeric field's shape and still exceed the stock remaining when the server applies the order. [Structural and domain validation](structural-versus-domain-validation) distinguish those decisions.
+
+### Report the rule in context
+
+Return the relevant field and an actionable message while preserving entered data where appropriate. [Collecting field failures](collecting-validation-errors) helps map the feedback back to the form.
+
+## web-labeling-field-errors|Linking Form Errors to the Fields They Describe
+A server-side rejection can identify each affected field so people and interfaces know which input needs correction.
+
+### Trace two problems
+
+A form can report a missing title and a quantity of zero when both violate independent rules. Attach the first to title and the second to quantity. [Structured results](result-records-for-decisions) keep codes separate from text.
+
+### Retain error context
+
+A general summary may link readers to individual fields. Inline text can explain how to repair the problem. Test keyboard traversal after submission. [Preserving user input after an error](protecting-user-drafts-on-an-error) keeps valid values available.
+
+## web-loading-results-with-page-offset|Pagination with a Page Number and Offset
+Page-number pagination translates a selected page into a range of positions in a declared order.
+
+### Calculate one example
+
+With ten results per page and one-based page numbers, page three starts at offset twenty. The next ten positions follow ordinary [zero-based indexing](zero-based-indexing).
+
+### Check stable ordering
+
+When several records share a displayed date, include an unambiguous tie rule. A new insertion can still move offsets between requests. [Stable sorting](stable-ordering-in-practice) explains how equal keys retain source order when that source is fixed.
+
+## web-cursor-at-the-last-seen-item|Continuing a Result List with a Cursor
+A pagination cursor can identify a place in a specified order, allowing a follow-up query for records past that boundary.
+
+### Trace a tied timestamp
+
+If results order by time and then ID, a cursor can remember both values from the last entry. A timestamp alone could skip items with the same time. [Composite keys](composite-dictionary-keys) provide the relevant ordered tuple of fields.
+
+### Keep the query semantics consistent
+
+The cursor refers to a particular filtering and ordering policy. If filters change, start a fresh result set as documented. Compare [offset pagination](web-loading-results-with-page-offset) for its different position model.
+
+## web-readable-list-and-detail-links|Linking a Collection to Its Detail Pages
+A collection lets readers discover records; a stable detail URL gives each item a predictable sharing and retrieval address.
+
+### Trace an organized catalogue
+
+A subject can list article titles linked to individual pages. Each article can link back to the subject and to concepts discussed in its text. See [stable identifiers](stable-identifiers-for-collections) for separating a reusable link from a mutable title.
+
+### Keep links ordinary
+
+A link with a concrete destination lets a reader open it directly or use normal keyboard navigation. Use [route handling](web-route-matches-a-request) to ensure the destination works outside the original listing.
+
+## web-empty-list-and-not-found|An Empty Collection and a Missing Resource
+A successful collection query can contain no items. A missing individual record is a distinct outcome under a detail endpoint's contract.
+
+### Trace two URLs
+
+A catalogue search can return a valid page with zero matching books. A request for an unknown book ID may return a not-found result. [HTTP status families](network-http-status-families) convey that difference at the response boundary.
+
+### Suggest the relevant action in each view
+
+A collection might let readers clear restrictive filters. An absent record can link back to the catalogue. [Missing, empty, and zero](unset-empty-zero) describes the same distinction in a smaller data model.
+
+## web-multiple-values-for-one-field|Repeated Field Names in Web Inputs
+A form or query can supply several values under one name. A receiver needs a defined policy for single-value fields and lists.
+
+### Trace a filter example
+
+A tag filter might receive history and systems as two values. An application can include both, reject the repetition, or apply another documented rule, depending on the field's meaning. [Dictionary values](dictionary-keys-versus-values) explain what a single-value representation might lose.
+
+### Check absence separately
+
+Zero tag values can mean no filter, while one empty value may be invalid or meaningful. A [function contract](function-contracts) lets parsing and business validation agree.
+
+## web-method-specific-route-handlers|Different Methods on One Web Route
+A resource path can support several HTTP methods with distinct handler behavior, even when they operate on the same record.
+
+### Trace a read and an update
+
+A route may return the current record on GET and process a supplied replacement on PUT. The path selects the record and the method selects the type of action. [HTTP methods](network-http-method-intent) describe those semantics.
+
+### Decide how other methods are reported
+
+An unsupported method outcome differs from no matching resource or missing input. Check it independently when testing the endpoint. See [reading response status](network-reading-http-response).
+
+## web-maintaining-return-location|Returning to the Right List State
+A detail page can keep a meaningful link back to the list or search from which it was opened.
+
+### Trace a filtered collection
+
+A user inspecting chapter 17 from the third page of an author filter may want to return to that state. The filter and page can be represented in the list URL. [Search query values](web-filters-in-query-parameters) supply that portable context.
+
+### Prefer a predictable destination
+
+A directly opened article can provide a default parent link when there is no originating list. [Collection and detail links](web-readable-list-and-detail-links) describe the durable path readers can recognize.
+
+## web-request-render-and-response-cycle|Request, Render, and Response in a Server-Rendered Page
+A server-rendered page combines selected data with a template and returns a representation the browser can display directly.
+
+### Trace a result page
+
+A handler reads the requested catalogue filters, loads matching records, and renders their titles and detail links. The response carries text and metadata for interpreting it. See [the response parts](network-reading-http-response).
+
+### Inspect the content boundary
+
+Verify an ordinary request returns the expected titles and links in its HTML. Optional client enhancements can add behavior later. [Stable collection links](web-readable-list-and-detail-links) remain useful to browsing and search discovery.
+
+## web-data-errors-with-problem-details|Structured Error Responses for an HTTP API|http-problem-details
+Problem details can give an API response a machine-readable problem type and useful human context under a documented format.
+
+### Trace a rejected input
+
+A response can include a status and a recognized problem type for an invalid quantity. A human description can explain a particular request's issue. [Stable codes and messages](keeping-error-messages-and-codes-separate) show why clients should rely on structured fields.
+
+### Respect the HTTP boundary
+
+The response status still conveys the HTTP outcome. Meaningful details should describe what the client can correct without exposing internal debug records. Review [privacy in diagnostics](logging-without-repeating-sensitive-inputs).
+
+## web-session-state-and-request-data|Session State and Data Sent with One Request
+An application can associate state with a session while each request still supplies its own method, target, and values.
+
+### Trace a saved view preference
+
+A user may select a theme once so later views can use it. A search query in one request still selects particular results. [Request structure](network-reading-http-request) describes the per-request parts.
+
+### Distinguish persisted choices
+
+A session-scoped preference can disappear when the session ends. A choice saved to an account can survive in another session if promised. [Input, state, and output](input-state-and-output) identifies the different state lifetimes.
+
+## web-form-choices-and-defaults|Default Choices in a Web Form
+A form can prefill a conventional value while leaving a user's explicit changes and the backend rule distinguishable.
+
+### Trace omitted and empty choices
+
+A window length can default to seven days for a new form. If an edit explicitly clears the optional length, the application should retain that intent according to its contract. [Default argument policy](default-arguments-and-policy) describes a similar omission rule.
+
+### Keep display and saved state aligned
+
+After an error, use supplied values rather than autofilling over a deliberate choice. Ensure the accompanying label states the unit. See [protecting drafts](protecting-user-drafts-on-an-error).
+
+## web-conditional-response-with-a-validator|Validating a Previously Read Web Representation|http-cache-rfc
+A client can make a conditional request to learn whether a stored representation is still suitable, under the HTTP validator rules.
+
+### Trace a static guide
+
+A client stores an article and its entity tag. On a later read, a supplied condition can lead to 304 if the selected representation still matches. The client can then reuse stored content. [HTTP cache validation](http-cache-validation) explains when revalidation is needed.
+
+### Check the changed case
+
+A revised representation can instead arrive in a fresh successful response with an updated validator. Clarify which [representation](web-resource-representation) each validator describes.
+
+## web-public-and-personal-response-caching|Caching Public and Personal Representations|http-cache-rfc
+HTTP responses can have different cache rules according to whether the selected representation may be reused across users or requests.
+
+### Trace two page types
+
+A published handbook page may be reusable by many readers. An account settings view contains user-specific state and requires a deliberate cache policy. [Response cache matching](network-caching-a-response) identifies which requests may reuse results.
+
+### Test with separate sessions
+
+Check the documented cache directives and whether the supported workflow consistently returns each user's own result. [Session data](web-session-state-and-request-data) explains one source of personalization.
+
+## web-form-file-and-text-inputs|A Form Containing Text Fields and a File
+A form submission can carry both ordinary fields and file data. The server should treat the file's declared metadata and actual contents as separate observations.
+
+### Trace an upload
+
+A description arrives as text along with a file stream. A supplied filename can be useful as a label while storage assigns its own safe identity. [File extensions and signatures](validating-file-type-by-structure) describe why a name does not establish format.
+
+### Report application limits
+
+Check accepted size and structure and give a field-specific outcome when validation fails. [Bounded file imports](bounded-file-imports) distinguish bytes from parsed records.
+
+## web-preview-versus-publish-state|Previewing an Edit Before Publishing
+A preview can render an unsaved or draft representation without changing what the public resource currently shows.
+
+### Trace two views
+
+An editor submits a draft title to preview and sees the proposed page. Another reader opening its published address still sees the recorded title under the defined workflow. See [state and output](input-state-and-output).
+
+### Test the stronger action separately
+
+Publishing is the transition that changes the public result. Verify an explicit state change and the page after publication. [State transition tables](state-transition-table) document which actor actions change which state.
+
+## web-canonical-address-for-one-page|A Canonical Address for Equivalent Page URLs
+Several URLs can expose the same representation. A site can identify its preferred URL consistently so links and discovery point to one durable location.
+
+### Trace a catalogue detail
+
+A book page can be reached with an unrelated tracking query while the ordinary detail path still identifies the same book. The preferred address can omit that transient query. [Host, path, and query](network-url-host-path-and-query) explain the components involved.
+
+### Keep genuine variants distinct
+
+An independently maintained language edition needs its own address if it is meant to be found directly. A [representation](web-resource-representation) can differ meaningfully even when it describes the same item.
+
+## web-html-links-and-sitemaps|How Links and Sitemaps Expose Published Pages
+A link exposes a destination through a browsable page. A sitemap can list preferred URLs for crawlers that process that file.
+
+### Trace one addition
+
+A new article can appear under its subject index and in the sitemap. A browser can then reach the page via a plain link, while a crawler has a separate listing. [Collection and detail pages](web-readable-list-and-detail-links) supply the human path.
+
+### Verify the direct result
+
+Check the address returns the intended content, uses the chosen preferred URL, and appears in the sitemap. See [canonical addresses](web-canonical-address-for-one-page).
+
+## web-distinguishing-a-slow-service-from-an-empty-list|A Slow Service and an Empty List Are Different Results
+A web application needs a way to represent valid empty data separately from data it could not retrieve within the available time.
+
+### Trace two requests
+
+A completed search with no matches can show an empty list. A storage timeout may leave the actual matches unknown. [Unknown outcomes](timeouts-when-outcome-is-unknown) provide the related distinction for remote operations.
+
+### Keep the next action specific
+
+Offer correction for a restrictive filter and a deliberate retry for a temporary failure when appropriate. A [structured result](result-records-for-decisions) can carry the explanation without relying on the list length.
+
+## web-view-selects-a-stable-sort-order|Choosing a Stable Order for Web Result Lists
+A web result list needs a repeatable order before applying a page limit or cursor. Ties should be resolved by a meaningful stable field.
+
+### Trace two equal timestamps
+
+If two articles share a timestamp, ordering by timestamp plus ID can place them consistently. With a time-only order, different executions can place tied articles across the page boundary differently. See [cursor boundaries](web-cursor-at-the-last-seen-item).
+
+### Match interaction semantics
+
+“Most recent” might mean publication time or update time. Document which timestamp provides the primary key and preserve that choice in [sorting by key](sorting-using-key-functions).
+
+## web-input-to-template-boundaries|Tracing Input Through a Web Page Template
+A rendered page combines template structure with data values. Each value needs handling appropriate to where it is presented.
+
+### Trace a visible note
+
+A note containing a quotation should appear as the intended text. Template mechanisms can safely serialize data according to the output context. [Escaping and encoding](escaping-versus-encoding) explain the distinction from text encoding.
+
+### Use safe framework defaults
+
+Keep field interpretation and rendering responsibilities clear, and verify ordinary punctuation and accented input through the real template. A [round-trip test](round-trip-tests) can confirm what text a reader sees.
+
+## web-checking-a-form-end-to-end|Testing a Web Form End to End
+A form test can exercise submission, server interpretation, storage effects, and visible feedback under actual route behavior.
+
+### Trace a successful example
+
+Submit an ordinary draft with a title containing an accent. Verify that the stored title and displayed result agree. [Encoding round trips](text-encoding-round-trip) explain why such a fixture is useful.
+
+### Exercise the validation boundary
+
+Submit a missing required title and check the field message, response outcome, and preservation of other entries. [End-to-end integration tests](unit-test-versus-integration) connect these effects across components.

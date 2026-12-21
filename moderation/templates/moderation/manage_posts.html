@@ -1,0 +1,50 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+{% block title %}{% trans "Post management" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Moderation" %}</p>
+    <h1>{% trans "Post management" %}</h1>
+    <p>{% trans "Manage blogs and stories across Anbloq. Changes are recorded in the moderation history." %}</p>
+  </header>
+  <form method="get" class="form-card moderation-filters">
+    <div class="form-field"><label for="moderation-query">{% trans "Title or username" %}</label><input id="moderation-query" name="q" value="{{ query }}" maxlength="180" type="search"></div>
+    <div class="form-field"><label for="moderation-state">{% trans "Status" %}</label><select id="moderation-state" name="state">
+      <option value="active"{% if state == "active" %} selected{% endif %}>{% trans "Active" %}</option>
+      <option value="locked"{% if state == "locked" %} selected{% endif %}>{% trans "Locked" %}</option>
+      <option value="removed"{% if state == "removed" %} selected{% endif %}>{% trans "Removed" %}</option>
+    </select></div>
+    <button class="button button--secondary" type="submit">{% icon "search" %}<span>{% trans "Search" %}</span></button>
+  </form>
+  <div class="moderation-posts">
+    {% for post in posts %}
+      <article class="form-card moderation-post">
+        <div><h2>{{ post.title }}</h2><p class="muted">@{{ post.author.username }} · {{ post.display_category.localized_name }} · {{ post.created_at|date:"SHORT_DATE_FORMAT" }}</p></div>
+        <div class="moderation-post__states">
+          {% if post.deleted %}<span class="state-pill">{% trans "Removed" %}</span>{% endif %}
+          {% if post.locked %}<span class="state-pill state-pill--locked">{% trans "Locked" %}</span>{% endif %}
+          {% if post.is_nsfw %}<span class="state-pill state-pill--nsfw">{% trans "NSFW" %}</span>{% endif %}
+          {% if post.post_type == "trace" %}<span class="state-pill">{% trans "Story" %}</span>{% endif %}
+        </div>
+        {% if not post.deleted %}
+          <div class="moderation-post__actions">
+            <a class="button button--secondary" href="{% url 'moderate_post' post.pk %}">{% icon "square-pen" %}<span>{% trans "Manage post" %}</span></a>
+            {% if post.post_type != "trace" %}<a class="button button--ghost" href="{{ post.get_absolute_url }}">{% trans "View post" %}</a>{% endif %}
+            {% trans "Delete this post and its attachments?" as delete_confirm %}
+            <form method="post" action="{% url 'delete_post' post.slug %}" data-confirm="{{ delete_confirm }}">{% csrf_token %}<button class="button button--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Delete" %}</span></button></form>
+          </div>
+        {% endif %}
+      </article>
+    {% empty %}<p class="empty-state">{% trans "No posts found." %}</p>{% endfor %}
+  </div>
+  {% if posts.has_other_pages %}
+    <nav class="comment-pagination" aria-label="{% trans 'Pages' %}">
+      {% if posts.has_previous %}<a href="?q={{ query|urlencode }}&amp;state={{ state }}&amp;page={{ posts.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
+      <span>{{ posts.number }} / {{ posts.paginator.num_pages }}</span>
+      {% if posts.has_next %}<a href="?q={{ query|urlencode }}&amp;state={{ state }}&amp;page={{ posts.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

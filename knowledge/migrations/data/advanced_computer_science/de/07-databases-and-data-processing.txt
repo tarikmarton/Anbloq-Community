@@ -1,0 +1,219 @@
+# Datenbanktheorie und skalierbare Datenverarbeitung|extreme|provenance-semiring
+
+## cost-based-query-optimization|Kostenbasierte Anfrageoptimierung|selinger,join-estimates
+Der Artikel erklärt kostenbasierte Join-Suche, nützliche Sortierordnungen und einen Korrelationsfehler, der die Kardinalität um den Faktor hundert verzerrt.
+
+### Was ein Eintrag der dynamischen Programmierung beschreibt
+
+Ein kostenbasierter Optimierer durchsucht für eine feste Menge von Relationsinstanzen äquivalente logische Pläne und deren physische Implementierungen. Für linkslineare Join-Bäume bezeichne \(B(S)\) die geringsten Kosten für die Teilmenge \(S\). Die zusätzlichen Kosten für den Join des Teilergebnisses \(T\) mit der Relation \(R\) seien \(J(T,R)\). Sind Ausgabeordnung und geschätzte Ergebnisgröße für jede Teilmenge festgelegt, gilt
+
+\[
+B(S)=\min_{R\in S}\bigl[B(S\setminus\{R\})+J(S\setminus\{R\},R)\bigr],
+\quad |S|>1.
+\]
+
+In einem tatsächlichen Optimierer können sich Pläne für dieselbe Teilmenge in Sortierordnung, Partitionierung oder Parametrisierung unterscheiden. Ein lokal teurerer sortierter Plan kann später eine Sortierung ersparen oder einen Merge-Join ermöglichen. Der Optimierer behält deshalb eigene Einträge für Eigenschaften, die spätere Kosten beeinflussen. Bei Selinger heißen nützliche Ausgabeordnungen „interesting orders“.
+
+### Wie eine Korrelation die Planwahl beeinflusst
+
+Angenommen, die Spalten \(A,B\) stimmen stets überein und der gemeinsame Wert ist gleichverteilt auf hundert Möglichkeiten. Jeder Filter \(A=7\) oder \(B=7\) lässt einzeln im Mittel eine von hundert Zeilen durch. Multipliziert man die Selektivitäten, ergibt sich für die Konjunktion eine von zehntausend Zeilen. Tatsächlich bleibt es bei einer von hundert. Bei einer Million Zeilen stehen so hundert geschätzte zehntausend erwarteten Zeilen gegenüber. Dadurch kann ein indexgestützter Nested-Loop-Join günstiger erscheinen als ein Hash-Join.
+
+### Zusammenspiel von Suche und Schätzung
+
+Mehrspaltenstatistiken können einige Abhängigkeiten abbilden. Stichproben aus der Ausführung helfen bei der Diagnose von Schätzfehlern. Dazu kommen physische Eigenschaften, etwa ab wann eine Hashtabelle ausgelagert werden muss und wie die Daten bereits verteilt sind. [Worst-Case-optimale Joins](cs-worst-case-optimal-joins) erweitern die Planwahl, wenn binäre Zwischenergebnisse zum Engpass werden. [Gelernte Indexstrukturen](cs-learned-indexes) ändern die Kosten ausgewählter Bereichszugriffe. Schätzwerte an Zwischenoperatoren sind wichtig, weil sich Fehler in der erwarteten Größe des Endergebnisses ausgleichen können.
+
+
+## worst-case-optimal-joins|Worst-Case-optimale Join-Algorithmen|agm,triejoin,wcoj
+Die AGM-Ungleichung liefert aus einer fraktionalen Kantenüberdeckung eine scharfe Schranke für Dreiecke. Leapfrog Triejoin nutzt sie als Vergleichsmaßstab.
+
+### Fraktionale Überdeckungen begrenzen die Ausgabegröße
+
+Sei \(V\) die Attributmenge. Das Schema jeder beteiligten Relation \(R_e\) bildet eine Hyperkante \(e\). Eine fraktionale Kantenüberdeckung vergibt nichtnegative Gewichte \(x_e\), die für jedes Attribut \(v\) die Bedingung \(\sum_{e\ni v}x_e\ge1\) erfüllen. Die AGM-Ungleichung beschränkt die Zahl unterschiedlicher Ausgabetupel unter Mengensemantik durch
+
+\[
+\left|\Join_{e}R_e\right|\le\prod_e|R_e|^{x_e}.
+\]
+
+Für \(R(A,B),S(B,C),T(A,C)\) erhält jede Kante Gewicht ein Halb. Jedes Attribut kommt zweimal vor und hat das Gesamtgewicht eins. Enthält jede Relation höchstens \(N\) Tupel, ergibt sich \(N^{3/2}\). Die Schranke wird erreicht, wenn jedes Attribut eine Domäne der Größe \(d\) durchläuft und alle drei Relationen alle Paare enthalten, mit \(N=d^2\).
+
+### Ein Zwischenergebnis kann die Ausgabe weit übertreffen
+
+Seien \(R=\{(a_i,b):1\le i\le N\}\) und \(S=\{(b,c_j):1\le j\le N\}\) mit einem einzigen gemeinsamen Wert \(b\) gegeben. Ihr binärer Join enthält \(N^2\) Tripel. Für \(T=\{(a_i,c_i):1\le i\le N\}\) überleben davon nur \(N\). Ein Plan, der erst alle Zwischentupel aufzählt und anschließend gegen \(T=\{(a_i,c_i):1\le i\le N\}\) prüft, kann quadratische Arbeit leisten, obwohl die Worst-Case-Schranke des vollständigen Joins subquadratisch ist.
+
+### Kandidaten auf der jeweiligen Trie-Ebene schneiden
+
+Leapfrog Triejoin legt eine globale Attributreihenfolge fest und greift über kompatibel sortierte Tries auf die Relationen zu. Für jedes Präfix sucht es mit geordneten Iteratoren Werte, die alle Relationen für das nächste Attribut zulassen. In der Reihenfolge \(A,C,B\) steigt das Verfahren im Beispiel nur bei Paaren aus \(T=\{(a_i,c_i):1\le i\le N\}\) auf die nächste Ebene ab. Formale Vergleiche hängen von Indexzugriff, Anfrageform und logarithmischen Faktoren ab. Die praktische Planwahl berücksichtigt auch Indexaufbau und ungleich verteilte Schlüssel, wie bei der [kostenbasierten Optimierung](cs-cost-based-query-optimization) und den [verteilten Graphanfragen](cs-distributed-graph-queries).
+
+
+## multiversion-concurrency-control|Mehrversionen-Nebenläufigkeitskontrolle|snapshot-isolation,ssi
+MVCC verwaltet sichtbare Versionen. Ein durchgerechnetes Write-Skew-Beispiel zeigt, welche Anomalie Serializable Snapshot Isolation verhindern muss.
+
+### Ein Snapshot bestimmt die Sichtbarkeit
+
+Bei der Mehrversionen-Nebenläufigkeitskontrolle erzeugt eine Aktualisierung eine neue Version. Eine Sichtbarkeitsregel bestimmt, welche Version eine lesende Transaktion erhält. In einem vereinfachten Modell mit Commit-Zeitstempeln liest eine Transaktion zum Snapshot \(s\) die neueste bestätigte Version mit einem Commit-Zeitstempel von höchstens \(s\) und ihre eigenen Schreibvorgänge. Tatsächliche Datenbanken können zusätzlich aktive Transaktionen im Snapshot erfassen. Die Bereinigung muss alle für einen laufenden Snapshot sichtbaren Versionen behalten. Lange laufende Leser können deshalb auch bei wenig Leseaktivität viel Historie binden.
+
+### Zwei zulässige Schreibvorgänge können eine Invariante verletzen
+
+Ein Bereitschaftsplan verlangt \(x+y\ge1\). Jede Variable ist 1, solange die betreffende Ärztin im Dienst ist. Beide Transaktionen sehen \((x,y)=(1,1)\). Jede geht davon aus, dass die andere Person den Dienst übernimmt, und ändert nur ihren eigenen Eintrag.
+
+\[
+T_1:\ r(y)=1,\ w(x,0),\qquad
+T_2:\ r(x)=1,\ w(y,0).
+\]
+
+Bei Snapshot Isolation können beide Transaktionen bestätigen, da ihre Schreibmengen disjunkt sind. Der Endzustand ist \((0,0)\). Der Lesevorgang \(y=1\) verlangt, dass \(T_1\) in einer äquivalenten seriellen Ausführung vor \(T_2\) liegt. Der andere Lesevorgang verlangt die umgekehrte Reihenfolge. Der Zyklus besteht aus zwei Lese-Schreib-Antidependenzen.
+
+### Serializable Snapshot Isolation überwacht mögliche Zyklen
+
+Serializable Snapshot Isolation kann beim Erkennen einer „gefährlichen Struktur“ aus zwei aufeinanderfolgenden Lese-Schreib-Antidependenzen unter den passenden Commit-Reihenfolgebedingungen eine Transaktion abbrechen. Dieses Kriterium verhindert Zyklen und kann in Einzelfällen auch serialisierbare Verläufe abbrechen. Bei [verteilten Transaktionen](cs-distributed-transactions) kommt die atomare Entscheidung über mehrere Teilnehmer hinzu. Die Koordination der Entscheidung und die Isolation der Zugriffe sind getrennte Eigenschaften. [Linearisierbarkeit](cs-linearizability-testing) erläutert zusätzliche Anforderungen an die Echtzeitreihenfolge.
+
+
+## incremental-view-maintenance|Inkrementelle Pflege materialisierter Sichten|differential-dataflow,dbtoaster
+Die Delta-Regel für Joins erklärt negative Gewichte, gemeinsam eintreffende Änderungen sowie den Speicherbedarf rekursiver inkrementeller Berechnungen.
+
+### Ein Delta ist eine Relation mit vorzeichenbehafteten Gewichten
+
+Eine materialisierte Sicht speichert Anfrageergebnisse über Aktualisierungen hinweg. Jede Kollektion wird als Abbildung von Tupeln auf ganzzahlige Multiplizitäten dargestellt. Einfügen erhöht das Gewicht und Löschen vermindert es. Ein Join multipliziert die Gewichte passender Tupel, und eine Projektion summiert die Gewichte aller Tupel, die auf dasselbe Ausgabetupel abgebildet werden. Damit ist der Join bilinear. Aus den alten Eingaben \(R,S\) und ihren Änderungen \(\Delta R,\Delta S\) ergibt sich durch Ausmultiplizieren
+
+\[
+\Delta(R\Join S)
+=(\Delta R\Join S)+(R\Join\Delta S)+(\Delta R\Join\Delta S).
+\]
+
+Beginnen beide Eingaben leer und trifft auf jeder Seite ein passendes Tupel im selben Stapel ein, erzeugt nur der letzte Term ein Ergebnis. Bei sequenzieller Verarbeitung entsteht derselbe Term, wenn die zweite Änderung bereits mit der aktualisierten ersten Relation verknüpft wird.
+
+### Gespeicherter Zustand beschleunigt die Delta-Berechnung
+
+Ein neuer Datensatz mit Schlüssel \(k\) kann über einen gepflegten Index direkt seine alten Join-Partner finden. Die Suche über die vollständige Relation weicht einem Aufwand für die lokale Änderung und die Anzahl passender Datensätze. Bei einem sehr häufigen Schlüssel kann eine Änderung weiterhin viele Ausgabetupel betreffen. Ein inkrementelles Zählaggregat speichert Multiplizitäten. Beim Minimum kann zusätzlicher Zustand nötig sein, um nach einer Löschung den Nachfolger zu bestimmen. Die [Datenbankprovenienz](cs-database-provenance) nutzt verwandte algebraische Regeln für Herkunftsangaben.
+
+### Rekursion braucht Fortschrittsmarken und gespeicherte Historie
+
+Differential Dataflow kennzeichnet Änderungen durch partiell geordnete logische Zeiten. Ein Paar aus Eingabeepoche und Iterationskoordinate unterscheidet neue Eingabe von weiterem Fortschritt in einer rekursiven Berechnung. Operatoren speichern indexierte Änderungsverläufe und verdichten sie, sobald spätere Leser ältere Unterscheidungen nicht mehr benötigen. Die Zahl aktiver Zeitstempel und verschiedener Schlüssel beeinflusst den Speicherbedarf. [Verteilte Stromverarbeitung](cs-distributed-stream-processing) unterscheidet zusätzlich Ereigniszeit und den Fortschritt, ab dem nachgelagerte Operatoren Ergebnisse abschließen können.
+
+
+## distributed-stream-processing|Verteilte Stromverarbeitung|dataflow-model,millwheel
+Ereigniszeit, Watermarks und Checkpoints bestimmen zusammen, wann Ergebnisse ausgegeben, korrigiert und bei Fehlern zuverlässig wiederhergestellt werden.
+
+### Die Ereigniszeit ordnet einen Datensatz seinem Fenster zu
+
+Telemetriedaten können an einem Gerät entstehen und verspätet oder in anderer Reihenfolge eintreffen. Die Ereigniszeit \(t_e\) bestimmt die fachliche Zuordnung zu einem Zeitfenster. Die Verarbeitungszeit beschreibt, wann das System die Daten bearbeitet. Für ein halboffenes Fenster \([a,b)\) und die Wertfunktion \(w(e)\) lautet die beabsichtigte Summe
+
+\[
+C_{[a,b)}=\sum_{e:\,a\le t_e<b}w(e).
+\]
+
+Eine Beobachtung von 09:07, die erst um 09:12 ankommt, gehört in das Fenster 09:00 bis 09:10. Wurde bereits ein vorläufiger Wert ausgegeben, kann die Senke ihn unter demselben Fensterschlüssel ersetzen oder eine eindeutig bezeichnete Korrektur anwenden.
+
+### Watermarks steuern die Freigabe von Zustand
+
+Eine Watermark ist eine Untergrenze für zukünftige Ereigniszeiten, wenn die Quelle diese Garantie leisten kann. Bei heuristischen Watermarks darf ein später empfangener Datensatz diese Grenze unterschreiten. Das Minimum der Watermarks aktiver Eingaben begrenzt den sicheren Fortschritt eines Operators mit mehreren Eingängen. Für inaktive Eingänge braucht es deshalb eine Regel, die auch eine Wiederaufnahme berücksichtigt. Zulässige Verspätung und Aufbewahrungsdauer bestimmen, wie lange sich ein Ergebnis noch revidieren lässt. Trigger legen die Ausgabezeitpunkte für vorläufige und aktualisierte Ergebnisse fest.
+
+### Wiederherstellung braucht eine Vereinbarung mit der Senke
+
+Ein konsistenter Checkpoint verbindet die gelesenen Quellpositionen mit dem Operatorzustand. Nach einem Ausfall kann die erneute Verarbeitung den lokalen Zustand wiederherstellen. Wurde kurz vor dem Absturz bereits in die Senke geschrieben, kann das Replay denselben Schreibvorgang erneut versuchen. Genau einmal beobachtbare Effekte verlangen dann ein transaktionales Protokoll mit der Senke oder dauerhafte Deduplizierung anhand stabiler Identitäten unter klaren Annahmen. Eine bloße Quittung koppelt externe Effekte noch nicht an den Checkpoint. Siehe die Commit-Koordination in [verteilten Transaktionen](cs-distributed-transactions), [logische Uhren](cs-distributed-logical-time) für Abhängigkeiten und [inkrementelle Sichtpflege](cs-incremental-view-maintenance) für bereits ausgegebene Aggregate.
+
+## database-provenance|Theorie der Datenbankprovenienz|provenance-semiring
+Provenienzhalbringe machen alternative Herleitungen, gemeinsame Voraussetzungen und wiederverwendete Eingabetupel algebraisch sichtbar.
+
+### Join und Projektion verrechnen Erklärungen
+
+Jedes Eingabetupel erhält eine Variable im Polynomhalbring \(\mathbb N[X]\). Bei positiver relationaler Algebra fassen Vereinigung und Projektion alternative Herleitungen additiv zusammen. Ein Join multipliziert die Annotationen gemeinsam benötigter Tupel. Eine projizierte Verbindung sei über Station \(a\) mit den Teilstrecken \(r_a,s_a\) oder über Station \(b\) mit \(r_b,s_b\) möglich. Ihre Annotation lautet
+
+\[
+p=r_as_a+r_bs_b.
+\]
+
+Damit lässt sich ermitteln, welche Streckendatensätze zum Ergebnis beigetragen haben und welche Kombinationen genügen. Wiederholte Variablen in einem Monom halten fest, dass dieselbe Eingabe mehrfach in eine Herleitung einfließt, etwa bei einem Selbst-Join.
+
+### Ein Halbringhomomorphismus ändert die Fragestellung
+
+Setzt man alle Variablen in den natürlichen Zahlen auf eins, ergibt sich die Multiplizität zwei. Für die Verfügbarkeit wertet man das Polynom im booleschen Halbring aus. Multiplikation ist dort die Konjunktion, Addition die Disjunktion. Zwei Herleitungen mit gemeinsamem Eingabetupel hängen vom selben Wahrheitswert ab. Wer Wahrscheinlichkeiten direkt in die übliche Polynomrechnung einsetzt, addiert überlappende Alternativen. Der Artikel zu [probabilistischen Datenbanken](cs-probabilistic-databases) zeigt die passende Auswertung an einer gemeinsamen Ursache.
+
+### Die Operatoren bestimmen die Semantik der Herkunft
+
+Polynome eignen sich für positive, nichtrekursive Anfragen. Differenz und Negation verlangen eine Erklärung fehlender Eingaben. Rekursive Anfragen können unendlich viele Herleitungen haben und einen Halbring mit geeigneten Fixpunkten benötigen. Ein beliebig oft umlaufener Zyklus erklärt, warum Erreichbarkeit und Pfadzählung unterschiedliche Semantiken besitzen. Die [inkrementelle Sichtpflege](cs-incremental-view-maintenance) behandelt den Aufwand laufender Änderungen. Herkunftsnachweise können viel größer werden als die angezeigte Relation. Gemeinsame Teilausdrücke oder faktorisierte Darstellungen sparen dann Platz.
+
+## learned-indexes|Gelernte Indexstrukturen|learned-index,pgm-index
+Gelernte Indexe sagen die Position eines Schlüssels voraus. Eine abgesicherte Restsuche erhält die Exaktheit bei RMI- und PGM-Indexstrukturen.
+
+### Das Modell approximiert den Rang
+
+In einem sortierten Feld sei \(r(x)=|\{i:a_i<x\}|\) die untere Einfügeposition des Schlüssels \(x\). Bei Duplikaten ergibt sich die erste passende Position, bei fehlenden Schlüsseln die Einfügestelle. Hat eine Vorhersage \(\widehat r(x)\) für die konkrete Anfrage eine abgesicherte ganzzahlige Fehlerschranke \(\varepsilon\), liegt der tatsächliche Rang in
+
+\[
+[\widehat r(x)-\varepsilon,\ \widehat r(x)+\varepsilon]\cap[0,n].
+\]
+
+Für \(\varepsilon\ge1\) benötigt eine exakte binäre Suche im Intervall \(O(\log(2\varepsilon+1))\) Vergleiche. Sie liefert die geprüfte Position. Der Wert \(n\) steht für die Position unmittelbar nach dem letzten Element. Wurde die Schranke nur für gespeicherte eindeutige Schlüssel nachgewiesen, muss das Suchintervall für fehlende Werte und Duplikate zusätzlich begründet werden.
+
+### Modellhierarchien tauschen Vorhersagekosten gegen Sucharbeit
+
+Ein Recursive Model Index leitet eine Anfrage durch eine kleine Hierarchie. Das letzte Modell ist auf einen Teil des Schlüsselraums spezialisiert. Modellspezifische Fehlerschranken oder eine korrekte Ausweichsuche erhalten exakte Ergebnisse. Der PGM-Index modelliert Positionen durch stückweise lineare Segmente bei vorgegebenem Maximalfehler. Eine weitere Ebene kann die Position des zuständigen Segments approximieren. Ein engeres Fehlerbudget kann mehr Segmente erfordern und mehr Indexzustand aus dem Cache verdrängen.
+
+### Datenlayout und Aktualisierungen beeinflussen den Vergleich
+
+Zu den Kosten zählen Vorhersage, Restsuche, Lesen benachbarter Datensätze und amortisierte Pflege. Bei vielen Lesezugriffen auf eine sortierte Tabelle kann das Modell mit kleiner Restsuche Cache-Fehlschläge einsparen. Viele Einfügungen verlangen einen Puffer oder eine Anpassung des Datensatzlayouts ohne ständigen Neuaufbau. Die [kostenbasierte Anfrageoptimierung](cs-cost-based-query-optimization) entscheidet über die Verwendung eines solchen Zugriffspfads. Bei der [approximativen Nachbarsuche](cs-approximate-nearest-neighbors) können Treffer fehlen. Die abschließende Prüfung beim gelernten geordneten Index kann exakte Ergebnisse sichern.
+
+## approximate-nearest-neighbors|Approximative Suche nächster Nachbarn|hnsw,product-quantization
+HNSW, invertierte Listen und Produktquantisierung sparen auf verschiedene Weise Arbeit. Recall und Distanzrechnung machen die Unterschiede messbar.
+
+### Ein Graphindex navigiert durch lokale Nachbarschaften
+
+HNSW bildet mehrere Ebenen von Nachbarschaftsgraphen mit immer weniger Punkten in den oberen Ebenen. Die Suche startet oben und steigt von einem verbesserten Kandidaten zur nächsten Ebene ab. In der dichten Basisebene hält sie eine Menge erreichbarer Kandidaten. Das Suchbudget beeinflusst Trefferquote und Latenz. In dünn verbundenen Regionen können Cluster oder Segmentgrenzen die Navigation erschweren. Ein für eine Anfrageverteilung eingestellter Index kann sich bei anderen Anfragen daher anders verhalten.
+
+### Invertierte Listen und komprimierte Distanzen begrenzen verschiedene Kosten
+
+Ein invertierter Index ordnet Datenvektoren groben Clustern zu. Die Suche prüft die Listen mehrerer naher Cluster. Weniger Kandidaten sparen Zeit, können aber Nachbarn auslassen, die einem anderen Cluster zugeordnet wurden. Die Produktquantisierung teilt jeden Vektor in \(m\) Teilvektoren und speichert pro Block den Index \(c_j\) eines Codeworts. Für Anfrage \(q\) und rekonstruiertes Teilstück \(u_{j,c_j}\) gilt die asymmetrische quadrierte Distanz
+
+\[
+\|q-\widehat x\|_2^2=\sum_{j=1}^{m}\|q_j-u_{j,c_j}\|_2^2.
+\]
+
+Der Index kann die Abstände der Anfrageblöcke zu den Codewörtern vorberechnen. Beim Scannen summiert er Tabelleneinträge. Bei fast gleichen Distanzen kann die Quantisierung die Reihenfolge ändern. Eine exakte Nachsortierung stellt sie wieder her, wenn beide Vektoren noch auf der Kandidatenliste stehen.
+
+### Recall wird gegen eine exakte Vergleichssuche gemessen
+
+Seien \(A_k(q)\) die \(k\) gefundenen Kandidaten und \(E_k(q)\) die exakte Antwort unter derselben Metrik mit gleicher Behandlung von Gleichständen. Der Recall bei \(k\) ist \(|A_k(q)\cap E_k(q)|/k\). Aussagekräftige Vergleiche messen Latenzquantile und Speicherbedarf bei gleichem Recall auf zuvor zurückgehaltenen Anfragen. Strukturierte Attribute, Änderungen und Löschungen beeinflussen die Abwägung. [Gelernte Indexe](cs-learned-indexes) behandeln geordnete exakte Suche. [Multimodale Basismodelle](cs-multimodal-foundation-models) liefern Einbettungsräume, deren Geometrie ein solcher Index durchsucht.
+
+## probabilistic-databases|Probabilistische Datenbanken|probabilistic-db,dichotomy
+Unabhängige Basistupel können korrelierte Anfrageergebnisse erzeugen. Faktorisierte Herkunftsausdrücke zeigen, wann exakte Inferenz handhabbar ist.
+
+### Die Unabhängigkeit gehört zum Eingabemodell
+
+In einer tupelunabhängigen Datenbank entspricht jedes Basistupel einem unabhängigen Bernoulli-Ereignis. Eine positive boolesche Anfrage ist in den möglichen Welten wahr, deren Tupel ihre Existenzbedingungen erfüllen. Eine Beispielanfrage verlangt einen Buchungseintrag \(A\) und mindestens einen von zwei unabhängig erfassten Plätzen \(B,C\). Der Herkunftsausdruck lautet \(A\land(B\lor C)\) und damit
+
+\[
+\Pr(A\land(B\lor C))
+=p_A(p_B+p_C-p_Bp_C).
+\]
+
+Für \(p_A=p_B=p_C=1/2\) ergibt sich \(3/8\). Die beiden Herleitungsereignisse teilen \(A\). Würde man sie als unabhängig behandeln, ergäbe sich \(1-(1-1/4)^2=7/16\). Der Unterschied entsteht trotz der Unabhängigkeit der Basistupel im Modell.
+
+### Faktorisierung macht zulässige Rechenschritte sichtbar
+
+Aus Projektionen und Joins lässt sich der Herkunftsausdruck wie in der [Datenbankprovenienz](cs-database-provenance) aufbauen. Eine Konjunktion von Teilausdrücken über disjunkten Basisvariablen lässt sich durch Multiplikation auswerten. Eine Disjunktion unabhängiger Teilausdrücke nutzt das Produkt der Gegenwahrscheinlichkeiten. Vorverarbeitung kann geeignete Faktorisierungen entdecken oder eine auswertbare Datenstruktur aufbauen. Ein ausmultiplizierter Ausdruck kann exponentiell viele Alternativen enthalten. Das Ausklammern einer gemeinsamen Variablen wie \(A\) stellt oben die kurze Rechnung wieder her.
+
+### Die Anfrageform gibt einige Komplexitätsgrenzen vor
+
+Für tupelunabhängige Eingaben und boolesche konjunktive Anfragen ohne Selbst-Joins ergibt die hierarchische Struktur der Variablenvorkommen eine Klasse mit polynomialer exakter Datenkomplexität. Außerhalb dieser Klasse gibt es exakt auszuwertende Anfragen mit #P-schwerer Datenkomplexität, auch wenn die Anfrage fest bleibt. Wiederholte Relationen, reichhaltigere Abhängigkeiten oder Negation brauchen eigene Aussagen. Die [kostenbasierte Anfrageoptimierung](cs-cost-based-query-optimization) wählt physische Pläne. Eine Kardinalitätsschätzung beantwortet eine andere Frage als die exakte Wahrscheinlichkeit einer möglichen Welt.
+
+## distributed-graph-queries|Verteilte Verarbeitung von Graphanfragen|graph-queries,agm,pregel
+Eine Zählidentität für Dreiecke verbindet eindeutige Teilgraphmuster mit Partitionierung, Lastverteilung und den Runden verteilter Traversierung.
+
+### Eine Musteranfrage besitzt Symmetrien
+
+Sei \(G=(V,E)\) ein einfacher ungerichteter Graph mit Nachbarschaften \(N(u)\). Jedes Dreieck liefert zu jeder seiner drei Kanten genau einen gemeinsamen Nachbarn. Die Zahl der Dreiecke ist deshalb
+
+\[
+\#\triangle(G)=\tfrac13\sum_{\{u,v\}\in E}|N(u)\cap N(v)|.
+\]
+
+Die Identität zählt Inzidenzen aus Kanten und Dreiecken. Ein Join mit Aliasnamen für alle drei Musterkanten kann dasselbe Dreieck mehrfach ausgeben, wenn Richtungen und Variablenvertauschungen frei sind. Eine feste Knotenordnung \(u<v<w\) ergibt einen eindeutigen Treffer pro Dreieck. Größere Muster erfordern ihre eigenen Symmetrien und eine Entscheidung, ob verschiedene Musterknoten auf verschiedene Graphknoten abgebildet werden müssen.
+
+### Die Platzierung bestimmt Datenübertragungen
+
+Ein Rechner kann zwei sortierte Nachbarschaftslisten effizient schneiden, wenn sie lokal vorliegen. Kanten über Partitionsgrenzen können den Abruf einer Liste, Replikation oder eine Neuverteilung der Schlüssel verlangen. Knotenbasierte Partitionierung kann den Rechner mit einem besonders hochgradigen Knoten überlasten. Eine Orientierung nach Grad und das Teilen häufiger Schlüssel können Spitzenlasten senken. Zusätzliche Replikation erhöht den Kommunikationsbedarf. [Worst-Case-optimale Joins](cs-worst-case-optimal-joins) beschränken die Aufzählungsarbeit unter Mengensemantik. Für Kommunikation und Lastverteilung braucht es eigene Schranken.
+
+### Traversierung verarbeitet eine wandernde Grenze
+
+Bei Bulk-Synchronous Processing verarbeiten Knotenprogramme in jedem Superschritt Nachrichten, senden neue Nachrichten und synchronisieren an einer Barriere. Eine Breitensuche kann pro Runde eine Entfernungsebene weitergehen. Ihre Kommunikation folgt der aktuellen Grenze, die je nach Graph von einem einzelnen Pfad bis zu einem großen Teil des Graphen reicht. Lokale Aggregation hilft, wenn sich Nachrichten mit gleichem Ziel assoziativ zusammenfassen lassen. [Gossip-Protokolle](cs-gossip-and-epidemic-protocols) senden ebenfalls über einen Graphen und verfolgen eine probabilistische Verbreitung. [Kostenbasierte Optimierung](cs-cost-based-query-optimization) vergleicht Musterpläne, deren Kardinalitäten von der Graphstruktur abhängen.

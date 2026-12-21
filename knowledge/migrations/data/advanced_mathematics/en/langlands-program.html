@@ -1,0 +1,93 @@
+<h2>One prime, two calculations</h2>
+<p>Reduce the elliptic curve \(E:y^2=x^3-x\) modulo an odd prime \(p\).
+Its number of points over \(\mathbb F_p\) determines the integer \(a_p=p+1-\#E(\mathbb F_p)\).
+For \(p=5\), the values of \(x^3-x\) at \(x=0,1,2,3,4\) are \(0,0,1,4,0\).
+There are seven affine points and one point at infinity, so \(a_5=-2\).
+The same number occurs as a coefficient of a holomorphic modular form of weight two and level \(32\).</p>
+<p>Write \(q=e^{2\pi iz}\) and let
+\(\eta(z)=q^{1/24}\prod_{n\ge1}(1-q^n)\) be the Dedekind eta function. The form is
+\[
+ f(z)=\eta(4z)^2\eta(8z)^2=q-2q^5-3q^9+6q^{13}+\cdots.
+\]
+After factoring out \(q\), the first nonconstant term of the product is \(-2q^4\), which accounts for
+the coefficient of \(q^5\). The modularity theorem explains why the coefficients agree with the
+point counts at every prime of good reduction. The calculation at \(5\) exhibits one part of a correspondence
+between whole systems of invariants.
+<cite data-source-url="https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/32/2/a/a/" data-source-title="LMFDB, holomorphic newform 32.2.a.a"></cite>
+<cite data-source-url="https://doi.org/10.1090/S0894-0347-01-00370-8" data-source-title="Breuil, Conrad, Diamond, and Taylor, On the modularity of elliptic curves over Q (2001)"></cite></p>
+
+<h2>Automorphic representations and Hecke data</h2>
+<p>Let \(F\) be a global field, either a number field or a global function field.
+The adele ring \(\mathbb A_F\) collects the completions \(F_v\) at all places \(v\) in a restricted product.
+Almost all finite components must be integral. An automorphic space consists of functions on
+\(G(F)\backslash G(\mathbb A_F)\) with suitable regularity and growth conditions. Right translation by
+\(G(\mathbb A_F)\) makes this a representation. The cuspidal subspace is cut out by requiring the constant
+terms along proper parabolic subgroups to vanish. Classical cusp forms exhibit this condition through
+vanishing at the cusps.</p>
+<p>An irreducible cuspidal automorphic representation \(\pi\) decomposes as a restricted tensor product
+of local representations \(\pi_v\). For \(G=\mathrm{GL}_n\), at almost every finite place \(\pi_v\) has a
+one-dimensional space fixed by \(\mathrm{GL}_n(\mathcal O_v)\). The spherical Hecke algebra acts on this
+line by eigenvalues that can be encoded as a semisimple conjugacy class \(s_v(\pi)\) in \(\mathrm{GL}_n(\mathbb C)\).
+The Satake class gives the standard local factor
+\[
+ L_v(s,\pi)=\det\bigl(I-s_v(\pi)q_v^{-s}\bigr)^{-1},
+\]
+where \(q_v\) is the size of the residue field. The determinant packages the spectrum in a
+polynomial. Normalization matters when comparing it with a modular form. For weight \(k\) the classical
+Frobenius eigenvalues are \(p^{(k-1)/2}\) times the unitarily normalized Satake eigenvalues.</p>
+
+<h2>Galois representations and reciprocity</h2>
+<p>On the arithmetic side, a continuous \(\ell\)-adic representation \(\rho\) describes the action
+of the absolute Galois group \(G_F=\operatorname{Gal}(\overline F/F)\) by matrices.
+At an unramified place the inertia group acts trivially. A Frobenius element therefore gives a
+well-defined conjugacy class of matrices. For the Tate module of an elliptic curve at a prime of good
+reduction \(p\ne\ell\), with arithmetic Frobenius, the characteristic polynomial is
+\[
+ \det(XI-\rho(\operatorname{Frob}_p))=X^2-a_pX+p.
+\]
+Agreement of these polynomials gives agreement of the good Euler factors in the same normalization.
+At \(p=5\) the factor for the opening example is \((1+2\cdot5^{-s}+5^{1-2s})^{-1}\).</p>
+<p>Class field theory gives reciprocity in rank one. It relates characters of the abelianized Galois group
+and characters of the idele class group through reciprocity maps. The Langlands program extends this
+perspective to higher-dimensional parameters and further reductive groups. The admissible Galois data
+depend on the global field and the local conditions. Over number fields, algebraic automorphic
+representations and geometric \(\ell\)-adic representations have a special role. Comparing the local
+polynomials at almost all places gives a testable prediction whenever both sides are constructed.
+<cite data-source-url="https://publications.ias.edu/sites/default/files/letter-to-weil-1967-01_rpl_5.pdf" data-source-title="Robert Langlands, Letter to André Weil (1967)"></cite></p>
+
+<h2>The local correspondence</h2>
+<p>For a non-Archimedean local field \(F_v\), the local Langlands correspondence for \(\mathrm{GL}_n\)
+pairs irreducible smooth complex representations with \(n\)-dimensional Frobenius-semisimple Weil–Deligne
+parameters. Such a parameter is a pair \((r,N)\) consisting of a representation of the Weil group and
+a nilpotent monodromy operator. Its standard local factor uses Frobenius on \((\ker N)^{I_v}\), with
+\(I_v\) the inertia group. In the unramified case with \(N=0\), this recovers the determinant on the whole
+parameter space. The correspondence also accounts for ramified representations, where spherical Hecke
+data alone are insufficient. Compatibility with local factors for pairs of representations yields
+stronger tests than compatibility with the standard factor alone.
+<cite data-source-url="https://arxiv.org/abs/math/0304324" data-source-title="Michael Harris, On the local Langlands correspondence (2003)"></cite></p>
+
+<h2>Functoriality through the symmetric square</h2>
+<p>The Langlands dual group \(\widehat G\) comes from the dual root datum. The \(L\)-group \({}^LG\) also
+incorporates the Galois or Weil action on this datum. A suitable homomorphism \({}^LH\to{}^LG\) is
+expected to transfer automorphic data from \(H\) to \(G\). At an unramified place the prescribed effect
+can be calculated directly. If a diagonal parameter acts on \(e_1,e_2\) by \(\alpha,\beta\), then its
+symmetric square acts on \(e_1^2,e_1e_2,e_2^2\) by
+\[
+ \alpha^2,\qquad \alpha\beta,\qquad \beta^2.
+\]
+Thus a rank-two parameter determines an Euler factor of degree three. Gelbart and Jacquet
+constructed the transfer from \(\mathrm{GL}_2\) to \(\mathrm{GL}_3\). A dihedral representation can have
+a noncuspidal lift. Functoriality asserts the existence of a global automorphic representation with the
+prescribed local classes. The calculation specifies the local data and leaves the global existence
+problem to the theorem.
+<cite data-source-url="https://www.numdam.org/articles/10.24033/asens.1355/" data-source-title="Stephen Gelbart and Hervé Jacquet, A relation between automorphic representations of GL(2) and GL(3) (1978)"></cite></p>
+
+<h2>What the global theorems establish</h2>
+<p>Over function fields, Laurent Lafforgue proved global reciprocity for \(\mathrm{GL}_n\) between
+cuspidal representations with finite-order central character and irreducible \(\ell\)-adic
+representations with finite-order determinant. The cohomology of moduli spaces of shtukas carries
+both kinds of symmetry. Over \(\mathbb Q\) the modularity of elliptic curves supplies the rank-two
+case used here. Global reciprocity over general number fields and functoriality for general
+\(L\)-homomorphisms include open cases. The field, group, coefficient system, and local compatibility
+conditions determine which theorem applies and what information it transfers.
+<cite data-source-url="https://arxiv.org/abs/math/0212399" data-source-title="Laurent Lafforgue, Chtoucas de Drinfeld, formule des traces d’Arthur-Selberg et correspondance de Langlands (2002)"></cite></p>

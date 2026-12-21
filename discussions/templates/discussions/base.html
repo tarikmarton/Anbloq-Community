@@ -1,0 +1,298 @@
+{% load static i18n lucide seo responsive_images %}
+{% get_current_language as CURRENT_LANGUAGE_CODE %}
+{% get_current_language_bidi as CURRENT_LANGUAGE_BIDI %}
+<!doctype html>
+<html lang="{{ CURRENT_LANGUAGE_CODE|default:'en' }}" dir="{{ CURRENT_LANGUAGE_BIDI|yesno:'rtl,ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <script src="{% static 'discussions/js/link-previews.js' %}?v=20261103-1" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% capture as page_title %}{% block title %}{% trans "Anbloq" %}{% endblock %}{% endcapture %}
+  <title>{{ page_title }}</title>
+  <link rel="icon" type="image/png" href="{% static 'discussions/img/favicon.png' %}">
+  <meta name="color-scheme" content="light dark">
+  {# Match the device color scheme before external CSS arrives. #}
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f5f6; --text: #171814; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #030405; --text: #f3f5f7; }
+    }
+    /* Retain the old document until the styled destination is ready, without a fade. */
+    @view-transition { navigation: auto; }
+    ::view-transition-group(root) { animation: none; }
+    ::view-transition-old(root) { animation: none; opacity: 0; }
+    ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    html { background: var(--bg); color: var(--text); }
+    /* The external stylesheet reveals the body only once all its rules exist.
+       This also works with JavaScript disabled and with a cold browser cache. */
+    body { margin: 0; background: var(--bg); visibility: hidden; }
+    .stylesheet-error { display: none; }
+    html[data-style-error] body > :not(.stylesheet-error) { display: none !important; }
+    html[data-style-error] .stylesheet-error {
+      display: block; visibility: visible; max-width: 36rem; margin: 15vh auto;
+      padding: 1.5rem; font: 1rem/1.5 system-ui, sans-serif;
+    }
+    .stylesheet-error a { color: inherit; }
+  </style>
+  <link rel="stylesheet" blocking="render" fetchpriority="high" onerror="document.documentElement.setAttribute('data-style-error', '')" href="{% static 'discussions/css/site.css' %}?v=legal-20261221-1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  {% capture as page_description %}{% block meta_description %}{% trans 'Anbloq is a durable archive-first discussion platform for politics, technology, gaming, movies and television, internet culture, and music.' %}{% endblock %}{% endcapture %}
+  <meta name="description" content="{{ page_description|meta_text }}">
+  {% block robots_meta %}{% endblock %}
+  <meta name="age-de-meta-label" content="age={{ request.content_age|default:16 }} info={{ site_url|cut:"https://"|cut:"http://" }}/age-de.xml v=1.0 kind=sl protocol=all">
+  {% capture as canonical_path %}{% block canonical_path %}{{ request.path }}{% endblock %}{% endcapture %}
+  <link rel="canonical" href="{% block canonical_href %}{{ site_url }}{{ canonical_path }}{{ canonical_query }}{% endblock %}">
+  {% block hreflang %}
+    {% for alternate in hreflang_alternates %}
+      <link rel="alternate" hreflang="{{ alternate.code }}" href="{{ site_url }}{{ canonical_path }}{{ alternate.query }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ site_url }}{{ canonical_path }}{{ hreflang_default_query }}">
+  {% endblock %}
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="{% url 'sitemap' %}">
+  {% block feed_links %}
+    <link rel="alternate" type="application/rss+xml" title="{% trans 'Anbloq: newest blogs' %}" href="{% url 'feed_latest' %}">
+    <link rel="alternate" type="application/atom+xml" title="{% trans 'Anbloq: newest blogs' %}" href="{% url 'feed_latest_atom' %}">
+  {% endblock %}
+  <meta property="og:site_name" content="Anbloq">
+  <meta property="og:locale" content="{{ social_locale|default:'en_US' }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ page_title|share_title }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ page_description|meta_text:200 }}{% endblock %}">
+  <meta property="og:url" content="{% block og_url %}{{ site_url }}{{ canonical_path }}{{ canonical_query }}{% endblock %}">
+  <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
+  {% block og_image %}
+  <meta property="og:image" content="{{ site_url }}{% static 'discussions/img/og-default.png' %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Anbloq">
+  {% endblock %}
+  {% block structured_data %}{% endblock %}
+  <link rel="apple-touch-icon" href="{% static 'discussions/img/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% url 'webmanifest' %}">
+  <meta name="theme-color" content="#030405">
+  <script src="{% static 'discussions/js/account-menu.js' %}?v=20261109-1" defer></script>
+  {% if user.is_authenticated %}<script src="{% static 'discussions/js/notification-popover.js' %}" defer></script>{% endif %}
+  <script src="{% static 'discussions/js/filters.js' %}" defer></script>
+  <script src="{% static 'discussions/js/confirm-actions.js' %}" defer></script>
+  <script src="{% static 'discussions/js/badge-info.js' %}?v=20261031-1" defer></script>
+  <script src="{% static 'discussions/js/pwa.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="stylesheet-error" role="alert">
+    <h1>{% trans "The page could not be loaded completely." %}</h1>
+    <p>{% trans "Please reload the page to try again." %}</p>
+    <a href="">{% trans "Reload page" %}</a>
+  </div>
+  <a class="skip-link" href="#content">{% trans "Skip to content" %}</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      {% block header_identity %}
+        <a class="brand" href="{% url 'home' %}" aria-label="{% trans 'Anbloq home' %}">
+          <img class="brand__logo" src="{% static 'discussions/img/logo-32.webp' %}" srcset="{% static 'discussions/img/logo-32.webp' %} 1x, {% static 'discussions/img/logo-64.webp' %} 2x" width="32" height="32" alt="" decoding="async">
+          <span class="brand__text">Anbloq</span>
+        </a>
+      {% endblock %}
+
+      {% block desktop_navigation %}
+        <nav class="desktop-nav" aria-label="{% trans 'Primary' %}">
+          <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>{% icon "home" %}<span>{% trans "Feed" %}</span></a>
+          <a href="{% url 'archive' %}" {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_traces' or request.resolver_match.url_name == 'archive_on_this_day' or request.resolver_match.url_name == 'archive_oldest' or request.resolver_match.url_name == 'archive_revived' or request.resolver_match.url_name == 'archive_controversial' or request.resolver_match.url_name == 'archive_ruins' or request.resolver_match.url_name == 'user_graveyard' %}aria-current="page"{% endif %}>{% icon "library" %}<span>{% trans "Archive" %}</span></a>
+          <a href="{% url 'knowledge' %}" {% if knowledge_active %}aria-current="page"{% endif %}>{% icon "book-open" %}<span>{% trans "Knowledge" %}</span></a>
+          <a href="{% url 'source_library' %}" {% if request.resolver_match.url_name == 'source_library' or request.resolver_match.url_name == 'user_source_library' or request.resolver_match.url_name == 'create_library_source' or request.resolver_match.url_name == 'edit_library_source' or request.resolver_match.url_name == 'external_sources' or request.resolver_match.url_name == 'create_external_source' or request.resolver_match.url_name == 'start_external_discussion' %}aria-current="page"{% endif %}>{% icon "link" %}<span>{% trans "Sources" %}</span></a>
+          <a href="{% url 'search' %}" {% if request.resolver_match.url_name == 'search' %}aria-current="page"{% endif %}>{% icon "search" %}<span>{% trans "Search" %}</span></a>
+        </nav>
+      {% endblock %}
+
+      <div class="header-actions">
+        {% if premium_sales_enabled %}
+          <a class="icon-link premium-header-link" href="{% url 'billing:premium' %}" {% if request.resolver_match.namespace == 'billing' %}aria-current="page"{% endif %}>
+            <img
+              class="premium-header-link__badge"
+              src="{% static 'discussions/img/verify-20.webp' %}" srcset="{% static 'discussions/img/verify-20.webp' %} 1x, {% static 'discussions/img/verify-40.webp' %} 2x"
+              width="16"
+              height="16"
+              alt=""
+              decoding="async"
+            >
+            <span>{% trans "Premium" %}</span>
+          </a>
+        {% endif %}
+        <a class="icon-link header-search-link" href="{% url 'search' %}" {% if request.resolver_match.url_name == 'search' %}aria-current="page"{% endif %}>{% icon "search" %}<span>{% trans "Search" %}</span></a>
+        {% if user.is_authenticated %}
+          <a class="notification-link" href="{% url 'notifications' %}" data-notification-trigger aria-label="{% trans 'Notifications' %}{% if unread_notification_count %}: {{ unread_notification_count }} {% trans 'Unread' %}{% endif %}" {% if request.resolver_match.url_name == 'notifications' %}aria-current="page"{% endif %}>
+            {% icon "bell" %}
+            <span class="notification-count" aria-hidden="true"{% if not unread_notification_count %} hidden{% endif %}>{% if unread_notification_count > 99 %}99+{% elif unread_notification_count %}{{ unread_notification_count }}{% endif %}</span>
+          </a>
+          {% include "accounts/components/notification_popover.html" %}
+        {% endif %}
+
+        <details class="account-menu" data-account-menu>
+          <summary class="account-menu__trigger" aria-label="{% trans 'Account menu' %}">
+            {% if user.is_authenticated and user.profile.profile_image_src %}
+              <img class="account-menu__avatar" src="{{ user.profile.profile_image_src|image_width:32 }}" srcset="{{ user.profile.profile_image_src|image_width:32 }} 1x, {{ user.profile.profile_image_src|image_width:64 }} 2x" alt="" width="28" height="28">
+            {% elif user.is_authenticated %}
+              <span class="account-menu__avatar account-menu__avatar--initials" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+            {% else %}
+              {% icon "user" "icon account-menu__trigger-symbol" %}
+            {% endif %}
+            <span class="account-menu__trigger-label">{% trans "Account" %}</span>
+          </summary>
+
+          <div class="account-menu__panel" id="account-menu-panel">
+            <div class="account-menu__sheet-heading" data-sheet-drag>
+              <h2 id="account-menu-title">{% trans "Account" %}</h2>
+              <button class="account-menu__close" type="button" data-account-close aria-label="{% trans 'Close' %}">{% icon "x" %}</button>
+            </div>
+            <div class="account-menu__scroll">
+            <div class="account-menu__identity-row">
+            {% if user.is_authenticated %}
+              <a class="account-menu__identity account-menu__identity--link" href="{% url 'profile' user.username %}">
+            {% else %}
+              <div class="account-menu__identity">
+            {% endif %}
+              {% if user.is_authenticated and user.profile.profile_image_src %}
+                <img class="account-menu__identity-avatar" src="{{ user.profile.profile_image_src|image_width:64 }}" srcset="{{ user.profile.profile_image_src|image_width:64 }} 1x, {{ user.profile.profile_image_src|image_width:128 }} 2x" alt="" width="35" height="35">
+              {% elif user.is_authenticated %}
+                <span class="account-menu__identity-avatar account-menu__avatar--initials" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+              {% else %}
+                <span class="account-menu__identity-avatar" aria-hidden="true">{% icon "user" %}</span>
+              {% endif %}
+              <span class="account-menu__identity-copy">
+                {% if user.is_authenticated %}
+                  <strong>{% include "discussions/components/member_name.html" with member=user hide_badges=True %}</strong>
+                  <span>@{{ user.username }}</span>
+                {% else %}
+                  <strong>{% trans "Account" %}</strong>
+                  <span>{% trans "Signed out" %}</span>
+                {% endif %}
+              </span>
+            {% if user.is_authenticated %}
+              </a>
+            {% else %}
+              </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}{% include "discussions/components/member_badges.html" with member=user %}{% endif %}
+            </div>
+
+            <div class="account-menu__section account-menu__section--quick">
+              <a class="account-menu__item" href="{% url 'search' %}">{% icon "search" %}<span>{% trans "Search" %}</span></a>
+              {% if user.is_authenticated %}
+                <a class="account-menu__item" href="{% url 'notifications' %}" data-notification-trigger aria-label="{% trans 'Notifications' %}{% if unread_notification_count %}: {{ unread_notification_count }} {% trans 'Unread' %}{% endif %}">{% icon "bell" %}<span>{% trans "Notifications" %}</span><span class="notification-count notification-count--inline" aria-hidden="true"{% if not unread_notification_count %} hidden{% endif %}>{% if unread_notification_count > 99 %}99+{% elif unread_notification_count %}{{ unread_notification_count }}{% endif %}</span></a>
+                <a class="account-menu__item" href="{% url 'create_post' %}">{% icon "square-pen" %}<span>{% trans "New blog" %}</span></a>
+                <a class="account-menu__item" href="{% url 'create_trace' %}">{% icon "image-plus" %}<span>{% trans "New story" %}</span></a>
+              {% endif %}
+            </div>
+            <div class="account-menu__section">
+              {% if user.is_authenticated %}
+                <a class="account-menu__item" href="{% url 'my_articles' %}">{% icon "book-open" %}<span>{% trans "My articles" %}</span></a>
+                <a class="account-menu__item" href="{% url 'saved_posts' %}">{% icon "bookmark" %}<span>{% trans "Saved blogs" %}</span></a>
+                {% if user_has_premium %}
+                  <a class="account-menu__item" href="{% url 'library:index' %}">{% icon "library" %}<span>{% trans "Premium library" %}</span></a>
+                {% endif %}
+                {% if premium_sales_enabled %}
+                  <a class="account-menu__item" href="{% url 'billing:premium' %}">
+                    <img
+                      class="account-menu__item-badge"
+                      src="{% static 'discussions/img/verify-20.webp' %}" srcset="{% static 'discussions/img/verify-20.webp' %} 1x, {% static 'discussions/img/verify-40.webp' %} 2x"
+                      width="16"
+                      height="16"
+                      alt=""
+                      decoding="async"
+                    >
+                    <span>{% trans "Premium" %}</span>
+                  </a>
+                {% endif %}
+                {% if can_manage_posts %}
+                <details class="account-menu__moderation" open data-account-moderation>
+                  <summary>{% icon "shield-check" %}<span>{% trans "Moderation" %}</span>{% icon "chevron-down" "icon account-menu__moderation-chevron" %}</summary>
+                  <a class="account-menu__item" href="{% url 'review_articles' %}">{% icon "book-open" %}<span>{% trans "Article review" %}</span></a>
+                  <a class="account-menu__item" href="{% url 'manage_posts' %}">{% icon "shield-check" %}<span>{% trans "Post management" %}</span></a>
+                </details>
+                {% endif %}
+                <a class="account-menu__item" href="{% url 'settings' %}">{% icon "settings" %}<span>{% trans "Settings" %}</span></a>
+              {% else %}
+                <a class="account-menu__item" href="{% url 'login' %}">{% icon "log-in" %}<span>{% trans "Log in" %}</span></a>
+                <a class="account-menu__item account-menu__item--primary" href="{% url 'register' %}">{% icon "user-plus" %}<span>{% trans "Join" %}</span></a>
+              {% endif %}
+              <a class="account-menu__item" href="{% url 'user_reviews:create' %}" {% if request.resolver_match.namespace == 'user_reviews' %}aria-current="page"{% endif %}>{% icon "message-square" %}<span>{% trans "Give feedback" %}</span></a>
+            </div>
+
+            <div class="account-menu__preferences">
+            {% if request.resolver_match.url_name == "home" %}
+              <nav class="account-menu__legal" aria-label="{% trans 'Legal' %}">
+                {% include "discussions/components/legal_links.html" %}
+              </nav>
+            {% endif %}
+            <form class="language-form account-menu__language" action="{% url 'set_language' %}" method="post" data-auto-submit-filters>
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ language_switch_next|default:request.path }}">
+              {% get_current_language as CURRENT_LANGUAGE %}
+              {% get_available_languages as AVAILABLE_LANGUAGES %}
+              {% get_language_info_list for AVAILABLE_LANGUAGES as LANGUAGE_OPTIONS %}
+              <label for="language-select">{% icon "globe-2" %}<span>{% trans "Language" %}</span></label>
+              <span class="select-shell">
+                <select id="language-select" name="language">
+                  {% for language in LANGUAGE_OPTIONS %}
+                    <option value="{{ language.code }}" lang="{{ language.code }}" {% if language.code == CURRENT_LANGUAGE %}selected{% endif %}>{{ language.name_local }}</option>
+                  {% endfor %}
+                </select>
+              </span>
+            </form>
+            </div>
+
+            {% if user.is_authenticated %}
+              <form class="account-menu__logout" action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="account-menu__item" type="submit">{% icon "log-out" %}<span>{% trans "Log out" %}</span></button>
+              </form>
+            {% endif %}
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="messages" role="status" aria-live="polite">
+      {% for message in messages %}
+        <p class="message message--{{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if email_verification_pending and request.resolver_match.url_name != "verify_email_notice" %}
+    <div class="messages">
+      <form class="message message--warning verification-banner" method="post" action="{% url 'verify_email_notice' %}">
+        {% csrf_token %}
+        <span>{% blocktrans with email=user.email %}Confirm your email address ({{ email }}) to publish blogs, stories, and comments.{% endblocktrans %}</span>
+        <button class="button button--ghost" type="submit">{% icon "mail" %}<span>{% trans "Send link again" %}</span></button>
+      </form>
+    </div>
+  {% endif %}
+
+  <main id="content" class="page-shell {% block page_shell_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "discussions/components/footer.html" %}
+
+  <div class="badge-info-panel" id="badge-info-panel" role="dialog" aria-modal="false" aria-labelledby="badge-info-name" aria-describedby="badge-info-description" tabindex="-1" hidden>
+    <strong id="badge-info-name"></strong>
+    <p id="badge-info-description"></p>
+    <button class="badge-info-panel__close" type="button" data-badge-close aria-label="{% trans 'Close' %}">×</button>
+  </div>
+
+  {% block mobile_navigation %}
+    <nav class="mobile-tabbar" aria-label="{% trans 'Mobile primary' %}">
+      <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>{% icon "home" %}<span>{% trans "Feed" %}</span></a>
+      <a href="{% url 'archive' %}" {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_traces' or request.resolver_match.url_name == 'archive_on_this_day' or request.resolver_match.url_name == 'archive_oldest' or request.resolver_match.url_name == 'archive_revived' or request.resolver_match.url_name == 'archive_controversial' or request.resolver_match.url_name == 'archive_ruins' or request.resolver_match.url_name == 'user_graveyard' %}aria-current="page"{% endif %}>{% icon "library" %}<span>{% trans "Archive" %}</span></a>
+      <a href="{% url 'knowledge' %}" {% if knowledge_active %}aria-current="page"{% endif %}>{% icon "book-open" %}<span>{% trans "Knowledge" %}</span></a>
+      <a href="{% url 'source_library' %}" {% if request.resolver_match.url_name == 'source_library' or request.resolver_match.url_name == 'user_source_library' or request.resolver_match.url_name == 'create_library_source' or request.resolver_match.url_name == 'edit_library_source' or request.resolver_match.url_name == 'external_sources' or request.resolver_match.url_name == 'create_external_source' or request.resolver_match.url_name == 'start_external_discussion' %}aria-current="page"{% endif %}>{% icon "link" %}<span>{% trans "Sources" %}</span></a>
+    </nav>
+  {% endblock %}
+</body>
+</html>

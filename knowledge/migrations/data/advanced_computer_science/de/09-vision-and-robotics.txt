@@ -1,0 +1,219 @@
+# Computer Vision, Robotik und autonome Systeme|extreme|barrier-functions,hj-reachability
+
+## simultaneous-localization-and-mapping|Simultane Lokalisierung und Kartierung|factor-graphs,orbslam
+SLAM lässt sich als gewichtete nichtlineare Ausgleichsrechnung formulieren. Schleifenschlüsse, Eichfreiheit und Landmarkenelimination bestimmen Lösung und Aufwand.
+
+### Ein Faktorgraph beschreibt das Messmodell
+
+\(X\) bezeichne Roboterposen und \(L\) Landmarkenkoordinaten. Ein Odometriefaktor verbindet zwei Posen. Ein Kamerafaktor kann eine Pose und eine Landmarke über den Reprojektionsfehler koppeln. Bei bedingt unabhängigen gaußschen Messfehlern in den gewählten lokalen Koordinaten minimiert die Maximum-Likelihood-Schätzung
+
+\[
+\sum_i r_i(X,L)^\top\Sigma_i^{-1}r_i(X,L).
+\]
+
+\(r_i\) ist die Differenz aus vorhergesagter und beobachteter Messung in passenden Koordinaten. \(\Sigma_i\) ist ihre Fehlerkovarianz. Drehungen werden auf ihrer Mannigfaltigkeit aktualisiert, häufig über Tangentialkoordinaten. In einer metrischen Rekonstruktion kann das Fixieren einer Pose die globale Freiheit starrer Bewegungen beseitigen. Eine monokulare Rekonstruktion ohne metrischen Maßstab lässt zusätzlich die Skalierung offen.
+
+### Ein Schleifenschluss verbindet weit auseinanderliegende Zeitpunkte
+
+Ein Roboter erkennt einen Korridor, den er fünfzig Schritte zuvor passiert hat. Eine geometrisch bestätigte Übereinstimmung fügt einen Faktor zwischen den betreffenden Posen hinzu. Die Odometrie verbindet sie bereits über eine lange Kette. Eine entlang der Kette verteilte Korrektur kann Drift reduzieren. Ein falscher Schleifenschluss kann die Karte verziehen. Geometrische Prüfungen und robuste Verluste mindern manche Fehler. Verbleibende Widersprüche lassen sich an den Residuen prüfen. Ein sehr hoch gewichteter Faktor kann mehrere schwächere Messungen überstimmen.
+
+### Bündelausgleich nutzt die dünn besetzte Blockstruktur
+
+Bei fester Linearisierung sind die Blöcke verschiedener Landmarken häufig unabhängig, wenn die Posen gegeben sind. Elimination der Landmarkenschritte über das Schur-Komplement ergibt ein kleineres Posensystem. Darin entstehen neue Einträge zwischen Posen mit gemeinsamen Landmarken. Rücksubstitution liefert die Landmarkenschritte. Sichtbarkeit und Aufwand der erneuten Linearisierung beeinflussen die Wahl zwischen lokaler und globaler Optimierung. Die [Mehrbildgeometrie](cs-multiple-view-geometry) liefert paarweise Startbedingungen. [Neuronale 3D-Rekonstruktion](cs-neural-3d-reconstruction) nutzt eine andere Szenenbeschreibung und ist ebenfalls auf Kameraposen angewiesen.
+
+
+## neural-3d-reconstruction|Neuronale 3D-Rekonstruktion|nerf,gaussian-splatting
+Front-to-Back-Compositing verbindet neuronale Strahlungsfelder und 3D Gaussian Splatting. Ein Zahlenbeispiel macht Transmittanz und Hintergrundgewicht nachvollziehbar.
+
+### Ein Strahl sammelt Farbe entsprechend der Transmittanz
+
+Ein neuronales Strahlungsfeld liefert für Abtastpunkte entlang eines Kamerastrahls eine Dichte \(\sigma_i\) und Farbe \(c_i\). Die Farbe darf von der Blickrichtung abhängen. Für Segmentlänge \(\delta_i\) gilt die Opazität \(\alpha_i=1-e^{-\sigma_i\delta_i}\). Ohne einen gesonderten Hintergrundterm ergibt die diskrete Berechnung
+
+\[
+C=\sum_i T_i\alpha_i c_i,\qquad
+T_i=\prod_{j<i}(1-\alpha_j).
+\]
+
+\(T_i\) bezeichnet die verbleibende Transmittanz vor Abtastpunkt \(i\). Bei Opazitäten 0,25 und 0,8 ergeben sich Farbgewichte 0,25 und 0,60. Für den Hintergrund bleiben 0,15. Die Reihenfolge ist wichtig, weil ein naher Punkt alle dahinterliegenden Beiträge abschwächt.
+
+### Projizierte Gauß-Ellipsoide nutzen verwandtes Compositing
+
+3D Gaussian Splatting beschreibt die Szene durch anisotrope Primitive mit Position, Kovarianz, Opazität und Erscheinungsmerkmalen. Der Rasterizer approximiert ihre projizierten 2D-Flächen, gruppiert sie nach Bildschirmkacheln und setzt die Farben in einer Tiefenordnung zusammen. Die Arbeit für wiederholte Abtastung eines neuronalen Felds wird durch Arbeit an sichtbaren Primitiven ersetzt. Dabei entstehen Näherungen, wenn ein Tiefenwert pro Primitiv die richtige Reihenfolge für alle bedeckten Pixel nicht wiedergeben kann. Anzahl, Sortierung und Größe der projizierten Flächen prägen dann Speicher- und Rechenaufwand.
+
+### Bilder begrenzen Strahlen direkter als Oberflächen
+
+Ein photometrischer Verlust kann Trainingsansichten trotz falscher Tiefe erklären, wenn sich Dichte und Erscheinung gegenseitig ausgleichen. Wenige Blickwinkel, Spiegelungen oder unsichere Kameraposen erschweren die Zuordnung. Zurückgehaltene Ansichten testen die Darstellung. Geometrische Bewertung braucht zusätzliche Evidenz wie Tiefenmessungen, Silhouetten oder eine bekannte Szene. [Differenzierbares Rendering](cs-differentiable-rendering) erläutert die Gradienten für solche Bedingungen. [Neuronale implizite Geometrie](cs-neural-implicit-geometry) beschreibt Oberflächen durch eine explizite Nullniveaumenge.
+
+
+## differentiable-rendering|Differenzierbares Rendering|nvdiffrast,edge-sampling
+Eine bewegte Sichtbarkeitsgrenze zeigt, warum punktweise Gradienten bei inverser Grafik fehlen können und welche Beiträge Rasterisierung und Stichproben erfassen.
+
+### Das inverse Problem differenziert durch die Bildentstehung
+
+\(\theta\) sammle Szenenparameter, und \(R(\theta)\) sei das berechnete Bild. Für ein beobachtetes Bild \(y\) kann ein inverses Problem \(\tfrac12\|R(\theta)-y\|_2^2\) minimieren. Der Gradient ergibt sich aus der transponierten Jacobi-Matrix des Renderers angewandt auf das Bildresiduum. Bei fester Sichtbarkeit liefern Schattierung und Interpolation häufig gewöhnliche Ableitungen. Schneidet eine Silhouette ein Pixel, kann die sichtbare Oberfläche abrupt wechseln.
+
+### Eine bewegte Kante trägt über die Integrationsgrenze bei
+
+Ein normiertes Pixel über \([0,1]\) sieht links einer Kante bei \(a\in(0,1)\) die Vordergrundhelligkeit \(f\) und rechts die Hintergrundhelligkeit \(b\). Sein flächengemittelter Wert und die Ableitung lauten
+
+\[
+I(a)=af+(1-a)b,\qquad \frac{dI}{da}=f-b.
+\]
+
+An fast jeder festen Abtastposition ist die Ableitung der punktweise konstanten Helligkeit nach der Kantenlage null. Ein Mittel dieser Ableitungen übersieht den Beitrag der bewegten Grenze. Die Ableitung des Pixelintegrals erfasst den Kontrast multipliziert mit der Änderung der bedeckten Fläche. In höheren Dimensionen entstehen solche Randbeiträge an Silhouetten und Verdeckungen.
+
+### Der Gradient muss zum Bildmodell passen
+
+Differenzierbare Rasterizer können die projizierte Pixelbedeckung glätten, um Gradienten in der Nähe von Silhouetten bereitzustellen. Bei differenzierbarem Lichttransport lassen sich Sichtbarkeitsgrenzen explizit abtasten und Änderungen entlang von Lichtpfaden berücksichtigen. Bildmodell, Rechenaufwand und Varianz unterscheiden sich. Außerdem können sich Albedo und Beleuchtung ausgleichen. Auch ein stabiler Gradient macht dann nicht alle Szenenparameter identifizierbar. [Neuronale 3D-Rekonstruktion](cs-neural-3d-reconstruction) zeigt differenzierbare Bildanpassung. [Algorithmische Geometrie](cs-computational-geometry) erläutert robuste Entscheidungen über Orientierung und Inzidenz bei Sichtbarkeitswechseln.
+
+
+## model-predictive-control|Modellprädiktive Regelung in der Robotik|mpc-book,mppi
+Ein beschränkter Einzelschritt ist vollständig lösbar. Er dient als Ausgangspunkt für verschobene Horizonte, Terminalbedingungen und Pfadintegralregelung.
+
+### Ein endlicher Horizont liefert die nächste Aktion
+
+Vom gemessenen Zustand \(x_0\) aus sagt ein Modell \(x_{k+1}=f(x_k,u_k)\) für mögliche Aktionen vorher. Die modellprädiktive Regelung minimiert
+
+\[
+\sum_{k=0}^{H-1}\ell(x_k,u_k)+V_f(x_H)
+\]
+
+unter Dynamik-, Zustands- und Eingabebeschränkungen. Sie führt die erste Aktion aus und löst das Problem vom nächsten gemessenen Zustand aus erneut. Für das Einschrittmodell \(x_1=x_0+u\) eines Hallenwagens sei \(x_1^2+\rho u^2\) bei \(\rho>0\) und \(|u|\le b\) zu minimieren. Der stationäre Punkt ist \(-x_0/(1+\rho)\). Wegen Konvexität erhält man das beschränkte Optimum, indem man diesen Wert auf \([-b,b]\) begrenzt. Der nächste gemessene Zustand wird zum neuen Startwert.
+
+### Zulässigkeit und Stabilität betreffen mehrere Horizonte
+
+Ein Plan kann nahe einer Grenze enden, von der aus keine zulässige Fortsetzung besteht. Unter nominalen Modellannahmen kann eine kontrollinvariante Terminalmenge beim Verschieben des Horizonts eine letzte Aktion bereitstellen. Geeignete Terminalkosten können eine Abnahme im Sinne einer Lyapunov-Funktion sichern. Bei Unsicherheit braucht Robustheit Zusatzbedingungen wie Störungsgrenzen und verschärfte Beschränkungen. Ein einzelner zulässiger Plan sichert noch keine Folge von Optimierungen. [Formale Verifikation autonomer Systeme](cs-autonomous-system-verification) bezieht Sicherheitsbedingungen direkt auf erreichbare Zustände.
+
+### Pfadintegralregelung schätzt Trajektorienänderungen durch Stichproben
+
+Model Predictive Path Integral Control bewertet gestörte Aktionsfolgen anhand simulierter Verläufe und gewichtet günstigere Trajektorien unter den jeweiligen Abtast- und Modellannahmen exponentiell stärker. Vor dem Exponenzieren kann man die geringsten Stichprobenkosten abziehen. Das lässt normierte Gewichte gleich und verbessert die numerische Skalierung. Dominiert eine einzelne Trajektorie, ist der effektive Stichprobenumfang gering. Grenzen und Sicherheitsanforderungen brauchen weiterhin ein Verfahren zur Sicherung der Zulässigkeit. [Diffusionsbasierte Roboterstrategien](cs-diffusion-robot-policies) führen ebenfalls kurze Präfixe aus und lernen Aktionskandidaten aus Demonstrationen.
+
+
+## diffusion-robot-policies|Diffusionsbasierte Roboterstrategien|diffusion-policy,ddpm
+Diffusion Policy lernt bedingte Aktionsfolgen. Ein Beispiel mit zwei gültigen Bewegungsmodi erklärt den Vorteil gegenüber einem Mittelwert und die Rolle der erneuten Planung.
+
+### Aktionsblöcke erhalten Koordination über mehrere Schritte
+
+Ein Imitationsdatensatz koppelt Beobachtungen \(o\) mit demonstrierten Aktionsblöcken \(a_0=(a_0^1,\ldots,a_0^H)\). Im Training wird ein Block nach einem Rauschplan verändert, etwa durch
+
+\[
+a_t=\sqrt{\bar\alpha_t}\,a_0+\sqrt{1-\bar\alpha_t}\,\epsilon,
+\qquad \epsilon\sim\mathcal N(0,I).
+\]
+
+Ein Entrauscher erhält die verrauschte Folge, die Diffusionszeit und eine kodierte Beobachtung. Bei der Stichprobenziehung werden die Rauschstufen umgekehrt. So entsteht eine zeitlich koordinierte Aktionsfolge. Die Diffusionszeit zählt Entrauschungsschritte und ist unabhängig vom tatsächlichen Regelzyklus. [Score-basierte generative Modellierung](cs-score-based-generation) erklärt, wie Entrauschung die bedingte Verteilung approximieren kann.
+
+### Das Mitteln zweier Modi kann eine unplausible Bewegung ergeben
+
+Beim Sortieren auf einer Werkbank kann ein Greifer laut Demonstrationen links oder rechts um eine Trennwand fahren. Bei quadratischem Verlust könnte eine direkte Mittelwertvorhersage der zwei gültigen Trajektorien zur Trennwand führen. Eine Stichprobe aus der bedingten Sequenzverteilung kann einen konsistenten Modus wählen, wenn das Modell ihn gelernt hat. Korrelierte Vorhersagen über den ganzen Block vermeiden außerdem einen zufälligen Richtungswechsel durch unabhängig gezogene Einzelaktionen.
+
+### Ein Präfix wird ausgeführt und mit neuen Beobachtungen neu geplant
+
+Der Regler kann \(K<H\) Aktionen ausführen und nach einer neuen Beobachtung einen neuen Block ziehen. Längere Präfixe können die zeitliche Konsistenz verbessern und teure Stichproben seltener machen. Kürzere Präfixe reagieren schneller auf Störungen. Ohne Information über eine frühere Entscheidung kann eine neue Stichprobe die Wahl erneut ändern. Verteilungswechsel nach einem fehlgeschlagenen Griff, Aktuatorgrenzen und verspätete Berechnungen benötigen eigene Tests. [Offline-Reinforcement-Learning](cs-offline-reinforcement-learning) schätzt langfristigen Ertrag aus festen Logs. [Modellprädiktive Regelung](cs-model-predictive-control) plant anhand expliziter Dynamik. [Formale Verifikation](cs-autonomous-system-verification) erläutert eine getrennte Absicherung von Zustandsgrenzen.
+
+## autonomous-system-verification|Formale Verifikation autonomer Systeme|barrier-functions,hj-reachability
+Eine Barrierebedingung wird hergeleitet und an einem Wagen geprüft. Erreichbarkeitsanalyse ergänzt sie um explizite Quantoren für Steuerung und Störung.
+
+### Eine Barriere übersetzt Sicherheit in eine Differentialbedingung
+
+Ein kontrollaffines Modell erfülle \(\dot x=f(x)+g(x)u\). Die sichere Menge sei durch \(h(x)\ge0\) für eine differenzierbare Funktion \(h\) gegeben. Eine Rückkopplung kann die Bedingung
+
+\[
+\nabla h(x)^\top(f(x)+g(x)u)\ge-\alpha(h(x)).
+\]
+
+einhalten. Unter Regularitätsannahmen, Zulässigkeit innerhalb der Aktuatorgrenzen und bei passender wachsender Funktion \(\alpha\) mit \(\alpha(0)=0\) kann dies Vorwärtsinvarianz garantieren. Setzt man \(\alpha(h)=kh\) mit \(k>0\), folgt entlang einer zulässigen Trajektorie \(h(x(t))\ge e^{-kt}h(x(0))\). Dazu multipliziert man die Differentialungleichung mit \(e^{kt}\) und integriert.
+
+### Das Modell bestimmt die zulässige Regelung am Rand
+
+Ein Wagen mit direkt steuerbarer Geschwindigkeit \(\dot x=u\) soll \(x\le b\) erfüllen. Mit \(h=b-x\) folgt \(u\le k(b-x)\). Am Rand zeigt die zulässige Geschwindigkeit somit nach innen oder ist null. Ist die Beschleunigung der tatsächliche Eingang, hängt die erste Ableitung desselben \(h\) von der Geschwindigkeit ab und lässt sich nicht direkt einstellen. Dann braucht das Zertifikat Bremsweg, Geschwindigkeit und verfügbare Beschleunigung. Abtastverzögerungen und Fehler können eine kontinuierliche Rechnung entwerten, wenn eine Sicherheitsmarge oder ein passendes zeitdiskretes Modell fehlt.
+
+### Erreichbarkeit legt die Störungsquantoren offen
+
+Rückwärts gerichtete Erreichbarkeit fragt, aus welchen Zuständen man eine unsichere Region unter bestimmten Regel- und Störungsentscheidungen erreichen kann. Eine Hamilton-Jacobi-Formulierung liefert eine Wertfunktion für das dynamische Spiel und kann bestimmen, ob eine Regelung gegen beschränkte Störungen Sicherheit erhält. Der Aufwand eines Gitters wächst schnell mit der Dimension. Ein Barrierezertifikat beweist die Invarianz einer gewählten Menge unter expliziten Bedingungen. Seine laufende Durchsetzung kann günstiger sein, während die Konstruktion schwierig bleibt. [Modellprädiktive Regelung](cs-model-predictive-control) ergänzt Leistungsziele und Vorhersagen. [Model Checking](cs-temporal-logic-and-model-checking) betrachtet erreichbare Zustände mit einer anderen Darstellung von Zeit und Übergängen.
+
+## neural-implicit-geometry|Neuronale implizite Geometrie|deep-sdf,occupancy-networks
+Vorzeichenbehaftete Distanz und Belegung beschreiben Oberflächen verschieden. Die Eikonal-Bedingung folgt lokal aus der Normalenrichtung und erklärt eine verbreitete Regularisierung.
+
+### Ein implizites Feld legt eine Niveaumenge fest
+
+Eine implizite Oberfläche ist \(S=\{x:f(x)=0\}\). Bei einer möglichen Konvention für vorzeichenbehaftete Distanz gilt \(f<0\) innerhalb und \(f>0\) außerhalb des Objekts. Der Betrag ist der euklidische Abstand zum Rand. Occupancy Networks sagen voraus, ob ein Punkt innen liegt, und extrahieren häufig eine Niveaumenge bei Wahrscheinlichkeit 0,5. Viele skalare Felder haben dieselbe Nullniveaumenge. Ihre Gradienten und Abstandsschätzungen können sich unterscheiden.
+
+### Vorzeichenbehaftete Distanz erfüllt lokal eine Gradientenbedingung
+
+In der Nähe eines glatten Oberflächenstücks sei der nächste Randpunkt eindeutig und das Feld differenzierbar. Eine Bewegung entlang der äußeren Normalen um \(s\) ändert die vorzeichenbehaftete Distanz innerhalb der Tubusumgebung genau um \(s\). Dort ist die Distanz lokal 1-Lipschitz. Die Richtungsableitung eins zeigt deshalb
+
+\[
+\|\nabla f(x)\|_2=1.
+\]
+
+Dies ist die Eikonal-Gleichung für die reguläre Region. An Orten mit mehreren nächsten Randpunkten kann die klassische Ableitung fehlen. Eine gelernte Funktion kann Abweichungen an abgetasteten regulären Orten bestrafen. Das schränkt Ableitungen ein. Die Lage des Randes bestimmen Daten und weitere Terme.
+
+### Die Rekonstruktion muss Beobachtungen und freien Raum erklären
+
+Eine Tiefenmessung beschränkt die Position eines Oberflächenpunkts. Derselbe Strahl liefert auch Evidenz für freien Raum vor dem Treffer. Der Bereich dahinter kann mehrdeutig bleiben. Eine glatte gelernte Vorannahme kann Lücken so schließen, dass die sichtbaren Daten passen und sich trotzdem die Objekttopologie ändert. Die Gitterauflösung begrenzt, welche dünnen Komponenten sich bei der Netzerzeugung erhalten lassen. [Neuronale 3D-Rekonstruktion](cs-neural-3d-reconstruction) erklärt Bilder über Erscheinung und Dichte. [Topologische Datenanalyse](cs-topological-data-analysis) untersucht Zusammenhangskomponenten und Löcher abgetasteter Geometrien über mehrere Skalen.
+
+## robust-computer-vision|Robuste Computer Vision|randomized-smoothing,ood-baseline
+Randomized Smoothing liefert eine normgebundene Robustheitsaussage. Konfidenzgrenzen, Enthaltung und Verteilungswechsel brauchen jeweils eigene Auswertung.
+
+### Ein Zertifikat legt Norm und Entscheidungsregel fest
+
+Ein Basisklassifikator \(f\) liefert Bildklassen. Seine gaußgeglättete Vorhersage sei die häufigste Klasse von \(f(x+\epsilon)\) mit \(\epsilon\sim\mathcal N(0,\sigma^2 I)\). Die gewählte Klasse habe unter dem Rauschen Wahrscheinlichkeit mindestens \(p_A\), jede andere höchstens \(p_B<p_A\). Die geglättete Entscheidung bleibt für Störungen mit euklidischer Norm kleiner als
+
+\[
+R=\frac{\sigma}{2}\bigl[\Phi^{-1}(p_A)-\Phi^{-1}(p_B)\bigr].
+\]
+
+gleich. \(\Phi\) ist die Verteilungsfunktion der Standardnormalverteilung. Verschiebt sich der Mittelwert einer isotropen Gaußverteilung, ändert sich die Wahrscheinlichkeit jeder messbaren Entscheidungsregion innerhalb von Grenzen, die von der Verschiebungsnorm abhängen. Ein an der Verschiebung ausgerichteter Halbraum ist für den betreffenden Gauß-Likelihoodquotienten extremal. Die Garantie gilt für die geglättete Entscheidung mit den angegebenen Wahrscheinlichkeitsschranken.
+
+### Stichprobenunsicherheit beeinflusst das Zertifikat
+
+Praktisch stammen Klassen aus endlich vielen verrauschten Auswertungen. Wer Klasse und Wahrscheinlichkeit aus denselben Beobachtungen bestimmt, muss den Auswahlvorgang berücksichtigen. Ein Verfahren wählt die Klasse mit einer separaten Stichprobe und berechnet anschließend aus unabhängigen Ziehungen eine einseitige binomiale Konfidenzgrenze für diese Klasse. Die Gegenwahrscheinlichkeit kann alle Konkurrenten gemeinsam beschränken. Ergibt sich kein positiver Radius, darf sich der Klassifikator enthalten. Zertifizierte Genauigkeit wird für vorgegebene Radien über alle Auswertungsbeispiele einschließlich der Enthaltungen angegeben.
+
+### Verteilungswechsel brauchen eine eigene Prüfung
+
+Ein Zertifikat um ein einzelnes Bild erfasst einen Kameratausch, eine veränderte Klassenhäufigkeit oder eine unbekannte Klasse womöglich nicht. Ein separates Verfahren kann Verteilungen außerhalb des Trainingsbereichs erkennen. Seine Schwellen und Fehlerraten hängen von den geprüften Populationen ab. [Bayessches Deep Learning](cs-bayesian-deep-learning) erklärt Unsicherheit und Kalibrierung auf einer bestimmten Verteilung. [Äquivariante Netze](cs-equivariant-neural-networks) können Konsistenz für ausgewählte modellierte Transformationen wie Drehungen garantieren. Diese Garantie folgt aus der Gruppenwirkung.
+
+## multiple-view-geometry|Mehrbildgeometrie|multiple-view,five-point
+Die kalibrierte Epipolargleichung folgt aus Koplanarität. Die Rekonstruktion braucht zusätzlich positive Tiefe, einen Maßstab und geeignete Blickwinkel.
+
+### Eine Epipolarlinie folgt aus Koplanarität
+
+Zwei kalibrierte Kameras seien durch \(X_2=RX_1+t\) verbunden. \(x_1,x_2\) seien Strahlen in normierten homogenen Bildkoordinaten. Dann gilt \(X_1=\lambda_1x_1\) und \(X_2=\lambda_2x_2\). Also liegen \(x_2,Rx_1,t\) in einer gemeinsamen Ebene. Die Matrix \([t]_\times\) wirkt durch Kreuzprodukt mit \(t\). Koplanarität ergibt
+
+\[
+x_2^\top E x_1=0,\qquad E=[t]_\times R.
+\]
+
+Für einen festen ersten Strahl definiert \(Ex_1\) in regulären Fällen die zugehörige Gerade im zweiten normierten Bild. Die Fundamentalmatrix formuliert die entsprechende Beziehung unter Einbeziehung der internen Kameraparameter in Pixelkoordinaten.
+
+### Pose und Tiefe brauchen weitere Geometrie
+
+Die Schätzung der essenziellen Matrix nutzt Korrespondenzen und ihre Rang-zwei-Struktur mit zwei gleichen von null verschiedenen Singulärwerten. Minimale kalibrierte Löser können mehrere Kandidaten liefern. Bei der Zerlegung entstehen diskrete Posenmöglichkeiten. Der Cheiralitätstest trianguliert Punkte und prüft positive Tiefe in beiden Bildern. Eine kalibrierte monokulare Zweibildrekonstruktion hat weiterhin einen freien gemeinsamen Maßstab. Skaliert man \(t\) und alle rekonstruierten Tiefen mit demselben positiven Faktor, bleiben die Bildkoordinaten unverändert. Bei reiner Drehung fehlt für die Triangulation die Basislinie, und die Translation ist null.
+
+### Mehrere Ansichten verfeinern die anfängliche Rekonstruktion
+
+Bei kleinen Triangulationswinkeln reagiert die Tiefe empfindlich auf Bildrauschen. Verschiedene Blickwinkel und verlässliche Korrespondenzen helfen. Structure from Motion fügt häufig abwechselnd Ansichten und Punktspuren hinzu und minimiert Reprojektionsfehler durch Bündelausgleich. [Simultane Lokalisierung und Kartierung](cs-simultaneous-localization-and-mapping) nutzt verwandte Faktoren bei laufender Lokalisierung und Schleifenschlüssen. [Neuronale 3D-Rekonstruktion](cs-neural-3d-reconstruction) kann diese geschätzten Kameras übernehmen. Systematische Posenfehler beeinflussen dann auch die Anpassung der Erscheinung.
+
+## decentralized-multi-agent-planning|Dezentrale Mehragentenplanung|dec-pomdp,decentralized-control
+Ein Zwei-Roboter-Beispiel zeigt die Grenze lokaler Beobachtung. Dezentrale Strategiebäume erklären den hohen Aufwand endlicher Planungshorizonte.
+
+### Ein Team wählt Strategien mit lokaler Information
+
+In einem Dec-POMDP entwickelt sich ein verborgener Zustand mit der gemeinsamen Aktion. Jeder Agent erhält eine lokale Beobachtung. Das Team teilt die Belohnung. Agent \(i\) entscheidet anhand seiner eigenen Aktions- und Beobachtungshistorie \(h_i\). Für den Horizont \(H\) optimiert das Team
+
+\[
+\max_{\pi_1,\ldots,\pi_m}
+\mathbb E_\pi\left[\sum_{t=0}^{H-1}r(s_t,a_t)\right],
+\qquad a_{i,t}\sim\pi_i(\cdot\mid h_{i,t}).
+\]
+
+Die Strategien werden gemeinsam entworfen und mit getrennter Information ausgeführt. Ein Glaubenszustand aus allen Beobachtungen beschreibt eine zentrale Regelung mit Zusatzwissen. Deren Optimalwert kann eine obere Schranke sein, ohne ausführbare lokale Strategien zu liefern.
+
+### Verteilte Beobachtung kann das Optimum senken
+
+Zwei Inspektionsroboter erhalten unabhängig faire Bits \(b_1,b_2\) dafür, welchen von zwei Bereichen ihr jeweiliger Sensor abdeckt. Das Team erhält nur dann Belohnung eins, wenn der erste Roboter den Bereich des zweiten Sensors wählt. Er kann dieses Bit weder beobachten noch durch Kommunikation erfahren. Selbst bei vorher vereinbartem, von den Bits unabhängigem Zufall bleibt das zweite Bit bei gegebenem Wissen des ersten Roboters fair. Die Trefferwahrscheinlichkeit ist daher ein Halb. Eine zentrale Regelung mit beiden Bits trifft sicher. Der Unterschied folgt aus der Informationsstruktur. Eine Nachricht vor der Entscheidung würde das Modell verändern.
+
+### Strategiebäume wachsen mit der Beobachtungshistorie
+
+Ein deterministischer lokaler Strategiebaum verzweigt nach künftigen Beobachtungen. Die gemeinsame Auswertung summiert über verborgene Zustände und die durch lokale Strategien bestimmten Beobachtungen und Aktionen. Im Standardmodell mit endlichem Horizont und einer festen Zahl von mindestens zwei Agenten ist das Entscheidungsproblem unter den Annahmen des zitierten Satzes NEXP-vollständig. Strukturierte Geometrie, explizite Kommunikation und beschränkte Strategieklassen können einzelne Instanzen handhabbar machen. [Modellprädiktive Regelung](cs-model-predictive-control) plant eine individuelle Trajektorie neu. [Verteilter Konsens](cs-distributed-consensus) verwendet ein Protokoll mit eigenen Kommunikations- und Übereinstimmungszusagen, das sich bei Bedarf explizit modellieren lässt.

@@ -1,0 +1,502 @@
+## sql-table-row-and-column
+
+### State what one example row represents
+
+A track table can have one row per recording, with numeric ID, display title and duration in seconds. Several recordings can share a title and still be separate rows. Adding an artist table changes where descriptions live but does not change the identity of a track row. See [row granularity](sql-row-granularity-in-design).
+
+```text
+id  title     duration_s
+7   Crossing    120
+9   Crossing    145
+Distinct recordings share a title
+```
+
+### Separate logical rows from output order
+
+A table query needs an explicit ordering to make a display sequence predictable. Column names specify each value's role. Test two similar rows and verify their IDs and durations are not swapped.
+
+## sql-primary-key-and-display-name
+
+### Keep existing references when the display text changes
+
+A branch office with ID 17 can change its name from Riverside to Central. Appointment rows referencing 17 can still identify the same location. If the display name were used as identity, duplicate names or a rename would complicate references. See [stable record identifiers](stable-identifiers-for-collections).
+
+```text
+office: id=17, name=Riverside
+appointment: office_id=17
+rename office to Central
+appointment continues to reference 17
+```
+
+### Enforce one row per declared identity
+
+A primary key is a uniqueness and presence constraint. If the product also requires display names to be unique in a region, model that separately. Test renaming one of two offices under the actual rules.
+
+## sql-foreign-key-by-reference
+
+### Try one existing target and one absent target
+
+A booking's room ID references the room table. Inserting a booking for room 8 is valid if room 8 exists. Inserting a booking for room 19 triggers a foreign-key failure under the stated constraint when no such row exists. See [deleting a referenced parent](sql-deleting-a-parent-with-references).
+
+```text
+rooms: 8, 12
+booking with room_id 8 → reference exists
+booking with room_id 19 → rejected
+nullable room_id follows its declared rule
+```
+
+### Define whether a reference is required
+
+In common SQL semantics a nullable single-column foreign key permits null. Pair it with a presence constraint if a booking must always have a room. Test both null and a non-null absent target.
+
+## sql-composite-key-by-example
+
+### Test uniqueness on the complete tuple
+
+A local order number may repeat across branches. A key of `(branch_id, order_number)` can allow both `(A,5)` and `(B,5)` while preventing a second `(A,5)`. Reversing component order changes query conventions and can affect index behavior. See [composite dictionary keys](composite-dictionary-keys).
+
+```text
+Insert (A,5) → accepted
+Insert (B,5) → accepted
+Insert (A,6) → accepted
+Insert (A,5) again → rejected
+```
+
+### Pass the whole key to references and lookups
+
+Looking up order number five alone does not identify one branch. A dependent table can reference the full composite key. Test a known order and a pair made from valid components that do not occur together.
+
+## sql-column-type-and-domain-rule
+
+### Use a valid type with an invalid business value
+
+An integer seat count can store minus one as a valid integer. A constraint requiring nonnegative seats would reject it. Separating type and domain rule lets the database enforce both where appropriate. See [structural and domain validation](structural-versus-domain-validation).
+
+```text
+Input       Integer type    Nonnegative rule
+0           valid           pass
+-1          valid           fail
+null        type compatible as absence    needs a separate presence policy
+```
+
+### Keep cross-row and row-local rules distinct
+
+A row check can compare start and end in one row. Uniqueness across rows is a different constraint. Test boundary values and multi-column rules at the actual database boundary.
+
+## sql-null-versus-zero-and-empty
+
+### Compare three different stored observations
+
+In a measurements table, value zero can be an observed number, while null can mean no numeric observation. In a text column, an empty string can mean submitted text of length zero. Neither value necessarily implies that another row is missing. See [unset, empty and zero](unset-empty-zero).
+
+```text
+Numeric list: 0, null, 6
+Count of rows: 3
+Count of non-null readings: 2
+Mean of non-null values: 3
+```
+
+### Use explicit null checks in predicates
+
+A comparison between an ordinary value and null generally yields unknown under SQL's three-valued logic. Use the database's null tests when checking presence. Test zero together with null so their treatment cannot be conflated.
+
+## sql-not-null-constraint
+
+### Choose a field whose absence prevents a meaningful row
+
+A delivery row requiring a destination uses a presence constraint on the destination field. Inserting null fails under that constraint. If empty text is also invalid, a separate rule must enforce it for text types that distinguish empty from null. See [null versus empty and zero](sql-null-versus-zero-and-empty).
+
+```text
+destination = null → rejected by NOT NULL
+destination = "" → present string, may need another check
+destination = "A7" → passes presence check
+```
+
+### Verify existing data before tightening the rule
+
+Older rows may contain unknown destinations. Decide which can be backfilled from evidence or should retain an alternate explicit state. Test migration with representative older rows.
+
+## sql-default-column-values
+
+### Compare omission, explicit value and explicit null
+
+A new record can default status to draft when an insert omits the column. An explicit approved value can override that default where the model permits it. Supplying null generally asks to store null, subject to constraints. See [required and optional data fields](schema-required-versus-optional).
+
+```text
+Omit status → use default draft
+Supply approved → store approved if permitted
+Supply null → absence or constraint failure
+```
+
+### Check what happens to rows already stored
+
+Changing a default for future writes does not by itself define the interpretation of all old data. Verify how a schema migration handles existing rows under the chosen database. Test explicit zero for numeric defaults.
+
+## sql-unique-column-by-example
+
+### Try a duplicate inside and outside the intended scope
+
+A tag code may be unique within a project while several projects use code blue. The unique pair `(project_id, code)` permits one blue tag in each. A uniqueness rule on code alone would reject the second project. See [composite keys in SQL](sql-composite-key-by-example).
+
+```text
+(1,blue) → accept
+(2,blue) → accept
+(1,green) → accept
+Repeat (1,blue) → reject
+```
+
+### Determine how the database treats null and text equality
+
+Null uniqueness policy can differ by system or constraint option. Collation and normalization can also affect whether spelling variants compare equal. Test duplicate input through an actual insert, including concurrent attempts if relevant.
+
+## sql-check-constraint-concrete
+
+### Test valid, reversed and unknown intervals
+
+A room booking can require `ends_at > starts_at`. Start at twelve and end at fourteen satisfies the check. Equal times and a reversed interval fail. In PostgreSQL a check succeeds for true or unknown, so required endpoints also need a presence rule. See [intervals as pairs](intervals-as-pairs).
+
+```text
+starts=12, ends=14 → true
+starts=12, ends=12 → false
+starts=14, ends=12 → false
+starts=null, ends=12 → unknown
+```
+
+### Keep the checked condition tied to the stored row
+
+If preventing overlapping bookings needs other rows, use a suitable cross-row enforcement mechanism. Test the constraint with inputs the type system permits so the exact failure is visible.
+
+## sql-one-to-many-relationship
+
+### Count children without duplicating parent information
+
+One library branch can have several shelf rows. Store the branch name once and let each shelf reference its branch. Changing the branch's description then updates one parent record. A branch with no shelves can still exist if the domain permits it. See [foreign-key references](sql-foreign-key-by-reference).
+
+```text
+Branch 1: Riverside
+Shelves A and B both reference 1
+Branch 2: Central, currently no shelves
+```
+
+### Avoid reversing the cardinality by accident
+
+Adding uniqueness to the shelf's branch ID would permit at most one shelf per branch. Omitting the foreign key can allow a shelf referencing a missing branch. Test a second shelf and an empty branch.
+
+## sql-many-to-many-with-a-link-table
+
+### Give relationship rows their own uniqueness and facts
+
+A student can attend several workshops, and each workshop has several students. The attendance table records one pair per enrollment. A registration date or role can describe the pair itself. See [composite keys](sql-composite-key-by-example).
+
+```text
+Student 1, workshop X, registered Monday
+Student 1, workshop Y, registered Tuesday
+Student 2, workshop X, registered Monday
+Unique pair can prevent duplicate enrollments
+```
+
+### Choose what counts as a distinct association
+
+If the same pair can participate more than once, include a session or attempt identity. Test both several links from one student and several from one workshop. Query the association without losing unmatched entities when relevant.
+
+## sql-one-to-one-with-unique-reference
+
+### Show what the unique foreign key prevents
+
+A profile extension can reference an account and have a unique constraint on account ID. A second extension for the same account fails. An account can still have zero extensions unless the model separately requires extension existence. See [unique fields and combinations](sql-unique-column-by-example).
+
+```text
+Account 17 exists
+First non-null extension for 17 → accepted
+Second extension for 17 → rejected
+Account 18 can still have no extension under this schema
+```
+
+### Check both directions of the claimed cardinality
+
+The presence of one reference provides only the guarantees actually declared. If extension must be exactly one, consider creation and deletion transaction rules. Test empty, one and duplicate cases.
+
+## sql-row-granularity-in-design
+
+### Write a sentence that can identify every row
+
+A table can have one row per order or one row per product line in an order. Summing an order-level fee across line rows repeats it for multi-line orders. Keep order data in the order relation and line-level quantities in the line relation. See [aggregating before joining](sql-using-a-join-after-aggregation).
+
+```text
+Order 5 has shipping 8
+Order 5 has three product lines
+Direct join repeats shipping 8 three times
+Order-level shipping total remains 8
+```
+
+### Verify the grain after each join and grouping
+
+A query result can change grain independently from its source tables. State whether a row represents a customer, order, line or group. Test an order with more than one line because a one-line fixture hides the error.
+
+## sql-splitting-a-repeated-attribute
+
+### Keep repeated values as rows owned by their entity
+
+A contact can have zero, one or many phone numbers. Columns named phone1 and phone2 impose a fixed limit and complicate querying every number. A separate phone table can store one number per contact and include its type. See [one-to-many data modeling](sql-one-to-many-relationship).
+
+```text
+Contact 9: River
+Phone row (contact 9, office, value A)
+Phone row (contact 9, mobile, value B)
+Contact without phones still exists
+```
+
+### Preserve ordering or preference when it is meaningful
+
+A preferred phone flag or explicit order can identify the first display choice. Model whether duplicates are allowed. Test three numbers, no numbers and changing one preferred value.
+
+## sql-identifiers-generated-or-domain-keys
+
+### Decide which changes should preserve a row's identity
+
+A library may assign a generated ID to a book edition and store a catalogue code as a separate unique domain key. If a mistaken catalogue code is corrected, internal references can keep the generated ID. Duplicate domain codes can still be prohibited by their own constraint. See [primary keys and display names](sql-primary-key-and-display-name).
+
+```text
+Internal identity: 42
+Earlier external code: A17
+Corrected external code: A71
+References by internal ID still select the same edition
+```
+
+### Define when a domain value is genuinely stable
+
+A code managed by another system may be revised or reused. Some domains have durable natural keys. Document who assigns them, and test code correction, collision and incoming references from external systems.
+
+## sql-identity-sequences-and-gaps
+
+### Trace allocation and rollback as separate events
+
+A transaction can reserve generated ID 10 and then roll back. In PostgreSQL, a sequence allocation generally is not undone by that rollback. A later committed item may receive 11 while 10 remains unused. See [transaction commit and rollback](sql-transaction-begin-commit-rollback).
+
+```text
+Transaction A obtains 10 → rolls back
+Transaction B obtains 11 → commits
+Stored IDs show a gap
+Row count needs its own query
+```
+
+### Avoid turning technical IDs into another business guarantee
+
+A generated primary key identifies a row. Counts and commit order require their own evidence. If the application requires an audited sequence, design and test that requirement separately under concurrency.
+
+## sql-storing-units-in-a-table
+
+### Convert measurements into one explicit stored unit
+
+Storing height one metre as 100 centimetres and height 0.6 metres as sixty centimetres lets a numeric comparison use one scale. Mixing raw one and sixty without unit markers produces a meaningless order. See [values with units](values-with-units).
+
+```text
+Source A: 1.0 m → height_cm 100
+Source B: 0.6 m → height_cm 60
+Comparison in stored units: A > B
+```
+
+### Test round trip and precision near conversion thresholds
+
+If centimetres are stored as integers, a height of 1.005 metres needs a specified rounding policy. Document accepted input units even when only one unit is stored. Include a zero and a fractional value.
+
+## sql-storing-money-with-scale
+
+### Keep amount, currency and scale together
+
+With a scale of two decimal places, storing 12.30 as integer 1230 minor units preserves the value exactly. Adding 12.30 of one currency to 5.00 of another requires a conversion or a grouped report. Currency and rounding policy belong in the model. See [decimal input and money](decimal-input-and-money).
+
+```text
+amount_minor = 1230
+currency = example unit with 2 decimal places
+Display = 12.30 in that currency
+A different scale can give 1230 a different interpretation
+```
+
+### Check the boundary where input exceeds permitted precision
+
+A data model can reject too many fractional digits or apply a stated rounding rule. Test negatives, zero and the supported scale. Keep conversion rates and effective time where the domain requires reproducibility.
+
+## sql-instant-versus-local-date
+
+### Use two records that differ after a time-zone conversion
+
+An event at 23:30 UTC on June 3 can fall on June 4 in a zone at UTC+02:00 for that event. A local calendar date such as a promised delivery day can be meaningful without a particular instant. Store the kind of information the domain describes. See [timestamps and durations](relative-and-absolute-timestamps-in-data).
+
+```text
+Instant: June 3 at 23:30 UTC
+Corresponding time with +02:00: June 4 at 01:30
+Stored local appointment date could independently be June 3
+```
+
+### Decide which time zone a grouped report uses
+
+A midnight boundary varies by zone. Use explicit conversions before taking the date and test records on each side. For scheduled local times, handle ambiguous or skipped wall times according to policy.
+
+## sql-enum-or-reference-table
+
+### Ask whether statuses need descriptions and independent lifecycle
+
+A fixed internal workflow can allow draft, published and withdrawn. If each status also needs a translated description, display order and retirement flag, a reference table can attach those facts to stable codes. See [reference codes with human labels](sql-reference-code-and-human-label).
+
+```text
+Status code: draft
+Display label: Draft
+Sort order: 10
+A record can reference the stable code
+```
+
+### Keep transition rules separate from permitted labels
+
+A valid status value does not authorize switching to it from every other status. Test allowed and rejected transitions separately. Choose how readers interpret records using a retired code.
+
+## sql-deleting-a-parent-with-references
+
+### Compare policies using the same dependent records
+
+A project can contain tasks. Removing its project row might be rejected, delete tasks under a cascade policy or leave tasks with an absent project when nullable references are allowed. Which result is valid depends on ownership and archive requirements. See [foreign-key references](sql-foreign-key-by-reference).
+
+```text
+Project 7 referenced by tasks A and B
+Restrict: keep project and tasks, reject delete
+Cascade: remove all three under chosen constraints
+Set null: tasks remain if reference permits null
+```
+
+### Test committed state and effects on readers
+
+A cascade can reach additional dependent tables. A historical app may instead mark a project archived. Test one referenced and one unreferenced parent and verify related visibility afterward.
+
+## sql-creating-two-related-rows
+
+### Simulate failure after inserting the parent
+
+Creating an order and its first required line can be one transaction. If line validation fails after the order insert, rolling back should leave neither visible outside the transaction. If an empty order has valid meaning, the creation contract may differ. See [transaction boundaries](sql-transaction-begin-commit-rollback).
+
+```text
+Begin
+Insert order 7
+Insert invalid required line → error
+Roll back
+Another connection should see no new order under this contract
+```
+
+### Check the successful pair through the normal read path
+
+Verify both records and the relationship after commit. Test retries when an earlier request may already have persisted them. Keep irreversible external work consistent with the transaction design.
+
+## sql-changing-schema-with-older-rows
+
+### Define a default without rewriting history by assumption
+
+A new mandatory duration field cannot be filled accurately from old rows if the duration was never recorded. A schema change can first allow absence, backfill records with evidence, then require the field where a complete rule can hold. See [SQL default values](sql-default-column-values).
+
+```text
+Add field with temporary absence allowed
+Current writer supplies real values
+Backfill only where source information supports it
+Enforce the final shape once existing records qualify
+```
+
+### Test old and new write paths during deployment
+
+Staged releases can run mixed code versions. Try an older row without the field and a new row with it. Check counts and sample values across every meaningful category.
+
+## sql-migrating-a-new-unique-rule
+
+### Find real duplicate groups before enforcing the constraint
+
+Suppose a service wants codes unique within each project. Group historical rows by project and code and inspect groups with count above one. Decide how to preserve references during resolution. Compare with the database's intended equality and collation. See [column uniqueness](sql-unique-column-by-example).
+
+```text
+(1,red) occurs twice → conflict
+(2,red) occurs once → independent
+Resolve or explicitly preserve both before imposing the rule
+```
+
+### Account for writes between cleanup and enforcement
+
+An old writer could recreate a duplicate after cleanup. Coordinate migration and application write policy so the final constraint can be applied successfully. Test representative duplicates and confirm the invariant afterward.
+
+## sql-changes-with-a-target-predicate
+
+### Check the exact affected IDs for one update
+
+An operation should archive closed records for project seven only. With records from projects seven and eight and both open and closed states, the predicate must contain scope and state checks. Match expected IDs before and verify results after the write. See [decision tables](decision-tables-for-rules).
+
+```text
+Project 7, closed → eligible
+Project 7, open → preserve
+Project 8, closed → preserve
+Expected mutation count follows eligible IDs
+```
+
+### Decide how concurrent writes affect the contract
+
+Previewed rows can change before the actual update. Put essential correctness conditions in the update and use suitable transactions or version checks. Test an empty match and near misses.
+
+## sql-row-snapshot-versus-event-history
+
+### Answer the same question from two storage models
+
+A ticket currently marked closed cannot show by that field alone when it was reopened. A separate event history can record created, closed, reopened and closed transitions with their sequence. A table of current state can still serve fast reads. See [sequences of events](sequences-of-events).
+
+```text
+Current row: ID 42, closed
+Event stream: created → closed → reopened → closed
+One current row and four historical observations serve distinct queries
+```
+
+### Define how the two representations stay consistent
+
+If history is required for every state change, persist event and state together under the stated guarantee or derive state from ordered events. Test a failed write and a retry without duplicating a transition.
+
+## sql-reference-code-and-human-label
+
+### Rename a label while preserving relationships
+
+A status table can store code `pending` and a label displayed to readers. Changing the label to “Awaiting review” can leave all dependent rows referencing the same code. Distinct localized labels can also refer to one semantic value. See [stable collection identifiers](stable-identifiers-for-collections).
+
+```text
+Stable reference: pending
+Earlier label: Pending
+Revised label: Awaiting review
+Relationship rows continue storing pending
+```
+
+### Decide whether old reports need their historical wording
+
+A past snapshot may preserve the label at publication time. A current report can join the latest label instead. Test lookup after a label change and reject unexpected codes.
+
+## sql-default-and-check-in-combination
+
+### Evaluate the effective value before validating it
+
+A priority column can default to two and accept integers from one through four. Omitting it stores two. An explicit zero violates the permitted range. If the column also requires presence, explicit null fails the presence rule. See [defaults for omitted values](sql-default-column-values).
+
+```text
+Omitted → effective 2 → accepted
+Explicit 4 → accepted
+Explicit 0 → rejected
+Explicit null → rejected when NOT NULL applies
+```
+
+### Check the continued validity of defaults during migration
+
+Tightening a range can make an earlier default invalid. Update both according to the desired contract and test omitted input. Check stored values because changing the default alone does not repair prior rows.
+
+## sql-table-design-from-query-needs
+
+### Start from a question that exposes the required grain
+
+A report needs counts of active subscriptions by customer and month. A single current-state flag lacks past periods. A model storing start and end dates per subscription can support interval membership under a declared boundary rule. See [data grain](sql-row-granularity-in-design).
+
+```text
+Required result: customer, month, active count
+Source facts: stable customer, subscription ID, start, optional end
+Decide whether a subscription active for part of a month counts
+```
+
+### Test a query against the smallest realistic fixture
+
+Include one subscription crossing a month boundary and another ending at it. Check current queries, consistency requirements and suitable indexes. Keep facts used for historical answers from being silently overwritten.

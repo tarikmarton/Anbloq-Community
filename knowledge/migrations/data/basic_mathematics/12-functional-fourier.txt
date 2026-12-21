@@ -1,0 +1,283 @@
+# Functional and Fourier Analysis|graduate|functional
+
+## normed-spaces|Norms, Continuity, and Equivalent Norms
+A norm turns linear structure into a metric. All norms on a fixed finite-dimensional vector space give the same topology.
+
+After choosing a basis, the triangle inequality bounds \(\|x\|\) above by a constant times the Euclidean norm. This bound makes \(\|x\|\) continuous on the Euclidean unit sphere. Its positive minimum there gives the reverse bound by scaling.
+
+\[c\|x\|_2\le \|x\|\le C\|x\|_2.\]
+
+### Infinite dimension changes the comparison
+
+On finitely supported sequences, the vector with its first \(n\) entries one has sup norm one and sum norm \(n\). Thus the two norms cannot be equivalent. Their completions are different [Banach spaces](banach-spaces). Operator bounds in infinite dimension depend on the choice of norm.
+
+## banach-spaces|Banach Spaces and Summable Increments
+A Banach space is a complete normed vector space. Summability of successive increments is a useful way to prove convergence.
+
+If \(\sum_n\|v_n\|<\infty\), then the norm of every finite tail is bounded by the corresponding numerical tail. Completeness gives a limit of the partial sums. Conversely, if every such series converges, choose a subsequence of any Cauchy sequence whose successive differences have norms at most \(2^{-n}\).
+
+\[\left\|\sum_{k=n}^{m}v_k\right\|\le\sum_{k=n}^{m}\|v_k\|.\]
+
+### A function space example
+
+In \(C([0,1])\) with the sup norm, a Cauchy sequence converges uniformly to a continuous function. With the integral norm, continuous approximations to a step function can be Cauchy without having a continuous limit. The [completion](metric-completion) depends on the chosen metric.
+
+## bounded-linear-operators|Bounded Linear Operators and Operator Norm
+A linear map between normed spaces is continuous exactly when it has a uniform bound on the unit ball.
+
+The operator norm \(\|T\|\) is the supremum of \(\|Tx\|\) over \(\|x\|\le1\). Finiteness yields continuity by homogeneity. Conversely continuity at zero bounds the image on some ball about zero, which scales to a bound on the unit ball.
+
+\[\|ST\|\le\|S\|\|T\|.\]
+
+### Derivatives can defeat the sup norm
+
+On differentiable functions in \(C([0,1])\) equipped with the sup norm, \(f_n(t)=\sin(nt)\) has bounded norm while \(\|f_n'\|_\infty=n\). Differentiation is unbounded in that norm. Adding the derivative norm changes both continuity and the relevant [closed graph](closed-graph-theorem) statement.
+
+## hilbert-spaces|Hilbert Spaces and Orthogonal Series
+A Hilbert space is complete for its inner-product norm. Orthogonal increments add in squared norm, giving sharp series tests.
+
+For orthogonal \(u_j\), expanding the norm squared of a finite sum kills cross terms. If \(\sum_j\|u_j\|^2<\infty\), the partial sums are Cauchy. Consequently every square-summable coefficient sequence yields a convergent series along an orthonormal sequence.
+
+\[\left\|\sum_{j=m}^n u_j\right\|^2=\sum_{j=m}^n\|u_j\|^2.\]
+
+### An infinite orthonormal system
+
+In \(\ell^2\), coordinate unit vectors span densely, even though an infinite sequence generally is not a finite linear combination. Its coefficients determine the vector by an infinite sum converging in norm. This distinction is central to [orthonormal bases](parseval-identity).
+
+## hilbert-projection|Projection Onto a Closed Hilbert Subspace
+Every vector has a unique nearest point in a closed Hilbert subspace. Completeness and the parallelogram identity supply existence.
+
+Take a minimizing sequence \(u_n\) in the subspace \(M\) for the distance to \(x\). The midpoint is still in \(M\). Apply the parallelogram identity to \(x-u_n,x-u_m\). Since their midpoint has norm no smaller than the infimum, \(\|u_n-u_m\|\to0\).
+
+\[H=M\oplus M^\perp.\]
+
+### Establishing orthogonality
+
+The limit \(u\) lies in \(M\) by closedness. For every \(v\in M\), the squared norm of \(x-u-tv\) has a minimum at \(t=0\). Varying both parts of the scalar gives \(\langle v,x-u\rangle=0\). A nonclosed subspace can have distance zero from a point it omits. This generalizes finite [orthogonal projection](orthogonal-projections).
+
+## riesz-representation-hilbert|Riesz Representation of Hilbert Functionals
+Every continuous linear functional on a Hilbert space is an inner product against one vector.
+
+Use an inner product linear in the second argument. For a nonzero functional \(\ell\), its kernel is closed and has codimension one. Pick a unit \(e\) orthogonal to it by the [projection theorem](hilbert-projection). Since \(x-\langle e,x\rangle e\) lies in the kernel, \(\ell(x)=\ell(e)\langle e,x\rangle\).
+
+\[\ell(x)=\langle \overline{\ell(e)}e,x\rangle,\qquad \|\ell\|=\|\overline{\ell(e)}e\|.\]
+
+### Uniqueness is a norm statement
+
+If two representing vectors give the same functional, test their difference against itself to see its norm is zero. On \(\ell^2\), this theorem describes continuous functionals by square-summable coefficient lists. On an arbitrary Banach space the dual need not be represented by its original vectors.
+
+## hahn-banach|The Hahn–Banach Extension Theorem
+A bounded linear functional on a subspace of a normed space extends to the full space with the same norm.
+
+Over the reals, when adding one vector to the domain, possible values on that vector form an interval determined by the desired bound. Sublinearity ensures the lower bounds do not exceed the upper bounds. One extends to a maximal domain by Zorn’s lemma. The complex result follows by extending the real part and recovering the imaginary part from complex linearity.
+
+\[\|x\|=\sup_{\|\ell\|\le1}|\ell(x)|.\]
+
+### Why the dual detects the original norm
+
+On the span of a nonzero \(x\), define a norm-one functional taking \(x\) to \(\|x\|\). Extend it with the same norm. This proves the displayed equality and separates distinct vectors by continuous functionals, which makes the [weak topology](weak-convergence) Hausdorff.
+
+## uniform-boundedness|The Uniform Boundedness Principle
+A family of bounded linear maps on a Banach space with bounded pointwise orbits has uniformly bounded operator norms.
+
+Let \(E_m=\{x:\sup_i\|T_i x\|\le m\}\). These sets are closed and cover the domain. By the [Baire theorem](baire-category), one contains a ball. Subtract two points in that ball to bound the maps on a ball about zero, then scale.
+
+\[\sup_i \|T_i x\|<\infty\text{ for each }x
+   \quad\Longrightarrow\quad \sup_i\|T_i\|<\infty.\]
+
+### How incompleteness can break it
+
+On finitely supported sequences with the sup norm, \(T_n(x)=n x_n\) is eventually zero for each fixed sequence. Its operator norm is \(n\). The completion \(c_0\) contains vectors such as \(x_n=1/\sqrt n\) that expose the pointwise growth. The Banach hypothesis prevents the counterexample.
+
+## open-mapping-theorem|The Open Mapping Theorem
+A surjective bounded linear map between Banach spaces sends open sets to open sets. Thus a bijective one has a bounded inverse.
+
+The target is the countable union of closures of images of balls of growing radii. [Baire’s theorem](baire-category) gives interior to one of those closures. Taking differences yields a ball about zero in the closure of the image of a fixed ball. Successively approximate a target in a smaller ball, correcting its residual with preimages of geometrically shrinking norms.
+
+\[B_Y(0,r)\subseteq T(B_X(0,1))\quad\text{for some }r>0.\]
+
+### Why a closure alone is insufficient
+
+A dense range might omit many points. The approximation procedure gives an actual preimage because the successive corrections sum in the complete domain. Applied to the first projection of a closed graph, the result gives the [closed graph theorem](closed-graph-theorem).
+
+## closed-graph-theorem|The Closed Graph Theorem
+A linear operator defined on all of a Banach space is bounded when its graph is closed in the product of two Banach spaces.
+
+For \(T:X\to Y\), give its graph the norm inherited from \(\|x\|+\|y\|\) on \(X\times Y\). If closed, the graph is complete. Its projection onto \(X\) is bounded and bijective. The [open mapping theorem](open-mapping-theorem) bounds the inverse \(x\mapsto(x,Tx)\).
+
+\[\|x\|+\|Tx\|\le C\|x\|.\]
+
+### A domain restriction matters
+
+Differentiation on continuously differentiable functions has closed graph in \(C([0,1])\times C([0,1])\), by integrating the uniform limit of the derivatives. Its domain is smaller than the full Banach space \(C([0,1])\), so this theorem does not make differentiation bounded in the sup norm. See [uniform derivative limits](differentiating-limits).
+
+## weak-convergence|Weak Convergence in Normed Spaces
+Weak convergence tests a sequence against every continuous linear functional. It can hold even when the norm error never decreases.
+
+Write \(x_n\rightharpoonup x\) if \(\ell(x_n)\to\ell(x)\) for all \(\ell\in X^*\). The [Hahn–Banach theorem](hahn-banach) ensures uniqueness of the weak limit. The [uniform boundedness principle](uniform-boundedness) applied to evaluation on \(X^*\) gives bounded norms for a weakly convergent sequence.
+
+\[e_n\rightharpoonup0\text{ in }\ell^2,\qquad \|e_n\|_2=1.\]
+
+### Why the coordinate vectors converge weakly
+
+By [Hilbert representation](riesz-representation-hilbert), testing \(e_n\) gives the corresponding coordinate of a fixed \(\ell^2\) vector, and those coordinates tend to zero. Norm convergence would require lengths tending to zero. Compact operators convert bounded weakly convergent sequences into norm-convergent images.
+
+## compact-operators|Compact Operators and Finite-Rank Approximation
+A compact operator sends bounded sets into sets with compact closure. Finite-rank approximations often establish compactness.
+
+An operator with finite-dimensional image is compact because bounded sets there have compact closure. A norm limit of compact operators is compact. Approximate its image of the unit ball by the image under a nearby compact operator and use that image's finite nets.
+
+\[T(x_1,x_2,\ldots)=(x_1,x_2/2,x_3/3,\ldots)\quad\text{on }\ell^2.\]
+
+### Truncation controls the full unit ball
+
+Keeping only the first \(N\) coordinates changes this operator by norm \(1/(N+1)\). Thus \(T\) is compact. The identity on \(\ell^2\) is not, since its image contains unit vectors at pairwise distance \(\sqrt2\). Compactness is crucial in the [compact spectral theorem](compact-spectral-theorem).
+
+## operator-spectrum|Spectrum and Resolvent of a Bounded Operator
+The spectrum detects where an operator minus a scalar fails to have a bounded everywhere-defined inverse. It can include points that are not eigenvalues.
+
+The resolvent set of \(T\) consists of scalars for which \(\lambda I-T\) is invertible as a bounded operator. For \(|\lambda|>\|T\|\), the Neumann series is a norm-convergent inverse by direct multiplication of its partial sums.
+
+\[(\lambda I-T)^{-1}=\lambda^{-1}
+  \sum_{n=0}^\infty (T/\lambda)^n.\]
+
+### A spectrum point without a kernel
+
+The unilateral shift \((x_1,x_2,\ldots)\mapsto(0,x_1,x_2,\ldots)\) on \(\ell^2\) is injective and misses all vectors with nonzero first coordinate. Thus zero lies in the spectrum and is not an eigenvalue. The distinction is absent for finite square matrices in [linear algebra](eigenvalues).
+
+## compact-spectral-theorem|The Spectral Theorem for Compact Self-Adjoint Operators
+A compact self-adjoint operator has orthogonal eigenspaces for its nonzero spectrum, with zero the only possible accumulation point.
+
+For compact self-adjoint \(T\), its nonzero norm is achieved in absolute value by the quadratic form on a unit eigenvector. A maximizing sequence and compactness give the relevant eigenvector. Iterating on orthogonal complements yields orthogonal eigenvectors, and any remaining orthogonal complement lies in the kernel.
+
+\[Tx=\sum_j\lambda_j e_j\langle e_j,x\rangle.\]
+
+### Why eigenvalues must shrink
+
+Infinitely many orthonormal eigenvectors with eigenvalues bounded away from zero would have images separated by a fixed distance. This contradicts [compactness](compact-operators). A nonzero eigenvalue also has finite multiplicity by the same argument. Compare the finite [spectral theorem](spectral-theorem).
+
+## fourier-series|Fourier Coefficients of Periodic Functions
+Fourier coefficients are orthogonal coordinates for square-integrable periodic functions. Each coefficient is the integral against one exponential.
+
+On \([-\pi,\pi]\) with normalized length, \(e^{inx}\) for integers \(n\) are orthonormal. Thus \(\widehat f(n)=(2\pi)^{-1}\int f(x)e^{-inx}\,dx\). The finite sum of frequencies \(|n|\le N\) is the orthogonal projection onto their span.
+
+\[S_N f(x)=\sum_{|n|\le N}\widehat f(n)e^{inx}.\]
+
+### Norm convergence and pointwise questions
+
+Trigonometric polynomials are dense in \(L^2\), so \(S_N f\to f\) in \(L^2\). This alone gives no bound at a prescribed point. [Fejér means](fejer-kernel) average the partial sums and give uniform convergence for continuous periodic functions. The exponential coefficients of \(\cos(3x)\) are \(1/2\) at \(\pm3\) and zero otherwise.
+
+## parseval-identity|Bessel’s Inequality and Parseval’s Identity
+The square sum of orthonormal coefficients is bounded by the squared norm. Equality holds when the vectors span densely.
+
+For a finite orthonormal set, subtract its projection from \(x\). Pythagoras gives the squared norm of that projection as the sum of squared coefficients, bounded by \(\|x\|^2\). Increasing finite sets yields Bessel’s inequality.
+
+\[\|x\|^2=\sum_j|\langle e_j,x\rangle|^2
+ \quad\text{for a complete orthonormal sequence}.\]
+
+### A missing direction changes equality
+
+In \(\mathbb R^2\), retaining only \(e_1\) gives zero coefficient for \(e_2\), even though its norm is one. Completeness rules out such a residual. For exponentials on the circle, this identity converts integrals of squared magnitudes to [Fourier coefficient](fourier-series) sums.
+
+## convolution-analysis|Convolution and Translation-Invariant Smoothing
+Convolution averages translates of one function using the weights of another. On integrable functions it stays integrable.
+
+For \(f,g\in L^1(\mathbb R)\), set \(f*g(x)=\int f(y)g(x-y)\,dy\) where the integral exists. Tonelli and translation invariance give absolute integrability in the product variables, hence existence for almost every \(x\).
+
+\[\|f*g\|_1\le\|f\|_1\|g\|_1.\]
+
+### The support of a simple average
+
+Convolving the indicator of \([0,1]\) with itself gives the length of \([0,1]\cap[x-1,x]\). This increases linearly from zero to one, then decreases to zero at two. Convolution produces a triangle from two step functions. Under the [Fourier transform](fourier-transform), it becomes multiplication.
+
+## fourier-transform|The Fourier Transform on Integrable Functions
+The Fourier transform pairs an integrable function with complex frequencies. Translations turn into phase factors and convolution becomes multiplication.
+
+With normalization \(\widehat f(\xi)=\int f(x)e^{-2\pi i x\xi}\,dx\), the transform is bounded by \(\|f\|_1\) and continuous by dominated convergence. Substituting \(u=x-a\) proves that translation by \(a\) inserts the factor \(e^{-2\pi i a\xi}\).
+
+\[\widehat{f*g}(\xi)=\widehat f(\xi)\widehat g(\xi).\]
+
+### A compactly supported example
+
+For \(f=\mathbf1_{[-1/2,1/2]}\), integration gives \(\widehat f(\xi)=\sin(\pi\xi)/(\pi\xi)\) with value one at zero. Compact support in one variable does not force compact support in the other. This transform extends isometrically to \(L^2\) by [Plancherel](plancherel).
+
+## plancherel|Plancherel’s Theorem
+The Fourier transform extends to a unitary operator on square-integrable functions, starting from its integral formula on a dense class.
+
+For Schwartz functions, Fourier inversion and [Fubini](fubini-tonelli) give \(\langle\widehat f,\widehat g\rangle=\langle f,g\rangle\). Density then extends the isometry to all of \(L^2\). The inverse transform extends by the same argument and is inverse on the dense starting class.
+
+\[\int_{\mathbb R}|\widehat f(\xi)|^2\,d\xi
+  =\int_{\mathbb R}|f(x)|^2\,dx.\]
+
+### How to interpret the transform for a general \(L^2\) function
+
+A general \(L^2\) function may not be integrable, so a pointwise oscillatory integral is not the definition. Approximate in square norm by integrable functions and take the square-norm limit of their transforms. This construction parallels [completion of normed spaces](banach-spaces).
+
+## approximate-identities|Approximate Identities and Smoothing Limits
+Kernels with mass one that concentrate at zero recover functions by convolution. The convergence norm depends on the function space.
+
+Take nonnegative \(\eta_\varepsilon\) of integral one whose mass outside every fixed neighborhood of zero tends to zero. Then \(\eta_\varepsilon*f-f\) is an average of translates of \(f\) minus \(f\). Split the integral into small translations and a tail.
+
+\[\|\eta_\varepsilon*f-f\|_p\le
+  \int\eta_\varepsilon(y)\,\|f(\,\cdot-y)-f\|_p\,dy.\]
+
+### Where the convergence is uniform
+
+For \(1\le p<\infty\), translations are continuous in \(L^p\), so the split proves convergence in that norm. For bounded uniformly continuous functions, it proves sup-norm convergence. An indicator of an interval cannot be the uniform limit of continuous convolutions at its jumps. On the circle the [Fejér kernel](fejer-kernel) is an example.
+
+## fejer-kernel|Fejér Kernels and Cesàro Summation
+Averaging Fourier partial sums gives a nonnegative convolution kernel. Its concentration proves uniform recovery of continuous periodic data.
+
+Average \(S_0,\ldots,S_{N-1}\). The coefficient of \(e^{inx}\) for \(|n|<N\) becomes \(1-|n|/N\). The associated kernel can be written as the squared magnitude of a geometric sum divided by \(N\).
+
+\[F_N(t)=\frac1N\left|\sum_{k=0}^{N-1}e^{ikt}\right|^2
+  =\frac{\sin^2(Nt/2)}{N\sin^2(t/2)}.\]
+
+### Why averaging changes convergence
+
+The constant coefficient gives normalized mass one, and the displayed denominator bounds \(F_N\) by \(O(1/N)\) away from zero on the circle. These are the conditions for an [approximate identity](approximate-identities). They are easier to use than the alternating Dirichlet kernel of the raw partial sums.
+
+## poisson-summation|The Poisson Summation Formula
+The sum of a rapidly decaying function at the integers equals the sum of its Fourier transform at the integers.
+
+For Schwartz \(f\), the periodization \(P(x)=\sum_{n\in\mathbb Z}f(x+n)\) is smooth and periodic. Compute its Fourier coefficient at integer \(k\) by integrating over one unit interval. Translating each term across the corresponding integer interval recovers \(\widehat f(k)\).
+
+\[\sum_{n\in\mathbb Z}f(n)=\sum_{k\in\mathbb Z}\widehat f(k).\]
+
+### Reading the formula at one point
+
+The Fourier series of the smooth periodization converges absolutely, so evaluating it at zero gives the equality. With a Gaussian one obtains the [theta transformation](theta-poisson). The rapid decay assumption makes this derivation safe. For general integrable functions, either sampled series can fail to converge.
+
+## distributions-analysis|Distributions and Weak Derivatives
+A distribution acts linearly and continuously on smooth compactly supported test functions. Differentiation moves the derivative onto the test function.
+
+A locally integrable function \(f\) gives \(T_f(\varphi)=\int f\varphi\). Define the derivative by \(T'(\varphi)=-T(\varphi')\), matching integration by parts for smooth \(f\). The definition also applies to distributions that are not functions.
+
+\[(\mathbf1_{(0,\infty)})'=\delta_0.\]
+
+### A jump becomes a point mass
+
+Indeed \(-\int_0^\infty\varphi'(x)\,dx=\varphi(0)\) by compact support. A weak derivative as an integrable function would require the derivative distribution to be represented by such a function. The presence of a delta shows why the step function does not belong to \(W^{1,1}\) near zero. See [Sobolev spaces](sobolev-spaces).
+
+## sobolev-spaces|Sobolev Spaces and Weak Gradients
+Sobolev spaces bound a function and its weak derivatives in Lebesgue norms. They include functions with corners.
+
+For an open \(\Omega\subseteq\mathbb R^n\), \(u\in W^{1,p}\) when \(u\in L^p\) and its distributional partial derivatives are represented by \(L^p\) functions. Weak derivatives \(g_j\) satisfy the integration-by-parts identity below for each smooth compactly supported \(\varphi\).
+
+\[\int_\Omega u\,\partial_j\varphi=-\int_\Omega g_j\,\varphi.\]
+
+### A corner without a jump
+
+On \((-1,1)\), \(u(x)=|x|\) has weak derivative \(\operatorname{sgn}x\) and belongs to \(W^{1,p}\) for all \(1\le p\le\infty\). Integration by parts on both halves has matching boundary values at zero, so no delta appears in the first derivative. Its second [distributional derivative](distributions-analysis) is \(2\delta_0\).
+
+## neumann-series|Neumann Series and Invertible Perturbations
+If an operator has norm below one, subtracting it from the identity gives an invertible operator with an explicit series inverse.
+
+For a bounded operator \(A\) on a Banach space, \(\sum A^n\) converges in operator norm whenever \(\|A\|<1\). Multiplying its partial sums by \(I-A\) leaves \(I-A^{N+1}\), which tends to \(I\).
+
+\[(I-A)^{-1}=\sum_{n\ge0}A^n,\qquad
+  \|(I-A)^{-1}\|\le(1-\|A\|)^{-1}.\]
+
+### Keeping an inverse after perturbing a map
+
+If \(T\) is invertible and \(\|T^{-1}E\|<1\), factor \(T+E=T(I+T^{-1}E)\). Both factors are invertible by the estimate. Thus invertible operators form an open set, which shows that the [resolvent set](operator-spectrum) is open.

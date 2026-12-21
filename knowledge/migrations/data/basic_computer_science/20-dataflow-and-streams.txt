@@ -1,0 +1,221 @@
+# Dataflow, Streaming, and Data Engineering|graduate|dataflow-model,beam-guide
+
+## stream-event-time|Event Time, Processing Time, and Clock Choice
+Place an observation into its intended time interval and explain how delayed delivery changes when results can be computed.
+
+### Use the timestamp that matches the question
+
+A sensor reading recorded at 09:07 but received at 09:12 belongs to the 09:00–09:10 interval if the question concerns when the reading occurred. A processing-time alarm might instead care about arrivals during 09:10–09:20. Keep both facts when the interpretation matters. An event timestamp has a source, clock convention and validation policy, especially when clocks can disagree.
+
+### Completion depends on what might arrive later
+
+A system cannot generally finalize every event-time interval immediately at its boundary when observations can arrive late. It needs a progress estimate, a hard guarantee from the source, or an application rule for revising results. [Window definitions](stream-windows) specify interval membership. [Watermarks](watermarks-and-idle-inputs) communicate which earlier times are expected to be nearly or completely processed under a declared model.
+
+## stream-windows|Tumbling, Sliding, and Session Windows
+Compare three meanings of a time window and count how many aggregate states one observation can affect.
+
+### Fixed intervals can overlap or partition time
+
+A tumbling window with length ten seconds defines disjoint intervals such as \([0,10)\) and \([10,20)\). An observation at time ten belongs to the second. A sliding window with length ten and advance five assigns a time-seven observation to \([0,10)\) and \([5,15)\). Overlap changes both the intended statistic and the number of aggregates affected per observation.
+
+### Session windows depend on observed gaps
+
+A session can group activity for a key until a specified gap separates it. A late event between two apparent sessions may merge them under the event-time model. This requires state and an update contract that can revise older outputs. [Event time](stream-event-time) states which clock drives grouping. [Late data and retractions](late-data-retractions) explain how an already emitted result can be corrected.
+
+## watermarks-and-idle-inputs|Watermarks and Idle Stream Inputs
+Combine source progress across several inputs and choose an explicit policy for sources that temporarily produce nothing.
+
+### A watermark describes progress in event time
+
+A strict source watermark can mean no subsequent event will have timestamp below the announced boundary. A heuristic watermark instead estimates progress, allowing later corrections. A downstream join or window generally needs the minimum of relevant input progress when all may still send older events. Taking a maximum would let one fast input mask an older event still possible on another.
+
+### Silence may require a separate state
+
+If one source temporarily sends no events or progress, its old watermark can hold downstream windows open. A system may mark it idle under a policy and define how to handle earlier events if it returns. Idle detection is an operational choice, while the stream’s data contract determines lateness and revisions. [Event time](stream-event-time) gives meaning to the positions. [State retention](stream-state-retention) bounds how long old windows may still accept changes.
+
+## late-data-retractions|Late Events, Updates, and Retractions
+Correct a previously emitted window aggregate with a replacement or signed change and keep the correction associated with the same result identity.
+
+### Give early and revised output a shared key
+
+Suppose a window first emits count \(12\) and then receives one more qualifying event. A keyed replacement can emit \(13\) for the same group and window, letting the sink retain its newest value. An append-only stream of totals \(12,13\) needs different consumer logic. Summing both totals would count previously observed events twice.
+
+### Choose a contract for changes and finality
+
+A changelog can represent a retraction of \(12\) and insertion of \(13\), or a delta of one where the aggregate supports that interpretation. Session merges can need more than one output correction. Retention specifies whether a very late event can still affect state. [Streaming windows](stream-windows) explain result identity. [Incremental join deltas](incremental-join-deltas) use signed multiplicities for related updates.
+
+## stream-backpressure|Backpressure and Bounded Stream Queues
+Connect a slow downstream consumer to upstream admission and decide which records can wait, spill, or be dropped under the data contract.
+
+### A queue stores the difference between arrival and service
+
+If input arrives at 1200 items per second and a stage serves 1000, an initially empty queue grows by about 200 items each second until something changes. With space for 1000 items, it fills in roughly five seconds under constant rates. Buffering can absorb a temporary burst, but cannot resolve a permanently faster producer.
+
+### Credits link capacity to sending
+
+A downstream stage can grant credits representing available space. Upstream consumption of credit limits outstanding work until completion returns it. Policies can instead spill or drop records whose semantics allow it, with explicit metrics. Backpressure can propagate across many stages and delay other coordinated work. [Little’s law](little-law) relates stable occupancy and latency. [Checkpoint barriers](stream-checkpoint-barriers) explain why in-flight data can affect snapshot timing.
+
+## stream-checkpoint-barriers|Stream Checkpoint Barriers and In-Flight State|flink-checkpoints,distributed-snapshots
+Align an operator’s state with a consistent position in each input and compare waiting for barriers with recording in-flight data.
+
+### A barrier separates records before and after a boundary
+
+Suppose a two-input operator receives a checkpoint marker on one input first. In an aligned design, it can stop processing that input past the marker until the other marker arrives. Its snapshot then includes all pre-boundary processing and excludes later records according to the contract. Sources record which positions define the boundary and operators record the corresponding state.
+
+### Slow channels can delay alignment
+
+Backpressure can make a marker arrive well after another one. An unaligned design can instead capture necessary channel data with operator state, trading waiting for checkpoint contents under its implementation’s rules. Recovery must restore those records or their equivalent before continuing. [Consistent cuts](consistent-snapshots) explain why channel contents matter. [Exactly-once effects](stream-exactly-once-effects) add the external output obligations.
+
+## stream-exactly-once-effects|Exactly-Once Effects Across Recovery
+Trace a crash between an external write and a checkpoint and identify the sink property needed to avoid duplicate visible changes.
+
+### Replaying input can be correct even when work executes twice
+
+A processor restores an earlier checkpoint and replays records to rebuild state. If an output reached a sink just before the crash, that sink may already contain the result of one replayed record. Reconstructing local state once per logical input does not automatically retract external writes. Define the observable effect the guarantee covers.
+
+### Couple the output to progress or give it a stable identity
+
+A transactional sink can coordinate output commit with checkpoint decisions under an explicit recovery protocol. Another design can safely retry an idempotent write identified by the input or logical result. An arbitrary side effect with neither contract can be repeated. [Checkpoint barriers](stream-checkpoint-barriers) align local state and inputs. [Idempotency keys](idempotency-keys) explain deduplication when a durable receiver owns that decision.
+
+## stream-source-offsets|Source Offsets, Replay, and Recovery Positions
+Record a position consistent with operator state and distinguish a broker’s delivery position from application completion.
+
+### An offset names a boundary within a partition
+
+If a consumer has applied records through offset seven and stores the next offset as eight, recovery should resume at eight with state including record seven. Persisting offset eight before its corresponding state can lose work after a failure. Persisting state that already includes it while resuming earlier can process some records again. The offset convention must be explicit.
+
+### Ordering and retention determine whether replay is possible
+
+Offsets commonly order one input partition, without imposing a total order over independent partitions. Recovery needs both a consistent position per partition and retention long enough to read the necessary records. Repartitioning or consumer reassignment changes ownership, so active and recovered processing need compatible rules. [Checkpoints](stream-checkpoint-barriers) tie positions to state. [Log compaction](event-log-compaction) discusses cases where older records may be omitted under a different replay contract.
+
+## stream-state-retention|State Retention and Late Arrival Boundaries
+Choose an expiration clock and explain how state eviction changes which corrections remain possible.
+
+### State must remain while admitted events can still use it
+
+For an event-time window ending at time ten with allowed lateness of two under a specific progress policy, state can be retained until progress passes the corresponding twelve boundary. Late arrivals before expiration can revise the aggregate. After expiry the system needs an explicit rule, such as routing such records to another output. Blindly recreating old state may publish a count with missing history.
+
+### Different expiration clocks express different promises
+
+An idle-key TTL based on processing time may forget a key during source delay even if its event time has not advanced much. Event-time retention depends on a progress signal and can hold state longer during stalls. Measure retained keys and recovery size under the intended policy. [Watermarks](watermarks-and-idle-inputs) describe progress. [Late data corrections](late-data-retractions) define the effect of keeping the history.
+
+## stream-key-partitioning|Key Partitioning and Stateful Stream Skew
+Assign related events to the same state owner and decide when a heavy key can be split into independent partial aggregates.
+
+### Co-location simplifies a per-key state transition
+
+A pipeline can hash customer identifiers to partitions and process each key’s state at one owner under its ordering rules. A window balance for one key then has a clear history. More partitions can distribute many keys, but adding partitions does not reduce the load of a single key always mapped to one worker. Reassignment must transfer or reconstruct that key’s state.
+
+### Some operations permit a second aggregation step
+
+A count can be split into several subkeys and merged by addition. A sequence-dependent decision may need the original per-key order, so arbitrary subdivision could change its result. Even for counts, duplicate and window semantics must be preserved during merge. [Mergeable summaries](mergeable-aggregates) provide the algebra. [Distributed shard routing](database-shard-routing) shows related tradeoffs when placement affects queries.
+
+## mergeable-aggregates|Mergeable Aggregates and Sufficient Summaries
+Choose a summary that can be combined across partitions and recover the final statistic only after merging.
+
+### A partial statistic can omit a necessary weight
+
+Two partitions with averages \(2\) and \(10\) do not necessarily have combined average six. If the first contains nine observations and the second one, the combined average is \((9\cdot2+10)/10=2.8\). Retain \((\mathrm{sum},\mathrm{count})\) and add the two fields independently on merge. Divide only when extracting a result, with a specified empty case.
+
+### Associativity permits regrouping
+
+When a summary operation is associative, a change in the reduction tree preserves the intended mathematical result. Commutativity additionally permits reordering partial results. Floating-point approximations can still change low bits with different grouping. An arbitrary exact median cannot be recovered from just the median and size of each partition. [Streaming variance](streaming-variance) uses richer summaries. [Parallel reductions](parallel-reduction) explain how the aggregation tree changes cost and reproducibility.
+
+## streaming-variance|Online Variance and Parallel Moment Merging
+Maintain centered squared deviations as observations arrive and merge summaries with different means without subtracting two large squares.
+
+### Recenter when the sample mean changes
+
+Keep count \(n\), mean \(\mu\), and \(M_2=\sum_i(x_i-\mu)^2\). For new value \(x\), compute \(\delta=x-\mu\), update the mean by \(\delta/(n+1)\), and add \(\delta(x-\mu_{\mathrm{new}})\) to \(M_2\). The formula follows by expanding the change of center and using the zero sum of old centered deviations. Return population variance \(M_2/n\) or sample variance \(M_2/(n-1)\) under the desired definition.
+
+### A merge corrects for the difference between group means
+
+With two nonempty groups, add their individual \(M_2\) values and a correction \((\mu_a-\mu_b)^2 n_an_b/(n_a+n_b)\). For groups \((1,1)\) and \((3,3)\), their separate deviations vanish while the correction gives four. [Mergeable summaries](mergeable-aggregates) explain why counts and means must travel together. [Stable arithmetic](cancellation-and-stable-formulas) motivates avoiding a subtraction of nearly equal squared quantities.
+
+## streaming-quantiles|Streaming Quantiles and Rank Error|greenwald-khanna
+Summarize quantiles with an error measured in rank and see why a small rank error need not mean a small numeric error.
+
+### A percentile is a statement about sorted position
+
+For \(n\) ordered observations, a quantile summary can allow error of at most \(\varepsilon n\) in the rank associated with a requested quantile. If values jump from \(20\) to \(2000\) near the target rank, a small allowed rank change can cross that jump. The guarantee concerns how many observations lie below or above the result, with ties handled by the summary’s rank convention.
+
+### Keep rank bounds for selected values
+
+A comparison-based summary can retain ordered representative values with lower and upper rank bounds. Insert new observations, adjust affected bounds and combine nearby entries only when the resulting uncertainty respects the invariant. Memory then depends on the requested rank accuracy as well as stream length. [Deterministic selection](median-of-medians) answers an exact single-rank query when the complete input is available. [Mergeable aggregates](mergeable-aggregates) explain why safe merging needs a proven summary-specific rule.
+
+## incremental-join-deltas|Incremental Join Deltas for Inserts and Deletes
+Update a materialized equijoin by matching changed tuples against existing data and account for changes on both sides.
+
+### A deletion removes one contribution per match
+
+Under bag semantics, represent a delete as weight minus one. If one left occurrence is removed and its key matches two right occurrences, the view receives two negative contributions, even if those outputs are identical and combine to weight minus two. Looking up matching rows by key can replace recomputing a join over both full inputs.
+
+### Simultaneous changes add a cross term
+
+Using old inputs \(R,S\), the full change includes \(\Delta R\Join S\), \(R\Join\Delta S\), and \(\Delta R\Join\Delta S\). To see why, start with empty inputs and insert one matching row on each side. The first two contributions vanish and the cross term produces the new pair. Sequential processing obtains it by using one updated input. [Bag semantics](bag-semantics) justify multiplication of counts. [Differential maintenance](adv-incremental-view-maintenance) generalizes this reasoning to richer timestamped computations.
+
+## change-data-capture|Change Data Capture and Snapshot Handoffs
+Copy a consistent baseline and continue from the matching log position without losing changes between the two phases.
+
+### A snapshot needs a precise boundary
+
+Suppose a consumer copies current records while writes continue in a source. Starting a change stream only after the copy ends can omit changes committed during it. A coordinated snapshot identifies the log position or supported handoff state corresponding to its contents. Later changes are replayed from that point according to transaction and ordering semantics. Alternatively a system can buffer changes during the copy under a documented reconciliation rule.
+
+### Changes carry identities and transaction context
+
+A consumer applying updates needs a stable record key, operation type, and version or source position. Deletes and schema changes are part of the history too. If multiple records belong to one transaction, decide when downstream users may see them. [Source offsets](stream-source-offsets) discuss replay positions. [Transactional outbox](transactional-outbox) is a related method for producing explicit domain events from local transactions.
+
+## schema-evolution|Schema Evolution Between Writers and Readers|avro-spec,beam-guide
+Evaluate compatibility by applying a reader’s schema to previously written data, and treat defaults as part of decoding semantics.
+
+### Readers need rules for fields absent in older records
+
+A new reader may expect a field never written by the old schema. Depending on the format, a defined default can supply its value. A default does not mean writers always omit that field, and it need not mean the source application actually observed the default value. Dropping a field may be compatible for readers that ignore it and incompatible for other contracts.
+
+### Check both directions during a rolling change
+
+A deployment can have old readers seeing new records and new readers seeing old records at the same time. A type change or field rename needs the format’s explicit resolution rules. Test sample data across the versions and check how unknown variants are handled. [Canonical parsing](canonical-message-parsing) controls interpretation at one boundary. [Change capture](change-data-capture) keeps historical events that bring those earlier schemas back during replay.
+
+## dataflow-shuffles|Dataflow Shuffles and Co-Located Keys
+Follow a key from a producer to a grouping operator and use safe local combining to reduce cross-machine traffic.
+
+### A shuffle moves inputs into a new partitioning
+
+A grouping operation requires all records for a key to reach a compatible downstream partition. If upstream placement is by date and the grouping key is device, many records cross worker boundaries. The exchange may include hashing, serialization and buffering. Processing often depends on the slowest receiving partition or stage worker. Existing compatible placement can sometimes avoid the exchange.
+
+### Local combining changes the number of transferred values
+
+For a per-key sum, a worker can sum local values first and send one partial summary per repeated key. A global mean requires sums and counts, not just local means. A nonassociative update may not permit that rewrite. [Mergeable aggregates](mergeable-aggregates) establish the algebra. [Stream partitioning](stream-key-partitioning) explains key skew when one destination still receives a large share.
+
+## event-log-compaction|Compacted Event Logs and Replay Semantics
+Distinguish replay that reconstructs the latest state from replay that must reproduce every historical transition.
+
+### Reconstructing a map can use retained representatives
+
+A compacted log may preserve a recent value per key rather than every older update. A consumer rebuilding current state can often use that representation under the broker’s ordering and compaction contract. Offsets can have gaps even if retained records preserve their relative order. A consumer counting every update is asking a different question and needs history that still contains those events.
+
+### Deletions require a retained meaning
+
+A deletion marker can ensure a consumer removes a previously observed key. Removing markers too early may leave an offline consumer with old state that replay no longer corrects. Document the allowed lapse and recovery path, such as rebuilding from a fresh baseline. [Source offsets](stream-source-offsets) govern positions and retention. [Replica reconciliation](anti-entropy-reconciliation) faces related risks when old values meet missing deletion information.
+
+## bounded-and-unbounded-dataflow|Bounded and Unbounded Dataflow
+Use one logical operation on finite and ongoing inputs while giving each version an appropriate progress and output contract.
+
+### Finite inputs eventually have an end
+
+A batch grouping can wait until its source is exhausted before emitting the final count for each key. For a continuing source there may be no final global count. An unbounded pipeline can still apply the same combine rule within windows, with updates and finality defined by progress. Unlimited input size also challenges operations that require keeping all prior records.
+
+### State grows according to the chosen observation
+
+A running sum retains a compact state, while exact deduplication of arbitrarily old identifiers can require unbounded history. Windowing and retention trade historical coverage for bounded resources. Specify whether results are final values, revisions or deltas. [Streaming windows](stream-windows) define local time groups. [Distributed stream processing](adv-distributed-stream-processing) connects progress and delivery obligations across a larger system.
+
+## pipeline-quality-invariants|Data Pipeline Invariants and Reconciliation
+Check record counts and value constraints at a reproducible input boundary, while preserving evidence about intentionally rejected records.
+
+### A total needs a defined population
+
+For one fixed source offset interval, a pipeline can require that each input is classified as accepted, rejected with a reason, or intentionally duplicated under a documented rule. Compare counts using the same input range and retry identity. Comparing an upstream count from one time span with a downstream count from another can report a discrepancy even when processing is correct.
+
+### Preserve enough information to diagnose what changed
+
+An aggregate mismatch can be localized by partition and then by record identity. Schema versions, source positions and transformation revisions make such comparisons reproducible. Track late corrections separately from a missing event. A validation process should avoid exposing sensitive input unnecessarily in its diagnostic records. [Change capture](change-data-capture) explains source boundaries. [Late data and retractions](late-data-retractions) explain why valid counts can still change.

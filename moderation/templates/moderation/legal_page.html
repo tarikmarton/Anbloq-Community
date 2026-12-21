@@ -1,0 +1,84 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{{ policy_title }} · Anbloq{% endblock %}
+{% block robots_meta %}{% if policy_key == "imprint" %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+
+{% block meta_description %}
+  {% if uses_default_imprint %}
+    {% trans "Legal provider and contact information for Anbloq." %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="narrow-layout legal-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Platform record" %}</p>
+    <h1>{% icon "scale" %}<span>{{ policy_title }}</span></h1>
+    {% if policy_updated_at %}
+      <p>{% blocktrans with date=policy_updated_at|date:"DATE_FORMAT" %}Updated {{ date }}{% endblocktrans %}</p>
+    {% endif %}
+  </header>
+
+  {% include "moderation/components/information_nav.html" %}
+
+  <article class="policy-body{% if uses_default_imprint %} imprint{% endif %}">
+    {% if uses_default_imprint %}
+      <p class="imprint__basis">
+        {% trans "Information pursuant to section 5 of the German Digital Services Act (DDG)." %}
+      </p>
+
+      <section class="imprint__section" aria-labelledby="imprint-provider">
+        <h2 id="imprint-provider">{% trans "Service provider" %}</h2>
+        <address>
+          <span>{{ provider_name }}</span>
+          {% for line in provider_address_lines %}<span>{{ line }}</span>{% endfor %}
+          <span>{% trans "Germany" %}</span>
+        </address>
+      </section>
+
+      <section class="imprint__section" aria-labelledby="imprint-contact">
+        <h2 id="imprint-contact">{% trans "Contact" %}</h2>
+        <dl class="imprint__details">
+          <div>
+            <dt>{% trans "Email" %}</dt>
+            <dd><a href="mailto:{{ provider_email }}">{{ provider_email }}</a></dd>
+          </div>
+          <div>
+            <dt>{% trans "Telephone" %}</dt>
+            <dd><a href="tel:{{ provider_tel }}">{{ provider_phone }}</a></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="imprint__section" aria-labelledby="imprint-dsa">
+        <h2 id="imprint-dsa">{% trans "Digital Services Act contact point" %}</h2>
+        <p>{% trans "Users, authorities, the European Commission and the European Board for Digital Services can contact us in German or English under Articles 11 and 12 DSA." %}</p>
+        <p><a href="mailto:{{ provider_email }}">{{ provider_email }}</a></p>
+        <p>{% trans "To report illegal content, use the report form on the blog or comment. For other content, email the exact URL, your reasons and a good-faith statement that your information is accurate and complete." %}</p>
+        <p>{% trans "Name and email are optional for reports of sexual abuse or exploitation of minors." %}</p>
+      </section>
+
+      <section class="imprint__section" aria-labelledby="imprint-editorial">
+        <h2 id="imprint-editorial">{% trans "Responsible for editorial content" %}</h2>
+        <p class="imprint__legal-reference">
+          {% trans "Responsible under section 18(2) of the German State Media Treaty (MStV):" %}
+        </p>
+        <address>
+          <span>{{ provider_name }}</span>
+          <span>{% trans "Address as above" %}</span>
+        </address>
+      </section>
+
+      <section class="imprint__section" aria-labelledby="imprint-disputes">
+        <h2 id="imprint-disputes">{% trans "Consumer dispute resolution" %}</h2>
+        <p>{% trans "We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board. Rights under the Digital Services Act remain unaffected." %}</p>
+      </section>
+    {% else %}
+      {{ policy_body|linebreaks }}
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

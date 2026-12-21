@@ -1,0 +1,84 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{{ form_title }} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Sources" %}</p>
+    <h1>{{ form_title }}</h1>
+    <p>{{ form_intro }}</p>
+  </header>
+
+  <section class="quick-create-panel" aria-labelledby="quick-source-title">
+    <div class="quick-create-panel__header">
+      <div>
+        <p class="eyebrow">{% trans "Step 1" %}</p>
+        <h2 id="quick-source-title">{% trans "Find the original source" %}</h2>
+      </div>
+      <span>{% trans "Search first" %}</span>
+    </div>
+
+    <form class="quick-search-form" method="get">
+      <label>
+        <span>{% trans "URL or title" %}</span>
+        <input type="search" name="q" value="{{ quick_query }}" placeholder="{% trans 'Paste a public thread URL or search title' %}" autofocus>
+      </label>
+      <button class="button button--secondary" type="submit">{% icon "search" %}<span>{% trans "Find source" %}</span></button>
+    </form>
+
+    {% if quick_query %}
+      <div class="quick-result-area">
+        {% if quick_is_url %}
+          {% if quick_existing_external %}
+            <article class="quick-result-card">
+              <p class="eyebrow">{% trans "Already saved" %}</p>
+              <h3>{{ quick_existing_external.title }}</h3>
+              <p>{% trans "This URL already has a source card." %}</p>
+              <a class="button button--primary" href="{% url 'external_sources' %}">{% icon "arrow-up-right" %}<span>{% trans "Open sources" %}</span></a>
+            </article>
+          {% else %}
+            <div class="quick-choice-grid">
+              {% for source in quick_external_sources %}
+                <form class="quick-choice-card" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="source" value="{{ source.pk }}">
+                  <input type="hidden" name="source_url" value="{{ quick_source_url }}">
+                  <input type="hidden" name="title" value="{{ quick_title }}">
+                  <input type="hidden" name="short_excerpt" value="">
+                  <input type="hidden" name="status" value="available">
+                  <input type="hidden" name="license_note" value="{{ source.default_license_note|default:'Link-only reference; original platform remains the source of record.' }}">
+                  <input type="hidden" name="import_method" value="manual">
+                  <p class="eyebrow">{% trans "Create as" %}</p>
+                  <h3>{{ source.name }}</h3>
+                  <p>{{ quick_source_url }}</p>
+                  <button class="button button--primary" type="submit">{% icon "plus" %}<span>{% trans "Save source card" %}</span></button>
+                </form>
+              {% empty %}
+                <article class="quick-result-card">
+                  <h3>{% trans "No source platforms are active" %}</h3>
+                  <p>{% trans "Use the full form below after an admin adds source platforms." %}</p>
+                </article>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% else %}
+          <article class="quick-result-card">
+            <p class="eyebrow">{% trans "Title ready" %}</p>
+            <h3>{{ quick_title }}</h3>
+            <p>{% trans "Add the original URL below to turn this into a source card." %}</p>
+          </article>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <button class="button button--primary" type="submit">{% icon "link" %}<span>{{ submit_label }}</span></button>
+  </form>
+</div>
+{% endblock %}

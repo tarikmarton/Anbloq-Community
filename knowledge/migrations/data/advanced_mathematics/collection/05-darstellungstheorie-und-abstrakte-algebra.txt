@@ -1,0 +1,202 @@
+# Darstellungstheorie und abstrakte Algebra|extreme|representations
+
+
+## darstellungstheorie|Darstellungstheorie|representations,lie
+Darstellungen machen lineare Symmetrien durch Gewichte, Charaktere und Tensorprodukte berechenbar. Das Tensorquadrat der Standarddarstellung einer speziellen linearen Gruppe liefert ein Beispiel.
+
+### Von der Gruppe zur Lie-Algebra
+
+Eine lineare Darstellung ist ein Gruppenhomomorphismus in eine Gruppe invertierbarer linearer Abbildungen. Bei einer algebraischen Gruppe verlangt man für eine algebraische Darstellung zusätzlich, dass die Wirkung algebraisch ist. Differenziert man eine Darstellung einer komplexen Lie-Gruppe, so erhält man eine Wirkung der Lie-Algebra. Die Integration in Gegenrichtung kann von der globalen Gestalt der Gruppe abhängen. Ein für \(\mathrm{SL}_2\) zulässiges höchstes Gewicht steigt nur dann zu \(\mathrm{PGL}_2\) ab, wenn das Zentrum trivial wirkt. Das [Gewichtsgitter](weights-roots) beschreibt diese Bedingung.
+
+### Das Tensorquadrat der Standarddarstellung
+
+Sei \(V\) die zweidimensionale komplexe Standarddarstellung von \(\mathrm{SL}_2\). Die Vertauschung der Tensorfaktoren kommutiert mit der Gruppenwirkung. Ihre Eigenräume zu \(+1\) und \(-1\) liefern
+
+\[V\otimes V\simeq\operatorname{Sym}^2 V\oplus\bigwedge\nolimits^2V.\]
+
+Das äußere Quadrat ist die Determinantengerade und damit für diese Gruppe trivial. Das symmetrische Quadrat hat die Torusgewichte \(2,0,-2\), gebildet aus Produkten von Vektoren zu den Gewichten \(1\) und \(-1\). Hebe- und Senkoperatoren verbinden alle drei Gewichtsräume. Daraus folgt die Irreduzibilität. Für ein Diagonalelement mit Einträgen \(z,z^{-1}\) lautet die Charakteridentität \((z+z^{-1})^2=(z^2+1+z^{-2})+1\). Damit kontrolliert man auch die [Eigenwerte symmetrischer Potenzen](symmetric-power-representations).
+
+### Wann Charakterdaten ausreichen
+
+Bei komplexen Darstellungen endlicher Gruppen liefert Charakterorthogonalität die Multiplizitäten. Für endlichdimensionale Darstellungen komplexer halbeinfacher Lie-Algebren klassifizieren dominante höchste Gewichte die irreduziblen Darstellungen. Teilt die Charakteristik des Körpers die Gruppenordnung, können nichttriviale Erweiterungen auftreten, die in Spuren allein unsichtbar bleiben. Der [Satz von Maschke](maschke) zeigt, weshalb diese Charakteristik eine Sonderrolle spielt. Geometrisch konstruierte Tensorprodukte führen zur [geometrischen Darstellungstheorie](adv-geometric-representation-theory). Die [Tannaka-Rekonstruktion](adv-tannaka-duality-and-tensor-categories) fragt, wie man aus der Tensorkategorie wieder die ganze Symmetrie gewinnt.
+
+## geometrische-darstellungstheorie|Geometrische Darstellungstheorie|satake,hotta
+Geometrische Darstellungstheorie konstruiert Darstellungen aus Garben, Kohomologie und geometrischen Korrespondenzen. Springer- und Satake-Theorie verwenden dafür unterschiedliche Räume.
+
+### Die Springer-Auflösung des nilpotenten Kegels
+
+Für eine komplexe reduktive Gruppe \(G\) besteht die Springer-Auflösung aus Paaren \((x,B)\). Dabei ist \(x\) nilpotent und liegt im nilpotenten Radikal der Lie-Algebra einer Borel-Untergruppe \(B\). Die Projektion behält \(x\). In ihrer Faser liegen Fahnen, die an \(x\) angepasst sind. Geometrische Korrespondenzen konstruieren auf der Kohomologie dieser Springer-Fasern eine Wirkung der [Weyl-Gruppe](weyl-groups). Die Wirkung ist auf der Kohomologie definiert und setzt keine Wirkung auf der Faser als topologischem Raum voraus.
+
+### Zwei Springer-Fasern in Rang eins
+
+Für \(G=\mathrm{GL}_2(\mathbb C)\) besteht die Faser über einem von null verschiedenen nilpotenten Element aus der einzigen invarianten Geraden \(\ker x=\operatorname{im}x\). Für \(x=0\) ist jede Gerade invariant und die Faser daher \(\mathbb P^1\). Die Kohomologie der beiden Fasern unterscheidet sich entsprechend. Normiert man die Springer-Wirkung so, dass die oberste Kohomologie über einem regulären nilpotenten Element die triviale Darstellung trägt, dann trägt die oberste Kohomologie über null die Vorzeichendarstellung. Die zweite gebräuchliche Normierung verdreht alle Darstellungen mit dem Vorzeichencharakter. Das Beispiel zeigt, wie eine Wirkung auf Kohomologie aus den Korrespondenzen entsteht.
+
+### Geometrische Satake-Theorie auf der affinen Graßmann-Varietät
+
+Die geometrische Satake-Theorie verwendet die affine Graßmann-Varietät \(G((t))/G[[t]]\). Äquivariante perverse Garben darauf bilden mit der Faltung eine Tensorkategorie. Über komplexen Koeffizienten ist sie äquivalent zur Darstellungskategorie der [dualen Gruppe](langlands-dual-groups).
+
+\[\bigl(\operatorname{Perv}_{G[[t]]}(\operatorname{Gr}_G),\star\bigr)
+ \simeq\operatorname{Rep}(\check G).\]
+
+Zu einem minuskulischen Kogewicht gehört eine abgeschlossene Bahn, die ein glatter homogener Raum ist. Für \(\mathrm{GL}_2\) ergibt \((1,0)\) den Raum \(\mathbb P^1\) und entspricht der zweidimensionalen Standarddarstellung. Allgemeinere Bahnabschlüsse benötigen Schnittkohomologie. Faltung beschreibt die Komposition von Modifikationen eines Bündels und liefert die lokale Operation im [geometrischen Langlands-Programm](adv-geometric-langlands). Die Ausgangspunkte sind [Darstellungstheorie](adv-representation-theory) und [Verklebung von Garben](sheaves).
+
+## kategorische-darstellungstheorie|Kategorische Darstellungstheorie|klr,lauda
+Kategorifizierung ersetzt lineare Operatoren durch Funktoren und modelliert Relationen durch natürliche Transformationen. Eine Rechnung mit zwei Strängen zeigt das Prinzip.
+
+### Lineare Wirkungen mit höheren Morphismen
+
+Eine kategoriale Wirkung zu einem Wurzelsystem ordnet den Gewichten Kategorien zu. Funktoren \(E_i,F_i\) bewegen sich zwischen ihnen. Natürliche Transformationen, etwa Diagramme mit Punkten und Kreuzungen, kodieren Relationen zwischen Kompositionen. Hinter einer Identität im dekategorifizierten Modul kann eine direkte Summenzerlegung von Funktoren mit ausgezeichneten Abbildungen zwischen den Summanden stehen. Die graduierte Grothendieck-Gruppe bildet direkte Summen auf Summen und Gradverschiebungen auf Potenzen des Quantenparameters ab.
+
+### Dividierte Differenzen bei zwei Strängen
+
+Im einfarbigen Fall arbeitet man mit \(k[x_1,x_2]\). Eine Kreuzung wirkt durch \(\partial(f)=(f-sf)/(x_1-x_2)\), wobei \(s\) die Variablen vertauscht. Der Zähler ist durch ihre Differenz teilbar und der Quotient symmetrisch. Folglich gilt \(\partial^2=0\). Direktes Ausrechnen ergibt die dazugehörige Relation mit der Punktoperation.
+
+\[\partial(x_1f)-x_2\partial(f)=f.\]
+
+Die Graduierung passt, wenn die Variablen Grad zwei und die Kreuzung Grad minus zwei haben. Diese Identitäten modellieren die Nil-Hecke-Relationen in der positiven Hälfte der \(\mathfrak{sl}_2\)-Kategorifizierung. Sie erfassen die Wirkung auf Polynomen und die Wechselwirkung beider Operationen.
+
+### Von projektiven Moduln zur Quantenalgebra
+
+Khovanov–Lauda–Rouquier-Algebren verwenden Folgen gefärbter Stränge und Relationen für Punkte und Kreuzungen. Induktion entlang der Verkettung von Folgen liefert die Multiplikation auf den graduierten Grothendieck-Gruppen projektiver Moduln. In der üblichen Formulierung erhält man eine ganzzahlige Form einer Hälfte der zugehörigen Quantengruppe. Eine volle kategoriale Wirkung verlangt außerdem Adjunktionen und Verträglichkeit zwischen entgegengesetzten Gewichtsschritten. Die genauen Relationen hängen vom Wurzeldatum ab. Die zugrunde liegenden Begriffe sind [Quantengruppen](adv-quantum-groups), [Wurzeln und Gewichte](weights-roots) und [natürliche Transformationen](natural-transformations).
+
+## tannaka-dualitaet-und-tensorkategorien|Tannaka-Dualität und Tensorkategorien|tannaka,satake
+Ein Faserfunktor wertet eine Tensorkategorie in Vektorräumen aus. Seine tensorverträglichen Automorphismen rekonstruieren ein affines Gruppenschema.
+
+### Tensorprodukte als Teil der Voraussetzungen
+
+Sei \(\mathcal C\) eine neutrale tannakasche Kategorie über \(k\) mit Faserfunktor \(\omega:\mathcal C\to\operatorname{Vect}_k\). Dieser ist exakt, treu und symmetrisch monoidal. Für eine \(k\)-Algebra \(R\) betrachtet man natürliche Automorphismen des skalarerweiterten Funktors, die Tensorstruktur und Einheitsobjekt respektieren. Sie bilden die \(R\)-wertigen Punkte des rekonstruierten affinen Gruppenschemas.
+
+\[G(R)=\operatorname{Aut}^{\otimes}(\omega\otimes_kR),\qquad
+ \mathcal C\simeq\operatorname{Rep}_k(G).\]
+
+Die Tensorbedingung bestimmt den Automorphismus eines Tensorprodukts aus den Automorphismen der Faktoren. Eine bloß additive Kategorie enthält diese Bedingung nicht.
+
+### Ganzzahlige Grade rekonstruieren die multiplikative Gruppe
+
+Betrachte endlichdimensionale \(\mathbb Z\)-graduierte Vektorräume mit Addition der Grade im Tensorprodukt. Der Faserfunktor vergisst die Graduierung. Die Gerade in Grad \(n\) ist die \(n\)-te Tensorpotenz der Geraden in Grad eins, wobei für negatives \(n\) das Dual verwendet wird. Natürlichkeit lässt einen Automorphismus auf jedem Grad mit einem Skalar \(u_n\) wirken. Tensorverträglichkeit fordert \(u_{m+n}=u_m u_n\) und \(u_0=1\). Also gilt \(u_n=u_1^n\) für eine einzige Einheit \(u_1\in R^\times\). Das ergibt \(G=\mathbb G_m\).
+
+### Faserfunktoren aus Geometrie
+
+In der [geometrischen Satake-Theorie](adv-geometric-representation-theory) ist die Kohomologie perverser Garben auf einer affinen Graßmann-Varietät der Faserfunktor für komplexe Koeffizienten. Faltung gibt das Tensorprodukt, und Rekonstruktion gewinnt die Langlands-duale Gruppe. Verwandte tannakasche Konstruktionen gelten für geeignete Kategorien von [Motiven](adv-theory-of-motives). In geflochtenen Kategorien aus [Quantengruppen](adv-quantum-groups) kann die Verflechtung von einer Symmetrie abweichen. Der tannakasche Rekonstruktionssatz für affine Gruppenschemata setzt die symmetrische Struktur voraus.
+
+## d-modul-theorie|D-Modul-Theorie|hotta,kashiwara
+Moduln über Differentialoperatoren erfassen lineare Differentialgleichungen, ihre charakteristischen Richtungen und die Monodromie ihrer Lösungen.
+
+### Lineare Gleichungen als Linksmoduln
+
+Auf einer glatten komplexen Kurve mit Koordinate \(z\) gilt für die Grundoperatoren \(\partial_z z-z\partial_z=1\). Eine skalare Gleichung \(Pu=0\) definiert den zyklischen Linksmodul \(\mathcal D/\mathcal D P\). Ein Modulhomomorphismus in eine Garbe von Funktionen schickt den Erzeuger auf eine Lösung. Die Ordnungsfiltration auf \(\mathcal D\) liefert als assoziierte graduierte Algebra die Funktionen des Kotangentialbündels. Der Träger des zu einer guten Filtration assoziierten graduierten Moduls ist die charakteristische Varietät. Für einen von null verschiedenen holonomen Modul auf einer glatten \(n\)-dimensionalen Varietät hat sie Dimension \(n\).
+
+### Eine reguläre Singularität im Hauptsymbol
+
+Betrachte \(P=z\partial_z-\alpha\) auf der affinen Geraden. Auf der punktierten Geraden ist \(z^\alpha=\exp(\alpha\log z)\) eine lokale Lösung. Ein positiver Umlauf um null multipliziert sie mit \(e^{2\pi i\alpha}\). Das Hauptsymbol von \(P\) ist \(z\xi\). Die charakteristische Varietät des zyklischen Moduls besteht daher aus dem Nullschnitt und der Kotangentialfaser über null.
+
+\[\operatorname{Char}(\mathcal D/\mathcal D(z\partial_z-\alpha))
+   =\{(z,\xi):z\xi=0\}.\]
+
+An der Stelle mit zusätzlicher charakteristischer Richtung kann Monodromie auftreten. Ihr konkreter Faktor hängt vom Koeffizienten niedriger Ordnung \(\alpha\) ab.
+
+### Regulär holonome Moduln und konstruierbare Garben
+
+Die klassische Riemann–Hilbert-Korrespondenz identifiziert die beschränkte abgeleitete Kategorie mit regulär holonomer Kohomologie mit einer geeigneten abgeleiteten Kategorie konstruierbarer Garben auf dem analytischen Raum. Dazu dient der de-Rham-Funktor oder kontravariant der Lösungsfunktor. Flache [Zusammenhänge](connections) liefern lokal solche Systeme. Irreguläre Singularitäten tragen feinere asymptotische Daten wie Stokes-Filtrationen. Charakteristische Richtungen führen zur [mikrolokalen Analysis](adv-microlocal-analysis). \(D\)-Moduln auf Stacks treten im [geometrischen Langlands-Programm](adv-geometric-langlands) auf.
+
+## quantengruppen|Quantengruppen|drinfeld,representations
+Quantisierte einhüllende Algebren deformieren Lie-Relationen. Universelle R-Matrizen liefern eine mit dem deformierten Tensorprodukt verträgliche Verflechtung.
+
+### Die deformierte einhüllende Algebra
+
+Für generisches, von null verschiedenes \(q\) hat die Rang-eins-Algebra \(U_q(\mathfrak{sl}_2)\) die Erzeuger \(E,F,K,K^{-1}\) und die Relationen \(KEK^{-1}=q^2E\), \(KFK^{-1}=q^{-2}F\) sowie einen deformierten Kommutator. Das Koprodukt bestimmt die Wirkung auf Tensorprodukten. In einer gebräuchlichen Konvention gilt
+
+\[[E,F]=\frac{K-K^{-1}}{q-q^{-1}},\qquad
+ \Delta(E)=E\otimes K+1\otimes E,\qquad
+ \Delta(K)=K\otimes K.\]
+
+Für den klassischen Grenzübergang wählt man eine ganzzahlige oder formale Form, damit der Quotient für \(q=1\) Sinn bekommt. Setzt man \(q=e^\hbar\) und \(K=e^{\hbar H}\), strebt der Quotient gegen \(H\).
+
+### Eine Tensorvertauschung mit Gewichtsfaktor
+
+In einer Gewichtsbasis des zweidimensionalen Standardmoduls gilt \(K v_\pm=q^{\pm1}v_\pm\) sowie \(E v_-=v_+\) und \(E v_+=0\). Das Koprodukt liefert \(E(v_-\otimes v_-)=q^{-1}v_+\otimes v_-+v_-\otimes v_+\). Für generisches \(q\) vertauscht der gewöhnliche Faktorentausch die beiden unterschiedlich gewichteten Terme und kommutiert daher nicht mit der Wirkung. Eine universelle \(R\)-Matrix, in geeigneter Vervollständigung oder über ihre Wirkung auf Moduln, verschränkt das Koprodukt mit dem entgegengesetzten Koprodukt. Ihre Komposition mit dem Faktorentausch ergibt die Verflechtung.
+
+### Drei Faktoren und die Yang–Baxter-Gleichung
+
+Auf geeigneten Moduln gilt die Yang–Baxter-Gleichung
+
+\[R_{12}R_{13}R_{23}=R_{23}R_{13}R_{12}.\]
+
+Damit erfüllen die entstehenden Kreuzungen die Zopfrelationen auf drei Tensorfaktoren. An Einheitswurzeln kommen weitere darstellungstheoretische Phänomene hinzu. Konstruktionen von Invarianten für Knoten und Dreimannigfaltigkeiten verwenden dann geeignete Tensorkategorien und Quotienten. Anwendungen finden sich in der [Quantentopologie](adv-quantum-topology), bei [Tensordarstellungen](tensor-representations) und in der [kategorischen Darstellungstheorie](adv-categorical-representation-theory).
+
+## hecke-algebren|Hecke-Algebren|kazhdanlusztig,satake
+Hecke-Algebren entstehen durch Deformation von Coxeter-Gruppen oder durch Faltung von Doppelnebenklassen. Kanonische Basen enthalten zusätzliche geometrische Information.
+
+### Eine Rang-eins-Relation aus Fahnen
+
+In einer Iwahori–Hecke-Algebra einer Coxeter-Gruppe erfüllen die Erzeuger \(T_s\) Zopfrelationen und in einer gebräuchlichen Konvention \((T_s-q)(T_s+1)=0\). Eine Fahne für \(\mathrm{GL}_2(\mathbb F_q)\) ist eine Gerade im zweidimensionalen Raum. Auf Funktionen der \(q+1\) Geraden definiere \(T\) als Summe über alle Geraden außer der aktuellen. Bei \(T^2\) gibt es \(q\) Wege mit zwei Schritten zurück zur Startgeraden und \(q-1\) Wege zu jeder anderen Geraden.
+
+\[T^2=qI+(q-1)T.\]
+
+Das ergibt unmittelbar die quadratische Relation. Konstante Funktionen haben Eigenwert \(q\). Auf Funktionen mit Gesamtsumme null ist der Eigenwert \(-1\).
+
+### Faltung auf Doppelnebenklassen
+
+Sei \(K\) eine kompakte offene Untergruppe einer lokal proendlichen Gruppe. Kompakt getragene, beidseitig \(K\)-invariante Funktionen lassen sich mit normiertem Haarmaß falten. Die Indikatorfunktionen der Doppelnebenklassen bilden eine Basis. Für eine Iwahori-Untergruppe einer reduktiven Gruppe über einem lokalen Körper entsteht auf diese Weise eine affine Hecke-Algebra. Die Wahl der Untergruppe bestimmt dabei, welche Algebra entsteht. Die unter \(K\) invarianten Vektoren einer Darstellung bilden natürliche Moduln über ihr. Das verbindet [invariante Vektoren](spherical-vectors) mit der Faltungsregel.
+
+### Eine unter der Balkeninvolution invariante Basis
+
+Kazhdan–Lusztig-Theorie bestimmt eine Basis durch Invarianz unter einer Involution und Dreiecksbedingungen bezüglich der Bruhat-Ordnung. In endlichem Weyl-Typ lassen sich ihre Übergangspolynome durch Schnittkohomologie von Schubert-Varietäten realisieren. Bei Länge eins und \(q=v^2\) lautet ein Basiselement \(v^{-1}(T_s+1)\). In höheren Längen erfassen die Polynome Singularitäten von Bahnabschlüssen. Verwandte Faltungskonstruktionen treten bei [Hecke-Operatoren auf Modulformen](hecke-operators) und in der [geometrischen Darstellungstheorie](adv-geometric-representation-theory) auf.
+
+## hall-algebren|Hall-Algebren|ringel,coha
+Die Hall-Multiplikation zählt Unterobjekte und Erweiterungen. So verbindet sie Darstellungskategorien über endlichen Körpern mit Quantengruppen.
+
+### Was die Strukturkonstanten zählen
+
+Sei \(\mathcal A\) eine finitäre abelsche Kategorie, etwa die Kategorie endlichdimensionaler Darstellungen eines endlichen azyklischen Köchers über einem endlichen Körper. Ohne Verdrehung zählt der Koeffizient von \([E]\) in \([M][N]\) die Unterobjekte \(N'\subset E\), die zu \(N\) isomorph sind und einen zu \(M\) isomorphen Quotienten haben. Die Reihenfolge bestimmt, welches Objekt als Unterobjekt und welches als Quotient gezählt wird.
+
+\[[M][N]=\sum_{[E]} F_{M,N}^E[E],
+\qquad F_{M,N}^E=\#\{N'\subset E:N'\simeq N,\ E/N'\simeq M\}.\]
+
+Die Assoziativität folgt durch Zählen derselben zweistufigen Fahnen in beiden Reihenfolgen. Das ist eine Erweiterungsrechnung in einer [abelschen Kategorie](abelian-categories).
+
+### Ein Pfeil und zwei Produktreihenfolgen
+
+Für den Köcher \(1\to2\) seien \(S_1,S_2\) die einfachen Darstellungen an den Ecken. Eine Darstellung mit Dimensionsvektor \((1,1)\) hat bis auf Isomorphie entweder den Nullpfeil oder einen von null verschiedenen Pfeil. Beide haben eine eindeutige Unterdarstellung \(S_2\) mit Quotient \(S_1\). Eine Unterdarstellung \(S_1\) gibt es nur beim Nullpfeil. Daher enthält \([S_1][S_2]\) die nicht zerfallende Erweiterung. Im Produkt \([S_2][S_1]\) trägt nur die gespaltene Darstellung bei. Bereits in diesem Beispiel hängt die Multiplikation von der Richtung der Erweiterung ab.
+
+### Von endlichen Anzahlen zur Kohomologie
+
+Für einen Dynkin-Köcher verbindet die verdrehte Hall-Konstruktion die von einfachen Objekten erzeugte Algebra mit einer Hälfte der quantisierten einhüllenden Algebra. Die Verdrehung verwendet die Eulerform der Kategorie. Kohomologische Hall-Algebren benutzen statt endlicher Anzahlen die Kohomologie auf Modulräumen und Korrespondenzen von Erweiterungen. Graduierungen und geometrische Voraussetzungen gehen dabei in das Produkt ein. Verwandte Begriffe sind [Ext-Gruppen](ext), [Quantenalgebren](adv-quantum-groups) und [Modulstacks](adv-moduli-spaces-and-algebraic-stacks).
+
+## operadentheorie|Operadentheorie|operads,may
+Operaden beschreiben Operationen beliebiger Stelligkeit und das Einsetzen in Eingabestellen. Auflösungen machen daraus kohärente Versionen algebraischer Strukturen.
+
+### Operationen ineinander einsetzen
+
+Eine Operade \(P\) besitzt Objekte \(P(n)\) der \(n\)-stelligen Operationen, im symmetrischen Fall Permutationswirkungen und Kompositionsabbildungen zum Einsetzen in Eingabestellen. Das verallgemeinert die [Komposition von Morphismen](categories) von einer Eingabe auf mehrere. Einheit und Assoziativität stellen sicher, dass ein Baum von Operationen unabhängig von den Auswertungsstufen dieselbe Komposition ergibt. Eine \(P\)-Algebra auf \(A\) realisiert die Operationen durch multilineare Abbildungen.
+
+\[P(n)\otimes A^{\otimes n}\longrightarrow A.\]
+
+Die assoziative Operade erzwingt strikte Assoziativität. Eine kofibrante Auflösung kann zu einem Produkt eine Hierarchie verträglicher Homotopien hinzufügen.
+
+### Zwei kleine Scheiben und ein Kreis
+
+Die Operade der kleinen \(n\)-dimensionalen Scheiben verwendet Konfigurationen disjunkter markierter Scheiben in einer größeren Scheibe. Zur Komposition setzt man eine skalierte Konfiguration in die ausgewählte kleine Scheibe ein. Für zwei markierte Scheiben in Dimension zwei kann man die Radien schrumpfen und die beiden Mittelpunkte betrachten. Ihre Verbindungsrichtung liefert den Homotopietyp \(S^1\). In Dimension eins liegen die beiden Reihenfolgen in getrennten Komponenten. In Dimension zwei liefert der Kreis Wege, entlang derer die beiden Eingaben ausgetauscht werden.
+
+### Bar- und Kobar-Konstruktionen
+
+Die operadische Koszul-Dualität verwendet Bar- und Kobar-Konstruktionen, die sich häufig durch Bäume und Kooperaden beschreiben lassen. Unter einer Koszul-Voraussetzung erhält man eine kleine Auflösung und Modelle für Algebren mit höheren Operationen. Im assoziativen Fall führt das zu [A∞-Strukturen](adv-a-infinity-and-dg-categories). Die Operationen kleiner Scheiben wirken in der [Homotopietheorie](adv-homotopy-theory) auf iterierten Schleifenräumen. Welche Relationen strikt gelten, hängt davon ab, ob man die Operade, eine Auflösung oder die Homologie betrachtet.
+
+## a-infty-und-dg-kategorien|A∞- und dg-Kategorien|keller,higheralgebra
+Differentiell graduierte Morphismenkomplexe und höhere Kompositionen bewahren Homotopiedaten. Ein Massey-Produkt macht diese zusätzlichen Daten an einer kleinen Algebra sichtbar.
+
+### Differentiell graduierte Morphismen
+
+Eine dg-Kategorie besitzt für jedes Objektpaar einen Ketten- oder Kokettenkomplex von Morphismen. Die Komposition hat Grad null und erfüllt die graduierte Leibnizregel. In der dg-Kategorie der Kokettenkomplexe hat eine homogene Abbildung \(f:X\to Y\) das Differential
+
+\[d(f)=d_Y f-(-1)^{|f|}f d_X.\]
+
+Geschlossene Abbildungen vom Grad null sind Kettenabbildungen. Unterscheiden sich zwei durch einen Rand, sind sie kettenhomotop. Die höheren Kohomologiegruppen dieser Morphismenkomplexe erfassen auch Abbildungen in Verschiebungen.
+
+### Höhere Operationen und ein Massey-Produkt
+
+Für eine \(A_\infty\)-Algebra in kohomologischer Graduierung haben die Operationen \(m_n\) den Grad \(2-n\). Die Identität für \(m_3\) besagt, dass der Assoziativitätsdefekt von \(m_2\) auf Zykeln ein Rand ist, mit den zur Konvention gehörenden Vorzeichen. In einem Minimalmodell auf der Kohomologie gilt \(m_1=0\). Höhere Operationen können dort von null verschieden sein. Betrachte über einem Körper der Charakteristik null eine äußere dg-Algebra mit Erzeugern \(a,b,c\) vom Grad eins und Differentialen \(da=db=0\), \(dc=ab\). Die Produkte \([a]^2\) und \([a][b]\) verschwinden. Das dreifache Massey-Produkt \(\langle[a],[a],[b]\rangle\) hat den geschlossenen Vertreter \(\pm ac\) mit nichttrivialer Kohomologieklasse. Die Unbestimmtheit verschwindet, weil die Produkte von Klassen vom Grad eins verschwinden. Das Massey-Produkt erfasst hier zusätzliche Information zur Multiplikation auf Kohomologie.
+
+### Modelle vergleichen
+
+Ein dg-Funktor ist eine Quasiäquivalenz, wenn er Quasiisomorphismen auf Morphismenkomplexen induziert und auf der Kohomologiekategorie in Grad null wesentlich surjektiv ist. Abgeleitete Morita-Äquivalenz vergleicht die passenden abgeleiteten Modulkategorien. Sie kann etwa zwischen einem Körper und einer vollen Matrixalgebra über ihm bestehen. Die Unterscheidung spielt in [stabilen ∞-Kategorien](adv-stable-infinity-categories) und bei [Fukaya-Kategorien](adv-fukaya-categories) eine Rolle. Die beiden Formen der Kohärenz bauen auf [Kettenhomotopien](chain-homotopy) und [operadischen Auflösungen](adv-operad-theory) auf.

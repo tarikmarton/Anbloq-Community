@@ -1,0 +1,331 @@
+# Sequences and Strings|undergrad|py-types
+
+## zero-based-indexing|Zero-Based Indexing
+A zero-based index counts how many steps an element is from the start of a sequence.
+
+### Compute the ends from the length
+
+A sequence with four entries has offsets 0, 1, 2, and 3. Offset zero is the first entry. The length is therefore the first offset beyond the end. This explains a common [loop boundary error](loop-off-by-one).
+
+### Translate a displayed rank
+
+If a user selects item 3 from a one-based menu, subtract one to find sequence offset 2. Validate that the menu choice is between 1 and the length first. A value of zero could turn into a valid negative index under some languages' [indexing rules](negative-sequence-indices).
+
+## negative-sequence-indices|Negative Indices in Python Sequences
+A negative index identifies a position relative to the sequence's end when the sequence supports that convention.
+
+### Translate an example
+
+For `["a", "b", "c", "d"]`, index minus one is d and index minus four is a. Add the length to a negative index to find the equivalent nonnegative offset for built-in sequences. [Zero-based indexing](zero-based-indexing) applies to that translated value.
+
+### Check the extreme inputs
+
+Index minus five is outside a four-item sequence. An empty sequence has no last item, so minus one also fails there. Validate a user-supplied nonnegative choice before subtracting one. [Boundary cases](boundary-test-cases) can reveal accidental use of the negative convention.
+
+## sequence-slice-boundaries|Half-Open Slices of Sequences
+A slice with step one usually includes its start offset and excludes its stop offset. Its bounds describe the spaces between successive elements.
+
+### Read a sample slice
+
+In `"paper"`, the Python slice `[1:4]` selects positions 1, 2, and 3 to yield `"ape"`. For \(0\le a\le b\le n\), the length is \(b-a\). See [zero-based indexing](zero-based-indexing) for why the stop can equal \(n\).
+
+### Join neighboring spans
+
+The slices `[:2]` and `[2:]` yield `"pa"` and `"per"`. Their concatenation recovers the original. The [inclusive and exclusive boundary convention](inclusive-and-exclusive-tests) makes the offsets meet without overlap.
+
+## sequence-stride|Steps and Direction in a Slice
+A slice step controls the spacing and direction of selected positions. Negative steps visit the sequence from right to left.
+
+### Follow a positive step
+
+On `"abcdef"`, `[1:6:2]` visits 1, 3, and 5 and produces `"bdf"`. The excluded stop remains six. [Arithmetic progressions in range](counting-with-range) give the same positions here.
+
+### Check a reverse visit
+
+On the same string, `[4:1:-1]` visits 4, 3, and 2, giving `"edc"`. The excluded position 1 follows the same [slice boundary](sequence-slice-boundaries) idea. An omitted boundary gets its interpretation from the step sign, so compare the intended positions before substituting an explicit stop.
+
+## slicing-versus-indexing|Slice Bounds and Single-Index Bounds
+Python's built-in sequences treat excessive slice endpoints and an excessive single index differently.
+
+### Trace an oversized request
+
+On a sequence of length three, `items[5]` raises an index error. The slice `items[5:9]` returns an empty subsequence. [Slice boundaries](sequence-slice-boundaries) are clipped for built-in sequences, which can be useful for selecting a preview.
+
+### Check whether an empty result is valid
+
+A request for the fifth report row may need a clear missing-row message. A preview asking for up to five rows can accept fewer. A [function contract](function-contracts) should say whether limits are requests, requirements, or exact indices.
+
+## append-insert-extend|Appending, Inserting, and Extending a List
+Appending adds one item, inserting puts an item at a specified position, and extending draws items from an iterable.
+
+### Trace an element type
+
+Starting with `[1]`, appending `[4, 5]` results in `[1, [4, 5]]`. Extending with that list instead gives `[1, 4, 5]`. The difference is visible before considering performance. [List mutability](mutable-values) explains why all references to the original list can observe the operation.
+
+### Account for shifting
+
+Inserting an item at the front of a Python list moves the following references right. Appending at the end can usually reuse spare capacity. [Dynamic array growth](dynamic-array-growth) explains why a single append sometimes needs a larger allocation.
+
+## list-removal-by-value-or-position|Removing a List Element by Value or Position
+The value-based removal of a list element finds a matching value. Position-based removal identifies which occurrence by index.
+
+### Keep repeated entries distinct
+
+In `["red", "blue", "red"]`, removing the first matching red leaves blue, red. Removing index two leaves red, blue. [Zero-based indexing](zero-based-indexing) tells you which position to pass. Use the correct operation when two equal records have different source positions.
+
+### Choose the absent outcome
+
+Python `remove` raises an error for an absent value. `pop` accepts an index and returns the removed item but errors on an invalid position. Document the expected state and return value as part of [mutation by a function](side-effects-in-functions).
+
+## copying-a-sequence-slice|Copying a Sequence with a Slice
+A full slice of a Python list creates another outer list. Nested mutable values can still be shared.
+
+### Trace both containers
+
+After copying `[[2], [9]]` with a full slice, replacing the second outer entry changes only the copy. Appending through the first inner list changes the inner list observed from both sides. This is an example of a [shallow container copy](shallow-container-copies).
+
+### Pick the result type intentionally
+
+A full slice of an immutable sequence need not give the caller an independently mutable object. If callers require a list, choose a list conversion explicitly. A [function's postconditions](postconditions-in-functions) can document whether modifying the result may affect the input.
+
+## repeating-sequences|Sequence Repetition and Shared Elements
+Repetition can duplicate references in a sequence. It may leave repeated positions sharing a single mutable object.
+
+### Work through a matrix mistake
+
+In Python, `[[0, 0]] * 3` yields three positions referring to one row. Changing the first cell through row zero changes that cell in all three observed rows. [Names and object identity](names-and-values) explain why mutating through one position is visible elsewhere.
+
+### Construct independent rows
+
+Create one inner list for each row with a comprehension when a grid requires independent cells. Repeating immutable values within a row is often suitable. [List comprehensions](list-comprehensions-by-example) make the allocation frequency visible for each produced element.
+
+## queue-of-sequence-operations|Sequences for Stacks and Queues
+Choose the operations your sequence needs most often, since front and back operations can have different costs.
+
+### Trace stack and queue order
+
+With submissions A then B, a stack removes B first and a queue removes A first. Python lists conveniently support appending and popping at the right end. Removing from the front shifts the following elements, as illustrated by [list insertion and extension](append-insert-extend).
+
+### Use a two-ended structure when appropriate
+
+Python's deque supports efficient additions and removals at the ends. A waiting list can append on the right and remove from the left. Verify the direction using [sample inputs and outputs](reading-sample-input-output) with at least two distinct entries.
+
+## ordered-list-search|Finding a Value in an Ordered Sequence
+A sequence can be searched in visitation order. A sorted sequence also gives information from each comparison that can eliminate positions.
+
+### Trace a linear scan
+
+Search 8, 2, and 5 for 5. An ordinary scan tests 8 then 2 then 5 and returns position two. A [first-match scan](first-match-scan) can stop at the first occurrence and provides a useful default for an unsorted sequence.
+
+### Exploit the declared order
+
+In sorted positions holding 2, 5, and 8, knowing that a target is below the middle value eliminates the middle and everything later. That inference requires a matching sort order among the [preconditions](preconditions-in-functions). Test an absent target between two present values.
+
+## stable-ordering-in-practice|Stable Ordering of Equal-Key Items
+A stable sort keeps the relative order of inputs whose sort keys compare equal.
+
+### Use two visible records
+
+Given Bea with score 5, Ali with score 3, and Cy with score 5, an ascending stable sort by score yields Ali, Bea, Cy. The order of Bea and Cy still conveys their input order. A [postcondition](postconditions-in-functions) can make that tie behavior explicit.
+
+### Build a tie test
+
+A test containing only distinct keys cannot distinguish stable and unstable output. Label two equal-score records with different identifiers and assert the label order. [Key-based sorting](sorting-using-key-functions) explains how choosing a key defines which items tie.
+
+## sorting-using-key-functions|Sorting With a Key Function
+A key function maps each item to the value the sort should use in comparisons. Keep it consistent with what the result is meant to show.
+
+### Choose the converted key
+
+Text rows with fields `"2"` and `"11"` sort differently as labels and as quantities. Python can supply a key extracting and parsing the numeric field first. The [lexicographic and numeric comparison rules](lexicographic-and-numeric-order) explain the reversal.
+
+### Design secondary order directly
+
+A key tuple can hold numeric priority first and name second. That picks alphabetical order for equal priorities. If source order among equal priorities matters, use [stable ordering](stable-ordering-in-practice) and compare only the priority.
+
+## in-place-sort-and-sorted-copy|Sorting in Place or Producing a Sorted Copy
+Changing a list in place exposes the order to existing references. A sorted result returned as a separate list can preserve source order.
+
+### Trace shared references
+
+When a list holds 3, 1, 2 and a second name shares it, Python's list sort changes the order seen by both names. The method supplies `None` as its return value. [Return values and effects](observing-side-effects) can explain an assignment that accidentally loses its list binding.
+
+### Reuse the source when needed
+
+If a report requires both receipt order and sorted order, obtain a sorted result separately. The returned list can still share referenced elements. See [shallow copying](shallow-container-copies) for why this matters when rows are mutable.
+
+## grouped-row-and-column-indices|Rows and Columns in Nested Lists
+A nested list commonly uses one index to choose a row and another to choose a value inside it.
+
+### Read the coordinates
+
+For rows `[[2, 4, 6], [1, 3, 5]]`, accessing row one then column two produces 5. Clarify row-first order when coordinates come from a display that uses horizontal then vertical position. Both offsets follow [zero-based indexing](zero-based-indexing).
+
+### Check each row length
+
+In `[[2, 4], [1]]`, row one has no entry at column one. If an algorithm requires a rectangular grid, validate every row up front. This belongs in the algorithm's [preconditions](preconditions-in-functions), especially if empty rows are possible.
+
+## flattening-row-major-grid|Flattening a Rectangular Grid by Rows
+A rectangular grid stored row by row can translate coordinates into one-dimensional offsets if its width is fixed.
+
+### Derive the position
+
+For width \(w\), the linear offset for row \(r\) and column \(c\) is \(rw+c\). On a grid of width three, row one column two becomes offset five. The derivation counts one complete row before the final column, following [row and column indices](grouped-row-and-column-indices).
+
+### Invert an offset
+
+At width three, offset seven has quotient two and remainder one, so it is row two column one. Validate a positive width and valid offset first. [Quotient and remainder](quotient-and-remainder) explain why this recovers both coordinates.
+
+## string-find-and-split|Finding a Delimiter or Splitting Text
+Finding a delimiter yields a position or a missing marker. Splitting uses rules that decide how many fields to produce.
+
+### Trace a separator request
+
+On `"zone:east:daily"`, splitting once at a colon yields fields `"zone"` and `"east:daily"`. Split every colon and there are three fields. When expecting exactly two fields, the [input contract](function-contracts) should explain whether additional colons belong to the second value.
+
+### Handle absent separators
+
+Python's string find returns minus one for an absent substring. Using that value directly as an index reads from the end and can hide the failure. Distinguish a [missing value marker](missing-values-and-sentinels) from ordinary positions before using it to slice.
+
+## strip-versus-prefix-removal|Stripping Text and Removing an Exact Prefix
+Stripping removes characters from the ends according to a character set. Removing a prefix checks a single complete leading substring.
+
+### Try a revealing label
+
+In Python, `"abba".lstrip("ab")` yields empty text because every leading character is either a or b. Removing the exact prefix `"ab"` yields `"ba"` instead. The distinction matters when [parsing a textual representation](parse-versus-format).
+
+### Keep only the intended normalization
+
+If a value needs one optional leading tag, remove that tag once and preserve the remaining characters. If input can have surrounding whitespace, check the format's whitespace rules separately. [Canonicalizing labels](canonicalizing-labels) can describe why any normalization is appropriate.
+
+## joining-text-fragments|Joining a Sequence of Text Fragments
+A separator-based join places a delimiter between neighboring fragments and gives an exact layout for empty and singleton inputs.
+
+### Trace the delimiter positions
+
+Joining A, empty text, and B with a comma produces `"A,,B"`. The two delimiters preserve the middle empty field. This follows the count of gaps from [adjacent pair iteration](adjacent-pair-iteration).
+
+### Check the outer syntax
+
+Joining a single field yields that field with no separator. If a record format needs a line terminator, supply it in the writer. When fields can contain the separator itself, use proper format-specific quoting before [writing or parsing fields](string-find-and-split).
+
+## substring-versus-subsequence|Substrings and Subsequences
+A substring occupies contiguous positions. A subsequence preserves relative order while allowing gaps.
+
+### Use one short witness
+
+In `"abcdef"`, `"bcd"` is a substring from positions one through three. `"bdf"` is a subsequence because positions 1, 3, and 5 preserve order, but it skips c and e. A [step in a slice](sequence-stride) provides one way to exhibit this particular subsequence.
+
+### Pick the intended rule
+
+Searching for an exact tag fragment typically requires contiguity. Checking whether transaction A happened before C can allow B between them. Use [membership semantics](membership-predicates) carefully, since ordinary Python string membership checks contiguous substrings.
+
+## deduplicating-in-input-order|Removing Duplicates While Preserving Input Order
+An order-preserving deduplication walks the input and emits a value only at the first key occurrence.
+
+### Trace the kept entries
+
+On labels B, A, B, C, A, the emitted order is B, A, C. A set can record seen keys while a separate result preserves insertion order explicitly. [Membership tests](membership-predicates) tell the loop whether each key needs recording.
+
+### Choose a key rule
+
+Deduplicating contacts by name can merge multiple people. Deduplicating records by ID can instead keep the first snapshot of the same entity. [Record equality](records-and-value-equality) determines whether keeping that first snapshot satisfies the domain.
+
+## counting-symbol-runs|Counting Consecutive Runs of Symbols
+A run consists of adjacent equal symbols. Tracking its length can summarize a sequence while preserving changes in order.
+
+### Trace three runs
+
+For A, A, B, A, the output is (A, 2), (B, 1), (A, 1). A total count of A would merge both A runs. [Adjacent pair comparisons](adjacent-pair-iteration) provide the signal marking a new run.
+
+### Flush the last observation
+
+Changing from A to B emits the preceding A run. The last run has no next symbol to trigger emission. Finish it after the loop and handle an empty input separately. [Loop accumulators](loop-accumulators) describe why the last retained run is still part of the result.
+
+## character-positions-in-unicode|Code Points and Visible Characters in Strings|utf8,unicode-segmentation
+A text position may count bytes, Unicode code points, or grapheme clusters, which represent many visible character units.
+
+### Compare two spellings
+
+Python can store é as one precomposed code point or as e followed by a combining accent. Those strings can look the same and have different code point lengths. Byte length adds another measure, introduced by [text encoding](strings-bytes-and-text).
+
+### Choose what the feature promises
+
+A limit on encoded file size needs bytes. A cursor intended to move between visible characters can follow Unicode grapheme-boundary rules. [Representing values with units](values-with-units) helps specify which limit or index the interface exposes.
+
+## normalization-and-text-equality|Unicode Normalization and Text Equality|unicode-normalization
+Normalization produces a prescribed form for canonically equivalent text so independently stored spellings can compare consistently.
+
+### Compare a decomposed spelling
+
+The precomposed code point for é and the sequence of e followed by a combining acute have different code point lists. Normalizing both to NFC gives the same form for this example. [Code points and visible characters](character-positions-in-unicode) explain why ordinary length can differ beforehand.
+
+### Keep normalization deliberate
+
+Normalize both sides of a comparison if application rules expect canonical equivalence. Preserve original text when its exact bytes or spelling have a separate purpose. [Canonical label keys](canonicalizing-labels) can live beside the original visible label.
+
+## whitespace-in-text-records|Whitespace and Empty Fields in Text Records
+Separators, padding, and meaningful space can coexist in one file. A parser needs an explicit rule for which to preserve.
+
+### Trace two splits
+
+Python `"two  words".split()` produces two fields by treating the whitespace run as one boundary. Splitting on an explicit single space yields an empty field between the two words. Choosing the operation changes the [representation](parse-versus-format) of the input.
+
+### Use the format specification
+
+Fixed-width data can use spaces to align columns. An unrestricted strip may move columns or remove meaningful padding. Inspect raw values with [text representations](values-printed-as-text), then preserve the original offsets until the field boundaries are applied.
+
+## prefix-and-suffix-matches|Checking Prefixes and Suffixes of Text
+A prefix must start at the first position, and a suffix must reach the last. A general substring can occur anywhere.
+
+### Use filenames carefully
+
+The string `"notes.csv.old"` contains `".csv"` and does not end with it. A suffix predicate expresses extension matching when that path convention suffices. [Substring and subsequence rules](substring-versus-subsequence) clarify which positions are required.
+
+### Agree on case and boundary
+
+A program may match `"NOTES.CSV"` after folding case. If a bare name `"csv"` should fail, include the dot in the expected suffix. [Case-insensitive text comparisons](comparing-case-folded-text) explain why both the policy and the normalization need definition.
+
+## list-and-tuple-interface-choices|Choosing a List or Tuple for an Interface
+Sequences can represent a variable list of items or a fixed arrangement of fields. Their mutability and positional meaning are separate design choices.
+
+### Read fields by role
+
+A coordinate returned as the pair (2, 7) has two roles, horizontal and vertical. A list of waypoints may contain any number of such pairs. A [structured return value](returning-multiple-values) helps keep those layers separate.
+
+### Define who can modify the outer sequence
+
+A caller receiving a list can append another element. A tuple's positions stay fixed, although its members may hold mutable objects. See [tuples and mutable contents](tuple-immutable-shell) before choosing a tuple to promise an immutable result.
+
+## rotating-a-sequence|Rotating a Sequence by an Offset
+A rotation changes the front of a sequence while preserving its cyclic order. Normalize the offset before splitting.
+
+### Trace a left rotation
+
+Rotating A, B, C, D left two places yields C, D, A, B. A positive left offset six has the same effect because six leaves remainder two by four. [Quotient and remainder](quotient-and-remainder) handle oversized offsets.
+
+### Express the join of two spans
+
+Use the suffix from the normalized offset followed by the prefix before it. The [half-open slice rule](sequence-slice-boundaries) arranges the split without losing a value. For an empty input, handle the case before taking a remainder with divisor zero.
+
+## longest-prefix-shared-by-strings|Longest Common Prefix of Strings
+A longest common prefix stops where any supplied string ends or the next code points disagree.
+
+### Trace three names
+
+For `"station"`, `"stack"`, and `"staff"`, the common prefix is `"sta"`. At position three, the compared code points differ. Visit positions in increasing order with [zero-based indexing](zero-based-indexing), and stop at the first disagreement.
+
+### Check early termination
+
+Adding the string `"st"` reduces the answer to `"st"` before any differing position needs inspection. A list with no names requires a stated convention, such as returning empty text. [Function preconditions](preconditions-in-functions) define whether that input is allowed.
+
+## sequences-of-events|Ordering a Sequence of Events
+A sequence can store arrival order, time order, or another ordering rule. Choose consistently before computing neighbors or the latest event.
+
+### Distinguish two records
+
+A message stamped 9:00 can arrive after one stamped 9:02. Arrival order and timestamp order disagree for those records. [Key-based sorting](sorting-using-key-functions) can reorder by time if that is the chosen observation.
+
+### Resolve ties reproducibly
+
+Two records with the same time can retain arrival order under a stable sort, or a second key can resolve a tie. A [scan from the back](front-and-back-scans) finds the latest matching event only after that rule determines what appears last.

@@ -1,0 +1,14 @@
+{% load lucide %}
+{% if item.library_kind == "folder" %}
+  {% icon "folder" "icon library-entry-icon library-entry-icon--folder" %}
+{% elif item.preview_kind == "image" %}
+  {% icon "image" "icon library-entry-icon" %}
+{% elif item.preview_kind == "video" %}
+  {% icon "video" "icon library-entry-icon" %}
+{% elif item.preview_kind == "audio" %}
+  {% icon "music" "icon library-entry-icon" %}
+{% elif item.preview_kind == "text" or item.preview_kind == "pdf" %}
+  {% icon "file-text" "icon library-entry-icon" %}
+{% else %}
+  {% icon "file" "icon library-entry-icon" %}
+{% endif %}

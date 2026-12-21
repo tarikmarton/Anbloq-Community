@@ -1,0 +1,496 @@
+## theory-strings-in-a-formal-language
+
+### Inspect an accepting word and two near misses
+
+Define a language over alphabet \(\{a,b\}\) containing exactly words that start with a and end with b. Word `ab` belongs, `ba` fails the first condition, and `aa` fails the second. Internal letters are unrestricted. See [universal and existential conditions](universal-and-existential-tests).
+
+```text
+ab → accept
+aabb → accept
+ba → reject
+aa → reject
+Empty word fails this start-and-end rule
+```
+
+### Keep alphabet and language separate
+
+Alphabet symbols are available to construct candidate words. A language selects some of those words. A string containing another symbol is outside the announced alphabet and needs its own interpretation at an implementation boundary.
+
+## theory-empty-word-and-empty-language
+
+### Count words and letters separately
+
+The empty word \(\varepsilon\) has length zero. The language \(\{\varepsilon\}\) contains one word. The empty language has no words. Concatenating any word with \(\varepsilon\) preserves the word, while combining with an empty language offers no word to concatenate. See [language concatenation](theory-language-union-and-concatenation).
+
+```text
+Word length: |\varepsilon| = 0
+Language cardinality: {ε} has one element
+∅ has zero elements
+{ab}{ε} = {ab}, whereas {ab}∅ = ∅
+```
+
+### Test both cases whenever a rule allows absence
+
+A recognizer for the empty language rejects even empty input. A recognizer for the singleton empty-word language accepts exactly empty input. Compare the two as distinct specifications.
+
+## theory-word-concatenation-and-length
+
+### Append ordered symbols and count their positions
+
+Concatenating `ab` with `bba` gives `abbba`. Reversing the order gives `bbaab`. Both have length five because lengths add although the resulting words differ. See [sequences versus sets](sets-and-sequences-distinct).
+
+```text
+u=ab, v=bba
+uv=abbba, length 2+3=5
+vu=bbaab, length 3+2=5
+Concatenating the empty word preserves u
+```
+
+### Distinguish grouping from order
+
+Concatenation is associative, so grouping three words differently preserves their total sequence. It is generally noncommutative. Check that a program building words preserves operand order.
+
+## theory-language-union-and-concatenation
+
+### List products formed by taking one word from each input
+
+Let \(A=\{x,xy\}\) and \(B=\{\varepsilon,y\}\). Union contains the elements from either language. Concatenation produces x, xy and xyy, with xy reached in two different ways. See [Cartesian products](cartesian-products-as-pairs).
+
+```text
+xε→x, xy from x followed by y
+xyε→xy, xyy from xy followed by y
+AB={x,xy,xyy}
+A∪B={ε,x,y,xy}
+```
+
+### Check whether distinct pairs produce distinct strings
+
+The product of language sizes bounds the number of concatenation results for finite sets. It can overcount when two decompositions yield one word. Distinguish a language from the histories of generating its words.
+
+## theory-kleene-star-by-short-lengths
+
+### Generate short words from repeated block choices
+
+For \(L=\{ab,c\}\), the star includes the empty word, each block and concatenations including abc and cab. Word `aba` cannot be segmented into full allowed blocks. See [concatenating words](theory-word-concatenation-and-length).
+
+```text
+Zero blocks: ε
+One block: ab, c
+Two blocks: abab, abc, cab, cc
+Three blocks include ccc of length 3
+```
+
+### Distinguish block count from character count
+
+Different blocks can have different lengths. To list every result up to a character budget, bound total length and remove duplicate generated words. Empty blocks require care because they may add no length.
+
+## theory-dfa-running-one-word-by-hand
+
+### Follow exactly one transition per consumed symbol
+
+Take a two-state machine whose zero input leaves state unchanged and one input switches state. Starting even, input `1101` produces odd, even, even, odd along its four consumed symbols. Accept if the final state is odd under this language. See [a parity automaton](theory-dfa-state-remembers-a-parity).
+
+```text
+Prefix ε → even
+1 → odd
+11 → even
+110 → even
+1101 → odd, accept
+```
+
+### Check acceptance after the whole input
+
+A machine can temporarily enter an accepting state and later leave it. Count exactly one transition per symbol. Test the empty input against the starting state's acceptance.
+
+## theory-dfa-state-remembers-a-parity
+
+### Collect prefixes with identical information for any suffix
+
+Prefixes containing one and three ones both have odd parity. Appending another one flips each to even. Appending zero preserves odd parity. Future acceptance can use parity alone when the language asks whether count is even. See [finite machines by hand](theory-dfa-running-one-word-by-hand).
+
+```text
+001 → odd
+1011 → odd
+Add suffix 10 → both even
+The exact previous counts were different
+```
+
+### Show the two states are distinguishable
+
+An even and an odd prefix give opposite answers on the empty suffix for an even-parity language. Therefore one shared state could not represent both correctly.
+
+## theory-dfa-remembers-a-final-symbol
+
+### Use the next symbol to replace the previous summary
+
+A machine accepting words ending in a can store whether the most recent symbol is a. Reading b moves to the nonaccepting state regardless of the previous state. Reading a moves to accepting. Start nonaccepting so the empty word is rejected. See [the empty word](theory-empty-word-and-empty-language).
+
+```text
+Input aba
+After a: accept-state
+After ab: reject-state
+After aba: accept-state → final answer accept
+```
+
+### Verify that earlier accepting visits are irrelevant
+
+Word ab reaches accepting after its first symbol but finishes outside it. Test that input and the empty word. Extend the state summary only if the language needs a longer suffix.
+
+## theory-automaton-detects-a-pattern-once
+
+### Keep a state for a match already completed
+
+A machine searching for substring `aba` before end of input can track matched prefixes `a` and `ab`. Once the next a completes the pattern, enter an accepting state that stays accepting on later symbols. See [whole input and substring checks](theory-matching-whole-words-or-substrings).
+
+```text
+Process b: no prefix
+Then a: suffix a
+Then b: suffix ab
+Then a: pattern seen
+Any later input keeps pattern seen
+```
+
+### Account for overlap before a pattern is found
+
+After reading two consecutive As, a suffix of length one can still start an occurrence. Resetting to zero in that case misses valid patterns. Test an occurrence starting after a failed partial match.
+
+## theory-complete-dfa-and-a-dead-state
+
+### Make every state and alphabet pair defined
+
+A machine for exactly `ab` can pass from start on a to a partial state, then on b to acceptance. A wrong symbol can go to a dead state, with every outgoing transition staying dead. Extra input after acceptance also goes dead. See [deterministic automaton traces](theory-dfa-running-one-word-by-hand).
+
+```text
+ab → accept
+a → incomplete, reject at end
+abb → accept-state after ab, then dead on extra b
+ba → dead from first symbol
+```
+
+### Keep completion distinct from changing the accepted language
+
+Adding an explicit rejecting sink can fill undefined transitions under the usual missing-means-reject convention. It also simplifies complementing a complete DFA. Test all input symbols at the sink.
+
+## theory-two-automata-in-a-pair-of-states
+
+### Update both coordinates for every input
+
+One automaton tracks even parity of ones and another tracks whether the last symbol is zero. The product state records both answers. On `110` the final pair is even and last-zero, so the intersection accepts under both conditions. See [Cartesian products](cartesian-products-as-pairs).
+
+```text
+Start: even, no final zero
+Read 1: odd, no final zero
+Read 1: even, no final zero
+Read 0: even, last zero
+```
+
+### Choose acceptance from the intended logical operation
+
+Intersection accepts only pairs whose two components accept. Union can accept if either component does. The product can include states unreachable from the combined start.
+
+## theory-nondeterminism-with-two-paths
+
+### Keep all possible states at the same input position
+
+After reading a, a nondeterministic machine may be in Q or R. On b, Q has no matching step while R can go to accepting state T. The word is accepted because at least one full path reaches an accepting state. See [existential tests](universal-and-existential-tests).
+
+```text
+Start S
+After a: {Q,R}
+After b: {T} through R
+Q's dead branch does not prevent acceptance
+```
+
+### Describe the condition at the end of input
+
+Reaching acceptance in one prefix can still fail if more symbols cannot be consumed. If empty transitions are permitted, compute the reachable closure at the relevant steps. Test two branches where only one succeeds.
+
+## theory-regex-alternation-concatenation-and-star
+
+### Identify the grouping assumed by each operator
+
+Expression `a(b|c)*d` accepts an a, then zero or more copies from b or c, then a d. Both `ad` and `abccd` qualify. Removing the parentheses can change which pieces the repetition operator covers. See [Kleene star](theory-kleene-star-by-short-lengths).
+
+```text
+Middle blocks for abccd: b,c,c
+Empty middle for ad
+To match the complete word, all source symbols must be consumed
+```
+
+### Distinguish formal notation from a library's extended features
+
+Programming libraries can set flags and support operations beyond these formal ones. Test the intended match mode and grouping with a fixture exercising zero and multiple repetitions.
+
+## theory-matching-whole-words-or-substrings
+
+### Identify which span the pattern consumes
+
+For pattern `ab+` and input `xxabbbz`, a substring search can return `abbb` starting at index two. A whole-input match rejects that input because the leading and trailing symbols remain outside the pattern. See [substrings and subsequences](substring-versus-subsequence).
+
+```text
+Pattern consumes one a followed by at least one b
+Whole input abbb → accept
+Embedded in xxabbbz → substring found, whole-input check fails
+```
+
+### Choose the API according to its validation contract
+
+A data validator usually needs the complete field checked. A document search may ask for a span. Test a valid word preceded or followed by extra characters.
+
+## theory-lexical-token-and-literal-spelling
+
+### Keep semantic type and source text together
+
+Source `count = 007` can contain an identifier token spelling count and an integer token spelling 007, where the numeric value may become seven under the language's rules. Retaining the original spelling and offsets supports diagnostics and faithful rewriting. See [byte and line locations](line-numbers-versus-byte-offsets).
+
+```text
+IDENTIFIER: lexeme "count"
+ASSIGN: lexeme "="
+INTEGER: lexeme "007", parsed value 7 under the example language
+```
+
+### Test where token spelling can change meaning
+
+A language might interpret leading zeros differently or disallow them. Specify the lexical rule before converting. Include an unknown character with an exact expected position.
+
+## theory-balanced-parentheses-by-a-counter
+
+### Reject as soon as one prefix closes too much
+
+For a language with one type of parenthesis, increment balance on open and decrement on close. Input `())(` ends at balance zero but has negative balance at its third position. It is therefore invalid under the nesting rule. See [matching several kinds with a stack](matching-delimiters-with-a-stack).
+
+```text
+Prefix balances of ()(): 1,0,1,0 → valid
+Prefix balances of ())(: 1,0,-1,0 → reject at -1
+```
+
+### Check final balance after all prefixes pass
+
+Input `(()` has no negative prefix but finishes with one unclosed opening symbol. Both the prefix rule and the final zero are necessary. Several delimiter types need information about kinds as well as counts.
+
+## theory-grammar-for-two-distinct-forms
+
+### Show which production determines the outer shape
+
+Let start symbol S expand to a parenthesized or bracketed copy of T, and let T expand to x or y. The grammar can derive `(x)` and `[y]` while ruling out `(x]`. The paired delimiters come from the same production. See [recursive grammar examples](recursive-grammar-examples).
+
+```text
+S → (T) or [T]
+T → x or y
+Full outputs: (x),(y),[x],[y]
+```
+
+### Preserve dependencies between alternatives
+
+A different grammar with independent opening and closing choices would allow mismatched delimiters. Test both outer alternatives and one hybrid. Add recursion only with a defined condition that can eventually produce terminals.
+
+## theory-terminal-versus-nonterminal-by-example
+
+### Locate the symbols still eligible for rewriting
+
+In grammar \(S\to xS\) or \(S\to y\), the sentential form `xxS` still contains nonterminal S. Choosing the second production yields `xxy`, consisting entirely of terminals. That word is now in the language. See [formal languages](theory-strings-in-a-formal-language).
+
+```text
+S → xS → xxS → xxy
+x and y remain in the produced word
+S is a grammar category and disappears from completed words
+```
+
+### Let the grammar declaration assign the roles
+
+A symbol's typography is only a convention. Token types in an implementation can serve as terminals even if their printed names are uppercase. Check actual production definitions when interpreting a grammar.
+
+## theory-two-parses-of-one-input
+
+### Compare two distinct groupings of one token sequence
+
+A grammar with expression productions for binary subtraction and numeric literals, but no associativity restriction, can parse `8-3-2` with either subtraction as root. One parse evaluates to three and the other to seven under ordinary subtraction. See [syntax trees and associativity](theory-syntax-tree-and-associativity).
+
+```text
+Parse 1: (8-3)-2 = 5-2 = 3
+Parse 2: 8-(3-2) = 8-1 = 7
+Both trees preserve token order 8,-,3,-,2
+```
+
+### Provide trees when claiming ambiguity
+
+Two different orders of expanding independent branches can describe one tree. An ambiguity witness needs distinct trees for the same completed word. A layered grammar or declared associativity can select one interpretation.
+
+## theory-syntax-tree-and-associativity
+
+### Identify which operation is evaluated first
+
+A left-associative division grammar interprets `24/6/2` as \((24/6)/2=2\). A right-associative policy yields \(24/(6/2)=8\). The root operation groups one subexpression and the remaining operand. See [operator precedence](reading-operator-precedence).
+
+```text
+Left tree root divides (24/6) by 2
+Right tree root divides 24 by (6/2)
+Different tree structures explain distinct exact arithmetic results
+```
+
+### Distinguish associativity from precedence
+
+Associativity resolves a chain of the same precedence. Precedence relates different operator levels. Test a chain of subtraction or division because exact addition would hide differences in grouping. Parentheses can override the grammar's usual associativity by making the intended subtree explicit.
+
+## theory-model-with-unbounded-tape
+
+### Trace one move without assuming a fixed memory limit
+
+A toy tape machine at position zero reads a marker, writes another marker and moves right. Position one can contain a blank symbol even if it has never been visited. Only finitely many steps have occurred, although the abstract model does not prescribe a fixed tape length. See [state machine circuits](reading-a-finite-state-circuit) for a fixed-memory comparison.
+
+```text
+State Q, position 0, symbol A
+Transition writes B, moves right, enters state R
+R now observes cell 1 under the model
+```
+
+### Separate the abstract model from a simulator
+
+A simulator can store only the cells actually visited or written. Running out of simulation resources gives a different result from proving the abstract machine halts or does not halt.
+
+## theory-what-it-means-to-decide-a-language
+
+### Require a correct answer and termination on every input
+
+A procedure for whether a binary word contains at least one one can scan the input and accept at its first one. If the finite word ends without one, it rejects. Every input within the alphabet has a completed outcome. See [decision and witness results](search-witness-and-decision).
+
+```text
+0010 → accept on first one
+000 → reject after reading all symbols
+ε → reject immediately
+```
+
+### Distinguish a timeout from a mathematical rejection
+
+A timed-out implementation may provide no answer. A decider has a proof of termination and correctness on its declared input language. State the progress measure for the scan.
+
+## theory-recognizer-that-can-keep-searching
+
+### Define what the positive result certifies
+
+A search can enumerate natural numbers until it finds one satisfying a decidable predicate \(P(n)\). If a witness exists, enumeration eventually reaches it. If none exists, this search can keep running forever. See [deciding a language](theory-what-it-means-to-decide-a-language).
+
+```text
+Try n=0,1,2,… in order
+Predicate n=4 yields accept at 4
+Predicate always false gives unending search with this procedure
+```
+
+### Separate the algorithm's behavior from an impossibility theorem
+
+This search failing to stop on one input does not prove no other decider exists for the problem. A bounded search has a defined examined range. Report which interpretation the procedure supports.
+
+## theory-certificate-for-a-checkable-answer
+
+### Verify a small proposed subset against the instance
+
+A subset-sum instance provides values four, six and nine, and asks whether some selection totals thirteen. Certificate positions zero and two identify four and nine. A checker verifies positions and total without having to find that pair itself. See [decision witnesses](search-witness-and-decision).
+
+```text
+Input values [4,6,9], target 13
+Certificate [0,2] → 4+9=13
+Reject an out-of-range position or repeated position when each item can be used once
+```
+
+### Include encoding costs in an efficiency statement
+
+A certificate should have a bounded representation length and the checker needs time to read and add its values. An invalid supplied witness says something about that witness alone.
+
+## theory-finding-versus-checking-a-witness
+
+### Compare two contracts on one graph
+
+To check that a given list is a path, inspect each consecutive vertex pair for an edge and check endpoints. Finding a path when only start and target are supplied requires deciding which neighbors to explore. Both can be efficient for basic graph reachability. See [graph reachability](reachable-vertices-by-example).
+
+```text
+Candidate A,B,D
+Check endpoints A and D
+Check edges A–B and B–D under the model
+Search can use BFS to construct a candidate
+```
+
+### Avoid inferring a complexity separation from different tasks
+
+A quick verifier alone does not prove finding is hard. Analyze the specific search problem and verification input. Report whether a negative answer requires exhaustive evidence under the chosen method.
+
+## theory-reduction-preserves-yes-and-no
+
+### Prove both directions on a concrete transformation
+
+For an undirected graph, replace every edge by both directed arrows. An undirected path from s to t yields a directed path in the transformed graph. Erasing directions from a directed path in that graph yields an original undirected route. See [direction in graph models](directed-and-undirected-links).
+
+```text
+Original A–B, B–C → arrows both ways on both edges
+A reaches C in each instance
+An isolated D stays unreachable from A
+```
+
+### Check that the transformation introduces only allowed edges
+
+If the construction adds arbitrary extra arrows, yes cases can survive while some no cases incorrectly become yes. Verify endpoints and isolated vertices. State cost of building the transformed instance.
+
+## theory-reduction-direction-by-a-question
+
+### Follow the solver that would answer the original question
+
+A problem with an undirected graph can be transformed to directed reachability by replacing each edge with two arrows. A directed reachability solver then answers the original input's question. The stated transformation runs from undirected instances to directed ones. See [checking both reduction directions](theory-reduction-preserves-yes-and-no).
+
+```text
+Original instance of A → construct instance of B
+Run solver for B
+Convert its answer according to the proven equivalence
+Thus solver for B gives a solver for A
+```
+
+### Keep the reverse claim separate
+
+Showing A reduces to B does not automatically show B reduces to A. For a hardness claim, identify the already hard problem being transformed and the proposed target.
+
+## theory-input-encoding-and-numeric-magnitude
+
+### Compare runtime measured in value and encoded length
+
+A loop with \(N\) iterations takes time proportional to the numeric value under a unit-cost step model. If the only input is \(N\) in binary, its length is about \(\log_2 N\). Powers of two make the contrast easy to see. See [arithmetic cost and word size](algorithm-bounds-word-size).
+
+```text
+N=8 → binary 1000, length 4, 8 iterations
+N=16 → binary 10000, length 5, 16 iterations
+Each added bit in this series doubles loop work
+```
+
+### State the representation before assigning a growth rate
+
+If the input explicitly lists \(N\) distinct items, reading them already costs linear work in the item count. A binary quantity and a whole collection describe very different input sizes.
+
+## theory-finite-model-state-space-by-count
+
+### Count every independent choice in one configuration
+
+A system has five on/off flags and one of three modes. If all combinations are allowed, its explicit state space has \(2^5\cdot3=96\) configurations. Some can still be unreachable from the starting state under the transition rules. See [multiplication of choices](multiplication-rule-for-choices).
+
+```text
+Five bits → 32 bit patterns
+Three modes per pattern → 96 possible combined states
+Reachable-state count can be smaller
+```
+
+### Use reachability to limit actual exploration
+
+Representation size and explicit enumeration cost are different. Test constraints that exclude flag combinations and track visited states when searching for reachable ones.
+
+## theory-decision-problem-threshold-form
+
+### Translate an optimum comparison into a yes-or-no question
+
+For a shortest-path objective in an unweighted graph, ask whether there is a path with at most three edges. A witness lists at most four vertices and suitable edges. If the shortest distance is four, the threshold-three instance is no. See [unweighted route lengths](unweighted-shortest-route-length).
+
+```text
+Distance 2, bound 3 → yes
+Distance 3, bound 3 → yes
+Distance 4, bound 3 → no
+Unreachable target → no for any finite bound
+```
+
+### Check monotonicity of the threshold under the same instance
+
+Once a path fits one upper bound, it fits every larger bound. For a maximization problem one often asks whether a value reaches at least a threshold. State which direction is intended.

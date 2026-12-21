@@ -1,0 +1,227 @@
+# Program Analysis and Verification|graduate|software-foundations,static-analysis-book
+
+## state-space-exploration|Explicit-State Reachability
+Search a transition system from its initial states and reconstruct a shortest finite witness to a forbidden state.
+
+### Visited states bound repeated exploration
+
+A transition system specifies initial states and possible successors. Begin with every initial state and enumerate successors until the work queue is empty, marking a state at first discovery. The invariant is that every marked state is reachable. Conversely, exhausting the queue means all successors of marked states are also marked, so induction on path length includes every reachable state. The procedure requires a finite represented state space or another reason for termination.
+
+### Keep the witness small enough to inspect
+
+Breadth-first order returns a state with the fewest transitions from any initial state among those violating the property. Each discovered state needs only one predecessor and transition label to reconstruct the path. Two counters that each range over \(0,\ldots,100\) already permit 10201 combinations, before adding control states. [Bounded model checking](bounded-model-checking) encodes paths instead of listing the whole graph. [Temporal specifications](temporal-safety-and-liveness) explain why some properties require more than a finite reachability witness.
+
+## bounded-model-checking|Bounded Model Checking by Unrolling|bounded-model-checking,software-foundations
+Translate a finite counterexample search into a constraint problem and interpret both a satisfying model and an unsatisfiable result.
+
+### Separate state copies by time
+
+For an initial predicate \(I\), transition \(T\) and undesirable predicate \(B\), a path of exactly \(k\) steps to a bad state is encoded by
+
+\[
+I(s_0)\land\bigwedge_{i<k}T(s_i,s_{i+1})\land B(s_k).
+\]
+
+One satisfying assignment lists a concrete state sequence. To check all shorter lengths, query those bounds or use an encoding that can end at any step through the bound. Simply checking the final state in a system with dead ends can miss a shorter counterexample.
+
+### The bound controls the claim
+
+Unsatisfiability excludes paths at the lengths represented. A complete claim needs a completeness threshold, [induction](k-induction), or a separate argument. For a modulo-eight counter initialized to zero and incremented by one, state seven cannot appear before step seven, even though it is reachable. [Explicit-state exploration](state-space-exploration) can compute all reachable states in this small example. Symbolic unrolling is useful when listing all states is costly.
+
+## inductive-invariants|Inductive State Invariants
+Prove a safety claim by finding a set that includes every initial state and is closed under all transitions.
+
+### An invariant can describe more states than actually occur
+
+Choose predicate \(J\) so \(I\Rightarrow J\) and every allowed step carries \(J(s)\) to \(J(s')\). Then all reachable states satisfy \(J\) by induction on path length. If \(J\Rightarrow P\), the desired property \(P\) follows. Working with \(J\) can be much easier than explicitly describing every reachable state.
+
+### Strengthen a property that lacks one-step closure
+
+Consider two counters initially zero, with each step incrementing both or resetting both to zero. The property \(x\le y\) is already preserved. To see why strengthening can matter, consider instead a transition that swaps their values. The inequality holds on all reachable equal pairs but fails for some unattainable states with \(x<y\). Equality is an inductive strengthening. [Hoare triples](hoare-triples) apply the same initialization and preservation pattern to loops. [Counterexample-guided refinement](cegar-basics) can uncover which extra facts make a proof possible.
+
+## k-induction|Safety Proofs by k-Induction|bounded-model-checking,software-foundations
+Combine bounded initial checks with an induction step conditioned on several consecutive good states.
+
+### Use a longer history in the induction premise
+
+One-step induction asks whether any transition goes from a state satisfying \(P\) to one violating it, regardless of initial reachability. A \(k\)-induction step asks whether \(k\) successive \(P\)-states can be followed by a bad one. The base checks the first \(k\) states of each initial execution, at times zero through \(k-1\). Together they rule out a first violation.
+
+### A transient can need two good states
+
+Consider initial state \(0\) with self-loop, and unreachable transitions \(1\to2\to3\), where \(3\) is bad and \(1,2\) are good. One-step induction fails from \(2\), and two-step fails along \(1,2,3\). If no path of three good states reaches \(3\), three-step induction succeeds. Increasing \(k\) may never eliminate an unreachable self-loop leading to a bad state. An [inductive strengthening](inductive-invariants) can handle such cases by excluding that loop. [Unrolling](bounded-model-checking) supplies the formula for each check.
+
+## dataflow-lattices|Dataflow Facts, Orders, and Joins
+Choose the order that represents information, then distinguish may and must facts at a control-flow merge.
+
+### The merge must agree with the analysis question
+
+At a join, a variable may be assigned on at least one incoming path or definitely assigned on every path. For the first question combine assigned sets by union. For the second combine them by intersection. If one branch assigns \(x\) and another assigns \(y\), the possible set is \(\{x,y\}\) and the definite set is empty. The transfer on an assignment can add its variable to either set.
+
+### Choose an order consistent with iteration
+
+For may facts, ordinary subset order makes union its least upper bound. For must facts ordered by reverse inclusion, intersection is the least upper bound. Monotone transfers preserve the chosen direction of information growth. Handling unreachable states may require boundary initialization distinct from a reachable state with no definite facts. [Worklist iteration](worklist-fixed-points) solves the resulting equations. [Liveness analysis](liveness-analysis) tracks a different may fact backward through the same control graph.
+
+## worklist-fixed-points|Worklist Iteration and Dataflow Fixed Points
+Propagate changed facts along dependencies and use finite lattice height to prove termination of an incremental solver.
+
+### Revisit only equations that can change
+
+Initialize facts at the bottom of a finite-height order, respecting the known entry boundary. Evaluate a node’s equation from current predecessor facts. On a strict change, enqueue dependent nodes that might see new inputs. With monotone transfers and joins, the facts only move upward. As long as every queued equation eventually runs, an empty worklist means all affected equations have stabilized.
+
+### Height bounds updates, not necessarily total runtime tightly
+
+For \(m\) possible bits in a union-based set analysis, a node can add each bit at most once. A cyclic dependency introduces repeated visits, but cannot produce infinitely many additions. The number of edges and the cost of evaluating each transfer matter for implementation. [Dataflow lattices](dataflow-lattices) explain why the order changes for must facts. [Widening](widening-and-narrowing) handles domains with infinitely ascending chains, where the same termination proof no longer applies.
+
+## interval-analysis|Interval Analysis and Loss of Correlation
+Compute sound numeric bounds with interval transfer rules and identify exactly which relationships a box abstraction can lose.
+
+### An interval encloses all values considered possible
+
+If \(x\in[2,5]\) and \(y\in[-1,4]\), integer addition produces values inside \([1,9]\). This enclosure is exact for independently varying operands over their allowed ranges. A test \(x\le3\) can intersect the true branch’s interval for \(x\) with \((-\infty,3]\). At a merge, interval hull keeps both possibilities, perhaps adding values in the gap.
+
+### Two intervals cannot express equality between variables
+
+After assigning \(y:=x\) with \(x\in[0,5]\), both intervals are \([0,5]\). Subtracting them independently gives \([-5,5]\) even though the program always yields zero. The approximation is sound because it includes zero. Obtaining a precise result can need a relational domain or [path-sensitive reasoning](path-sensitivity). [Abstract interpretation](adv-abstract-interpretation) formalizes how concrete states correspond to abstract enclosures.
+
+## widening-and-narrowing|Widening and Narrowing for Infinite Domains
+Force an interval iteration to stabilize while preserving an upper approximation, then recover some useful bounds.
+
+### A loop may extend an interval one unit at a time
+
+Starting at \(x=0\) and repeatedly incrementing \(x\) without a bound produces enclosures \([0,0],[0,1],[0,2],\ldots\) at the loop head. Ordinary iteration has infinitely many strict increases. One interval widening replaces an increasing upper endpoint by infinity and a decreasing lower endpoint by negative infinity. In this example an upper bound becomes infinite after its first increase.
+
+### Use a guarded transition to refine a stabilized result
+
+If the loop increments only while \(x<10\), the widened head interval can still be \([0,\infty)\). The guard limits body input to at most \(9\). Including the entry and updates gives \([0,10]\). A narrowing phase can replace the infinite bound with this finite one, under a refinement rule preserving a post-fixpoint. [Interval analysis](interval-analysis) supplies the enclosure operations. [Worklist fixed points](worklist-fixed-points) show why finite domains avoid the acceleration step.
+
+## path-sensitivity|Path-Sensitive and Path-Insensitive Analysis
+See how merging two feasible paths loses correlations and use branch conditions to recover a claim about edge cases.
+
+### A join can forget which assignments occurred together
+
+A Boolean branch assigns either \((x,y)=(0,4)\) or \((4,0)\). Tracking one interval per variable after the join gives \(x,y\in[0,4]\). That state admits the impossible pair \((4,4)\), so the estimated sum is \([0,8]\), although every actual sum is four. Both [interval transfers](interval-analysis) are sound. The extra possibilities were introduced by the join.
+
+### Keep selected distinctions within a budget
+
+An analysis could retain the two path conditions and their respective values until it computes the sum. This derives exactly four. Keeping every path can require exponentially many states across independent branches and unbounded distinctions around loops. Merging selected contexts, recording a relational invariant or partitioning only on relevant predicates controls the cost. [Symbolic execution](symbolic-execution-basics) makes path conditions explicit. [Counterexample-guided refinement](cegar-basics) adds distinctions when a coarse model creates a spurious witness.
+
+## cegar-basics|Counterexample-Guided Abstraction Refinement|cegar-paper,static-analysis-book
+Use an abstract counterexample to identify which missing predicate matters, then check the refined model again.
+
+### A coarse model deliberately allows extra paths
+
+Suppose a program initializes \(x=0\), updates it by adding two and must stay off odd values. An abstraction that preserves only a coarse sign can admit a transition from even to odd because these states share an abstract class. Sound overapproximation makes absence of bad reachability useful. A reported abstract path can combine concrete steps that have no common state sequence.
+
+### Check feasibility before accepting the witness
+
+Encode the candidate path with constraints on the concrete transition at each step. If feasible, read a concrete counterexample. If infeasible, refine the relevant abstract distinction, here by tracking parity. Recheck the property on the refined model. The refinement process may continue without termination for a general infinite system. [Bounded model checking](bounded-model-checking) supplies a way to encode finite paths, while [inductive invariants](inductive-invariants) give a sufficient proof when a closed abstract set is found.
+
+## sat-unit-propagation|SAT Unit Propagation and Conflict
+Follow a sequence of forced Boolean assignments and identify what propagation can prove before a search chooses a branch.
+
+### All but one literal can become false
+
+A unit clause requires its remaining literal to be true. Assign it, discard satisfied clauses and remove false literals from the others. With clauses \(p\), \(\neg p\lor q\) and \(\neg q\lor r\), propagation sets \(p,q,r\) true in order. Adding \(\neg r\) yields a conflict. Each step preserves the set of possible models consistent with earlier assignments.
+
+### A fixed point can leave real choices unresolved
+
+Without a unit clause, clauses such as \(p\lor q\) can admit several models. A solver then chooses a branch or uses other deductions. Efficient implementations can watch a small number of literals per clause and revisit a clause when those literals cease to supply alternatives. [Resolution](resolution-basics) explains how clauses justify contradictions. [Boolean encodings](boolean-satisfiability-encodings) create short gate constraints that often propagate known wire values.
+
+## smt-theory-solving|Satisfiability Modulo Theories|smtlib,static-analysis-book
+Track a Boolean combination of arithmetic constraints and see how a theory solver rejects assignments that are propositionally consistent.
+
+### Atoms have meaning beyond their truth values
+
+The conjunction \(x\le3\land x\ge4\) assigns true to two distinct Boolean atoms. That pattern is propositionally permitted. Linear integer arithmetic rules it out because adding the equivalent inequalities yields an impossible bound. An SMT solver can search over Boolean structure and ask a theory solver whether chosen atoms can hold together.
+
+### An explanation can be reused during search
+
+If a theory reports inconsistent atoms \(A,B\), the Boolean search can learn \(\neg A\lor\neg B\) and avoid the impossible combination later. The logic determines which deductions and decision procedures apply. For example, fixed-width arithmetic wraps around while unbounded integer arithmetic does not. [Congruence closure](congruence-closure) handles equality with uninterpreted functions. [Verification conditions](verification-conditions) rely on matching the program’s actual arithmetic and memory semantics to the encoding.
+
+## congruence-closure|Congruence Closure for Ground Equalities|smtlib,static-analysis-book
+Close equalities under function application and explain why equal function results alone do not imply equal arguments.
+
+### Equality classes must respect application
+
+Given ground facts \(a=b\) and \(f(a)=c\), congruence requires \(f(a)=f(b)\), hence \(f(b)=c\). Build classes over the ground subterms present in the problem. Merge explicitly equal terms, then merge applications with the same function symbol and matching classes for every argument. Reconsider affected application signatures after a merge. If a required disequality now has both endpoints in one class, the constraints are inconsistent.
+
+### Uninterpreted functions have no hidden inverse law
+
+From \(f(a)=f(b)\) alone, \(a=b\) does not follow because a constant function supplies a countermodel. Congruence closure operates on existing ground terms and can represent models without listing infinitely many possible function inputs. [Disjoint-set union](disjoint-set-union) supplies the class-merging structure. [SMT theory solving](smt-theory-solving) combines this reasoning with Boolean choices or arithmetic under the appropriate theory assumptions.
+
+## symbolic-execution-basics|Symbolic Execution and Path Conditions|static-analysis-book
+Follow an integer program along both sides of a branch and use the accumulated constraints to decide which states are feasible.
+
+### A symbolic value denotes a family of inputs
+
+Start an integer input as a symbol \(a\). If the program branches on \(a\ge0\), record that condition on one path and \(a<0\) on the other. A branch assigning \(x=a\) on the first path and \(x=-a\) on the second represents the absolute value over mathematical integers. To check that \(x\ge0\), conjoin each path condition with \(x<0\). Both conjunctions are unsatisfiable in that model.
+
+### Bounds and semantics govern coverage
+
+Each independent branch can split the number of path states. Loops may require a bound on iterations, state subsumption or separate invariants. A result for mathematical integers does not automatically apply to a signed fixed-width minimum value. [Path sensitivity](path-sensitivity) discusses merging states to manage cost. [SMT](smt-theory-solving) supplies the decision procedure for feasible path conditions in the chosen language.
+
+## verification-conditions|Verification Conditions from Annotated Programs
+Turn a loop annotation into three logical obligations and distinguish a failed proof obligation from a real runtime witness.
+
+### An invariant separates the loop from the solver
+
+Consider \(x\) initialized to a nonnegative integer \(n\), decremented while \(x>0\), with result required to be zero. Let \(I\) state \(0\le x\le n\). The obligations are that entry implies \(I\), that \(I\land x>0\) implies \(I\) after decrement, and that \(I\land x\le0\) implies \(x=0\). The preservation condition uses [weakest preconditions](weakest-preconditions-foundations) to express the successor assertion before updating \(x\). The ranking function \(x\) supplies termination.
+
+### The proof checks every state allowed by the annotation
+
+If the annotation were only \(x\le n\), the exit obligation would admit a negative \(x\). That countermodel need not arise from any initial run. It shows the invariant needs a stronger bound. [Inductive state invariants](inductive-invariants) explain this distinction. [Deductive program verification](adv-deductive-program-verification) applies the same decomposition to larger programs with procedures and invariants.
+
+## loop-invariant-synthesis|Finding Loop Invariants from Templates
+Use pre-state and post-state equations to identify a useful affine invariant, then prove its base and step.
+
+### Start with what one iteration preserves
+
+Suppose a loop starts with \(i=n\) and \(s=0\), then subtracts one from \(i\) and adds two to \(s\). Seek an invariant of the form \(ai+bs=c\). Its one-step change is \(-a+2b\), so select \(a=2,b=1\). The initial value sets \(c=2n\). Thus \(2i+s=2n\) holds at the start and survives every update.
+
+### An equality may need companion bounds
+
+If the loop runs while \(i>0\) and \(n\ge0\), the bound \(i\ge0\) is also invariant. At exit it gives \(i=0\), so the affine equality yields \(s=2n\). An invariant template restricts the search to forms a solver can handle. The selected form may miss relations involving products or histories. [Verification conditions](verification-conditions) check the candidate independently of how it was guessed. [Program synthesis](adv-program-synthesis) describes a general search over candidates with counterexample feedback.
+
+## refinement-type-checking|Refinement Types and Logical Subtyping
+Compare predicates over the same base value and derive the obligation for passing a refined expression to a function.
+
+### A type restricts a value by a formula
+
+Write \(\{v:\mathrm{Int}\mid 0\le v<10\}\) for integers within the indicated bound. It is a subtype of \(\{v:\mathrm{Int}\mid v\ge0\}\) because its predicate implies the second. The reverse implication fails at \(v=10\). A use of the refined value gains a logical fact without changing its runtime integer representation.
+
+### Path information can justify the use
+
+Inside a branch with \(0\le i<n\), a checker can pass \(i\) to an abstract indexing operation requiring precisely that range for length \(n\). Outside the guard it needs another premise. The verification problem is context plus source predicate implying the target predicate. A decidable fragment trades expressiveness against predictable checking. [SMT](smt-theory-solving) can discharge the implication by ruling out a countermodel. [Refinement type systems](adv-refinement-type-systems) develop inference, abstraction and polymorphic cases.
+
+## property-based-testing|Property-Based Testing with Shrinking|quickcheck-paper
+Use generated examples to check a precise invariant and shrink any failure to a case that preserves the relevant preconditions.
+
+### State the relationship between input and output
+
+For a sort on integer lists, one property checks nondecreasing output and another checks preservation of value multiplicities. Either property alone is insufficient: an always-empty result is sorted, and a copy preserves counts without ordering. Generators should exercise equal elements, already-sorted input and small pathological arrangements, in addition to broadly distributed cases. Include the random seed and input in the report.
+
+### Shrinking should preserve why the input is valid
+
+If a failure appears in a long list, try removing chunks or simplifying values while still checking the failure. A sorting failure driven by two equal keys may shrink to a pair. For an operation taking sorted input, shrink within that precondition so the resulting failure remains relevant. [Differential testing](differential-testing) offers a second oracle when a simple reference exists. [Hoare specifications](hoare-triples) articulate stronger claims that testing can sample but does not prove.
+
+## differential-testing|Differential and Metamorphic Testing
+Compare independent implementations where a small reference is trusted and use transformations whose output relationships are known.
+
+### A clear small reference can check an optimized implementation
+
+For a range-sum structure, store test data in a plain array and sum each interval directly. Generate a deterministic sequence of additions and queries. After each query compare the optimized value to that reference. Include endpoint conventions and large enough values for the intended arithmetic model. When results differ, preserve a reproducible prefix of operations that reaches the failing state.
+
+### A metamorphic relation checks a result without its exact value
+
+For range sums, splitting a range into two adjacent parts should give subrange results adding to the original result. This relation can find errors even without a separate answer for every case, although a consistently wrong implementation may still satisfy it. Independently chosen oracles reduce shared mistakes. [Property-based testing](property-based-testing) helps generate and shrink input sequences. [Translation validation](translation-validation) addresses a stronger, symbolic comparison between two program fragments.
+
+## translation-validation|Translation Validation and Per-Result Proofs
+Validate each concrete transformation with a semantic query and distinguish that check from proving the compiler pass correct once.
+
+### A validator receives the before and after fragments
+
+For total pure integer expressions \(P(x)\) and \(Q(x)\), ask whether some input satisfies \(P(x)\ne Q(x)\). Unsatisfiability proves equality under the modeled domain. For example, \((x+1)+1\) and \(x+2\) agree over mathematical integers. With fixed-width operations and overflow-sensitive semantics, the validator must model which results are defined before comparing them.
+
+### The trusted claim belongs to the checker
+
+A failed or timed-out check can leave the original fragment in place. A successful check still relies on the correspondence between its formulas and the source and target machines. [SMT theory solving](smt-theory-solving) provides constraints for local checks. [Verified compiler construction](adv-verified-compilers) instead proves simulation for transformations in advance. Whole-program effects, memory access and evaluation order require a richer observation relation than expression equality.

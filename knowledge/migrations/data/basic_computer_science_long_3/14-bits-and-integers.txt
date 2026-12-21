@@ -1,0 +1,508 @@
+## writing-integers-in-base-two
+
+### Convert by powers and by remainders
+
+Forty-five is \(32+8+4+1\), putting ones at positions five, three, two and zero. The same representation follows from repeated division by two and reading the remainders backward. Using both methods gives a way to catch missed place values. See [recursion over digits](recursing-over-digits).
+
+```text
+Powers:   32 16  8  4  2  1
+Bits:      1  0  1  1  0  1
+Remainders when dividing: 1,0,1,1,0,1
+Result: 101101
+```
+
+### Declare the width when leading zeros affect storage
+
+The mathematical value remains forty-five after padding to eight bits. A binary file format can require all eight positions. Zero is the case where the division loop may generate no bits unless handled explicitly. See [unsigned ranges](unsigned-range-for-width).
+
+## reading-hexadecimal-bytes
+
+### Decode each digit as four positions
+
+A hexadecimal byte written `7a` has high nibble seven and low nibble ten. Its decimal value is \(7\cdot16+10=122\), and its two four-bit groups are `0111 1010`. Grouping bits into nibbles avoids recomputing all eight powers separately. See [writing binary integers](writing-integers-in-base-two).
+
+```text
+07 → 0000 0111 → 7
+7a → 0111 1010 → 122
+a7 → 1010 0111 → 167
+```
+
+### Keep digit order separate from order of whole bytes
+
+Within a printed hexadecimal byte the left digit is the high nibble. Endianness applies when several bytes represent one integer under a format. Test input with a leading zero and multiple distinct bytes. See [reading byte order](reading-byte-order).
+
+## unsigned-range-for-width
+
+### Derive the maximum from setting every bit
+
+In an unsigned field five bits wide, the weights are one, two, four, eight and sixteen. Setting them all gives thirty-one. There are thirty-two values because zero is included. See [powers and binary digits](writing-integers-in-base-two).
+
+```text
+Minimum 00000 = 0
+Middle  10000 = 16
+Maximum 11111 = 31
+Value 32 requires 100000, six bits
+```
+
+### Check a size limit before writing the field
+
+A width of \(w\) has \(2^w\) patterns but the largest unsigned value is \(2^w-1\). A function should choose how to handle a larger value or a negative value. Check both the last valid and first invalid integer, including an exact power of two.
+
+## twos-complement-reading
+
+### Give the sign bit its negative place value
+
+In a five-bit two's-complement word, the top bit has weight minus sixteen. The pattern `10110` therefore gives \(-16+4+2=-10\). Reading it as unsigned gives twenty-two. Subtracting thirty-two from an unsigned reading with its high bit set is equivalent. See [unsigned field ranges](unsigned-range-for-width).
+
+```text
+Pattern    signed   unsigned
+00110           6          6
+10110         -10         22
+10000         -16         16
+11111          -1         31
+```
+
+### Keep the width and signed rule with the value
+
+The same glyphs can mean another value after changing the width or treating bytes as unsigned. Test the most negative pattern and the largest nonnegative pattern to confirm the asymmetry. See [sign extension](sign-extending-a-value).
+
+## twos-complement-negation-trace
+
+### Invert only within the announced width
+
+For a five-bit word representing seven, invert `00111` to `11000` and add one, obtaining `11001`. Decoded under the same signed rule, that is minus seven. This calculation implements an additive inverse modulo thirty-two. See [reading two's complement](twos-complement-reading).
+
+```text
+00111 → invert → 11000
+11000 + 00001 = 11001
+00111 + 11001 = 1 00000
+Low five bits of the sum: 00000
+```
+
+### Test the one signed value whose positive counterpart does not fit
+
+In five bits, negating `10000` returns the same pattern after wraparound. Minus sixteen lacks a positive sixteen in the signed range. State whether the language or format wraps, traps or widens.
+
+## representing-signed-magnitude
+
+### Separate one sign position from magnitude bits
+
+In a five-bit sign-magnitude model, `10110` has a negative sign and magnitude six. The positive six pattern is `00110`. Their magnitude bits agree. This differs from applying a negative weight to the top position. See [two's complement interpretation](twos-complement-reading).
+
+```text
+Magnitude weights: 8,4,2,1
+00110 → +6
+10110 → -6
+00000 and 10000 encode signed zeros
+```
+
+### Account for two zero encodings in comparisons
+
+Software comparing bit patterns can distinguish positive and negative zero even if the domain's mathematical comparison merges them. Decide whether a serializer canonicalizes zero. The magnitude has maximum fifteen in this example, so minus sixteen is outside this model.
+
+## wrapping-integer-counters
+
+### Trace a small cyclic sequence through the boundary
+
+A four-bit unsigned event counter records values modulo sixteen. Starting at fourteen, three increments yield fifteen, zero and one. The modular difference from fourteen to one is three. It identifies the number of steps only if fewer than sixteen elapsed. See [quotient and remainder](quotient-and-remainder).
+
+```text
+Before: 14
+After +1: 15
+After +2: 0
+After +3: 1
+(1−14) mod 16 = 3
+```
+
+### Detect what the counter cannot encode
+
+Nineteen increments produce one as well. If updates can occur faster than sampling permits, use a wider count or additional epoch information. Test a sample crossing zero and one where an entire cycle has elapsed.
+
+## saturating-integer-arithmetic
+
+### Compare results on opposite sides of the maximum
+
+For an unsigned range zero through fifteen, adding four to thirteen gives seventeen mathematically. Saturation clips to fifteen. Wraparound modulo sixteen gives one. The two rules agree for additions whose exact result remains in range. See [wraparound counters](wrapping-integer-counters).
+
+```text
+Exact result    Saturating    Wrapping
+14              14            14
+15              15            15
+17              15             1
+```
+
+### Choose the rule that matches the quantity
+
+Saturating brightness can avoid turning extra brightness into a low value. A sequence counter may need wraparound instead. Repeated saturating operations with mixed signs can depend on grouping. Test both the lower limit when subtraction is allowed and the upper limit.
+
+## checking-addition-before-narrowing
+
+### Verify against the target range before conversion
+
+Two unsigned byte values 220 and 60 sum to 280. Converting the result modulo 256 yields twenty-four, losing the overflow information. Compute in a wider exact type or check \(b\le255-a\) for nonnegative byte operands before adding. See [unsigned ranges](unsigned-range-for-width).
+
+```text
+a=220, b=60: remaining capacity 35 → reject
+a=220, b=35: sum 255 → accept
+a=0, b=0: sum 0 → accept
+```
+
+### Include intermediate type behavior in the check
+
+A narrow arithmetic expression might already overflow before a later range test. Widen before the operation when that is the chosen remedy. For signed values, positive and negative bounds require separate reasoning.
+
+## bitwise-and-for-a-mask
+
+### Compare only the bit positions selected by the mask
+
+Starting with `10110110`, mask `00001111` selects the low four bits. The result is `00000110` because each outside position is paired with zero. A mask selecting bits six and five can retain them at their original positions for a flag comparison. See [extracting a packed field](extracting-a-bit-field).
+
+```text
+Input   10110110
+Mask    00001111
+AND     00000110
+Low field value: 6
+```
+
+### Choose a test for any versus all selected flags
+
+Testing whether `value & mask` is nonzero asks whether any selected flag is set. Comparing it to the full mask tests whether all are set. A zero mask makes the all test trivially true. Test each rule using a partial match.
+
+## bitwise-or-to-set-flags
+
+### Set one flag without discarding unrelated state
+
+If status `01010001` gains flag `00000100`, OR gives `01010101`. The previous high and low set bits survive. Reapplying the same mask keeps the same result. An assignment to the mask alone would discard the old set positions. See [setting and clearing via masks](clearing-bits-with-an-inverted-mask).
+
+```text
+Value      01010001
+Set mask   00000100
+Result     01010101
+Set again  01010101
+```
+
+### Keep a test for changes outside the intended positions
+
+When several flags are set together, combine their masks first. Compare the masked-off region before and after the operation to verify it was preserved. Check an already set flag and a word whose unrelated flags are all clear.
+
+## clearing-bits-with-an-inverted-mask
+
+### Show the keep mask within a fixed field
+
+To clear selected bits in `11010111` using clear mask `00010110`, invert that mask within eight bits to get `11101001`. AND retains only the allowed positions and yields `11000001`. Keeping both masks visible avoids mistaking the bits to clear for those to keep. See [bitwise AND](bitwise-and-for-a-mask).
+
+```text
+Value      11010111
+Clear mask 00010110
+Keep mask  11101001
+Result     11000001
+```
+
+### Verify preservation with two observable properties
+
+Result AND clear mask must be zero. Every bit outside the clear mask must match the input. Test an empty clear mask and one selecting all bits. Represent signed or unbounded inputs with the intended width before inspecting their binary display.
+
+## bitwise-xor-to-toggle
+
+### Apply the same mask twice to check reversibility
+
+XOR with a one flips the selected bit. With input `101100` and mask `001010`, the result is `100110`. Applying the mask again returns `101100`. Toggle is therefore sensitive to repeat calls, unlike setting via OR. See [OR for setting flags](bitwise-or-to-set-flags).
+
+```text
+Input             101100
+XOR mask          001010
+After first XOR   100110
+After second XOR  101100
+```
+
+### Use a desired-state operation when retries may repeat commands
+
+A message saying “set ready” has a stable desired result under a repeat. A message saying “toggle ready” can reverse the first effect on retry. Test duplicate delivery with the intended contract. See [idempotent state transitions](idempotent-state-transitions).
+
+## left-shift-as-scaling
+
+### Compare exact scaling with an eight-bit result
+
+The value twenty-one is `00010101` in eight bits. Shifting left by three gives 168, which still fits. Shifting left by four gives 336 in exact arithmetic. Keeping only eight bits leaves eighty. See [checking before narrowing](checking-addition-before-narrowing).
+
+```text
+21 × 2³ = 168 → 10101000
+21 × 2⁴ = 336 → 1 01010000
+Low eight bits in second case: 01010000 = 80
+```
+
+### State the shift model for negative inputs and large counts
+
+The relation to multiplication holds exactly for nonnegative integers of unrestricted precision. Fixed-width types may introduce truncation, rejection or language-specific rules. Test a shift that keeps the top bit and one that discards it.
+
+## logical-and-arithmetic-right-shift
+
+### Follow the bits inserted at the left
+
+For eight-bit pattern `11101100`, logical right shift by two inserts two zeros. Arithmetic right shift inserts two ones if the model sign-extends. The pattern represents minus twenty in two's complement, whose arithmetic result is minus five in this case. See [two's complement reading](twos-complement-reading).
+
+```text
+Input              11101100
+Logical right 2    00111011  (59 unsigned)
+Arithmetic right 2 11111011  (-5 signed)
+```
+
+### Test negative odd numbers as well
+
+With arithmetic shift, dividing negative odd values by a power of two rounds toward negative infinity under this bit model. Some integer division operators instead round toward zero. Document the rounding direction your runtime uses for each operation.
+
+## rotating-bits-in-a-fixed-width
+
+### Return a discarded bit at the other boundary
+
+Rotate the eight-bit word `10010011` left by two. The leading bits `10` wrap to the low positions and the other six move left. The result is `01001110`. A shift with truncation would leave the last two bits zero. See [rotating a sequence](rotating-a-sequence).
+
+```text
+Input:     10010011
+Shifted:   01001100
+Wrapped:   00000010
+Combined:  01001110
+```
+
+### Normalize rotation distance within the width
+
+Rotating left eight reproduces the input and rotating left ten agrees with left two. For a fixed positive width, reduce the distance modulo that width. A zero reduced distance may need a special case in languages where a full-width shift is invalid.
+
+## extracting-a-bit-field
+
+### Shift the first field position to zero before masking
+
+In byte `11011010`, bits four through two form `110` under zero-based numbering from the right. Shifting right two gives `00110110`. Masking the low three bits then gives six. See [bitwise AND selection](bitwise-and-for-a-mask).
+
+```text
+Raw byte                 11011010
+Shift right by 2        00110110
+Low-three-bit mask      00000111
+Result                  00000110
+```
+
+### Validate width and decide if the result is signed
+
+A field's zero-based offset plus its width must fit inside the source word. Extracting bits produces a pattern, and signed meaning requires a separate interpretation using the field's width. Test a field spanning the high bit.
+
+## packing-two-fields-into-one-byte
+
+### Allocate disjoint bit positions before combining
+
+Encode a three-bit type and a five-bit count in one byte. Type five is `101` and count nineteen is `10011`. Placing the type in the high bits and OR-ing with the count yields `10110011`. See [extracting a field](extracting-a-bit-field) for the inverse operations.
+
+```text
+Type shift: 5 << 5 → 10100000
+Count:               00010011
+Packed byte:         10110011
+Decoded again: type=5, count=19
+```
+
+### Reject invalid values before combining fields
+
+A count of thirty-two spills into the type position if it is neither rejected nor masked. Masking it instead silently changes the count to zero. Tests should cover the maximum supported field values, one step beyond each and a round trip.
+
+## sign-extending-a-value
+
+### Replicate the source sign through every new high position
+
+A five-bit two's-complement word `10110` means minus ten. Widening to eight bits yields `11110110`. Filling the new positions with zeros gives twenty-two and changes the value. Nonnegative patterns continue with zeros under the signed rule as well. See [reading two's complement](twos-complement-reading).
+
+```text
+Source 10110: 22 unsigned, -10 signed
+Sign-extended 11110110: 246 unsigned, -10 signed
+Zero-extended 00010110: 22 in either interpretation
+```
+
+### Verify the general place-value difference
+
+Copying a set sign to new positions adds \(2^W-2^w\) to the unsigned representation when widening from \(w\) to \(W\). Subtracting \(2^W\) for signed interpretation leaves the original unsigned value minus \(2^w\). Test the smallest negative and largest positive source values.
+
+## reading-byte-order
+
+### Reconstruct the integer using explicit weights
+
+The two bytes `04 B2` yield \(4\cdot256+178=1202\) as a big-endian unsigned word. They yield \(178\cdot256+4=45572\) as little-endian. Endianness changes which byte carries the higher place value. See [reading hexadecimal bytes](reading-hexadecimal-bytes).
+
+```text
+Bytes in file order: 04 B2
+Big endian: 0x04B2 = 1202
+Little endian: 0xB204 = 45572
+```
+
+### Test an asymmetric pattern across interfaces
+
+Values like zero or equal adjacent bytes conceal reversal. Test bytes whose weights differ and decode with the format's declared order. Signed interpretation is a separate step. A single byte has the same numeric value under either byte order.
+
+## reading-a-binary-unsigned-length
+
+### Check completeness before using a decoded size
+
+An unsigned two-byte little-endian field `20 01` gives \(32+256=288\). If the parsed length denotes payload bytes and the source has only one hundred, the record is incomplete. Validate against both remaining bytes and a documented format limit. See [length-prefixed records](length-prefixed-records-by-example).
+
+```text
+Header width: 2 bytes
+Header value: 288 payload bytes
+Required total without other metadata: 290 bytes
+Source size 102 bytes → 188 payload bytes missing
+```
+
+### Separate a valid zero-length record from incomplete framing
+
+Two zero header bytes can legitimately describe an empty payload. A single zero byte provides an incomplete header. In a streamed reader, one short read may require continued reading before deciding the source ended. Test all three cases.
+
+## encoding-signed-integers-explicitly
+
+### Check representation and byte order in one round trip
+
+Signed value minus three in sixteen-bit two's complement has pattern `0xFFFD`. A big-endian encoding writes `FF FD`, and little-endian writes `FD FF`. Decoding either with its corresponding order and signed width reconstructs minus three. See [multi-byte order](reading-byte-order).
+
+```text
+Width: 16 bits, range -32768 to 32767
+Value -3 → bits 11111111 11111101
+Big endian bytes FF FD
+Unsigned interpretation of same big-endian bytes: 65533
+```
+
+### Reject out-of-range values distinctly from malformed bytes
+
+The integer 32768 cannot round-trip as a signed sixteen-bit value. A one-byte input also fails when a fixed two-byte field is required. Test both boundaries and keep the width and signedness explicit in every interface.
+
+## population-count-by-hand
+
+### Walk the word by removing one set bit at a time
+
+For a positive fixed-width word \(x\), clearing its least significant set bit can use \(x\mathbin{\&}(x-1)\). Subtracting one turns that set bit off and makes all less significant positions one. AND leaves those positions zero because they were zero in the original. See [masking with AND](bitwise-and-for-a-mask).
+
+```text
+101100 → 101000 → 100000 → 000000
+One set bit cleared per step
+Population count of original: 3
+```
+
+### Define treatment of zero and negative values
+
+Zero requires zero clearing steps. For a signed input, the count of set positions depends on the width chosen for its bit pattern. Normalize to that width before calling a bit operation meant for unsigned data.
+
+## trailing-zero-count
+
+### Locate the lowest one by counting from the right
+
+In `10110000` the lowest set position is four. The unsigned value 176 is divisible by sixteen but not by thirty-two. Trailing zero count thus matches the largest exponent of a power of two dividing a positive integer. See [binary positional weights](writing-integers-in-base-two).
+
+```text
+Word       trailing zeros
+10110000   4
+00000001   0
+10000000   7
+00000000   needs a documented convention
+```
+
+### Distinguish display width from the zero convention
+
+Adding leading zero positions changes neither the lowest set position nor the count for a nonzero input. For zero, some operations return the fixed width and others require a nonzero input. Test zero directly before using the count as an index.
+
+## one-hot-state-encoding
+
+### Test whether exactly one state position is asserted
+
+In a four-state controller, code `0100` can represent state two when numbering starts at the right. Code `0110` asserts both state two and state one. Code `0000` asserts none and needs a deliberate reset or invalid-state policy. See [population count](population-count-by-hand).
+
+```text
+State 0 → 0001
+State 1 → 0010
+State 2 → 0100
+State 3 → 1000
+Valid one-hot check: population count equals 1
+```
+
+### Check transitions and recovery separately
+
+A one-hot representation can simplify some decoding, while reserving many illegal patterns. Ensure a transition clears the old asserted position as it sets the new one. Test reset and the defined behavior if the internal state is invalid.
+
+## bitset-union-and-intersection
+
+### Map bit positions consistently before combining
+
+With one bit per label A through E from right to left, `10101` represents A, C and E. The mask `01110` represents B, C and D. Their OR represents all five labels and their AND represents C alone. See [power sets as bit patterns](powerset-and-bit-patterns).
+
+```text
+X              10101
+Y              01110
+X OR Y         11111
+X AND Y        00100
+X AND NOT Y    10001 within width five
+```
+
+### Keep unused positions outside the semantic universe
+
+When the logical universe is smaller than the storage word, mask complement results to the allowed positions. If two bitsets were built using different label orders, convert them first. Test empty, fully occupied and disjoint sets.
+
+## power-of-two-test-with-bits
+
+### Use the single-set-bit property on a positive input
+
+Every positive power of two has exactly one set bit. The operation \(n\mathbin{\&}(n-1)\) clears the lowest set bit, so its result is zero for a positive value exactly when that bit was alone. See [counting set bits](population-count-by-hand).
+
+```text
+8: 1000 AND 0111 = 0000 → yes
+12: 1100 AND 1011 = 1000 → no
+1: 0001 AND 0000 = 0000 → yes
+```
+
+### Add the domain check that the bit relation alone misses
+
+Zero can satisfy the zero-result test even though it is not a positive power of two. A negative minimum in a particular signed width can also have one set bit. Specify the intended number domain and test both.
+
+## binary-carry-by-columns
+
+### Follow which columns receive a carry
+
+Adding `1011` and `0110` gives seventeen, or `10001`. From the right, one plus zero emits one without carry. The second column adds one and one, giving zero with a carry to the third. That carry continues through the fourth. See [full adders](full-adder-by-example).
+
+```text
+Column from right   0 1 2 3
+Inputs A            1 1 0 1
+Inputs B            0 1 1 0
+Incoming carry      0 0 1 1
+Sum bit             1 0 0 0
+Final carry 1 completes 10001
+```
+
+### Distinguish final carry from signed overflow
+
+In fixed unsigned width, a final carry beyond the width represents excess magnitude. For signed two's complement, overflow depends on whether the exact signed result fits, such as adding two positive values and producing a negative sign. Use the interpretation declared for the word.
+
+## binary-subtraction-with-borrow
+
+### Pass each borrow to the next higher column
+
+Subtract `0011` from `1000`. The lowest bit needs a borrow. Higher zero positions pass that need along until the highest one supplies it. The result is `0101`, matching eight minus three. See [adding by columns](binary-carry-by-columns) for the analogous propagation in addition.
+
+```text
+Column from right    0 1 2 3
+Incoming borrow      0 1 1 1
+Difference bit       1 0 1 0
+Outgoing borrow      1 1 1 0
+Read result high-to-low: 0101
+```
+
+### Decide what the final borrow means for unsigned data
+
+With fixed unsigned width, a final borrow means the exact difference was negative. If the operation wraps, the stored bits still represent a nonnegative residue. Test equal operands, a long borrow chain and a subtrahend greater than the minuend.
+
+## formatting-binary-dumps
+
+### Keep offsets, byte values and text interpretation distinct
+
+The four bytes `41 00 C3 A9` can show ASCII A at offset zero, a null byte, and two bytes encoding é in UTF-8. A printable column showing individual byte values may represent the last two with placeholders. Keep such a display separate from decoding the underlying stream. See [encoding round trips](text-encoding-round-trip).
+
+```text
+Offset    Bytes         ASCII display
+0000      41 00 C3 A9   A...
+Decode as UTF-8: A, U+0000, U+00E9
+```
+
+### Verify the layout on partial final rows
+
+When a dump groups sixteen bytes per line, the last line can be shorter. Display offsets in a stated base and preserve leading zeros in bytes. Test a nonprintable byte and a multibyte character crossing a row boundary.

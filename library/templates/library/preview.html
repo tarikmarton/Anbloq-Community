@@ -1,0 +1,50 @@
+{% extends "library/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{{ library_file.name }} · {% trans "Library" %}{% endblock %}
+{% block content %}
+<div class="library-preview-page">
+  <header class="library-preview-header">
+    <div>
+      <a href="{% if shared_token %}{% url 'library:shared' shared_token %}{% elif back_to_folder %}{% url 'library:folder' library_file.folder_id %}{% else %}{% url 'library:index' %}{% endif %}">
+        {% icon "arrow-left" %}<span>{% trans "Back to files" %}</span>
+      </a>
+      <p class="eyebrow">{% trans "File preview" %}</p>
+      <h1>{{ library_file.name }}</h1>
+      <span>{{ library_file.mime_type }} · {{ library_file.size|filesizeformat }} · {{ library_file.updated_at|date:"Y-m-d H:i" }}</span>
+    </div>
+    <a class="button button--primary" href="{{ download_url }}">{% icon "download" %}<span>{% trans "Download" %}</span></a>
+  </header>
+
+  <section class="library-preview-surface library-preview-surface--{{ library_file.preview_kind }}">
+    {% if library_file.preview_kind == "image" %}
+      <img src="{{ stream_url }}" alt="{{ library_file.name }}">
+    {% elif library_file.preview_kind == "pdf" %}
+      <iframe src="{{ stream_url }}" title="{% blocktrans with name=library_file.name %}PDF preview: {{ name }}{% endblocktrans %}"></iframe>
+    {% elif library_file.preview_kind == "text" %}
+      <pre><code>{{ text_content }}</code></pre>
+    {% elif library_file.preview_kind == "video" %}
+      <video controls preload="metadata">
+        <source src="{{ stream_url }}" type="{{ library_file.mime_type }}">
+        {% trans "Your browser cannot preview this video. Download the file instead." %}
+      </video>
+    {% elif library_file.preview_kind == "audio" %}
+      <div class="library-audio-preview">
+        {% icon "music" %}
+        <strong>{{ library_file.name }}</strong>
+        <audio controls preload="metadata">
+          <source src="{{ stream_url }}" type="{{ library_file.mime_type }}">
+          {% trans "Your browser cannot preview this audio file. Download it instead." %}
+        </audio>
+      </div>
+    {% else %}
+      <div class="library-unsupported-preview">
+        {% icon "file" %}
+        <h2>{% trans "Preview not available" %}</h2>
+        <p>{% trans "This file type can still be downloaded safely." %}</p>
+        <a class="button button--primary" href="{{ download_url }}">{% trans "Download file" %}</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

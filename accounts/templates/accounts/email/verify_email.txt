@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with username=user.username %}Hello {{ username }},{% endblocktrans %}
+
+{% trans "Confirm this email address for your Anbloq account by opening the link below:" %}
+
+{{ verification_url }}
+
+{% blocktrans count days=valid_days %}The link works once and expires after {{ days }} day.{% plural %}The link works once and expires after {{ days }} days.{% endblocktrans %}
+{% trans "If you did not create an Anbloq account, ignore this email. Nothing happens without the link." %}
+
+— Anbloq
+{% endautoescape %}

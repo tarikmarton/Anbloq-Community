@@ -1,0 +1,331 @@
+# Reading Algorithms and Estimating Cost|undergrad|erickson
+
+## counting-primitive-operations|Counting Operations in a Small Algorithm
+A cost model names the operations it counts and treats the resulting count as a function of input size.
+
+### Choose a relevant operation
+
+In a scan of four readings for a fixed value, a worst case performs four comparisons with that value. Reading elements and updating an index add their own work. A [first-match scan](first-match-scan) gives the precise point where comparisons stop.
+
+### Connect the count to the model
+
+If comparisons operate on arbitrarily long strings, each can cost more than one character comparison. Define the input units before claiming a time bound. [Asymptotic input models](asymptotic-input-models) give examples with several varying dimensions.
+
+## best-worst-case-by-example|Best and Worst Cases for One Input Size
+Best and worst cases compare complete inputs of the same size and report the smallest or largest cost under a specified model.
+
+### Find two witnesses
+
+A scan of five entries for a target needs one equality check when the target is first. It can take five when the target is absent. Both lists can have the same length. The stopping rule for a [first match](first-match-scan) explains the difference.
+
+### Avoid mixing input sizes
+
+Comparing an early match in a long list to a late match in a short list gives particular costs, but neither proves a growth rate. [Counting operations](counting-primitive-operations) defines the quantity to maximize at each length.
+
+## average-cost-needs-a-distribution|Average Cost Needs an Input Distribution
+An expected operation count depends on which inputs or outcomes are likely, so state the distribution before computing an average.
+
+### Use uniform match positions
+
+When one match is equally likely at any of four positions, a forward scan makes 1, 2, 3, or 4 comparisons with equal probability. The expectation is \(2.5\). [Best and worst cases](best-worst-case-by-example) remain one and four under these assumptions.
+
+### Include absent inputs separately
+
+If half of requests are absent and the other half use that distribution, the expectation becomes \(0.5\cdot4+0.5\cdot2.5=3.25\). Select representative [testable inputs](testable-program-inputs) for absence as well as early success.
+
+## reading-big-o-bounds|Reading Big-O Upper Bounds
+A big-O upper bound limits growth up to a multiplicative constant once the input is large enough.
+
+### Check the definition once
+
+For \(n\ge1\), \(3n+4\le7n\), so the operation count is \(O(n)\). It is also \(O(n^2)\), a less precise upper bound for this purpose. Start with a known [count of operations](counting-primitive-operations).
+
+### State a tighter claim when available
+
+The same expression is at least \(3n\). Combined with the upper bound, that gives \(\Theta(n)\). A bound of \(O(n)\) alone does not provide that lower bound. See [best and worst cases](best-worst-case-by-example) for which input family such a count describes.
+
+## cost-of-nested-iteration|Counting the Work of Nested Iteration
+The cost of nested loops is the sum of the inner work over each outer step. The inner amount can vary across steps.
+
+### Trace the triangular case
+
+For four items, choosing a second index strictly after the first gives counts 3, 2, 1, and 0. There are six pairs. [Nested pair loops](nested-loop-pairs) trace why each occurs once.
+
+### Generalize the sum
+
+For \(n\) items the total is \(n(n-1)/2\). Doubling \(n\) roughly quadruples the pair work, whereas processing each item once roughly doubles it. [Big-O bounds](reading-big-o-bounds) capture this difference for large inputs.
+
+## two-input-size-costs|Cost with Two Independently Varying Input Sizes
+When two inputs can grow independently, keep both sizes in the bound so it remains useful for unbalanced cases.
+
+### Count a simple join
+
+Checking every record in one collection against the other uses \(nm\) pair comparisons. At \(n=3,m=100\) it checks 300 pairs. A hash-based [join in memory](maps-and-sets-for-joins) can process both collections without checking all pairs under suitable hashing assumptions.
+
+### Remember output size
+
+If every key matches every other key, returning all pairs can itself require \(nm\) records. A cost model must count that materialized result. [Asymptotic input models](asymptotic-input-models) explain analogous cases for varying graph size and edge count.
+
+## logarithmic-work-by-halving|Logarithmic Work from Repeated Halving
+Repeatedly halving a positive search interval reduces its length to a constant after a logarithmic number of steps.
+
+### Write one trace
+
+From a candidate interval of size 16, successive halvings give 8, 4, 2, and 1. Four halvings are needed because \(2^4=16\). [Binary search by hand](binary-search-a-worked-trace) shows which sorted-order observation licenses each halving.
+
+### Count work inside a step
+
+If each halving performs a constant amount, the halving phase takes logarithmic time. If it copies the remaining half on each step, the total copies are geometric and linear in the initial size. See [slices and copies](copying-a-sequence-slice).
+
+## time-and-space-in-algorithms|Separating Time and Extra Space
+Time describes operations performed. Extra space describes how much live storage the procedure uses beyond its declared input and output.
+
+### Keep a running statistic
+
+A scan computing the mean can keep a sum and a count. It visits every reading and retains a constant number of numeric values in a word-level model. A [running average](loop-running-average) shows the state sufficient at each point.
+
+### Count a changed result separately
+
+Returning every prefix total requires one output per reading. If a caller can consume results immediately, a streaming interface may avoid retaining those outputs in the producer. See [prefix totals](prefix-total-scan) for the difference between one result and all intermediate ones.
+
+## amortized-cost-of-ordinary-appends|Why Most Appends Are Cheap
+A growing array can have occasional expensive appends even when the total number of copies over a long sequence is small.
+
+### Trace five appends
+
+Starting at capacity one and doubling, inserts two, three, and five copy one, two, and four earlier elements. Inserts one and four require no resize in this scheme. The resize copies sum to seven. [Dynamic array growth](dynamic-array-growth) explains how the capacities keep the sum linear in the number of appends.
+
+### Check a different guarantee
+
+A limit on individual response time cares that the fifth insert copied four elements. A total-work bound describes the full run. [Amortized time versus latency](amortized-versus-latency) develops this distinction.
+
+## temporary-space-by-lifetime|Counting Temporary Space by Lifetimes
+A peak-space estimate counts the objects alive at once. Reusing temporary storage can reduce that peak while leaving total work similar.
+
+### Compare two traces
+
+A program creates one buffer per row and releases it before reading the next row. Its peak extra storage includes one buffer at a time. Saving all buffers for a final display makes retention proportional to row count. [Collection sizes and retained memory](collection-sizes-and-memory) explain what those rows reference.
+
+### Account for nested calls
+
+If a recursive call allocates a buffer and waits while another call allocates one, both are live. Use [a recursive stack trace](recursion-call-stack-trace) to identify the point of highest simultaneous retention.
+
+## short-circuit-cost-by-example|Counting Work Saved by Short-Circuit Evaluation
+A Boolean search can return once its answer is determined. Count elements evaluated rather than elements in the original source.
+
+### Trace a universal check
+
+For positive checks on 6, 2, minus 1, and 8, the check for all stops at minus 1 and visits three elements. Counting every predicate would predict four. [Any and all](folding-boolean-results) define when the answer becomes final.
+
+### Estimate cost under a particular order
+
+If a costly independent subtest can safely be guarded by a cheap one, place the guard first when it often rules out the operation. Preserve intended effects and input rules under [short-circuit evaluation](short-circuit-boolean-tests).
+
+## why-array-front-removal-shifts|Why Removing the First Array Element Costs Work
+A contiguous array that preserves order normally moves later elements left after removing an item near its front.
+
+### Trace a short deletion
+
+Removing A from A, B, C, D requires later cells to hold B, C, D in order. Removing D at the end has no later cells to shift. See [removal by value or position](list-removal-by-value-or-position) for the cost of locating an element as well.
+
+### Count repeated removals
+
+Removing the first item of a length-four array until empty shifts 3, 2, 1, and 0 positions. A [FIFO queue](fifo-queue-example) can implement front removals with a representation that avoids those repeated shifts.
+
+## tracking-loop-invariants-by-example|A Small Worked Loop Invariant
+A loop invariant is a claim true before the loop and after every iteration. It links current state with the part of the input already processed.
+
+### Start with an empty prefix
+
+For a running count of even values, after \(i\) steps the count equals the even entries among the first \(i\). Before work, both values are zero. This uses [loop counters](loop-counters) with a precise meaning.
+
+### Check one update
+
+Reading an odd item leaves the count unchanged and lengthens the visited prefix. An even item increments the count. At exit the prefix is the whole list. [Loop invariants](loop-invariants) extend this proof pattern to a boundary search.
+
+## complexity-of-early-return|Early Returns and Worst-Case Running Time
+An early return can reduce work for some inputs without changing the worst-case growth rate.
+
+### Examine a successful input
+
+Searching 4, 8, 9 for 4 uses one equality check. An absent target uses all three. Two examples at the same length establish different costs from one [first-match scan](first-match-scan).
+
+### Generalize the witness
+
+For every length, an input with no matching value forces the scan through the full sequence. An early success does not remove that family of calls. To argue about typical cost, state the [input distribution](average-cost-needs-a-distribution) rather than extrapolate from a fast test.
+
+## measuring-small-vs-large-cost|Comparing Scaling with Empirical Timings
+Comparing timings at several input sizes can reveal trends, while an operation-count argument explains why a trend is expected to persist.
+
+### Make input shapes comparable
+
+Measure the same absent search at lengths 100, 200, and 400. First-position matches answer a different question even at the same lengths. [Worst-case witnesses](best-worst-case-by-example) can guide those choices.
+
+### Avoid reading noise as a trend
+
+Warm-up, I/O, and system load can affect individual measurements. Repeat long enough to capture a useful range, keep the same environment, and compare the result with [a relevant operation model](counting-primitive-operations).
+
+## constant-factors-in-practice|Constant Factors and Scaling
+Two procedures can have the same growth class and different costs at sizes that an application actually sees.
+
+### Calculate a crossover
+
+If procedure A costs \(2n+100\) units and B costs \(5n+10\), both cost \(\Theta(n)\). Their costs match at \(n=30\). A's fixed start makes it more expensive at small sizes. [Big-O upper bounds](reading-big-o-bounds) omit both constants in the class.
+
+### Measure the usual operation
+
+Real inputs may make constants vary through memory behavior or branching. Choose units that reflect the application and check the observed cases. See [empirical scaling](measuring-small-vs-large-cost) for comparisons using several sizes.
+
+## work-needed-to-write-output|When Output Size Lower-Bounds the Work
+An algorithm that explicitly produces many output records must perform enough operations to emit them all.
+
+### Count all requested objects
+
+Enumerating every unordered pair of distinct indices from \(n\) items gives \(n(n-1)/2\) outputs. Returning one witness for a match has a smaller output. [Nested iteration costs](cost-of-nested-iteration) derive the count.
+
+### Change the interface deliberately
+
+A stream can avoid storing all pairs at once, though delivering every pair still requires emitting them. Returning a formula for the number of pairs answers a different request. Include output materialization in the [time and space accounting](time-and-space-in-algorithms).
+
+## scan-once-with-a-map|Trading Storage for Fewer Comparisons
+A stored lookup can replace a repeated search when building and querying the lookup is cheaper for the workload.
+
+### Trace two matching values
+
+To find a pair summing to ten, scan 3, 4, and 7. Record each seen value after checking for its complement. At seven the stored three gives a witness. The [dictionary lookup](dictionary-lookups) supports that check.
+
+### Respect the position rule
+
+For a target twice a value, check previous entries before inserting the current entry to avoid pairing an item with itself. Store needed index witnesses. The extra storage belongs in [time and space accounting](time-and-space-in-algorithms).
+
+## counting-sort-by-small-example|Sorting by Counting Keys
+Counting sort builds frequencies over a bounded range of integral keys and uses those counts to determine the sorted output positions.
+
+### Trace a tiny range
+
+For keys 2, 0, 2, 1, the counts for 0, 1, and 2 are 1, 1, and 2. Emitting those repetitions yields 0, 1, 2, 2. [Frequency maps](dictionary-count-frequencies) describe equivalent count state.
+
+### Check which bound matters
+
+Initializing a dense count array for keys from 0 through a million can dominate four input observations. Stable sorting of records also needs a placement rule. See [radix and counting sort](radix-and-counting-sort).
+
+## reading-an-algorithm-with-examples|Checking Pseudocode Against Worked Examples
+Before implementing an algorithm, trace a small example that exercises its update rules, boundaries, and output interpretation.
+
+### Pick a separating input
+
+A first-index search in 2, 4, 4, 9 for target 4 should return the first 4 when that is the promise. A no-duplicate input cannot verify this behavior. [Reading pseudocode](reading-pseudocode) exposes which position rule was stated.
+
+### Use an independent answer
+
+Write the correct answer before following the procedure. Trace the variables and look for the first mismatch. A [test with distinguishable results](tests-that-separate-bad-outputs) often becomes a regression case after implementation.
+
+## monotone-boundary-search|Finding the First True Value of a Predicate
+Binary boundary search can find the earliest true value in an ordered domain when all later values are also true.
+
+### Trace a threshold
+
+Suppose a budget from 0 through 100 becomes sufficient at 37. A test at 50 succeeds, so the first success is at or below 50. A test at 25 fails, so the first success is above 25. The assumption is [monotonicity](monotone-predicates).
+
+### Handle no successful input
+
+If budget 100 fails, every budget in this domain fails. Return a documented missing result or an outside boundary. [Binary search traces](binary-search-a-worked-trace) show similar behavior when a sorted list has no value meeting a threshold.
+
+## two-pointer-sum-trace|Two Pointers for a Sum in Sorted Data
+For two distinct positions in a sorted list, comparing the sum of the smallest and largest remaining entries can eliminate one endpoint.
+
+### Trace a target
+
+For 1, 3, 5, 8 and target eight, the endpoint sum is nine. Keeping 8 with any remaining larger left value cannot help, so move the right endpoint to 5. The sum is then six, so move the left endpoint to 3. The sum is eight.
+
+### State the assumption
+
+The elimination argument needs the list's nondecreasing order as a [precondition](preconditions-in-functions). If the endpoints meet, no pair of distinct indices remains. Compare the [lookup-map alternative](scan-once-with-a-map) on unsorted inputs.
+
+## sliding-window-fixed-length|Sliding a Fixed-Length Window
+A fixed-length window can update a running total by removing the departing value and adding the incoming one.
+
+### Trace three windows
+
+For values 2, 5, 1, 4 and width two, the first total is seven. Shifting removes two and adds one, giving six. Shifting again removes five and adds four, giving five. Use [half-open slice bounds](sequence-slice-boundaries) to identify both offsets.
+
+### Graduate from recalculation
+
+Computing each total independently can repeat work. The update keeps a [loop accumulator](loop-accumulators) representing exactly the active interval. Check widths one and the full length, and state what zero and oversized widths mean.
+
+## validating-a-greedy-choice|Checking a Greedy Choice on a Counterexample
+A greedy algorithm chooses a locally preferred candidate at each step. An example can refute a rule, while a proof must cover all allowed cases.
+
+### Try a coin system
+
+With coin values 1, 3, and 4, the largest-first rule for six chooses 4, 1, and 1. Two coins of value 3 do better. A [worked algorithm test](reading-an-algorithm-with-examples) can expose failure before implementation.
+
+### Look for the actual proof obligation
+
+If a different greedy choice is claimed safe, find an argument that transforms an optimal solution to start with it without raising cost. See [greedy exchange](greedy-exchange).
+
+## binary-lower-bound-with-duplicates|Finding a Lower Bound Among Duplicate Values
+The lower bound of a target in a sorted sequence is the earliest position whose value is at least the target, or the end if no such position exists.
+
+### Trace the boundary
+
+For 2, 4, 4, 7 and target four, the lower bound is one though position two holds an equal value. A [first true predicate](monotone-boundary-search) using “value at least four” captures that distinction.
+
+### Use a second comparison when needed
+
+The first value greater than four lies at three. The difference of these two indices is two, the count of fours. [Sorted range queries](sorted-range-query) use the same pair of boundaries.
+
+## separate-preprocessing-and-query-costs|Separating Preprocessing from Query Cost
+Some algorithms invest work once to make later queries cheaper. Compare the combined costs over the expected number of queries.
+
+### Use a static list of readings
+
+For \(n\) readings, prefix sums require \(O(n)\) work and allow constant-time range sums in a suitable arithmetic model. Scanning a large range for every query repeats work. [Prefix range lookups](prefix-sum-range-lookups) give the exact arithmetic.
+
+### Ask how updates change the comparison
+
+A changed early reading can invalidate many prefixes. Rebuilding before each query may remove the gain. [Time and extra space](time-and-space-in-algorithms) guide whether retaining an index fits the workload.
+
+## search-witness-and-decision|A Decision Result and a Witness
+A decision answers whether a condition is satisfied. A witness supplies the object or positions making a positive answer verifiable.
+
+### Try a pair-sum query
+
+For values 3, 5, and 8 a rule asking for a pair summing to thirteen can return true, or positions one and two as a witness. The positions preserve evidence when values repeat. The [pair lookup](scan-once-with-a-map) can store that information.
+
+### Choose the promised output
+
+A caller may need one witness, the cheapest witness, or every witness. These can have very different costs and algorithms. State the selection rule in the [function contract](function-contracts).
+
+## algorithm-bounds-word-size|When Arithmetic Is Treated as Constant Cost
+Some algorithm models count operations on a fixed-size word in constant time. Large integers can require work on many words.
+
+### Compare two additions
+
+Adding two ordinary small counters can fit native words. Adding two thousand-digit integers can touch many digits and return a similarly large number. [Fixed-width and arbitrary-precision integers](bounded-and-unbounded-integers) explain the representation difference.
+
+### State why the model fits
+
+An array index bounded by the available machine memory usually needs a word-sized operation under conventional assumptions. A factorial result may not fit that model. [Bit complexity](bit-complexity) makes encoded length part of the cost.
+
+## loop-cost-is-not-nesting-depth|Why Nesting Depth Alone Does Not Give the Cost
+Nested loops can do little repeated work when their total number of advances is bounded by input length.
+
+### Trace two advancing positions
+
+For two sorted lists, a merge repeatedly compares their heads and consumes one. No consumed value is revisited. A program written with one loop around a helper that advances a pointer can still perform linear total advances. See [merging sorted parts](merging-sorted-halves).
+
+### Count across all outer steps
+
+If a pointer resets to the start for every item, the argument fails. Try to bound all pointer movements together before multiplying apparent loop lengths. [Counting nested work](cost-of-nested-iteration) shows the contrasting case of fully repeated scans.
+
+## worst-inputs-for-sorting|Input Shapes That Matter for Sorting Cost
+Sorted, reverse-sorted, and repeated-key inputs can exercise different branches of the same sorting implementation.
+
+### Trace insertion effort
+
+An insertion sort that shifts larger earlier entries performs no shifts on ascending input. On reverse input of length four it shifts one, two, and three entries in the successive insertions. See [sorted insertion](sorted-insertion-versus-full-sort).
+
+### Check duplicate behavior
+
+If equality also triggers shifts, a list of equal keys can move entries and alter their relative order. Introduce record IDs to observe this independently of the sort keys. [Stable sorting](stable-ordering-in-practice) specifies the tie guarantee.

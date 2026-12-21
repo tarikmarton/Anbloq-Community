@@ -1,0 +1,493 @@
+## build-target-inputs-and-outputs
+
+### Identify the files that directly determine one output
+
+A packager creates `bundle.tgz` from a generated report and a manifest. The report itself comes from raw measurements plus a report generator. Writing these dependencies down allows later checks to see why editing the generator should eventually rebuild the bundle. See [ordering build steps](build-step-dependencies).
+
+```text
+Measurements + generator → report
+Report + manifest + packager → bundle.tgz
+A changed generator invalidates the report and then its dependent bundle
+```
+
+### Distinguish incidental effects from declared output
+
+A log printed during packaging can be useful without defining the produced archive. Conversely, a required index file must be declared if consumers expect it. Test by removing one expected output and rerunning the build.
+
+## build-step-dependencies
+
+### Work out what must finish before packaging begins
+
+An HTML package requires a generated index and copied assets. The index generator needs source records. Copying assets can run alongside the index generator when their inputs are independent. Packaging waits for both. See [graph scheduling](graph-as-model-for-scheduling).
+
+```text
+Entry records → index
+Asset source → copied assets
+Index and copied assets → package
+A valid parallel schedule starts both independent steps first
+```
+
+### Verify ordering through actual dependencies
+
+A serial build may succeed due to command order even with an undeclared dependency. A clean parallel build exposes that omission more readily. Check the artifact after deliberately changing one upstream input.
+
+## incremental-build-freshness
+
+### Trace invalidation through an indirect dependency
+
+A program includes generated definitions. Editing the source schema should regenerate the definitions and then rebuild the program. If the graph tracks only the handwritten source file, an incremental run can reuse an outdated binary. See [generated headers in a build](make-dependency-generated-headers).
+
+```text
+schema changes → generated definitions stale
+definitions rebuilt → compile result stale
+compiler runs → executable updated
+```
+
+### Test both no-change and change runs
+
+A no-change incremental build should avoid unnecessary work under the chosen freshness policy. Modify one direct input, then one indirect input, and verify that the intended steps run. A file digest can detect some changes timestamp-only designs miss.
+
+## clean-build-and-incremental-build
+
+### Exercise empty-output and stale-output conditions separately
+
+A generated table from an earlier run can make an incomplete rule look adequate. Building in an empty output directory checks whether all needed outputs can be recreated. Rebuilding after changing an input checks whether stale output is invalidated. See [incremental freshness](incremental-build-freshness).
+
+```text
+Clean run: delete only designated scratch outputs, create complete package
+Incremental no-change run: reuse eligible work
+Incremental changed-input run: rebuild affected steps
+```
+
+### Compare the results at the consumer boundary
+
+A successful compile may miss an obsolete file still included in packaging. Compare outputs or their parsed contents between a clean run and an incremental run with the same final inputs. Keep the comparison focused on expected differences.
+
+## build-cache-key-inputs
+
+### Find an omitted dependency that would produce a false cache hit
+
+A compiler task can use identical source bytes with two target architectures. If the cache key contains only source digest, the second build can receive an artifact built for the first target. Include configuration and relevant tool identity with the declared inputs. See [toolchain and target settings](build-units-and-toolchain-settings).
+
+```text
+Source digest S, target X, toolchain T → key K1
+Source digest S, target Y, toolchain T → key K2
+Reuse between K1 and K2 is safe only if output is provably independent of this field
+```
+
+### Check false misses too
+
+Including the current time in every key defeats reuse if time has no effect on output. Test reused outputs against a cold rebuild with the same declared inputs and verify output identity.
+
+## build-identifying-all-inputs
+
+### Identify invisible configuration in a reproducibility problem
+
+An archive builder that sorts filenames using a process locale can produce different order under another locale, even when every input file matches. Record the sort rule or set an explicit one. An output that writes the current timestamp has another environmental input. See [stable file order](processing-files-in-stable-order).
+
+```text
+Declared bytes: source and manifest
+Additional inputs: tool version, sort behavior, timestamp policy
+Record or control any of them that can affect artifact bytes
+```
+
+### Verify independent builds from the same declared set
+
+Matching source revisions are a starting point. Build in two fresh directories and compare results. If they differ, inspect ordered entries, metadata and generated content to find which undeclared input leaks into output.
+
+## build-dependency-constraints
+
+### Separate permitted versions from chosen versions
+
+A dependency declaration can allow any compatible release in an interval while one resolution selects a specific release. Both declarations can stay constant during a change to the resolved dependency tree. Test the artifact using the versions actually installed. See [reading lockfile changes](build-reading-a-lockfile-change).
+
+```text
+Declared: library A within allowed major series
+First resolution: A at one allowed version
+Later resolution: another allowed version
+Locking can preserve the exact chosen graph for subsequent builds
+```
+
+### Verify how the ecosystem interprets ranges
+
+Version-family conventions and resolver behavior differ by tool. Identify direct constraints, selected versions and platform conditions from the actual build inputs. Include a clean install test with the intended lock policy.
+
+## build-reading-a-lockfile-change
+
+### Locate why a package moved in the resolved graph
+
+A tool update can upgrade a direct dependency and two packages it requests. Review the package paths and resolved versions, including any change in provenance or integrity metadata. A large textual diff can partly reflect regenerated ordering. See [direct and transitive dependencies](build-direct-and-transitive-deps).
+
+```text
+Before: App→A1→B1
+After:  App→A2→B2
+Direct change A1→A2 induced transitive change B1→B2
+Check the clean installation and affected behavior
+```
+
+### Tie the resolution to the intended change
+
+If the request touched only one dependency, explain additional changes by the resolver's constraints. A lockfile alone cannot verify that the future artifact uses it. Check the build command and runtime version evidence.
+
+## build-direct-and-transitive-deps
+
+### Draw both paths that introduce a shared library
+
+An application declares A and B. A uses C. B also uses C with a distinct version constraint. Upgrading A can therefore change what versions of C the resolver can select. The application's own declaration may not mention C at all. See [declared and resolved constraints](build-dependency-constraints).
+
+```text
+Direct edges: app→A and app→B
+Transitive paths: app→A→C and app→B→C
+A changed constraint can affect C and callers through both paths
+```
+
+### Check package use independently from installation visibility
+
+Code can accidentally import a transitive dependency and rely on it being present. If the app intentionally uses that dependency, declare it according to ecosystem guidance. Test in a clean environment where incidental packages are absent.
+
+## build-branches-and-release-artifacts
+
+### Record immutable evidence from checkout through publication
+
+A build for a moving branch may begin at commit C and finish after the branch advances to D. The resulting bytes belong to the checkout of C. Associate the artifact with the full revision, build configuration and an output digest. See [connecting a deployment to a commit](git-identifying-the-deployed-version).
+
+```text
+Branch at job start: C
+Checkout and build: C
+Branch later: D
+Artifact metadata: source C and digest H
+```
+
+### Verify the identity at the receiving environment
+
+Deployment can select an older artifact after a new build completes. Compare the intended digest or immutable version with runtime evidence. Use a smoke check that exercises the concrete change users expect to see.
+
+## build-exit-status-in-pipelines
+
+### Follow each command's outcome through a pipeline
+
+A compiler can fail while a downstream log formatter exits successfully after reading a partial stream. Depending on shell and options, the aggregate pipeline status can hide that earlier failure. Inspect each needed operation or configure the shell to propagate the required failures. See [standard output and error](standard-output-and-standard-error).
+
+```text
+Compiler → exits with error
+Log formatter → exits successfully
+Build result should reflect missing or invalid artifact
+Test the specified shell's pipeline status
+```
+
+### Test what downstream steps are allowed to consume
+
+An empty or stale output may still be present at an expected path. A release task should depend on both successful execution and validated artifact identity. Include a synthetic failure in the first component of the pipeline.
+
+## build-units-and-toolchain-settings
+
+### Describe each target independently from the build machine
+
+A build running on an x86 host might produce a binary for an ARM target with a specific operating-system interface. Recording only the host architecture would not identify the result. Include toolchain version, target platform and settings that affect compatibility. See [building a configuration matrix](matrix-build-combinations).
+
+```text
+Host: where commands execute
+Target: intended execution platform
+Toolchain: compiler and linked artifacts
+Build settings: options that change output or compatibility
+```
+
+### Verify with a target-appropriate consumer
+
+Opening the generated file on the host confirms little about the intended target. Use metadata inspection and an authorized target smoke test as appropriate. Keep units such as word width or byte order explicit where the format depends on them.
+
+## build-order-only-dependency
+
+### Use an output directory as a prerequisite for placement
+
+A rule compiling into `out/app.o` needs the output directory to exist. Adding an unrelated file can update the directory's modification time without changing compilation inputs. Under GNU Make's order-only prerequisite model, directory creation can precede the recipe without making that timestamp a normal rebuild trigger. See [incremental freshness](incremental-build-freshness).
+
+```text
+Ensure output directory exists
+Source or header changed → recompile
+Only directory metadata changed → keep current result under this model
+```
+
+### Verify that the prerequisite carries no content dependency
+
+A generated header does affect compilation output and should not be modeled only as an ordering requirement. Test by independently changing the source and the directory metadata.
+
+## make-file-target-and-phony
+
+### Distinguish a path output from a command goal
+
+A target named `report.txt` can represent a concrete file updated when inputs require it. A goal named `check` may stand for running validations. A file that happens to be called check could otherwise affect whether the goal runs. GNU Make's phony declaration expresses that command goal. See [build targets and results](build-target-inputs-and-outputs).
+
+```text
+report.txt → compare file and prerequisite freshness
+check declared phony → execute as a goal even if a file named check exists
+Test both with the coinciding filename
+```
+
+### Avoid attaching a phony requirement to ordinary freshness by accident
+
+A phony prerequisite can cause its dependent target to be considered repeatedly. Make sure that is the intended behavior. Observe a no-change invocation of both the file target and command goal.
+
+## make-dependency-generated-headers
+
+### Test a clean parallel compile without relying on an old header
+
+A compiler invocation needs `generated/config.h` from a schema. If compile starts before the generator finishes, a clean build can fail. A stale header can make the same missing dependency less visible. Declare the generated header as an input of compilation. See [build step dependencies](build-step-dependencies).
+
+```text
+schema → generated/config.h
+generated/config.h and source → compiled object
+Editing schema must update the header before recompiling
+```
+
+### Check that changing the header invalidates objects
+
+Scheduling the generator first alone is insufficient when freshness ignores its output. Run a clean build, then modify a schema field that changes the generated header and inspect recompilation.
+
+## make-recipe-execution-unit
+
+### Trace working directory across two recipe lines
+
+In a usual GNU Make recipe, commands on separate lines run in separate shells unless configuration changes that behavior. A change of directory on one line may therefore leave the next command starting in the original directory. Combine dependent operations in one shell context or use their explicit paths. See [absolute and relative paths](absolute-and-relative-file-paths).
+
+```text
+Recipe line one: cd into build directory
+Recipe line two: command starts in original directory under default separate-shell behavior
+Explicit path or one command context makes the target location clear
+```
+
+### Verify what happens when the first command fails
+
+Joining operations casually can run the second even when changing directory fails. Use the shell's conditional execution semantics when the second requires first success. Test a working directory and a missing one.
+
+## matrix-build-combinations
+
+### Count required combinations before scheduling them
+
+Two operating systems and three language versions give six combinations when every pair is supported. If the oldest runtime is unsupported on one operating system, intentionally exclude that cell and retain five jobs. State which compatibility promise justifies each dimension. See [Cartesian products](cartesian-products-as-pairs).
+
+```text
+Systems X and Y × versions 1, 2, 3 → six cells
+Unsupported Y+1 → explicitly exclude
+Remaining coverage: X1,X2,X3,Y2,Y3
+```
+
+### Keep artifacts distinguishable across jobs
+
+Jobs using a shared output path can accidentally overwrite each other. Name results by revision and target dimensions, then test the consumer chooses the matching artifact. Review exclusions when support policies change.
+
+## build-ci-artifacts-and-logs
+
+### Use a log to locate and an artifact to reproduce
+
+A failing render test can log the mismatched record and upload the actual output as an artifact. The log can show when the mismatch appeared, while the artifact preserves exact details for comparison. Capturing both helps when the runner directory disappears. See [stable output against a reference](golden-file-tests).
+
+```text
+Log: fixture ID and first different line
+Artifact: generated output and optional sanitized diff
+Metadata: source revision and job target
+```
+
+### Preserve failure evidence safely
+
+A job may only upload artifacts on success unless configured otherwise. Test one intentional failure while keeping secret or personal data out of retained logs. Confirm retention and naming let the expected reader locate the file.
+
+## build-env-variable-layers
+
+### Follow one configuration value through each process boundary
+
+A runner exports a default language setting. A build step overrides it for a particular command. The child process may inherit the override while later siblings keep the previous environment. Read the effective setting from the process interpreting it. See [overriding settings](overriding-settings-with-maps).
+
+```text
+Runner default: locale X
+One invocation: locale Y override
+Command sees Y
+Later independent step may see X under the chosen runner model
+```
+
+### Test unset, empty and explicitly chosen values
+
+A variable absent from the environment can follow a default while an empty variable may clear it. Document which behavior the tool implements. Compare build output under two known values, using synthetic examples for sensitive configuration.
+
+## build-data-and-code-generation
+
+### Make generated outputs depend on their real source
+
+A generator reads a settings schema and emits enum definitions. The compiler depends on the definitions. A changed generator version can also change the form of the code even with an identical schema. See [declared build targets](build-target-inputs-and-outputs).
+
+```text
+Schema + generator version → generated enum file
+Generated enum + program source → compiled program
+Stable inputs under a deterministic generator produce the same definitions
+```
+
+### Verify clean and rebuilt states
+
+If generated output is tracked, verify it can be reproduced from checked-in inputs. If untracked, confirm clean setup knows how to create it. Test a schema change and a generator change separately.
+
+## build-archive-file-order
+
+### Inspect entry order separately from order inside files
+
+Two builds can package identical files in different traversal order. An archive format can record order, timestamp and permission metadata in its bytes. Sorting entries and fixing other intended metadata rules can make comparisons meaningful. See [stable file enumeration](processing-files-in-stable-order).
+
+```text
+Build 1 entries A,B,C
+Build 2 entries C,A,B
+Extracted file contents may match
+Archive byte digests can differ
+```
+
+### Identify what the reproducibility claim includes
+
+If metadata must reflect source permissions, preserve those intentionally. If archive identity should be independent of creation time, control timestamps. Compare entry lists and metadata as well as compressed bytes when debugging.
+
+## build-time-versus-run-time-settings
+
+### Trace where changing a value can take effect
+
+A frontend bundle may embed a public API base at build time. Editing a server environment variable later need not change bytes already delivered to browsers. A configuration endpoint read at startup can support a separately defined runtime value. See [environment variable layers](build-env-variable-layers).
+
+```text
+Build setting X → sealed bundle contains X
+Change server variable to Y alone → sealed bundle still contains X
+Rebuild or runtime config under the chosen design can supply Y
+```
+
+### Check deployment behavior with the actual consumer
+
+Verify which values are visible in public assets and keep secrets outside them. Test one build across two runtime environments if that portability is a goal. Inspect a resulting request to confirm the effective endpoint.
+
+## build-validation-before-release
+
+### Validate what will be moved into each environment
+
+A build may exit successfully after generating an archive that is missing its route manifest. Opening that exact archive in a clean environment tests the packaged contents. Validate required files, identifiers and a representative consumer operation. See [checking a written file through its reader](checking-a-file-after-writing).
+
+```text
+Compile succeeds
+Identify exact archive and digest
+Open archive in a clean target-like environment
+Run a consumer smoke check before promoting that same artifact
+```
+
+### Avoid testing one artifact and releasing another
+
+Rebuilding after validation may create different outputs if inputs change. Carry an immutable reference through promotion and compare it at deployment. Test an artifact intentionally missing one required file.
+
+## build-checksum-for-artifact-identity
+
+### Compare a digest of the bytes actually consumed
+
+A build records the digest of its released archive. If a download differs by one byte, a suitable digest ordinarily changes. Compare the downloaded archive to trusted expected metadata using the same algorithm and exact byte representation. See [release identities](git-tags-and-release-identities).
+
+```text
+Source build publishes archive with digest H1
+Consumer downloads candidate and computes H2
+A mismatch triggers investigation
+A match supports byte identity within the digest's guarantees
+```
+
+### Separate integrity evidence from origin authentication
+
+An attacker able to replace both bytes and an untrusted displayed digest defeats a plain comparison. Use trusted metadata or a signature when origin matters. Compute the test digest from the published archive.
+
+## build-failure-minimizing-environment
+
+### Reduce one dimension while keeping failures comparable
+
+A build fails in CI under one runtime version with a particular fixture. Run the same input and command in an otherwise clean reproduction and vary one environmental property at a time. Matching the failure location helps show the same issue is being investigated. See [smaller failing inputs](minimal-failing-input).
+
+```text
+Full runner: fails while parsing fixture
+Same runtime in a clean directory: still fails
+Different fixture: succeeds
+Minimize the failing fixture without changing its failure signature
+```
+
+### Keep environmental facts needed for later verification
+
+Record relevant tool versions, platform, file encodings and commands. Credentials and unrelated environment values do not belong in routine debug evidence. Re-run the original failing job after correcting the cause.
+
+## build-parallel-outputs-colliding
+
+### Point each job at an independently owned output
+
+Two jobs compile different target architectures into the same filename in a shared directory. Either may overwrite the other's result, and the packaged binary depends on finish order. Assign directories or exact artifacts per target. See [matrix build combinations](matrix-build-combinations).
+
+```text
+Job X → out/X/program
+Job Y → out/Y/program
+Package job chooses a declared target and its exact output
+Parallel finish order should no longer affect selection
+```
+
+### Verify shared caches and temporary names too
+
+A common cache is appropriate only when its keys encode output-affecting settings and access is coordinated. Name temporary paths by job or use independent workspaces. Test both possible completion orders with clearly distinct expected binaries.
+
+## build-cold-and-warm-caches
+
+### Compare equivalent outputs with and without reuse
+
+Build a package from empty cache and then rebuild with the cache populated. The warm run may skip work, but the consumer-visible output should meet the same contract. Next change just one build input and verify the necessary entry misses. See [build cache inputs](build-cache-key-inputs).
+
+```text
+Cold: compute all required outputs
+Warm, unchanged inputs: reuse eligible outputs
+Warm, changed target: do not reuse incompatible artifacts
+```
+
+### Track what the cache explains about performance
+
+Cold time includes fetching or compiling data that a warm run may avoid. Report which condition a timing describes. Compare output identity and correct invalidation before attributing a speedup to caching.
+
+## build-cross-platform-text-fixtures
+
+### Choose text-level or byte-level fixtures per behavior
+
+A parser fixture might target ordinary logical line separation, while a framing test needs exact CRLF bytes. A checkout can translate line endings under repository settings. Keep exact fixtures under a deliberate file or generation policy. See [line endings in Git](git-line-ending-policy).
+
+```text
+Logical text case: A newline B
+Byte-sensitive case: 41 0D 0A 42
+Verify exact length and offsets on the latter
+```
+
+### Include real platform boundaries
+
+Paths, case handling and default encodings can differ independently from newlines. Use explicit encodings for portable fixtures and include the intended differences as specific cases. Run a fixture on every supported platform that can alter it.
+
+## build-local-and-ci-disagreement
+
+### Compare effective tool and input identities
+
+A build succeeds locally and fails in a clean runner. The local environment may contain a generated header from a prior run or an installed transitive package absent from CI. Reproduce from a clean source snapshot with the runner's commands and declared dependency set. See [clean and incremental builds](clean-build-and-incremental-build).
+
+```text
+Local: previously generated output exists
+CI: output directory starts empty
+If empty local run also fails, inspect undeclared generation step
+Confirm fix on the previously failing runner
+```
+
+### Change one candidate difference at a time
+
+Compare revisions, tool versions, environment and filesystem behavior. Keep evidence of which difference explains the failure. Testing only the existing local working tree can conceal untracked inputs.
+
+## build-defining-done-at-the-output
+
+### Define success using evidence a consumer can observe
+
+A build process could report exit zero yet leave yesterday's artifact at a reused path. Agree that completion requires a freshly identified artifact linked to the requested revision and a passed consumer check. See [identifying a running deployment](git-identifying-the-deployed-version).
+
+```text
+Request snapshot C
+Verified build result records source C
+Consumer opens the produced artifact and checks requested behavior
+Delivery is observed in its intended environment
+```
+
+### Test a stale output alongside a missing output
+
+A stale file may look valid, so verify source identity or digest evidence. Define the required outputs and the conditions that permit completion with warnings. Use a test with a pre-existing output and a new build that exits early.

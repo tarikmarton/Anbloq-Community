@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+  <form method="post">
+    {% csrf_token %}
+    <div>
+      <p>
+        {% blocktrans trimmed %}
+          This immediately cancels each selected subscription and fully refunds its latest paid invoice to the original payment method.
+        {% endblocktrans %}
+      </p>
+      <p>
+        <strong>
+          {% trans "Refunds can take several days to appear. Check the Stripe Dashboard if an error occurs." %}
+        </strong>
+      </p>
+      <ul>
+        {% for subscription in queryset %}
+          <li>
+            {{ subscription }}
+            <code>{{ subscription.provider_subscription_id }}</code>
+          </li>
+        {% endfor %}
+      </ul>
+      {% for subscription in queryset %}
+        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ subscription.pk }}">
+      {% endfor %}
+    </div>
+
+    <input type="hidden" name="action" value="{{ action_name }}">
+    <input type="hidden" name="select_across" value="{{ select_across }}">
+    <input type="hidden" name="confirm_refund" value="yes">
+
+    <div class="submit-row">
+      <input type="submit" value="{% trans 'Cancel subscriptions and issue refunds' %}">
+      <a class="button cancel-link" href="{{ changelist_url }}">{% trans "Return without refunding" %}</a>
+    </div>
+  </form>
+{% endblock %}

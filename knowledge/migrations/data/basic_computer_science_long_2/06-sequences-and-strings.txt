@@ -1,0 +1,299 @@
+## zero-based-indexing
+
+### Distinguish positions, displayed numbers and counts
+
+In a five-line editor buffer, internal positions run from zero to four. A diagnostic that refers to line five in the interface has to convert it to position four before accessing the buffer. Convert labels at the entry point and keep positions in one convention inside the operation. Compare the first and last diagnostic with the underlying line. A count of zero lines is valid even though position zero is invalid for an empty buffer. See [sequence slice boundaries](sequence-slice-boundaries) for how an empty extent is represented.
+
+### Check the midpoint using a length different from the largest index
+
+For a buffer of length eight under zero-based numbering, positions three and four straddle the midpoint. Dividing the length by two with integer division gives four, the start of the right half. Walking both halves should cover exactly eight entries. A loop bounded by seven as an exclusive end misses position seven. Testing even and odd lengths exposes different boundary errors. See [off-by-one errors in loops](loop-off-by-one).
+
+## negative-sequence-indices
+
+### Convert negative positions with a visible trace
+
+In a Python list of four readings, index minus one means position three and minus four means position zero. An index of minus five is outside the supported range. The formula \(i_{\mathrm{normalized}}=n+i\) works for valid negative indices because the length counts the steps from the beginning to the exclusive end. On an empty list there is no last item, so even minus one fails. See [zero-based indexing](zero-based-indexing) to keep the range of normalized positions clear.
+
+### Separate ordinary indexing from slice clipping
+
+For `[10, 20, 30, 40]`, using `[-10]` raises an index error, while `[-10:2]` returns `[10, 20]` due to Python's clipping of slice bounds. This difference can hide a defect if code expecting to retrieve one required entry switches to a slice and treats the resulting empty list as an ordinary answer. Test overshooting at both ends and on the empty list. See [slicing versus indexing](slicing-versus-indexing).
+
+## sequence-slice-boundaries
+
+### Use a split point in both adjacent slices
+
+With values `[3, 5, 8, 13, 21]` and split point two, `values[:2]` contains `[3, 5]` and `values[2:]` contains `[8, 13, 21]`. Concatenating them reconstructs the source for every split point from zero through its length. The half-open convention makes position two the first element of the right slice. Test splitting at both ends to verify that the other side contains everything. See [zero-based indexing](zero-based-indexing).
+
+### Check when slicing returns fewer values than requested
+
+A parser expecting four fixed-width symbols starting at position three needs to check the returned length. On a source of length six, `source[3:7]` returns only three positions under Python's clipping rules. A successful slice operation therefore does not prove that the source contained a whole field. An empty result can be meaningful for an interval between equal boundaries. See [reading a fixed-size block](reading-a-fixed-size-block) for the analogous case with a byte source.
+
+## sequence-stride
+
+### Compare phases of the same sampling step
+
+On `[0, 10, 20, 30, 40, 50]`, taking a stride of two from position zero yields `[0, 20, 40]`. Starting at position one produces `[10, 30, 50]`. Comparing these outputs as though they were measurements made at the same times introduces an offset. If positions encode samples every ten milliseconds, the two output streams share a twenty millisecond spacing but differ in their first sample time. See [sequence slice boundaries](sequence-slice-boundaries) to work out the last included position.
+
+### Work through a negative step with explicit indices
+
+The slice `values[4:0:-2]` visits indices four and two. Position zero is excluded by the same endpoint rule, even though movement is toward the start. To include the beginning in a backward slice, Python lets the end remain omitted. A zero step does not describe movement and raises an error. Write down the expected positions before checking the values, especially when values repeat and hide an accidental skip. See [counting with range](counting-with-range).
+
+## slicing-versus-indexing
+
+### Choose the shape for an empty result
+
+On `["ant", "bee"]`, index one returns the string `"bee"` and slice `[1:2]` returns a list containing that string. Index two raises, but slice `[2:3]` returns an empty list. If a parser requires one token, the scalar access or explicit validation should detect truncation. If an interface accepts any number of matching tokens, an empty sequence can be a useful outcome. See [function postconditions](postconditions-in-functions) for documenting shape and absence.
+
+### Check what a copy actually owns
+
+A Python list slice is a new outer list. On `rows = [[4], [9]]`, a slice selecting the first row still shares the inner list with `rows`. Mutating the inner list is visible through both names. Replacing the first slot of the slice leaves the corresponding slot in `rows` untouched. A test should exercise both mutations if the API promises independent results. See [copying a sequence slice](copying-a-sequence-slice).
+
+## append-insert-extend
+
+### Follow the resulting length and shape
+
+Starting with `[3, 5]`, appending another list `[8, 13]` yields `[3, 5, [8, 13]]` with length three. Extending with those two values yields `[3, 5, 8, 13]` with length four. Inserting eight at position one yields `[3, 8, 5]` and shifts the suffix. Test shape as well as length because a nested list containing one value can give the same length as an extension by one value. See [flattening nested sequences](flattening-nested-sequences).
+
+### Distinguish updating a list from creating a new value
+
+Python list mutation methods generally return `None`. The assignment `items = items.append(8)` mutates the object and then binds `items` to `None`, so a later list operation fails even though another alias can still observe the new item. Repeated insertion at the front of an array-backed list also shifts a long suffix on each call. When doing many efficient operations at both ends, consider the [sequence-backed queue interface](queue-of-sequence-operations) and test with realistic sizes.
+
+## list-removal-by-value-or-position
+
+### Choose which duplicate is meant
+
+With `["red", "blue", "red"]`, removing by the value red removes the first occurrence under Python list semantics. Removing by index two instead deletes the last entry and preserves the blue at position one. If the result includes an identified record from a selection interface, the selected position may have changed due to earlier edits. A stable record identity can target the intended object across those edits. See [object identity and equality](object-identity-versus-equality).
+
+### Check changes after each removal
+
+Deleting ascending positions one and three from the original `[A, B, C, D, E]` by two immediate positional removals removes B, then E from the shorter list. To target the original positions one and three, remove in descending order or build a result by scanning original positions. A test with adjacent deletions catches another version of the same bug. Specify the outcome of trying to remove a missing value. See [mutating a list during iteration](mutating-a-list-during-iteration).
+
+## copying-a-sequence-slice
+
+### Trace replacement and internal mutation independently
+
+For `original = [[2], [5], [8]]` and `part = original[1:]`, changing `part[0]` to `[99]` affects only the outer copy. Starting again from the original slice, writing `part[0][0] = 99` modifies the nested list shared with original position one. Compare both objects after each operation. This explains why an apparently independent extracted region can still change the source when elements are editable. See [shallow container copies](shallow-container-copies).
+
+### Decide how much independence the operation promises
+
+If elements are immutable tuples containing only numbers, a list slice offers enough isolation for replacing whole entries. A saved editable table may need a copy of each row. Graph-like data can contain aliases and cycles, so a copying routine must decide whether to preserve shared structure. Test two positions pointing at the same row before and after copying. See [input ownership in functions](input-ownership-in-functions) for making the promise visible to callers.
+
+## repeating-sequences
+
+### Track shared rows after multiplication
+
+Starting with `row = [0, 0]`, the expression `grid = [row] * 3` repeats a reference to the same row three times. Assigning `grid[0][1] = 4` now produces three visible rows containing four in their second position. Building three new lists with a comprehension makes that update local to the first row. Run both constructions and check identity and contents separately. See [list comprehensions](list-comprehensions-by-example).
+
+### Use independent immutable data when sharing is deliberate
+
+Repeating an immutable token such as `"-"` creates the desired repeated sequence without a risk of changing a token's contents. Repeating a tuple with a mutable object inside still shares that object. If every element should begin equal but evolve separately, allocate the mutable object on each iteration. Check repetition counts zero and one, since a single repetition may conceal unwanted sharing with a template. See [immutable tuple shells](tuple-immutable-shell).
+
+## queue-of-sequence-operations
+
+### Simulate three enqueues with an intervening dequeue
+
+Start empty, enqueue red and blue, then dequeue and return red. Enqueue green. The remaining dequeue order is blue, then green. Treat enqueue and dequeue names as part of the interface so callers need not inspect the underlying sequence. Dequeuing from an empty queue needs a documented error, sentinel or wait operation. In a work scheduler, preserving a received order can matter even when the work items have equal priority. See [sequences of events](sequences-of-events).
+
+### Choose a representation that keeps removing inexpensive
+
+With a Python list, repeatedly removing position zero shifts the remaining entries. Draining \(n\) entries this way can move roughly \(n(n-1)/2\) references. A deque supports removals at its ends without shifting the full suffix. A list with a separate head index also avoids shifts on each operation, but should eventually release discarded entries. Test that the order remains correct after both filling and draining several times. See [counting primitive operations](counting-primitive-operations).
+
+## ordered-list-search
+
+### Use a repeated boundary to show what the search returns
+
+In `[2, 4, 4, 4, 9]`, the first position holding at least four is one. The first position strictly greater than four is four. An ordinary membership search can return any one of the three fours if that contract is sufficient. Pick the behavior needed by a caller that wants to insert another four or count the entire equal range. The lower and upper bounds delimit a half-open interval. See [inclusive and exclusive tests](inclusive-and-exclusive-tests).
+
+### Preserve the ordering needed by eliminated candidates
+
+In a lower-bound search, if a middle value is smaller than the target, all earlier positions within the current interval are also smaller. This lets the search discard them safely. If records are sorted by case-folded names, comparisons inside the search must use the same key. Test insertion before the first value, after the last and into a repeated-key run. See [sorting with key functions](sorting-using-key-functions) for the consistency requirement.
+
+## stable-ordering-in-practice
+
+### Label duplicates so their order can be inspected
+
+Suppose requests arrive as `(2, A)`, `(1, B)`, `(2, C)` and `(1, D)`. A stable sort by priority produces B, D, A, C. A test comparing only `[1, 1, 2, 2]` cannot tell whether order among ties survived. Test request identities in the output. If equal-priority arrivals need chronological order, feed the sort a sequence that already carries the relevant chronology. See [sequences of events](sequences-of-events).
+
+### Layer stable sorts in the correct direction
+
+To order by priority and then by label using two stable passes, first sort by the secondary label, then by the primary priority. The second pass preserves label order in each equal-priority run. Reversing these passes makes label the primary key. A tuple key can express both fields in one call when their comparison directions are compatible. See [key functions for sorting](sorting-using-key-functions).
+
+## sorting-using-key-functions
+
+### Read the key separately from the original record
+
+A schedule has records `("A", 40)`, `("B", 15)` and `("C", 15)`, with the second item a duration in minutes. Sorting on duration moves the complete records to B, C, A while preserving the original order of the fifteen-minute ties in Python. Returning the first field from the key function sorts by name instead. Check the list of computed keys independently when the output surprises you. See [stable ordering](stable-ordering-in-practice).
+
+### Resolve missing values before comparing keys
+
+A key that returns integers for known durations and `None` for unknown ones gives incomparable sorts in Python. A tuple key can distinguish “unknown” from “known” first and compare the numeric field only within the latter group. A final unique ID can make order deterministic across independently assembled inputs. Test a missing duration, zero minutes and a genuine tie together. See [missing values and sentinels](missing-values-and-sentinels).
+
+## in-place-sort-and-sorted-copy
+
+### Inspect the caller's reference after sorting
+
+Start with `readings = [7, 1, 5]` and let `arrival_order` refer to the same list. Calling `readings.sort()` changes the referenced list to `[1, 5, 7]` and returns `None`. Using `sorted(readings)` instead creates a new list that can be stored as a separate view while preserving arrival order. Check both objects after the operation. A shallow sorted result still refers to the original element objects. See [mutable values](mutable-values).
+
+### Budget the new list when inputs are large
+
+Creating a second list of a million existing record references retains both outer lists, even if no record itself is copied. In-place sorting gives up access to the original order through aliases, and sorting implementations can still allocate temporary storage. If the displayed order is needed only once, keep the sorted copy local to that use. A regression test can compare the arrival sequence after producing the sorted view. See [function input ownership](input-ownership-in-functions).
+
+## grouped-row-and-column-indices
+
+### Check coordinates against the correct dimension
+
+For a grid with three rows and five columns, coordinate `(2, 4)` is valid when written as row followed by column. Swapping the components yields an invalid row index four. On a square grid swapping them can silently retrieve a different element, so avoid test grids with symmetric dimensions and data. Converting display labels that start at one requires subtracting one from each component. See [zero-based indexing](zero-based-indexing).
+
+### Derive the offset and check the inverse
+
+For row-major storage with width \(w>0\), an allowed coordinate \((r,c)\) maps to \(rw+c\). For width five, \((2,4)\) maps to fourteen. Integer quotient and remainder of fourteen by five recover row two and column four. This formula assumes all rows have the same length. A ragged collection needs per-row lengths or separate storage for each row. See [row-major flattening](flattening-row-major-grid) and test the last column and the first column of adjacent rows.
+
+## flattening-row-major-grid
+
+### Construct a grid whose orientation is visible
+
+Take two rows `[A, B, C]` and `[D, E, F]`. Row-major flattening yields `[A, B, C, D, E, F]`. A column-major traversal yields `[A, D, B, E, C, F]`. Both contain the same values and length, so comparing sets cannot detect an orientation mistake. Test values at known coordinates, especially (one, zero), because it differs between the two layouts. See [row and column indices](grouped-row-and-column-indices).
+
+### Keep dimensions alongside a serialized buffer
+
+Six values can form one row of six, two by three, or three by two. Recovering the original grid requires the intended dimensions and storage order. Validate that the stated dimensions multiply to the buffer length, and define whether zero extents are supported. A single trailing value should cause a shape error where a complete grid is required. If chunks merely reflect available input, preserve each row length instead. See [flattening ragged sequences](flattening-nested-sequences).
+
+## string-find-and-split
+
+### Trace an empty field and an absent separator
+
+On `"track::4"`, splitting with the explicit delimiter `":"` yields `["track", "", "4"]` in Python. The middle empty field still has a position. Searching for the same delimiter returns index five for its first occurrence. On `"track"`, `find` returns minus one. Slicing at that negative index by accident could drop the last character while suggesting the parse succeeded. Test both cases and treat absence explicitly. See [negative sequence indices](negative-sequence-indices).
+
+### Use a grammar when separators can be escaped
+
+A delimited row such as `"a,b",20` contains a comma inside the first field. Splitting on every comma produces the wrong field count. A parser for the chosen format defines how quotes, escaped quotes and record endings behave together. For a simple key-value line where the value may contain the separator, splitting once can be enough. Test a separator in the value and an empty value under both designs. See [whitespace in text records](whitespace-in-text-records).
+
+## strip-versus-prefix-removal
+
+### Watch how a character set can remove too much
+
+In Python, `"bedsheet".lstrip("bed")` removes leading characters from the set containing b, e and d until the first s, yielding `"sheet"`. Applying the same operation to `"beebread"` also removes the next b, yielding `"read"`. Removing a literal prefix `"bed"` would leave that second string unchanged. Test a near-prefix composed of the same characters. See [prefix and suffix matches](prefix-and-suffix-matches).
+
+### Do whitespace cleanup and structural parsing in order
+
+Trimming a token before inspecting a literal prefix is appropriate only when the surrounding whitespace is outside the data grammar. For a space-sensitive identifier, it changes the spelling. If both operations are needed, test a prefixed value with multiple leading spaces and an unprefixed value starting with a prefix character. Preserve the raw input when a diagnostic must show exactly what was read. See [whitespace in structured records](whitespace-in-text-records).
+
+## joining-text-fragments
+
+### Choose the separator from the output format
+
+Joining `["", "amber", "blue"]` with a pipe produces `"|amber|blue"`. The empty first element is meaningful if readers expect three fields. Join inserts separators between adjacent fragments, so zero fragments produce an empty string and one fragment receives no added separator. A trailing newline for a text file is a separate decision about record termination. Test zero, one and three pieces. See [splitting strings](string-find-and-split) for cases in which the inverse is ambiguous.
+
+### Separate quoting from joining
+
+If a field already contains a pipe, the serialized text becomes ambiguous unless the format has quoting or escaping rules. Convert records using the target format's serializer first. Repeatedly appending to an immutable string can also entail copying preceding text depending on language and implementation. When fragments already exist, joining them expresses a single assembly step. When output is huge, write progressively and verify record boundaries. See [formatting versus parsing](parse-versus-format).
+
+## substring-versus-subsequence
+
+### Write a witness as explicit positions
+
+In `"planet"`, the pattern `"plt"` is a subsequence at positions zero, one and five. It is absent as a substring because those positions are not contiguous. Conversely `"lane"` uses contiguous positions one through four, so it satisfies both definitions. Choose the relation that matches the task. A user searching for a quoted phrase may expect contiguity, while an ordered-event search may allow intervening symbols. See [sequence slices](sequence-slice-boundaries).
+
+### Trace a greedy subsequence check
+
+Scan the source left to right while holding the position of the next required pattern symbol. When a symbol matches, advance that pattern position. Taking the earliest match leaves the largest remaining suffix, so it cannot lose a solution relative to taking a later occurrence. Repeated symbols need distinct positions. Test a one-character source against a pattern requiring that character twice, as well as an empty pattern. See [first-match scanning](first-match-scan).
+
+## deduplicating-in-input-order
+
+### Keep both presence and output sequence
+
+From `["b", "a", "b", "c", "a"]`, scanning with a set of seen labels preserves `["b", "a", "c"]`. The set answers whether a label has appeared. Appending on first insertion preserves chronology. Sorting first would return a different order and therefore changes which sequence consumers see. For objects with a key, decide whether the first record or its last replacement survives. See [stable ordering](stable-ordering-in-practice).
+
+### Define equivalence before discarding anything
+
+Under case-folded equality, `"A"` and `"a"` share a bucket but can keep the first observed spelling in the output. Under exact equality they both remain. Apply the same key when checking and inserting into the seen set. Test repeated values separated by another value and a pair whose keys agree while their records differ. Maintaining the seen set uses memory proportional to distinct keys. See [normalization and text equality](normalization-and-text-equality).
+
+## counting-symbol-runs
+
+### Trace a singleton run between repeating values
+
+The stream `A A B A A A` yields runs `(A,2)`, `(B,1)` and `(A,3)`. A frequency map instead produces five A symbols and one B and loses where the switch happened. On reading a different symbol, emit the previous run and start its successor at length one. Flush the final run when the stream ends. Test one record and empty input to distinguish real singleton and uninitialized state. See [grouping by key](grouping-items-in-a-loop).
+
+### Keep the match relation and length unit explicit
+
+For text, counting bytes, code points or displayed grapheme clusters can give different runs. For state logs, two status codes may be equivalent after normalization. When compressing, an encoded run also needs a way to distinguish a literal symbol from a length field. Storing pairs is a clear intermediate representation and makes it easy to check that the sum of run lengths equals input size. See [character positions in Unicode](character-positions-in-unicode).
+
+## character-positions-in-unicode
+
+### Inspect one string at three levels
+
+The sequence `"e\u0301x"` contains three Unicode code points. Encoding it in UTF-8 uses four bytes: one for e, two for the combining acute accent and one for x. A reader generally sees two characters, an accented e followed by x. Truncating after one code point keeps a bare e. Truncating after two bytes leaves the combining mark's UTF-8 representation incomplete. Specify which unit an offset represents. See [strings and bytes](strings-bytes-and-text).
+
+### Map positions only within one representation
+
+A search backend might report byte offsets into original stored text while a frontend uses character offsets after normalization. Even a small accented example can shift later positions. For highlighting, either agree on one canonical representation or maintain a mapping from normalized ranges back to the original. Test a combining mark before a matched string and a match near its end. See [normalization and text equality](normalization-and-text-equality).
+
+## normalization-and-text-equality
+
+### Check composed and decomposed spellings
+
+The letter é can be represented by one code point or by e followed by a combining acute accent. Direct code-point comparison distinguishes those sequences. Normalizing both to NFC can give the same composed representation. If the application preserves submitted text for display, store it alongside a normalized lookup key. Test both spellings as search input and stored data because either side may be the decomposed form. See [Unicode positions](character-positions-in-unicode).
+
+### Keep different equivalence policies visible
+
+Case folding and compatibility normalization can merge distinctions beyond canonical normalization. A technical identifier policy may choose exact comparison while a free-text search can be more permissive. When building an index, apply the same transformations to stored keys and queries. Test a value whose visual similarity should not imply equality in the chosen domain. Preserve separate record identities when display spellings collide. See [case-folded comparisons](comparing-case-folded-text).
+
+## whitespace-in-text-records
+
+### Work out which whitespace belongs to the format
+
+Imagine a fixed-width field consisting of `" AB"` followed by four digits. Removing leading whitespace shifts every later position by one. In a separate file of human-entered comma-separated lengths, surrounding spaces in numeric fields might be intentionally ignored. Separate the record boundary, field boundary and field conversion rules so whitespace is handled at the correct level. Test a value with spaces inside its field as well as around it. See [reading a text file explicitly](reading-a-text-file-explicitly).
+
+### Inspect the last line even if it has no line ending
+
+When reading a record per line, remove a newline according to the file's convention and preserve other characters until validation. Stripping all whitespace can also turn a record containing only tabs into an empty string, losing its diagnostic detail. A test containing empty lines, whitespace-only lines and a final unterminated line identifies three cases separately. See [iterating over lines](iterating-over-lines) for how those inputs reach the parser.
+
+## prefix-and-suffix-matches
+
+### Check exact relationships between two strings
+
+For `"build.tar.gz"`, the suffix `".gz"` matches and so does `".tar.gz"`. A parser choosing between meaningful extensions should specify whether the longest supported match wins. Searching for `".gz"` somewhere in `"build.gz.tmp"` would find text that is not a suffix. Test a name with the sequence in the middle and one with multiple eligible suffixes. See [substring versus subsequence](substring-versus-subsequence) for related sequence relations.
+
+### Check empty candidates and transformations
+
+The empty string is both a prefix and a suffix of every string under ordinary string semantics. If an empty configured prefix should be rejected, validate the configuration before filtering. Where suffix matching is case insensitive, decide on the comparison policy before removing anything. A normalized comparison length can differ from the raw string length. See [prefix removal versus stripping](strip-versus-prefix-removal) and [normalization](normalization-and-text-equality).
+
+## list-and-tuple-interface-choices
+
+### Separate the shape of a value from its lifetime
+
+A coordinate pair such as `(12, 3)` uses two fixed positions with known meanings. A path can hold a list of such pairs whose length grows as the route is traced. Returning a tuple for the path can promise that positions are fixed in the returned container. That promise does not make an inner list immutable. Test both adding to the outer sequence, where allowed, and changing an inner element. See [immutable tuple shells](tuple-immutable-shell).
+
+### Consider what users learn from the representation
+
+If two integer positions mean row and column, their order may be confused when the grid is square. Named fields can expose the intended meanings. For an interface that accepts a sequence only so it can read values in order, callers can often supply either a tuple or a list. If the implementation needs to insert into the input, announce that requirement and specify who owns it. See [input ownership in functions](input-ownership-in-functions).
+
+## rotating-a-sequence
+
+### Reduce a shift modulo the length
+
+Rotating `[A, B, C, D, E]` left by seven is equivalent to rotating left by two, because one complete lap returns to the starting order. The result is `[C, D, E, A, B]`. For nonempty length \(n\), the item at result position \(j\) came from source position \((j+k)\bmod n\) for a left rotation by \(k\). Decide how your API describes signed shifts and direction. See [quotient and remainder](quotient-and-remainder).
+
+### Check that no elements are shifted out of existence
+
+A move by two shifts two items around the boundary. A simple suffix discards them. Compare the input and output counts, and test that applying left rotations by \(k\) and then by \(-k\) reconstructs the original. Include a shift by zero, a shift equal to the length, a singleton and an empty input. Handle empty input before computing a remainder modulo the length. See [sequence slice boundaries](sequence-slice-boundaries).
+
+## longest-prefix-shared-by-strings
+
+### Justify why the first mismatch ends the search
+
+In `["stamp", "stand", "stack"]`, every word starts with `"sta"`. At the next position m and n disagree with c, so any longer prefix fails. Use the shortest string length as a bound before indexing every word. If an input equals the entire common prefix, it supplies the stopping condition even when no characters disagree. Test `["turn", "tur", "turbo"]` for that boundary. See [prefix and suffix matches](prefix-and-suffix-matches).
+
+### Specify the zero-input case and the comparison unit
+
+A list containing an empty string has empty shared prefix. A list with zero inputs can also return empty by convention, although there is no shortest input to bound the answer. For user-facing text, a prefix ending between a base character and its combining mark can display oddly. Consider normalization and the appropriate text unit before exposing a boundary to users. See [Unicode positions](character-positions-in-unicode).
+
+## sequences-of-events
+
+### Keep chronological facts separate from arrival order
+
+A device can send event A with timestamp twelve, then send B with timestamp eleven after a retry. A display ordered by arrival shows A then B. A display ordered by recorded event time can show B then A. Each view answers a different question. When a late event should revise a statistic, retain enough identity to avoid counting a retried delivery twice. See [deduplicating in input order](deduplicating-in-input-order).
+
+### Use a deterministic tie rule with realistic failures
+
+Two distinct events can have the same timestamp, especially when clocks record only whole seconds. A stable sort preserves their input order but two consumers may receive those inputs in a different order. When consumers must agree, include a shared, unique tie-breaker. If event times originate on separate machines, explicitly consider clock error before using them to infer cause. Test the same two events in both arrival orders. See [stable ordering](stable-ordering-in-practice).

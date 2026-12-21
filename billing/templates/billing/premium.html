@@ -1,0 +1,295 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Subscriptions" %} · Anbloq{% endblock %}
+{% block meta_description %}{% trans "For writing, research, and customization." %}{% endblock %}
+
+{% block content %}
+{% get_current_language as current_language %}
+{% trans "Included" as included_label %}
+{% trans "Not included" as not_included_label %}
+<div class="premium-page">
+  <header class="premium-hero">
+    <h1>{% trans "Choose your subscription" %}</h1>
+    <p class="premium-hero__lead">{% trans "Every plan follows the same ranking, moderation, and visibility rules." %}</p>
+    <div class="premium-hero__actions">
+      <a class="button button--primary" href="#plans">{% trans "View plans" %}{% icon "arrow-down" %}</a>
+      <a class="button button--secondary" href="#compare">{% trans "Compare plans" %}</a>
+    </div>
+    <ul class="premium-hero__trust">
+      <li>{% icon "clock" %}<span>{% trans "Cancel anytime" %}</span></li>
+      <li>{% icon "credit-card" %}<span>{% trans "Secure payment via Stripe" %}</span></li>
+      <li>{% icon "scale" %}<span>{% trans "No influence on ranking" %}</span></li>
+    </ul>
+  </header>
+
+  {% if checkout_state == "success" %}
+    <section class="premium-notice" role="status">
+      {% icon "clock" %}
+      <div>
+        <strong>{% trans "Payment submitted" %}</strong>
+        <p>{% trans "Stripe is confirming the subscription. The status updates automatically when confirmation arrives." %}</p>
+      </div>
+    </section>
+  {% elif checkout_state == "canceled" %}
+    <section class="premium-notice" role="status">
+      {% icon "clock" %}
+      <div>
+        <strong>{% trans "Checkout closed" %}</strong>
+        <p>{% trans "No subscription change was made." %}</p>
+      </div>
+    </section>
+  {% endif %}
+
+  <section id="plans" class="premium-plans" aria-label="{% trans 'Plans' %}">
+    <div class="premium-plan-grid">
+      <article class="premium-plan premium-plan--free" aria-labelledby="free-plan-title">
+        <div class="premium-plan__heading">
+          <p class="eyebrow">{% trans "For everyone" %}</p>
+          <h2 id="free-plan-title">{% trans "Free" %}</h2>
+          <p class="premium-plan__summary">{% trans "Everything you need to read, post, and debate." %}</p>
+        </div>
+
+        <p class="premium-price"><span class="premium-price__amount">€0</span><span class="premium-price__period">{% trans "forever" %}</span></p>
+
+        <div class="premium-actions">
+          {% if not request.user.is_authenticated %}
+            <a class="button button--secondary" href="{% url 'register' %}">{% icon "user-plus" %}<span>{% trans "Create free account" %}</span></a>
+          {% elif not subscription.blocks_new_checkout %}
+            <p class="premium-plan__current">{% icon "check" %}<span>{% trans "Your current plan" %}</span></p>
+          {% else %}
+            <p class="premium-plan__current">{% icon "check" %}<span>{% trans "Always included" %}</span></p>
+          {% endif %}
+        </div>
+
+        <ul class="premium-benefits">
+          <li>{% icon "check" %}<span>{% trans "Posts, comments, and structured debate" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Full archive, search, and thread history" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Follow users and save posts" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Profile customization in dark and light mode" %}</span></li>
+        </ul>
+      </article>
+
+      <article class="premium-plan premium-plan--featured" aria-labelledby="premium-plan-title">
+        <div class="premium-plan__heading">
+          <div class="premium-plan__topline">
+            <p class="eyebrow">{% trans "Complete toolkit" %}</p>
+            {% if subscription.plan == "premium" %}
+              {% if subscription.grants_premium %}
+                <span class="premium-status premium-status--active">{% trans "Active" %}</span>
+              {% else %}
+                <span class="premium-status">{{ subscription.get_status_display }}</span>
+              {% endif %}
+            {% endif %}
+          </div>
+          <h2 id="premium-plan-title">{% trans "Anbloq Premium" %}</h2>
+          <p class="premium-plan__summary">{% trans "For writing, research, and customization." %}</p>
+        </div>
+
+        <p class="premium-price"><span class="premium-price__amount">€12</span><span class="premium-price__period">{% trans "per month incl. VAT" %}</span></p>
+
+        <div class="premium-actions">
+          {% if subscription.blocks_new_checkout %}
+            {% if customer and subscription.plan == "premium" %}
+              <form action="{% url 'billing:portal' %}" method="post">
+                {% csrf_token %}
+                <button class="button button--primary" type="submit">
+                  {% icon "settings" %}
+                  <span>{% trans "Manage Premium subscription" %}</span>
+                </button>
+              </form>
+            {% endif %}
+          {% elif request.user.is_authenticated and premium_billing_configured %}
+            <form action="{% url 'billing:checkout' %}" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="plan" value="premium">
+              <button class="button button--primary" type="submit">{% icon "lock-keyhole" %}<span>{% if current_language == "de" %}Abonnieren{% else %}{% trans "Subscribe" %}{% endif %}</span></button>
+            </form>
+          {% elif not request.user.is_authenticated %}
+            <a class="button button--primary" href="{% url 'login' %}?next={% url 'billing:premium' %}">{% icon "log-in" %}<span>{% trans "Log in to choose Premium" %}</span></a>
+          {% else %}
+            <p class="premium-unavailable">{% trans "The Premium plan is not configured yet." %}</p>
+          {% endif %}
+
+          {% if subscription.grants_premium %}
+            <div class="premium-actions__shortcuts">
+              <a class="button button--secondary" href="{% url 'library:index' %}">{% icon "library" %}<span>{% trans "Open premium library" %}</span></a>
+              <a class="button button--secondary" href="{% url 'settings' %}#appearance">{% icon "palette" %}<span>{% trans "Change name color" %}</span></a>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if subscription.plan == "premium" %}
+          <dl class="premium-details">
+            <div>
+              <dt>{% trans "Status" %}</dt>
+              <dd>{{ subscription.get_status_display }}</dd>
+            </div>
+            {% if subscription.current_period_end %}
+              <div>
+                <dt>{% if subscription.cancel_at_period_end %}{% trans "Access until" %}{% else %}{% trans "Current period ends" %}{% endif %}</dt>
+                <dd><time datetime="{{ subscription.current_period_end|date:'c' }}">{{ subscription.current_period_end|date:"DATE_FORMAT" }}</time></dd>
+              </div>
+            {% endif %}
+          </dl>
+        {% endif %}
+
+        <ul class="premium-benefits">
+          <li class="premium-benefits__lead">{% icon "check" %}<span>{% trans "Verification badge beside your public name" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Larger text limits for long posts and comments" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Upload files to your private premium library" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Keep your own notes, drafts, source lists, and research fragments" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Custom name color" %}</span></li>
+          <li>{% icon "check" %}<span>{% trans "Animated GIF profile picture and banner" %}</span></li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="premium-plan-footer">
+      <p class="premium-plan__fine-print">{% icon "shield-check" %}<span>{% trans "All prices are monthly and include VAT. Renewal date and payment methods are shown in Stripe Checkout before you subscribe. You can cancel at any time." %} <a href="{% url 'terms' %}#withdrawal">{% trans "Right of withdrawal" %}</a></span></p>
+      {% if customer and not subscription.blocks_new_checkout or customer and subscription.plan != "premium" %}
+        <form action="{% url 'billing:portal' %}" method="post">
+          {% csrf_token %}
+          <button class="button button--secondary" type="submit">{% if subscription.plan == "badge" and subscription.blocks_new_checkout %}{% trans "Manage Badge subscription" %}{% else %}{% trans "Open billing history" %}{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="premium-section" aria-labelledby="premium-features-title">
+    <header class="premium-section__header">
+      <p class="eyebrow">{% trans "Premium in detail" %}</p>
+      <h2 id="premium-features-title">{% trans "Tools for people who stay" %}</h2>
+      <p>{% trans "Premium is built for long-running work on Anbloq: longer arguments, your own research space, and a profile that carries your history." %}</p>
+    </header>
+    <div class="premium-feature-grid">
+      <article class="premium-feature">
+        <span class="premium-feature__icon">{% icon "square-pen" %}</span>
+        <h3>{% trans "Room for long arguments" %}</h3>
+        <p>{% trans "Larger text limits for analyses, sources, and detailed replies." %}</p>
+      </article>
+      <article class="premium-feature">
+        <span class="premium-feature__icon">{% icon "library" %}</span>
+        <h3>{% trans "Private library" %}</h3>
+        <p>{% trans "Upload files and keep them in your own premium library." %}</p>
+      </article>
+      <article class="premium-feature">
+        <span class="premium-feature__icon">{% icon "book-open" %}</span>
+        <h3>{% trans "Research notes" %}</h3>
+        <p>{% trans "Keep notes, drafts, source lists, and fragments in one place." %}</p>
+      </article>
+      <article class="premium-feature">
+        <span class="premium-feature__icon">{% icon "shield-check" %}</span>
+        <h3>{% trans "Verification included" %}</h3>
+        <p>{% trans "Badge shown on profiles, posts, and comments" %}</p>
+      </article>
+      <article class="premium-feature">
+        <span class="premium-feature__icon">{% icon "palette" %}</span>
+        <h3>{% trans "Custom name color" %}</h3>
+        <p>{% trans "Choose the color of your public name." %}</p>
+      </article>
+      <article class="premium-feature">
+        <span class="premium-feature__icon">{% icon "image" %}</span>
+        <h3>{% trans "Animated profile" %}</h3>
+        <p>{% trans "Use an animated GIF as your profile picture and banner." %}</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="compare" class="premium-section" aria-labelledby="premium-compare-title">
+    <header class="premium-section__header">
+      <p class="eyebrow">{% trans "Overview" %}</p>
+      <h2 id="premium-compare-title">{% trans "Compare plans" %}</h2>
+      <p>{% trans "Every plan follows the same ranking, moderation, and visibility rules." %}</p>
+    </header>
+    <div class="premium-compare">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">{% trans "Feature" %}</span></th>
+            <th scope="col">{% trans "Free" %}</th>
+            <th scope="col" class="premium-compare__featured">{% trans "Premium" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{% trans "Read, post, comment, and debate" %}</th>
+            <td>{% icon "check" "icon premium-compare__yes" included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Archive, search, and thread history" %}</th>
+            <td>{% icon "check" "icon premium-compare__yes" included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Verification badge" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Larger text limits" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Private premium library" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Notes, drafts, and source lists" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Custom name color" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Animated GIF avatar and banner" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "check" "icon premium-compare__yes" included_label %}</td>
+          </tr>
+          <tr class="premium-compare__rule">
+            <th scope="row">{% trans "Ranking boost or moderation privileges" %}</th>
+            <td>{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+            <td class="premium-compare__featured">{% icon "minus" "icon premium-compare__no" not_included_label %}</td>
+          </tr>
+          <tr class="premium-compare__price">
+            <th scope="row">{% trans "Price" %}</th>
+            <td>€0</td>
+            <td class="premium-compare__featured">€12<span>/{% trans "mo" %}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="premium-section premium-faq" aria-labelledby="premium-faq-title">
+    <header class="premium-section__header">
+      <p class="eyebrow">{% trans "Questions" %}</p>
+      <h2 id="premium-faq-title">{% trans "Frequently asked questions" %}</h2>
+    </header>
+    <div class="premium-faq__list">
+      <details>
+        <summary>{% trans "Does a subscription change what other people see?" %}{% icon "chevron-down" %}</summary>
+        <p>{% trans "No. Feeds stay chronological and transparent, and moderation decisions are the same for everyone. Others only see your badge and, with Premium, your colored name." %}</p>
+      </details>
+      <details>
+        <summary>{% trans "Can I cancel at any time?" %}{% icon "chevron-down" %}</summary>
+        <p>{% trans "Yes. You cancel in the billing portal. Your features stay active until the end of the period you already paid for." %}</p>
+      </details>
+      <details>
+        <summary>{% trans "How does payment work?" %}{% icon "chevron-down" %}</summary>
+        <p>{% trans "Payment runs through Stripe Checkout. Taxes and available payment methods are shown before you subscribe, and Anbloq never stores your card details." %}</p>
+      </details>
+      <details>
+        <summary>{% trans "When are my features unlocked?" %}{% icon "chevron-down" %}</summary>
+        <p>{% trans "As soon as Stripe confirms the payment, usually within a few seconds. This page shows the current status of your subscription." %}</p>
+      </details>
+    </div>
+  </section>
+</div>
+{% endblock %}

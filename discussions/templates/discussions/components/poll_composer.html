@@ -1,0 +1,22 @@
+{% load i18n form_accessibility lucide %}
+<details class="poll-composer" data-poll-composer {% if field.value or field.errors or form.poll_duration.errors %}open{% endif %}
+  data-option-label="{% trans 'Option' %}" data-remove-label="{% trans 'Remove option' %}">
+  <summary>{% icon "vote" %}<span>{% trans "Add a poll" %}</span>{% icon "chevron-down" %}</summary>
+  <div class="poll-composer__body">
+    <p class="help-text">{% trans "Two to eight answers. Options stay fixed after publishing." %}</p>
+    <div class="form-field" data-poll-fallback>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field|accessible_widget }}
+      <p class="help-text" id="{{ field.id_for_label }}-help">{{ field.help_text }}</p>
+    </div>
+    <div class="poll-composer__options" data-poll-options></div>
+    {% if field.errors %}<div class="field-errors" id="{{ field.id_for_label }}-errors" role="alert">{{ field.errors }}</div>{% endif %}
+    <button class="button button--ghost" type="button" data-poll-add hidden>{% icon "plus" %}<span>{% trans "Add option" %}</span></button>
+    <div class="form-field poll-composer__duration">
+      <label for="{{ form.poll_duration.id_for_label }}">{{ form.poll_duration.label }}</label>
+      {{ form.poll_duration|accessible_widget }}
+      {% if form.poll_duration.errors %}<div class="field-errors" id="{{ form.poll_duration.id_for_label }}-errors">{{ form.poll_duration.errors }}</div>{% endif %}
+    </div>
+    <button class="button button--ghost" type="button" data-poll-clear hidden>{% trans "Remove poll" %}</button>
+  </div>
+</details>

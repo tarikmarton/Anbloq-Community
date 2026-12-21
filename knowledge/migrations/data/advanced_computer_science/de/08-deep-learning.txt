@@ -1,0 +1,239 @@
+# Deep Learning und theoretische KI-Forschung|extreme|cql,offline-rl
+
+## gnn-expressiveness|Ausdruckskraft neuronaler Graphnetze|gin,gnn-wl
+Message Passing und 1-WL werden durch eine Induktion verglichen. Ein Graphpaar zeigt die Ausdrucksgrenze, und injektive Aggregation erklärt GIN.
+
+### Welche Information nach jeder Runde verfügbar ist
+
+Eine Message-Passing-Schicht berechnet den neuen Zustand eines Knotens \(v\) aus dem bisherigen Zustand \(h_v^{(\ell)}\) und einer permutationsinvarianten Zusammenfassung seiner Nachbarschaft \(N(v)\). Eine mögliche Form ist
+
+\[
+h_v^{(\ell+1)}=
+\phi_\ell\!\left(h_v^{(\ell)},
+  \sum_{u\in N(v)}\psi_\ell(h_u^{(\ell)})\right).
+\]
+
+Der eindimensionale Weisfeiler-Leman-Test, kurz 1-WL, vergibt eine neue Farbe für jedes Paar aus alter Farbe und Multimenge der Nachbarfarben. Beide Verfahren starten mit denselben Eingabemarken. Induktiv hatten Knoten mit gleicher neuer Farbe gleiche alte Farben und gleiche Multimengen von Nachbarfarben. Sie erhalten daher gleiche neuronale Zustände. Unter diesen Annahmen kann eine permutationsinvariante Ausgabe keine Graphen trennen, deren Farbhistogramme in jeder Runde übereinstimmen.
+
+### Ein Sechserzyklus und zwei Dreiecke haben gleiche Farbhistogramme
+
+Verglichen werden ein Zyklus auf sechs Knoten und die disjunkte Vereinigung zweier Dreiecke. Beide Graphen haben sechs Knoten vom Grad zwei. Bei einheitlicher Startmarke sieht jeder Knoten in jeder Runde dieselbe Nachbarmultimenge. Der Zusammenhang unterscheidet sich, bleibt aber für die Färbung einzelner Knoten unsichtbar. Zusätzliche Eingabemerkmale können das Beispiel verändern. Höherdimensionale Verfeinerung betrachtet Knotentupel und kann Beziehungen erfassen, die einer Färbung einzelner Knoten entgehen.
+
+### Injektive Aggregation kann die Verfeinerung nachvollziehen
+
+Der Mittelwert setzt eine Multimenge mit einer Merkmalskopie und eine Multimenge mit zwei gleichen Kopien gleich. Eine Summe kann die Anzahl erhalten. Für abzählbare Marken und Multimengen begrenzter Größe lässt sich die Merkmalsabbildung so wählen, dass die Summe injektiv ist. Mit ausdrucksstarken Aktualisierungen und einer geeigneten Ausgabe kann ein Graph Isomorphism Network im theoretischen Modell die Unterscheidungskraft von 1-WL erreichen. [Verteilte Graphanfragen](cs-distributed-graph-queries) können Dreiecke explizit aufzählen. [Äquivariante Netze](cs-equivariant-neural-networks) behandeln ergänzend räumliche Transformationen der Eingabe.
+
+
+## equivariant-neural-networks|Äquivariante neuronale Netze|egnn,se3-transformer
+Relative Verschiebungen liefern eine konkrete äquivariante Schicht. Die Wahl zwischen euklidischer und spezieller euklidischer Gruppe bestimmt, ob Spiegelbilder unterscheidbar bleiben.
+
+### Der Ausgabetyp bestimmt die Transformationsregel
+
+Für eine Gruppenwirkung \(x\mapsto gx\) heißt eine Abbildung \(F\) äquivariant, wenn \(F(gx)=\rho(g)F(x)\) gilt, wobei \(\rho\) auf der Ausgabe wirkt. Ein Verschiebungsvektor dreht sich mit der Eingabe. Eine skalare Energie kann invariant sein. Dann ist die Wirkung auf der Ausgabe trivial. Diese Forderung beschränkt sowohl die möglichen Merkmale einer Schicht als auch ihre Verknüpfung über Knoten hinweg. Die Darstellungstheorie beschreibt, welche Tensorkomponenten sich unter der gewählten Gruppe mischen können.
+
+### Relativvektoren erlauben eine direkte Konstruktion
+
+Betrachtet werden Punkte \(x_i\) mit skalaren Merkmalen \(h_i\) und einer Nachbarschaftsregel, die unter starren Bewegungen erhalten bleibt. Der skalare Koeffizient \(a_{ij}\) hängt von \(\|x_i-x_j\|^2,h_i,h_j\) ab. Eine Aktualisierung lautet
+
+\[
+x_i'=x_i+\sum_{j\in N(i)}(x_i-x_j)a_{ij}.
+\]
+
+Unter \(x_i\mapsto Qx_i+t\) mit orthogonalem \(Q\) bleiben Abstände und Koeffizienten gleich. Jeder Relativvektor wird mit \(Q\) multipliziert und die Verschiebung geht genau einmal ein. \(x_i'\) unterliegt daher derselben starren Bewegung. Skalare Merkmale lassen sich aus invarianten Paardaten durch permutationsinvariante Aggregation aktualisieren.
+
+### Die Gruppe bestimmt unterscheidbare Konfigurationen
+
+\(E(n)\) enthält Spiegelungen. \(SE(3)\) erfasst Drehungen und Verschiebungen. Eine unter der größeren Gruppe invariante skalare Ausgabe ist bei gespiegelten Konfigurationen gleich, wenn auch alle übrigen Eingaben unter der Spiegelung übereinstimmen. Manche geometrischen Aufgaben unterscheiden solche Konfigurationen. Das orientierte Volumen dreier Relativvektoren bleibt bei echten Drehungen erhalten und wechselt bei Spiegelung das Vorzeichen. Eine Architektur kann diese Information gezielt erhalten. [Ausdruckskraft neuronaler Graphnetze](cs-gnn-expressiveness) erklärt eine andere Grenze der Aggregation. [Mehrbildgeometrie](cs-multiple-view-geometry) behandelt Kameratransformationen mit expliziten Koordinatenkonventionen.
+
+
+## score-based-generation|Score-basierte generative Modellierung|score-sde,ddpm
+Der bedingte Gauß-Score lässt sich herleiten. Sein bedingter Erwartungswert liefert den marginalen Score für die rückwärts laufende stochastische Differentialgleichung.
+
+### Der bedingte Score folgt aus einer unverrauschten Stichprobe
+
+Sei \(x_t=\alpha_t x_0+\sigma_t\epsilon\) mit \(\epsilon\sim\mathcal N(0,I)\) und \(\sigma_t>0\). \(q_t(x\mid x_0)\) bezeichnet die bedingte Gauß-Dichte der Verrauschung, \(p_t(x)\) ihre über unverrauschte Stichproben gemittelte Randdichte. Die Ableitung des Logarithmus der bedingten Dichte ergibt
+
+\[
+\nabla_x\log q_t(x\mid x_0)=
+-\frac{x-\alpha_t x_0}{\sigma_t^2}.
+\]
+
+Bei fester Zeit liefert Regression mit quadratischem Verlust im Populationsgrenzfall den bedingten Erwartungswert des Ziels bei gegebenem verrauschtem Punkt. Unter Vertauschbarkeit von Ableitung und Integral ergibt die Mittelung des bedingten Scores bezüglich der Posteriorverteilung von \(x_0\) den marginalen Score \(\nabla_x\log p_t(x)\). Das Netz lernt damit ein Richtungsfeld über der verrauschten Verteilung. Die Vorhersage des verwendeten Rauschens liefert bis auf einen zeitabhängigen Faktor dasselbe Ziel.
+
+### Die Zeitumkehr verändert die Drift um einen Score-Term
+
+Für eine Vorwärtsdiffusion mit Drift \(f(x,t)\) und einem skalaren, zustandsunabhängigen Rauschkoeffizienten \(g(t)\) lautet die rückwärts gerichtete Gleichung
+
+\[
+dX_t=[f(X_t,t)-g(t)^2\nabla_x\log p_t(X_t)]\,dt
++g(t)\,d\overline W_t.
+\]
+
+Sie wird vom Endzeitpunkt in Richtung null integriert. In dieser Konvention gilt \(dt<0\), und \(\overline W_t\) ist eine rückwärts laufende Brownsche Bewegung. Der Sampler startet mit einer handhabbaren Näherung der Endverteilung und setzt den geschätzten Score ein. Schätzfehler, die Näherung am Start der Rückwärtsintegration und numerische Diskretisierung können jeweils die erzeugte Verteilung verändern.
+
+### Die Bedingung legt die gesuchte Verteilung fest
+
+Bei der Kolorierung kann ein Graustufenbild als Bedingung dienen. Für mehrdeutige Bereiche kommen mehrere plausible Farben infrage. Der bedingte Score beschreibt die Verteilung, die mit der Beobachtung vereinbar ist. [Diffusionsbasierte Roboterstrategien](cs-diffusion-robot-policies) übertragen die Idee auf Aktionsfolgen. [Stochastische partielle Differentialgleichungen in Advanced Mathematics](math-stochastic-partial-differential-equations) behandeln andere Klassen stochastischer Entwicklungen in unendlicher Dimension. Die gezeigte Gleichung hat einen endlichdimensionalen Zustand.
+
+
+## mechanistic-interpretability|Mechanistische Interpretierbarkeit|circuit-discovery,sparse-autoencoders
+Transformer-Schaltkreise werden als kausale Hypothesen geprüft. Der Artikel grenzt Interventionen, Notwendigkeit und dünn besetzte Merkmalszerlegungen konkret ein.
+
+### Ein Eingriff macht die Schaltkreishypothese prüfbar
+
+Ausgangspunkt sind Satzpaare mit unterschiedlichem Numerus des Subjekts. Der Messwert \(\ell\) sei der Logit des für die Referenz richtigen Verbs abzüglich des konkurrierenden Logits. Der Transformer läuft auf beiden Eingaben. Im veränderten Lauf ersetzt man eine ausgewählte Aktivierung durch den Wert aus dem Referenzlauf und misst
+
+\[
+\Delta=\ell(f_{\mathrm{patched}})-\ell(f_{\mathrm{altered}}).
+\]
+
+Eine systematische Erholung über kontrollierte Satzpaare zeigt, dass diese Aktivierung das Verhalten in den geprüften Kontexten beeinflussen kann. Passende Positionen und die Kontrolle anderer grammatischer Änderungen sind wichtig. Spenderwerte aus unabhängigen Sätzen dienen als Vergleich, denn eine große Änderung kann auch durch eine allgemeine Störung der Verarbeitung entstehen.
+
+### Notwendigkeit und Hinlänglichkeit erfordern eigene Tests
+
+Das Wiederherstellen mehrerer Kanten kann eine Berechnung retten, die keine einzelne Kante allein retten könnte. Umgekehrt kann das Entfernen eines Pfads wenig bewirken, wenn ein redundanter Pfad bleibt. Man testet den Schaltkreis in beiden Interventionsrichtungen auf zurückgehaltenen Eingabefamilien und gibt an, welcher Teil des Messwerts unerklärt bleibt. Eine eingesetzte Aktivierung kann einen gemischten Zustand erzeugen, der in gewöhnlichen Läufen selten vorkommt. Der Versuch begründet eine kausale Aussage im veränderten Modell für diese Intervention. Eine Übertragung auf andere Kontexte braucht weitere Belege.
+
+### Dünn besetzte Koordinaten liefern Merkmalskandidaten
+
+Ein Sparse Autoencoder stellt einen Residualvektor durch wenige aktive Decoderrichtungen dar. Ein typisches Ziel kombiniert Rekonstruktionsfehler und Sparsitätsstrafe, etwa \(\|h-Dz\|_2^2+\lambda\|z\|_1\) bei geeigneter Normalisierung des Decoders. Die Merkmale liefern Kandidaten für gezielte Eingriffe. Rekonstruktionsfehler, die Aufteilung eines Merkmals und Überlappungen beeinflussen die Schlussfolgerung. [Kausales Repräsentationslernen](cs-causal-representation-learning) nennt Annahmen für die Identifikation einer Merkmalsbasis. [Effiziente Transformer-Architekturen](cs-efficient-transformers) erläutern die Aufmerksamkeit und den Zustand, die solche Analysen untersuchen.
+
+
+## efficient-transformers|Effiziente Transformer-Architekturen|flashattention,transformer,longformer
+Blockweise Softmax-Normalisierung erklärt FlashAttention. KV-Cache und dünn besetzte Aufmerksamkeit adressieren andere Kosten langer Kontexte.
+
+### Stabile Softmax-Normalisierung lässt sich blockweise zusammenführen
+
+Für eine Anfrage sammelt man ein Maximum \(m\), einen Nenner \(z\) und einen Wertzähler \(u\). Beide Summen sind mit dem bisherigen Maximum skaliert. Für den nächsten nichtleeren Block von Scores \(s_j\) und Wertvektoren \(v_j\) gilt
+
+\[
+\begin{aligned}
+m'&=\max\!\bigl(m,\max_j s_j\bigr),\\
+z'&=e^{m-m'}z+\sum_j e^{s_j-m'},\\
+u'&=e^{m-m'}u+\sum_j e^{s_j-m'}v_j.
+\end{aligned}
+\]
+
+Die Ausgabe ist \(u/z\). Jeder alte Beitrag wird mit \(e^{m-m'}\) neu skaliert. In exakter Arithmetik entspricht das der dichten Softmax-Aufmerksamkeit. Die Initialisierung beginnt mit dem ersten Block mit unmaskierten Scores. FlashAttention teilt die Berechnung in Blöcke, um Arbeitsdaten im schnellen Speicher zu halten. Es schreibt keine vollständige Score- oder Wahrscheinlichkeitsmatrix. Dichte Aufmerksamkeit berechnet weiterhin quadratisch viele Score-Paare.
+
+### Der KV-Cache verändert die Arbeit bei der Generierung
+
+Bei kausaler Generierung ändern sich Schlüssel und Werte früherer Token durch Anhängen eines neuen Tokens nicht. Speichern erspart ihre erneute Berechnung. Für \(L\) gespeicherte Token und die gesamte Schlüsselbreite \(d_{\mathrm{kv}}\) pro Token belegen gleich breite Schlüssel und Werte \(2Ld_{\mathrm{kv}}\) skalare Plätze je Schicht und Sequenz. Eine neue Anfrage kann weiterhin einen großen Teil davon lesen. Stapelverarbeitung und gemeinsam genutzte Schlüssel-Wert-Köpfe beeinflussen Datentransfer, Durchsatz und Kapazität.
+
+### Dünn besetzte Verbindungen verändern den erreichbaren Kontext
+
+Ein gleitendes Aufmerksamkeitsfenster der Breite \(w\) beschränkt die direkten Kanten pro Token. Mehrere Schichten vergrößern das Einflussgebiet. Globale Token oder andere Fernverbindungen können Pfade verkürzen. Die Kantenwahl verändert das Modell und verlangt Messungen, welche Fernbeziehungen erhalten bleiben. [Multimodale Modelle](cs-multimodal-foundation-models) arbeiten mit Cross-Attention zwischen verschieden langen Quellen und Zielen. [Hochleistungs-I/O](cs-kernel-bypass-networking) behandelt ähnliche Abwägungen zwischen Datentransfer, Stapelverarbeitung und Latenz.
+
+## offline-reinforcement-learning|Offline-Reinforcement-Learning|cql,offline-rl
+Ein Bellman-Ziel kann ungesicherte Aktionen bevorzugen. Conservative Q-Learning macht den Einfluss der Häufigkeit im Datensatz über einen Strafterm sichtbar.
+
+### Das Bellman-Ziel kann eine unsichere Aktion auswählen
+
+Ein fester Datensatz \(D\) enthält Übergänge einer oder mehrerer Verhaltensstrategien. Beim Fitted Q-Learning lautet ein Ziel \(r+\gamma\max_b Q(s',b)\). Wurde die Aktion \(b\) im Folgezustand \(s'\) selten ausgeführt, ist ihr Schätzwert womöglich schwach abgesichert. Ein Hallenroboter im Log fährt oft auf einer kalibrierten langsamen Route und biegt selten sehr eng ab. Bei Wertschätzungen 4 und 9 wählt das Maximum 9, selbst wenn dieser Wert extrapoliert ist. Eine neue Strategie, die solche Aktionen bevorzugt, kann außerdem Zustände mit geringer Datenabdeckung besuchen.
+
+### Conservative Q-Learning verändert das Regressionsziel
+
+Ein Strafterm für diskrete Aktionen, der zum Bellman-Fehler addiert wird, lautet
+
+\[
+\alpha\,\mathbb E_{s\sim D}
+\left[\log\sum_a e^{Q(s,a)}
+-\mathbb E_{a\sim D(\cdot\mid s)}Q(s,a)\right].
+\]
+
+Für einen festen aufgezeichneten Zustand und tabellarische Werte ist die Ableitung nach einer Aktionskoordinate proportional zur Softmax-Masse abzüglich der empirischen Häufigkeit. Gradientenabstieg dämpft relativ zur Verhaltensverteilung einen hohen Wert für eine unbelegte Aktion und begünstigt gut vertretene Aktionen. Geteilte Netzparameter koppeln Schätzungen verschiedener Zustände. Die Strafe kann auch nützliche, selten gespeicherte Aktionen abwerten. Ihr Gewicht \(\alpha\) bestimmt die Abwägung zwischen Bellman-Daten und konservativer Bewertung.
+
+### Die Datenabdeckung begrenzt Schlussfolgerungen
+
+Stimmen zwei Umgebungen bei allen aufgezeichneten Entscheidungen überein und unterscheiden sich bei einer nie gewählten Aktion, können die Beobachtungen deren Folgen nicht auseinanderhalten. Aussagen über eine deutlich abweichende Strategie brauchen Abdeckung oder strukturelle Annahmen. Methoden zur Offline-Evaluation haben eigene Annahmen zu Überlappung und Modellen. [Bayessches Deep Learning](cs-bayesian-deep-learning) behandelt Unsicherheit bei Extrapolation aus einer anderen Perspektive. [Diffusionsbasierte Roboterstrategien](cs-diffusion-robot-policies) erklären, wie Imitationslernen aufgezeichnete Aktionen ohne Bellman-Wertschätzung modelliert.
+
+## causal-representation-learning|Kausales Repräsentationslernen|causal-representation,unsupervised-disentangling
+Ein Rotationsbeispiel zeigt die Mehrdeutigkeit rein beobachteter Faktoren. Interventionen und stabile Mechanismen können die Wahl der Repräsentation eingrenzen.
+
+### Eine Repräsentation erfasst Variablen und Mechanismen
+
+Beobachtungen \(x\) seien durch latente Variablen \(z\) erzeugt. In einem strukturellen Kausalmodell gibt ein azyklischer Graph die Elternmengen \(\operatorname{pa}_i\) vor. Für jede latente Variable gilt
+
+\[
+z_i=f_i(z_{\operatorname{pa}_i},u_i).
+\]
+
+Unabhängige exogene Störungen \(u_i\) sind eine häufige Annahme in einem kausal hinreichenden Modell. Eine ideale Intervention auf eine Variable ersetzt ihre Gleichung und lässt die übrigen Gleichungen bestehen. Damit ändert sich ein einzelner Mechanismus. Eine Repräsentation dieser Variablen kann ausdrücken, welche Beziehungen unter einem Eingriff stabil bleiben sollen.
+
+### Eine Drehung zeigt die beobachtbare Mehrdeutigkeit
+
+Zwei unabhängige latente Standardnormalvariablen haben die Einheitsmatrix als Kovarianz. Eine nichttriviale orthogonale Drehung führt zu zwei weiteren unabhängigen standardnormalverteilten Koordinaten. Verkettet man die Abbildung auf Beobachtungen mit der inversen Drehung, erzeugen beide Modelle dieselbe Verteilung für \(x\). Ein physischer Eingriff auf eine ursprüngliche Koordinate verändert im Allgemeinen beide gedrehten Koordinaten. Rekonstruktion und statistische Unabhängigkeit entscheiden hier nicht zwischen den Interpretationen.
+
+### Zusatzinformation kann die Äquivalenzklasse eingrenzen
+
+Mehrere Umgebungen können zeigen, welcher Mechanismus wechselt und welche Beziehungen invariant bleiben. Bekannte Interventionsziele, gepaarte Beobachtungen oder zeitliche Dynamik liefern weitere Bedingungen. Ein Identifikationssatz gibt die nötigen Umgebungen und generativen Annahmen an und präzisiert verbleibende Freiheiten wie Permutationen oder komponentenweise Reparametrisierung. Eine Vorhersage kann auch gegenüber einem Wechsel invariant sein, weil eine Störgröße über die geprüften Umgebungen stabil bleibt. Gezielte Umgebungswechsel helfen, Erklärungen zu trennen. [Selbstüberwachtes Lernen](cs-self-supervised-learning) nutzt Invarianz gegenüber gewählten Augmentierungen. [Mechanistische Interpretierbarkeit](cs-mechanistic-interpretability) interveniert im trainierten Modell, dessen Merkmale mehrere latente Ursachen mischen können.
+
+## bayesian-deep-learning|Bayessches Deep Learning|bayes-by-backprop,uncertainty,calibration
+Die totale Varianz trennt zwei Unsicherheitsbeiträge. Variationelle Inferenz und Kalibrierung bestimmen, welche Aussagen sich daraus empirisch ableiten lassen.
+
+### Vorhersagen mitteln über plausible Parameterwerte
+
+Für Trainingsdaten \(D\), Gewichte \(\theta\) und eine numerische Zielgröße \(Y\) integriert die bayessche Vorhersage \(p(y\mid x,\theta)\) gegen den Posterior \(p(\theta\mid D)\). Bei festem \(x\) liefert das Gesetz der totalen Varianz
+
+\[
+\begin{aligned}
+\operatorname{Var}(Y\mid x,D)
+={}&\mathbb E_{\theta\mid D}\operatorname{Var}(Y\mid x,\theta)\\
+&+\operatorname{Var}_{\theta\mid D}\mathbb E[Y\mid x,\theta].
+\end{aligned}
+\]
+
+Der erste Term beschreibt die in der Likelihood modellierte Schwankung des Ergebnisses. Der zweite erfasst die Streuung der mittleren Vorhersagen im Posterior. Sind sich plausible Modelle über den Mittelwert eines verrauschten Sensors einig, kann der erste Term groß und der zweite klein sein. Weit außerhalb des Trainingsbereichs können plausible Modelle auseinanderliegen. Ob solche Alternativen auftreten, hängt von Prior und Likelihood ab.
+
+### Approximative Inferenz prägt die geschätzte Unsicherheit
+
+Variationelle Inferenz wählt eine Ersatzverteilung \(q(\theta)\), die die KL-Divergenz zum Posterior minimiert. Üblich ist die äquivalente Maximierung einer unteren Evidenzschranke. Faktorisierte Approximationen können Abhängigkeiten und mehrere Modi übersehen. Gezogene Gewichtskonfigurationen und gemittelte Wahrscheinlichkeiten schätzen die Vorhersageverteilung der Approximation. Approximationsfehler, endliche Stichproben und ein falsch spezifiziertes Modell sind verschiedene Fehlerquellen. Mehr Ziehungen verringern den Stichprobenanteil.
+
+### Kalibrierung ist eine empirische Eigenschaft einer Vorhersage
+
+Bei binären Prognosen um 0,8 sollen ungefähr 80 Prozent der betreffenden Ereignisse in der Zielpopulation eintreten. Temperaturskalierung dividiert Klassenlogits durch eine positive angepasste Konstante. Sie kann das Konfidenzniveau ändern und die Logit-Reihenfolge je Beispiel erhalten. Kalibrierung wird mit separaten Daten und unter relevanten Verteilungswechseln geprüft. [Robuste Computer Vision](cs-robust-computer-vision) unterscheidet solche Verschiebungen von formalen Robustheitsgarantien. [Offline-Reinforcement-Learning](cs-offline-reinforcement-learning) zeigt, wie eine extrapolierte Schätzung eine nachfolgende Entscheidung dominieren kann.
+
+## self-supervised-learning|Selbstüberwachtes Repräsentationslernen|cpc,vicreg,mae
+InfoNCE legt über positive und negative Paare Invarianzen fest. VICReg und maskierte Rekonstruktion setzen andere Signale gegen kollabierende Repräsentationen ein.
+
+### Ein kontrastives Ziel legt die Invarianz fest
+
+Ein Anker \(q\), eine zweite Ansicht derselben Eingabe mit Einbettung \(k^+\) und Negative \(k_j\) werden nach derselben Regel bewertet. Mit Scorefunktion \(s\) und Temperatur \(\tau>0\) minimiert InfoNCE
+
+\[
+-\log
+\frac{e^{s(q,k^+)/\tau}}
+     {e^{s(q,k^+)/\tau}+\sum_j e^{s(q,k_j)/\tau}}.
+\]
+
+Bei identischen Scores beträgt der Verlust mit \(m\) Negativen \(\log(1+m)\). Eine bessere Trennung verringert den Verlust für dieses Beispiel. Die Paarbildung legt fest, welche Änderungen unwichtig sein sollen. Zwei Ausschnitte können dieselbe Szene zeigen, auch wenn in einem ein kleines Objekt fehlt, das später vorhergesagt werden soll. Negative mit demselben zugrunde liegenden Konzept können zudem Merkmale trennen, die eine nachgelagerte Aufgabe gruppieren würde.
+
+### Varianz und Kovarianz liefern ein anderes Ziel gegen Kollaps
+
+VICReg gleicht gepaarte Ansichten über einen Invarianzterm an. Jede Merkmalskoordinate soll im Batch eine Mindeststandardabweichung erreichen, und große Nebendiagonalelemente der Kovarianz werden bestraft. Konstante Einbettungen erfüllen den Abgleich, verletzen aber das Varianzziel. Der Kovarianzterm verringert Redundanz unter der Trainingsverteilung. Allgemeine statistische Unabhängigkeit und eine eindeutige Bedeutung einzelner Koordinaten verlangen weitere Annahmen, wie beim [kausalen Repräsentationslernen](cs-causal-representation-learning).
+
+### Maskierung verändert die verfügbare Evidenz
+
+Ein maskierter Autoencoder sieht einen Teil der Eingabeblöcke und rekonstruiert verborgene Inhalte. Er kann Abhängigkeiten aus der sichtbaren Struktur lernen. Ist die Maske zu schwach, reicht häufig lokale Fortsetzung. Sehr starke Maskierung kann Hinweise auf kleine Strukturen tilgen. Für den Vergleich eignen sich feste Trainingsbudgets, eingefrorene Encoder und kontrollierte Tests lokaler wie globaler Information. [Multimodale Basismodelle](cs-multimodal-foundation-models) bilden Paare über Bild und Text und stellen zusätzliche Anforderungen an Zuordnung und Verankerung.
+
+## multimodal-foundation-models|Multimodale Basismodelle|clip,flamingo
+Bild-Text-Alignment und Cross-Attention lösen verschiedene Aufgaben. Kontrollierte Gegenbeispiele trennen gute Suche von räumlich verankerter Ausgabe.
+
+### Kontrastiver Abgleich trainiert einen gemeinsamen Suchraum
+
+\(v_i\) sei eine normierte Bildeinbettung und \(t_j\) eine normierte Texteinbettung. Mit positiver Temperatur \(\tau>0\) entstehen für gepaarte Daten die Logits und die Bild-zu-Text-Wahrscheinlichkeit
+
+\[
+\ell_{ij}=\frac{v_i^\top t_j}{\tau},
+\qquad
+P(j\mid i)=\frac{\exp(\ell_{ij})}{\sum_k\exp(\ell_{ik})}.
+\]
+
+Ein CLIP-artiges Ziel verwendet Kreuzentropie in beiden Richtungen gegen die bekannten Paare. Semantisch passende Bildunterschriften außerhalb des Paars können als falsche Negative wirken. Nach dem Training lassen sich Bildeinbettungen indexieren und mit einer neuen Textanfrage vergleichen. Die [approximative Nachbarsuche](cs-approximate-nearest-neighbors) behandelt die Kosten großer Indexe.
+
+### Cross-Attention hält visuelle Positionen für den Text erreichbar
+
+Ein generatives Modell kann Textzustände auf eine Folge visueller Tokens bedingen. Anfragen aus dem Text greifen auf Schlüssel und Werte aus dem Bild zu. Verschiedene Tokens können im Verlauf der Generierung unterschiedliche Regionen lesen. Die bedingte Verteilung hängt auch vom Sprachmodell ab. Eine flüssige Beschreibung kann typische Kombinationen wiedergeben, obwohl die Beobachtung abweicht. Aufmerksamkeitsgewichte allein zeigen nicht, welche Bildinformation kausal nötig war. Kontrollierte Eingriffe aus der [mechanistischen Interpretierbarkeit](cs-mechanistic-interpretability) können konkrete Hypothesen prüfen.
+
+### Suche und räumliche Verankerung brauchen verschiedene Messwerte
+
+Zeigt ein Bild eine rote Tasse links von einem blauen Teller, kann man die richtige Beschreibung mit Varianten vergleichen, die Objekte, Farben oder die räumliche Relation vertauschen. Ein Suchwert kann wegen des ähnlichen Vokabulars und Bildinhalts hoch bleiben. Eine Verankerungsaufgabe kann zusätzlich eine Region, Relation oder gezählte Objektmenge verlangen und anhand expliziter Annotationen prüfen. Such-Recall und Verankerungsleistung werden getrennt gemessen. So zeigt sich, ob die Einbettung die für die Folgeaufgabe nötige Kombination von Merkmalen erfasst.

@@ -1,0 +1,282 @@
+# Differential Geometry and Manifolds|graduate|geometry
+
+## smooth-manifolds|Smooth Manifolds and Compatible Charts
+A smooth manifold is locally Euclidean with differentiable changes of coordinates. Compatibility makes derivatives independent of the chart.
+
+Take a Hausdorff second-countable space with charts \(\phi:U\to\mathbb R^n\) onto open images. Two overlapping charts belong to a smooth atlas when their coordinate transition is a smooth diffeomorphism. One includes all charts compatible with the atlas to obtain its maximal smooth structure.
+
+\[\psi\circ\phi^{-1}:\phi(U\cap V)\longrightarrow\psi(U\cap V).\]
+
+### A sphere with two charts
+
+Stereographic projection from each pole charts the sphere away from that pole. With planar coordinates chosen consistently, the overlap has transition \(x\mapsto x/\|x\|^2\) on the punctured plane. Smoothness there shows why separate projections define one manifold. The derivative of this transition glues [tangent spaces](tangent-spaces).
+
+## tangent-spaces|Tangent Vectors as Derivations
+A tangent vector acts on smooth functions by a directional derivative. The product rule encodes what it means to be first order.
+
+At \(p\), a derivation \(v\) is linear on germs of smooth functions and satisfies \(v(fg)=f(p)v(g)+g(p)v(f)\). In local coordinates \(x^i\), it is determined by \(v(x^i)\), because a first-order Taylor expansion writes each function minus its value as a sum of coordinate differences times smooth functions.
+
+\[v(f)=\sum_i v(x^i)\,\partial_i f(p).\]
+
+### Recovering vectors from curves
+
+A smooth curve \(\gamma\) with \(\gamma(0)=p\) defines \(v(f)=(f\circ\gamma)'(0)\). Straight lines in a chart realize all derivations. The coordinate-independent pairing with [cotangent vectors](cotangent-spaces) evaluates how a function changes in the given direction.
+
+## cotangent-spaces|Cotangent Spaces and Differentials
+A cotangent vector is a linear functional on tangent vectors. A differential associates such a functional to a scalar function.
+
+For smooth \(f\), define \(df_p(v)=v(f)\). In coordinates the covectors \(dx^i_p\) pair to \(1\) or \(0\) with the coordinate tangent directions. Thus \(df_p\) is the covector of first derivatives, independent of any chosen metric.
+
+\[df=\sum_i\partial_i f\,dx^i.\]
+
+### Differential versus gradient
+
+For \(f(x,y)=x^2+y^2\), \(df=2x\,dx+2y\,dy\). A [Riemannian metric](riemannian-metrics) identifies this covector with a gradient vector. A different metric changes that vector. The differential itself stays fixed. Alternating products of cotangent vectors give [differential forms](differential-forms).
+
+## pushforward-pullback|Pushforwards of Vectors and Pullbacks of Covectors
+A smooth map sends tangent vectors forward by differentiation and pulls covectors back by composition with that derivative.
+
+Let \(F:M\to N\) and \(q=F(p)\). For a tangent derivation \(v\) at \(p\), define \(dF_p(v)(g)=v(g\circ F)\) on germs at \(q\). For a covector \(\alpha\) at \(q\), its pullback at \(p\) is obtained by feeding \(dF_p(v)\) into \(\alpha\).
+
+\[(F^*\alpha)_p(v)=\alpha_{F(p)}(dF_pv).\]
+
+### Forgetting a coordinate
+
+For \(F(x,y)=(x,y^2)\), the pullback of the second coordinate differential is \(2y\,dy\). It vanishes along \(y=0\) even though the original covector never vanishes. Pullback respects wedges and the [exterior derivative](exterior-derivative), so it acts on de Rham classes.
+
+## regular-value|The Regular Value Theorem
+The preimage of a regular value is a smooth submanifold of codimension equal to the target dimension.
+
+Let \(F:M^m\to N^n\). If \(dF_p\) is onto at every \(p\) above \(q\), choose \(n\) source coordinates giving an invertible partial derivative. The [implicit function theorem](implicit-function) makes \(F^{-1}(q)\) a graph over the remaining \(m-n\) coordinates.
+
+\[\dim F^{-1}(q)=m-n,\qquad T_pF^{-1}(q)=\ker dF_p\]
+
+at points of the nonempty preimage.
+
+### A sphere as a level set
+
+For \(F:\mathbb R^{m}\to\mathbb R\), \(F(x)=\|x\|^2\), the derivative is onto whenever \(x\ne0\). Thus \(1\) is regular and the sphere has dimension \(m-1\). The value zero is singular and its fiber is a point, illustrating why rank is tested along the fiber.
+
+## submersion-immersion|Submersions and Immersions
+A submersion has surjective derivative and an immersion has injective derivative. The constant rank theorem gives local coordinate models for both.
+
+Near a submersion point one may take some output functions as source coordinates, so the map becomes a projection. Near an immersion point a suitable selection of target coordinates yields an invertible map on source dimensions. The remaining outputs become graphs, flattened by a coordinate change.
+
+\[(x_1,\ldots,x_m)\mapsto(x_1,\ldots,x_n)\quad
+ \text{or}\quad x\mapsto(x,0).\]
+
+### Local rank and global behavior
+
+The map \(t\mapsto(\cos t,\sin t)\) is an immersion everywhere, because its derivative is nonzero. It repeats with period \(2\pi\), so there is no global injectivity. This distinguishes an immersion from an [embedding](embedded-immersed).
+
+## embedded-immersed|Embedded and Immersed Submanifolds
+An embedding is an injective immersion that is a homeomorphism onto its image with the subspace topology.
+
+The rank theorem gives a local plane model for immersions, but an image can accumulate on itself in the ambient topology. The homeomorphism condition ensures the manifold topology is the topology actually inherited from the larger space.
+
+\[f:M\hookrightarrow N,\qquad f:M\xrightarrow{\sim} f(M)\text{ as topological spaces}.\]
+
+### Irrational slope on the torus
+
+The smooth map \(t\mapsto(e^{it},e^{i\alpha t})\) for irrational \(\alpha\) is injective with nonzero derivative. Its image is dense. Simultaneously approximating \(\alpha\) by rational ratios gives unbounded \(t\) whose images approach the identity, so the inverse onto the image is discontinuous. If an injective immersion has compact domain and Hausdorff target, [compactness](hausdorff-spaces) supplies that inverse continuity.
+
+## vector-fields|Vector Fields as Smooth Derivations
+A vector field assigns a tangent vector smoothly at each point. Its action on functions is a derivation of the function algebra.
+
+In a chart, write \(X=\sum_i a_i(x)\partial_i\) with smooth coefficients. Acting on \(f\) gives \(\sum_i a_i\partial_i f\), a formula consistent with changes of chart by the chain rule. Conversely a derivation on smooth functions determines its coefficients by testing on local coordinate functions.
+
+\[X(fg)=X(f)g+fX(g).\]
+
+### A rotational example
+
+The field \(-y\partial_x+x\partial_y\) annihilates \(x^2+y^2\). Its integral curves therefore remain on circles and rotate at unit angular speed. The associated one-parameter motions are the field’s [flow](flows).
+
+## flows|Local Flows of Vector Fields
+A flow transports each point along the integral curve of a vector field. Uniqueness gives a local group law in time.
+
+Let \(\Phi_t(p)\) solve \(\partial_t\Phi_t(p)=X(\Phi_t(p))\) with \(\Phi_0(p)=p\). Solving first for time \(s\) and then \(t\) gives the same solution at total time \(s+t\) where both sides are defined, by [uniqueness of ODE solutions](picard-lindelof).
+
+\[\Phi_t\circ\Phi_s=\Phi_{t+s}.\]
+
+### A smooth field can escape in finite time
+
+On \(\mathbb R\), \(X=x^2\partial_x\) has solution \(x(t)=x_0/(1-tx_0)\). For positive \(x_0\) it blows up at \(1/x_0\), so the flow is not global. On a compact manifold without boundary, a smooth vector field is complete because a maximal trajectory cannot escape every compact subset.
+
+## lie-bracket|The Lie Bracket of Vector Fields
+The commutator of two derivations is a derivation. It measures the first nonzero order of disagreement between their flows.
+
+Set \([X,Y](f)=X(Yf)-Y(Xf)\). Applying the product rule twice cancels all cross terms. Thus the bracket is first order even though each composite is generally second order.
+
+\[[X,Y]^i=\sum_j(X^j\partial_jY^i-Y^j\partial_jX^i).\]
+
+### A field that changes under translation
+
+Take \(X=\partial_x\) and \(Y=x\partial_y\). Then \([X,Y]=\partial_y\). Translating \(x\) before following \(Y\) changes the vertical velocity, which accounts directly for the nonzero bracket. In a [Lie group](lie-groups), left-invariant fields produce the group’s Lie algebra by this operation.
+
+## vector-bundles|Vector Bundles and Transition Functions
+A vector bundle has vector spaces as fibers with locally consistent linear coordinates. Transition functions describe how local trivializations are glued.
+
+Over \(U_i\), a rank-\(r\) bundle is identified with \(U_i\times F^r\). On overlaps, two trivializations differ by matrices \(g_{ij}(x)\in\mathrm{GL}_r(F)\). Reading a vector through three charts forces a product identity, and matrices with this property glue the local products.
+
+\[g_{ij}g_{jk}=g_{ik}.\]
+
+### A line bundle can twist
+
+The Möbius line bundle is built by identifying \((0,v)\) with \((1,-v)\) on an interval product. Each fiber is a line, but a continuous nowhere-zero section would give a continuous real function changing sign between the endpoints. This obstruction distinguishes the bundle from the trivial line bundle. Algebraic bundles appear in [geometric Langlands](adv-geometric-langlands).
+
+## sections-bundles|Sections and Local Frames
+A section chooses one vector in every fiber. A frame is a collection of sections forming a basis at each point of an open set.
+
+For a bundle \(\pi:E\to M\), a section \(s\) satisfies \(\pi\circ s=\operatorname{id}\). In a frame \(e_1,\dots,e_r\), each section has smooth coefficient functions. Changing frame multiplies the coefficient vector by the inverse frame-change matrix.
+
+\[s=\sum_i f_i e_i.\]
+
+### Local coefficients can agree even when no global frame exists
+
+A section of the Möbius line bundle is represented over the interval by a function with endpoint values differing by a sign. The zero section always exists. Choosing a nowhere-zero one would trivialize the bundle. The rule of agreement on overlaps is formalized by the [sheaf of sections](sheaves).
+
+## differential-forms|Differential Forms and Wedge Products
+A differential form is a smoothly varying alternating covariant tensor. The wedge product combines degrees and incorporates orientation.
+
+A \(k\)-form evaluates \(k\) tangent vectors alternatingly. Local coordinates express it as a sum of coefficients times \(dx^{i_1}\wedge\cdots\wedge dx^{i_k}\) with increasing indices. An \(n\)-form in dimension \(n\) transforms with the determinant of the change of coordinates.
+
+\[\alpha\wedge\beta=(-1)^{k\ell}\beta\wedge\alpha
+ \quad(\deg\alpha=k,\ \deg\beta=\ell).\]
+
+### A simple area form under polar coordinates
+
+With \(x=r\cos\theta\) and \(y=r\sin\theta\), wedge the differentials to get \(dx\wedge dy=r\,dr\wedge d\theta\). Exchanging \(dr,d\theta\) reverses the sign. This is the oriented form of the [Jacobian rule](change-of-variables).
+
+## exterior-derivative|The Exterior Derivative
+The exterior derivative extends differentiation of functions to alternating tensors. It squares to zero because mixed partial derivatives commute.
+
+In coordinates write a form as \(\sum_I a_I dx^I\). Define \(d\omega=\sum_I da_I\wedge dx^I\). The formula is independent of coordinates by the chain rule and alternating cancellation. It satisfies the graded product rule and commutes with pullback.
+
+\[d(\alpha\wedge\beta)=d\alpha\wedge\beta+(-1)^k\alpha\wedge d\beta,\qquad d^2=0.\]
+
+### Detecting whether a form is closed
+
+For \(\omega=x\,dy\) on the plane, \(d\omega=dx\wedge dy\ne0\), so \(\omega\) cannot be exact. For \(\omega=x\,dx\), the derivative vanishes and \(\omega=d(x^2/2)\). Closed forms that lack global potentials produce nonzero [de Rham classes](de-rham-cohomology).
+
+## orientations|Orientation and Top-Degree Forms
+An orientation is a continuous choice of sign for ordered tangent bases. A nowhere-zero top form gives such a choice by its positive evaluations.
+
+Two frames have the same orientation if their change-of-basis determinant is positive. Local oriented charts glue when all transitions have positive Jacobian determinants. Reversing an orientation changes the sign of the integral of every top form.
+
+\[\omega(v_1,\ldots,v_n)>0\quad\text{for positively oriented frames}.\]
+
+### Boundary orientation
+
+For an oriented manifold with boundary, an ordered tangent frame on the boundary is positive if inserting an outward-pointing transverse vector first gives a positive ambient frame. On an interval this makes the right endpoint positive and the left negative. This convention fixes the sign in [Stokes’ theorem](stokes-theorem).
+
+## stokes-theorem|Stokes’ Theorem for Differential Forms
+The integral of an exterior derivative over an oriented manifold equals the integral of the original form over its oriented boundary.
+
+For an oriented smooth \(n\)-manifold with boundary and compactly supported \((n-1)\)-form \(\omega\), refine into coordinate charts with a [partition of unity](partition-unity). In a half-space chart, all but the normal derivative integrate to zero by compact support and the one-variable fundamental theorem.
+
+\[\int_M d\omega=\int_{\partial M}\omega.\]
+
+### Checking a boundary sign in the plane
+
+On the unit disk, take \(\omega=x\,dy\), so \(d\omega=dx\wedge dy\) integrates to \(\pi\). Along the anticlockwise boundary \(x=\cos t,y=\sin t\), the integral of \(\cos^2t\,dt\) is also \(\pi\). Using the reverse orientation would reverse the sign.
+
+## partition-unity|Smooth Partitions of Unity
+A partition of unity decomposes a global problem into locally supported pieces. Local finiteness makes the sum smooth.
+
+On a paracompact smooth manifold, refine an open cover by locally finite chart neighborhoods whose closures lie in chosen cover members. Choose nonnegative smooth bump functions with these supports and positive sum everywhere. Dividing each by that sum produces weights adding to one.
+
+\[\rho_i\ge0,\qquad \operatorname{supp}\rho_i\subset U_i,\qquad\sum_i\rho_i=1.\]
+
+### Gluing metrics instead of coordinates
+
+Given local positive-definite metrics \(g_i\), extend \(\rho_i g_i\) by zero outside \(U_i\). Their sum remains positive definite because each value is a nonnegative weighted average with positive total weight. This constructs a global [Riemannian metric](riemannian-metrics) without needing globally compatible orthonormal charts.
+
+## riemannian-metrics|Riemannian Metrics and Curve Length
+A Riemannian metric gives a smoothly varying positive definite inner product on tangent spaces. Curve length comes from integrating instantaneous speed.
+
+In a chart write \(g=\sum g_{ij}dx^i\otimes dx^j\), with the coefficient matrix symmetric and positive definite. The speed of a smooth curve \(\gamma\) is \(\sqrt{g(\gamma',\gamma')}\). The infimum of lengths of piecewise smooth connecting curves yields a distance on each connected component.
+
+\[L(\gamma)=\int_a^b\sqrt{g_{\gamma(t)}(\gamma'(t),\gamma'(t))}\,dt.\]
+
+### The metric in polar coordinates
+
+The Euclidean plane has \(ds^2=dr^2+r^2d\theta^2\) away from the origin. Thus a circle at radius \(r\) has speed \(r\) per angular unit. The dependence on \(r\) also appears in the [connection coefficients](levi-civita) even though the plane is flat.
+
+## levi-civita|The Levi–Civita Connection
+A Riemannian metric determines a unique torsion-free metric connection. In coordinates its coefficients come from first derivatives of the metric.
+
+Metric compatibility asks \(Xg(Y,Z)=g(\nabla_XY,Z)+g(Y,\nabla_XZ)\), and zero torsion asks \(\nabla_XY-\nabla_YX=[X,Y]\). Cyclically permuting the compatibility equation and inserting torsion gives the Koszul identity, which uniquely determines the connection.
+
+\[\Gamma^k_{ij}=\frac12\sum_\ell g^{k\ell}
+ (\partial_i g_{j\ell}+\partial_j g_{i\ell}-\partial_\ell g_{ij}).\]
+
+### Nonzero coefficients in flat space
+
+For Euclidean polar coordinates, \(g_{\theta\theta}=r^2\), giving \(\Gamma^r_{\theta\theta}=-r\) and \(\Gamma^\theta_{r\theta}=1/r\). These coefficients depend on coordinates and can be nonzero even with zero [curvature](riemann-curvature).
+
+## geodesics|Geodesics and the Constant-Speed Equation
+A geodesic has covariant acceleration zero. Its speed stays constant for the metric connection.
+
+The [Levi–Civita connection](levi-civita) differentiates the tangent along a curve, so geodesics solve \(\nabla_{\gamma'}\gamma'=0\). Metric compatibility makes the derivative of the squared speed \(2g(\nabla_{\gamma'}\gamma',\gamma')=0\).
+
+\[\ddot x^k+\sum_{i,j}\Gamma^k_{ij}(x)\dot x^i\dot x^j=0.\]
+
+### Great circles minimize only locally
+
+On the round sphere, arcs of great circles are geodesic because their ambient acceleration is normal to the sphere. Continuing beyond the opposite point gives longer arcs than an alternate route. Thus the geodesic equation is a local condition even though sufficiently short geodesic arcs minimize distance.
+
+## riemann-curvature|The Curvature Tensor of a Connection
+Curvature measures the failure of covariant derivatives to commute after correcting for the commutator of directions.
+
+For a connection \(\nabla\), simple composition in noncommuting fields includes differentiation along \([X,Y]\). Subtract this term to obtain a tensor. The resulting \(R(X,Y)Z\) is linear in each argument over smooth functions, as the product rules cancel all derivatives of scalar multipliers.
+
+\[R(X,Y)Z=\nabla_X\nabla_Y Z-\nabla_Y\nabla_X Z-\nabla_{[X,Y]}Z.\]
+
+### Flat coordinates and transport
+
+On Euclidean space with the ordinary connection, the corrected commutator vanishes because partial derivatives commute. In a curved metric, parallel transport around a small loop can change the vector by an amount controlled to first order in area by curvature. This leads to [holonomy](holonomy).
+
+## gauss-curvature|Gaussian and Sectional Curvature
+Sectional curvature assigns a curvature to each tangent two-plane. On a surface only one plane is available, giving Gaussian curvature.
+
+With \(R\) defined by the connection commutator convention, take independent \(u,v\) and divide \(g(R(u,v)v,u)\) by the squared area of the parallelogram they span. The quotient depends on the plane, because the numerator and denominator scale by the same squared determinant under a basis change.
+
+\[K(u,v)=\frac{g(R(u,v)v,u)}
+ {g(u,u)g(v,v)-g(u,v)^2}.\]
+
+### A cylinder is intrinsically flat
+
+On a cylinder of radius \(r\), using an arc-length coordinate around the circumference gives metric \(ds^2+dz^2\) locally. Hence Gaussian curvature is zero even though the surface bends in space. The integrated invariant for closed surfaces is [Gauss–Bonnet](gauss-bonnet).
+
+## gauss-bonnet|Gauss–Bonnet for Closed Surfaces
+The integral of Gaussian curvature on a closed oriented surface equals its Euler characteristic times two pi.
+
+One local form for a geodesic triangle identifies the curvature integral with its angle sum minus \(\pi\). In a geodesic triangulation of a closed surface, summing these formulas gives total vertex angles \(2\pi V\) and subtracts \(\pi F\). Using \(3F=2E\) turns the result into \(2\pi(V-E+F)\).
+
+\[\int_M K\,dA=2\pi\chi(M).\]
+
+### Two global checks
+
+A sphere of radius \(r\) has \(K=1/r^2\) and area \(4\pi r^2\), giving \(4\pi\) regardless of scale. Every metric on a torus has total curvature zero since \(\chi=0\). The [Euler characteristic](euler-characteristic) depends on topology, while the curvature can vary point by point.
+
+## connections|Connections on Vector Bundles
+A connection differentiates sections along tangent directions while respecting multiplication by functions.
+
+For a vector bundle \(E\), a connection is a linear map \(\nabla:\Gamma(E)\to\Omega^1(M;E)\) with the Leibniz rule. In a local frame it has the form \(d+A\), where \(A\) is a matrix of one-forms. Changing frame adds a derivative term as well as a conjugation to \(A\).
+
+\[\nabla(fs)=df\otimes s+f\nabla s,\qquad F_\nabla=dA+A\wedge A.\]
+
+### Flat connection in a nonconstant frame
+
+The trivial connection on a line bundle has zero form in its constant frame. Replacing the frame by \(e^h\) times it gives form \(dh\), while curvature stays zero since \(d^2h=0\). Connection coefficients can change without changing the [curvature](riemann-curvature).
+
+## holonomy|Holonomy and Parallel Transport Around Loops
+Parallel transport along a loop gives a linear transformation of the starting fiber. Holonomy collects all transformations obtained this way.
+
+Along a path, solve \(\nabla_{\gamma'}s=0\) with chosen initial value. Concatenating paths composes their linear transport maps and reversing a path inverts it. For loops based at \(p\) this gives a subgroup of \(\mathrm{GL}(E_p)\).
+
+\[P_{\bar\gamma}=P_\gamma^{-1},\qquad P_{\gamma_2\circ\gamma_1}=P_{\gamma_2}P_{\gamma_1}.\]
+
+### Flatness can coexist with global holonomy
+
+On the Möbius line bundle, use the connection with locally constant parallel sections in the interval frame and glue through multiplication by \(-1\). Curvature vanishes, but transport once around the circle multiplies a fiber by \(-1\). This is a global [monodromy](monodromy) effect.

@@ -1,0 +1,225 @@
+# Programmiersprachentheorie und Compilerforschung|extreme|effect-handlers
+
+## programming-language-semantics|Semantik von Programmiersprachen|plotkin-sos,scott-domains
+Operative Semantik beschreibt Ausführung, denotationelle Semantik ordnet mathematische Bedeutungen zu. Kontextuelle Äquivalenz fragt, ob ein umgebendes Programm zwei Terme unterscheiden kann.
+
+### Von Übergängen zu Bedeutungen
+
+Eine Small-Step-Semantik definiert eine Reduktionsrelation für Konfigurationen mit Ausdruck und gegebenenfalls Speicher oder Fortsetzung. Deterministische Regeln beschreiben einen einzelnen Lauf, nichtdeterministische Regeln mehrere. In einem denotationellen Modell erhält jeder Konstruktor eine kompositionelle Bedeutung. Ein Domänenmodell für Rekursion kann Funktionen als kleinste Fixpunkte stetiger Funktionale interpretieren. Die Approximation beginnt beim kleinsten Element für fehlende Ergebnisse und erfasst schrittweise mehr endliche Beobachtungen.
+
+### Äquivalenz in einem beliebigen Kontext
+
+Für eine deterministische Sprache, in der man Terminierung und Grundwerte beobachtet, schreibt man
+
+\[
+e\approx e'
+\quad\Longleftrightarrow\quad
+\forall C,v,\quad C[e]\Downarrow v\iff C[e']\Downarrow v .
+\]
+
+Die Kontexte müssen beide Terme schließen und korrekt typisieren. Bei Call-by-Value wird die rechte Seite einer Bindung auch dann ausgewertet, wenn ihre Variable unbenutzt bleibt. Divergiert diese rechte Seite, erreicht der Kontext das nachfolgende konstante Ergebnis nie. Entfernen der Bindung ändert dann die Terminierung. Eine für totale reine Ausdrücke korrekte Optimierung braucht bei möglicher Divergenz zusätzliche Voraussetzungen.
+
+### Adäquatheit und volle Abstraktion
+
+Adäquatheit verbindet die Denotation mit beobachtbarer Auswertung, etwa der Rückgabe einer bestimmten Zahl. Volle Abstraktion verlangt, dass denotationelle Gleichheit genau der kontextuellen Äquivalenz entspricht. Ein Modell kann Implementierungen unterscheiden, die kein Klient der gewählten Sprache auseinanderhalten kann. Auch Zustand, Ein- und Ausgabe und Nichtdeterminismus müssen in den Beobachtungen festgelegt werden. Darauf baut der [verifizierte Compilerbau](cs-verified-compilers) auf. [Algebraische Effekte](cs-algebraic-effects-and-handlers) strukturieren zusätzliche Beobachtungen, und bei [gradueller Typisierung](cs-gradual-typing) kommen beobachtbare Cast-Fehler hinzu.
+
+
+## verified-compilers|Verifizierter Compilerbau|compcert,compcert-manual
+Verifizierter Compilerbau beweist Beziehungen zwischen Quell- und Zielausführungen. Eine Simulation muss Beobachtungen auch dann erhalten, wenn ein Quellschritt in mehrere Zielschritte zerfällt.
+
+### Simulation als Zustandsrelation
+
+Ein Quellzustand und ein Zielzustand können dieselbe Rechnung mit verschiedenen Registern, Speicherlayouts oder Kontrollpositionen darstellen. Sei \(s\sim t\) die verbindende Invariante. Eine Vorwärtssimulation verlangt eine Aussage der Form
+
+\[
+s\sim t,\quad s\xrightarrow{a}s'
+\quad\Longrightarrow\quad
+\exists t'\ (t\xRightarrow{a}t'\ \land\ s'\sim t').
+\]
+
+Der Doppelpfeil kann mehrere Zielschritte mit derselben Beobachtungsspur zusammenfassen und interne Schritte ausblenden. Anfangsrelation und Endergebnisse erfordern eigene Beweise. Darf ein Quellschritt durch null Zielschritte simuliert werden, kann ein wohlfundiertes Maß verhindern, dass ein unendlicher Quelllauf nur endlich vielen Zielschritten entspricht.
+
+### Eine entfernte Anweisung als Leerschritt
+
+Angenommen, eine Zwischensprache kopiert einen temporären Wert, den der nächste Pass mit seiner Quelle zusammenlegt. Im Ziel kann die Kopie ganz entfallen. Nach der Quellkopie stellt derselbe Zielzustand weiterhin alle relevanten lebenden Werte dar. Für den Fortschritt des Beweises muss das Überspringen im gewählten Maß nachvollziehbar sein. Der bloße Vergleich von Anweisungszahlen prüft diese Eigenschaft nicht.
+
+### Geltungsbereich der Erhaltungsaussage
+
+CompCert organisiert die Beweise pro Pass. Simulationen verbinden aufeinanderfolgende Zwischensprachen und werden zusammengesetzt. Die Gesamtaussage berücksichtigt nichtdeterministische Quellentscheidungen sowie undefiniertes Verhalten. Für wohldefinierte Quellprogramme geht es darum, welche Beobachtungen die formale Semantik zulässt. Bibliotheken, Assembler und die Umgebung haben dabei eigene Schnittstellen. Verwandte Grundlagen sind [Sprachsemantik](cs-programming-language-semantics), Darstellungsinvarianten in [SSA](cs-static-single-assignment) und die Prüfung einzelner Optimierungen bei der [Superoptimierung](cs-superoptimization).
+
+
+## static-single-assignment|Theorie der Static-Single-Assignment-Form|cytron-ssa
+Static Single Assignment gibt jeder Wertversion genau eine Definition. Dominanzfronten bestimmen, wo unterschiedliche eingehende Versionen zusammengeführt werden müssen.
+
+### Definitionen und Dominanz
+
+Ein Block dominiert einen anderen, wenn jeder Pfad vom Eintritt zum zweiten durch den ersten führt. Im erreichbaren Kontrollfluss bilden unmittelbare Dominatoren einen Baum. Eine Definition in SSA muss jede gewöhnliche Verwendung dominieren. Ein φ-Operand wird hingegen auf der zugehörigen eingehenden Kante verwendet. Die Dominanz muss deshalb am Vorgänger gelten. So können φ-Funktionen Werte aus einander ausschließenden Pfaden verarbeiten.
+
+### Zwei Zweige brauchen eine Zusammenführung
+
+Zwei Zweige einer Verzweigung definieren die Versionen \(x_1,x_2\) in den Blöcken \(B_1,B_2\). Nach der Zusammenführung gilt
+
+\[
+x_3=\phi(B_1:x_1,\ B_2:x_2).
+\]
+
+Die φ-Funktion wählt den Wert der tatsächlich durchlaufenen Kante. Sie wertet die Alternativen nicht beide aus. Ein Block liegt in der Dominanzfront eines Definitionsblocks, wenn er einen von ihm dominierten Vorgänger hat, selbst aber nicht strikt von ihm dominiert wird. Die Zusammenführung im Beispiel liegt in beiden Fronten. Iterierte Dominanzfronten berücksichtigen neue φ-Definitionen und von Schleifendurchläufen abhängige Werte.
+
+### Umbenennen und Datenfluss ausnutzen
+
+Nach dem Einfügen der φ-Knoten durchläuft man den Dominatorbaum und hält für jede ursprüngliche Variable die aktuelle Version fest. An jeder ausgehenden Kante trägt man sie als Operand der φ-Funktion im Nachfolger ein. Beim Verlassen eines Teilbaums wird die dort gültige Version zurückgenommen. Für am Zusammenführungspunkt tote Werte kann Pruned SSA φ-Knoten vermeiden. Explizite Kanten zwischen Definition und Verwendung helfen bei [Gleichheitssättigung](cs-equality-saturation) und [Superoptimierung](cs-superoptimization). Ein [verifizierter Compiler](cs-verified-compilers) begründet auch Aufbau und späteren Abbau der Darstellung.
+
+
+## equality-saturation|Gleichheitssättigung|eqsat,egg
+Gleichheitssättigung speichert viele äquivalente Ausdrücke in einem E-Graphen. Umschreibungen ergänzen Alternativen. Die Extraktion wählt einen Vertreter nach einem Kostenmodell.
+
+### Eine Klasse speichert austauschbare Ausdrücke
+
+Ein E-Graph gruppiert E-Knoten in Äquivalenzklassen. Ein Knoten besteht aus einem Operator und Klassennummern seiner Kinder. Nach Kongruenzschluss ergeben gleiche Kinder mit demselben Operator gleiche Eltern. Verschmelzen zwei Klassen, können Operatoren mit diesen Kindern kongruent werden. Rebuilding verarbeitet diese Folgen gebündelt. Eine Umschreibung fügt den neuen Ausdruck hinzu und vereinigt seine Klasse mit der des Treffers. Beide Varianten bleiben verfügbar.
+
+### Eine Gleichung kann in beiden Richtungen helfen
+
+Für vorzeichenlose Bitvektoren fester Breite gilt
+
+\[
+2x \equiv x+x \pmod{2^w}.
+\]
+
+Die Multiplikationsform passt möglicherweise zu weiteren arithmetischen Regeln. Die Addition kann einen Teilausdruck mit benachbartem Code teilen. Eine gerichtete Umschreibung legt sich lokal fest. Der E-Graph kann beide Formen behalten und zugleich andere Regeln anwenden. Division oder Umklammern bei Gleitkommazahlen benötigen eigene Seitenbedingungen. Werden ungültige Ausdrücke gleichgesetzt, kann die Extraktion die Korrektheit nicht wiederherstellen.
+
+### Die Extraktion bewertet ganze Kandidaten
+
+Bei additiven Baumkosten lässt sich jede Klasse über ihre Knoten und deren Kinder minimieren. Zyklische Klassen verlangen eine Behandlung, die endliche Vertreter findet. Hängen Kosten von gemeinsam genutzten Ausdrücken in einem Graphen ab, kann unabhängige Teilbaumoptimierung gemeinsame Kosten übersehen oder doppelt zählen. Auch der Platz für die Sättigung selbst ist begrenzt. Verwandte Darstellungen behandelt [SSA](cs-static-single-assignment), semantische Prüfungen die [Superoptimierung](cs-superoptimization) und Gleichheitsargumente das [automatische Beweisen](cs-automated-theorem-proving).
+
+
+## superoptimization|Superoptimierung|stoke,alive2
+Superoptimierung sucht einen kürzeren oder schnelleren Ersatz für kleine Programmfragmente. Kandidatensuche und semantische Validierung sind getrennte Aufgaben.
+
+### Die Gleichheitsaussage festlegen
+
+Für deterministische totale Bitvektorfragmente \(P,Q\) verwirft man einen Kandidaten, wenn ein Löser Folgendes erfüllt
+
+\[
+\exists x\quad \operatorname{eval}(P,x)\ne\operatorname{eval}(Q,x).
+\]
+
+Unerfüllbarkeit beweist im modellierten Bereich die Äquivalenz. Compiler-Zwischensprachen kennen zusätzlich Definiertheit, Flags und teils nichtdeterministische Werte. Eine Verfeinerungsprüfung kann Übereinstimmung in definierten Quellausführungen verlangen und neues undefiniertes Verhalten ausschließen. Arithmetik und Speichermodell des Lösers müssen genau zur Zwischensprache passen.
+
+### Die Kosten einer gültigen Identität
+
+Bei positiver Breite \(w\) stimmt die Addition eines vorzeichenlosen Werts mit sich selbst mit Linksverschiebung um eine Stelle modulo \(2^w\) überein, sofern die Verschiebung bei dieser Breite zulässig ist. Bei acht Bits liefert die Eingabe 129 in beiden Fällen 2. Die Kosten hängen von Ziel und Kontext ab. Eine kürzere Kodierung kann nützen, obwohl die Latenz gleich bleibt. Ein Fragment mit mehr Parallelität zwischen Instruktionen kann trotz höherer Anweisungszahl gewinnen.
+
+### Die Suche liefert Kandidaten für einen Beweis
+
+Enumerative Synthese erzeugt Terme nach einer Grammatik. Stochastische Superoptimierung verändert Kandidaten und kann Ausführungen auf Testdaten schnell aussortieren. Eine Stichprobe begründet noch keine universelle Gleichheit. Die Validierung beweist sie oder liefert ein Gegenbeispiel für die weitere Suche. Einen verwandten Zyklus verwendet die [Programmsynthese](cs-program-synthesis). [Gleichheitssättigung](cs-equality-saturation) hält bekannte Äquivalenzen gemeinsam fest. [Verifizierte Compiler](cs-verified-compilers) können die Korrektheit ganzer Pässe begründen.
+
+## algebraic-effects-and-handlers|Algebraische Effekte und Handler|effect-handlers
+Algebraische Effekte stellen Operationen mitsamt ihren Fortsetzungen dar. Ein Handler legt die Bedeutung der Operationen und die Nutzungszahl ihrer Fortsetzungen fest.
+
+### Operationen und Wiederaufnahme
+
+Eine effektvolle Rechnung lässt sich als Baum darstellen. Blätter geben Werte zurück. Ein Knoten enthält eine Operation, ihr Argument und für jedes mögliche Ergebnis die anschließende Rechnung. Ein Handler gibt einen Rückgabefall und Interpretationen der Operationen vor. Bei einem tiefen Handler führt die Wiederaufnahme erneut durch denselben Handler.
+
+\[
+h(\operatorname{op}(a,k))
+ =h_{\operatorname{op}}\bigl(a,x\mapsto h(k(x))\bigr).
+\]
+
+Das ist eine Faltung über den Operationsbaum. Sind die Effekte durch eine Gleichungstheorie spezifiziert, muss ihre Interpretation auch deren Gleichungen respektieren.
+
+### Eine Operation hat mehrere Interpretationen
+
+Eine nichtdeterministische Auswahl kann eins oder zwei liefern. Addiert die Fortsetzung danach zehn, ruft ein sammelnder Handler beide Fortsetzungen auf und liefert die Liste elf, zwölf. Ein Handler für das erste Ergebnis verwendet eine Fortsetzung und liefert elf. Eine ausnahmeartige Interpretation kann alle Fortsetzungen verwerfen. Hält eine Fortsetzung eine Ressource zur einmaligen Nutzung, muss eine mehrfache Wiederaufnahme durch das Typ- oder Besitzsystem gerechtfertigt werden.
+
+### Effekte beeinflussen die Komposition
+
+Eine effektpolymorphe Funktion kann einen unbekannten Teil einer Effektzeile erhalten und nur ausgewählte Operationen hinzufügen oder behandeln. So lassen sich Bibliotheken über Effekte abstrahieren. Die Reihenfolge der Handler kann beobachtbar sein. Lokaler Zustand pro nichtdeterministischem Zweig und gemeinsamer Zustand während der Suche geben verschiedene Bedeutungen. Das betrifft [kontextuelle Äquivalenz](cs-programming-language-semantics), Ressourcennutzung in [linearen Typsystemen](cs-linear-type-systems) und Codebewegung bei [mehrstufiger Kompilierung](cs-partial-evaluation-and-staging).
+
+## linear-type-systems|Lineare Typsysteme|linear-logic,session-types
+Lineare Typen beschränken die Nutzung von Ressourcen. Sitzungstypen übertragen den Gedanken auf Kommunikation, bei der sich der Endpunkttyp mit jeder Nachricht ändert.
+
+### Kontexte als Ressourcenbudgets
+
+In einem linearen Kontext muss eine Bindung genau einmal verwendet werden. In einem affinen System darf man sie auch verwerfen, ihre beliebige Duplikation bleibt ausgeschlossen. Für die Konstruktion eines Paars teilt man die linearen Ressourcen auf beide Komponenten auf. Könnten beide dieselbe Bindung verwenden, würde etwa ein exklusives Token verdoppelt. Unbeschränkte Bindungen lassen sich getrennt behandeln, oft mit Bezug zur Exponentialmodalität der linearen Logik.
+
+### Ein Kanalendpunkt trägt einen Protokollzustand
+
+Betrachte einen Sitzungstyp und den dualen Typ am anderen Ende.
+
+\[
+!\mathrm{Int}.\,?\mathrm{Bool}.\,\mathrm{end}
+\quad\longleftrightarrow\quad
+?\mathrm{Int}.\,!\mathrm{Bool}.\,\mathrm{end}.
+\]
+
+Der erste Endpunkt sendet eine ganze Zahl, empfängt einen booleschen Wert und schließt. Der andere führt die duale Folge aus. Beim Senden verbraucht man den alten Endpunktzustand und erhält einen neuen für den Empfang. Die Wiederverwendung des alten Zustands würde ein weiteres, protokollwidriges Senden erlauben. Beide Seiten lassen sich lokal typisieren. Für globalen Fortschritt über mehrere Kanäle hinweg braucht man weitere Voraussetzungen, weil Abhängigkeiten zwischen korrekt typisierten Endpunkten einen Zyklus bilden können.
+
+### Von Typen zu Laufzeitregeln
+
+Affiner Besitz kann ein deterministisches Aufräumen rechtfertigen, wenn der Aufräumpfad Teil der Sprachsemantik ist. Temporäres Ausleihen braucht Regeln für Aliasbeziehungen und Lebensdauer. Ebenso hängt mehrfaches Wiederaufnehmen in einem Handler davon ab, welche Ressourcen die Fortsetzung hält. Verwandte Themen sind [algebraische Effekte](cs-algebraic-effects-and-handlers), lokale Ressourcen in der [Separationslogik](cs-separation-logic) und Thread-Protokolle in der [nebenläufigen Separationslogik](cs-concurrent-separation-logic).
+
+## weak-memory-models|Schwache Speichermodelle|c11,arm-memory
+Schwache Speichermodelle legen erlaubte Beobachtungen zwischen Threads fest. Release und Acquire begründen die Veröffentlichung gewöhnlicher Daten durch eine genaue Happens-before-Kette.
+
+### Ordnung innerhalb und zwischen Threads
+
+Ein Speichermodell beschränkt vollständige Ausführungen. C11 unterscheidet die Ordnung in einem Thread, die Änderungsordnung atomarer Schreibzugriffe pro Speicherstelle und Synchronisation zwischen Threads. Happens-before kombiniert die vorgesehenen Kanten transitiv. Zwei widersprüchliche Zugriffe können ein Datenrennen bilden, wenn mindestens einer schreibt, mindestens einer nicht atomar ist und keine Happens-before-Ordnung zwischen ihnen gilt. Diese Rennbedingung gehört zur Semantik der Quellsprache.
+
+### Ein Beweis für sichere Veröffentlichung
+
+Ein Produzent schreibt gewöhnliche Daten und veröffentlicht ein Flag durch einen Release-Store. Ein Konsument lädt zuerst mit Acquire und liest die Daten erst, nachdem er den veröffentlichten Wert beobachtet hat. Für diesen direkten Read-from-Fall lautet die Kette
+
+\[
+W_d\xrightarrow{\mathrm{sb}}W_f^{\mathrm{rel}}
+  \xrightarrow{\mathrm{sw}}R_f^{\mathrm{acq}}
+  \xrightarrow{\mathrm{sb}}R_d .
+\]
+
+Die Kürzel stehen für sequenced-before und synchronizes-with. Transitivität ordnet Schreiben und Lesen der gewöhnlichen Daten. Ein atomares Flag allein liefert die mittlere Kante nicht. Der Beweis muss daher festlegen, welcher gelesene Wert die Verwendung autorisiert, und paralleles Überschreiben der veröffentlichten Daten ausschließen.
+
+### Die Architektur hat ein eigenes Ausführungsmodell
+
+Arm beschreibt Ordnung durch architekturspezifische Ereignisse, Abhängigkeiten und Ordnungsinstruktionen. Der Compiler muss die Quelloperationen so umsetzen, dass die Zielausführungen das Quellmodell erfüllen. Cache-Kohärenz betrifft einzelne Speicherstellen. Speicherkonsistenz beschränkt auch ihre Beziehungen. Dazu passen [Kohärenzprotokolle](cs-cache-coherence), [verifizierte Kompilierung](cs-verified-compilers) und Besitzbeweise der [nebenläufigen Separationslogik](cs-concurrent-separation-logic).
+
+## partial-evaluation-and-staging|Partielle Auswertung und mehrstufige Programmierung|futamura,staging
+Partielle Auswertung spezialisiert ein Programm auf bekannte Daten. Die Futamura-Projektionen erklären, wann dadurch aus einem Interpreter Zielcode oder ein Compiler entsteht.
+
+### Statische Daten von dynamischen trennen
+
+Der partielle Auswerter \(\operatorname{mix}\) nimmt ein Programm \(p\) und bekannte Eingabe \(s\) und liefert ein Residualprogramm. Für dynamische Daten \(d\) gilt als Erhaltungsbedingung
+
+\[
+\operatorname{mix}(p,s)(d)=p(s,d).
+\]
+
+Die Gleichung bezieht sich auf die Beobachtungen der jeweiligen Sprache. Ist die Durchlaufzahl statisch und sind die akkumulierten Werte dynamisch, kann die Spezialisierung den Kontrollfluss entfalten und Arithmetik im Residualprogramm belassen. Unkontrolliertes Entfalten statischer Rekursion kann dagegen die Spezialisierung selbst endlos laufen lassen.
+
+### Ein Interpreter als Ausgangspunkt für Zielcode
+
+Ein Interpreter liest ein Quellprogramm und Laufzeitdaten. Spezialisierung auf das Quellprogramm entfernt Interpretationsarbeit aus dem Restprogramm, sofern die nötige Struktur statisch ist. Das ist die erste Futamura-Projektion. Spezialisiert man den partiellen Auswerter auf den Interpreter, erhält man einen Compiler, der Quellprogramme auf Residualcode abbildet. Das ist die zweite Projektion. Bei geeigneter Selbstanwendung liefert Spezialisierung des partiellen Auswerters auf sich selbst einen Compilergenerator. Jeder Schritt setzt voraus, dass der Spezialisierer das eingegebene Programm behandeln kann.
+
+### Stufen als Teil des Typsystems
+
+Bindungszeitanalyse klassifiziert Operationen nach den benötigten bekannten Eingaben. Explizite Stufen können Codewerte und Operationen zum Zitieren oder Einsetzen von Code anbieten. Eine erst in einer späteren Stufe gebundene Variable kann man vorher nicht auswerten. Die Regeln müssen Gültigkeitsbereiche erhalten und Effekte beim Verschieben von Berechnungen berücksichtigen. Dazu gehören [operative Semantik](cs-programming-language-semantics), [Effekthandler](cs-algebraic-effects-and-handlers) und Beweise aus dem [verifizierten Compilerbau](cs-verified-compilers).
+
+## gradual-typing|Theorie gradueller Typisierung|gradual-guarantee,blame
+Graduelle Typisierung verbindet präzise und unbekannte Typen. Typkonsistenz bestimmt mögliche Casts. Blame hält fest, auf welcher Seite eine Grenzprüfung scheitert.
+
+### Konsistenz prüft Verträglichkeit
+
+In einem einfachen Kalkül ist ein unbekannter Typ mit jedem Werttyp konsistent. Daher gilt
+
+\[
+\mathrm{Int}\sim ?,\qquad ?\sim\mathrm{Bool},\qquad
+\mathrm{Int}\not\sim\mathrm{Bool}.
+\]
+
+Konsistenz ist symmetrisch, braucht aber keine Transitivität. Man kann sie darum anders als Typgleichheit nicht über beliebige Ketten fortsetzen. Die Elaboration eines konsistenten Einsatzes erzeugt einen Laufzeittest oder eine Hülle. Der unbekannte Typ steht für unvollständige statische Information. Die Auswertung des Werts folgt weiterhin den operativen Regeln der Sprache.
+
+### Funktionale Casts prüfen beide Seiten
+
+Wird ein dynamischer Wert als Funktion von ganzen Zahlen zu booleschen Werten verwendet, kann eine Hülle Eingaben und Ausgaben jeweils prüfen. Ein fehlerhaftes Argument kommt von der aufrufenden Seite, ein fehlerhaftes Ergebnis von der implementierenden Seite. Ein Blame-Kalkül nutzt die Polarität des Casts zur Zuordnung. Die bloße Feststellung, dass ein Funktionswert vorliegt, sagt noch wenig über die Ergebnisse späterer Aufrufe aus.
+
+### Präzision verbindet Varianten desselben Programms
+
+Eine dynamische Gradualitätsgarantie setzt das Verhalten von Programmen mit unterschiedlich präzisen Annotationen zueinander in Beziehung. Ihre genaue Form hängt vom Kalkül und der Ordnung von Fehlern und Werten ab. Die statische Garantie betrifft die Typisierbarkeit. Für einen Beweis vergleicht man elaborierte Terme und die Reduktion ihrer Casts. Das verbindet die [Sprachsemantik](cs-programming-language-semantics) mit stärkeren [Verfeinerungstypen](cs-refinement-type-systems) und beobachtbaren Operationen in [Effektsystemen](cs-algebraic-effects-and-handlers).

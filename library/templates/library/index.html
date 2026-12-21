@@ -1,0 +1,337 @@
+{% extends "library/base.html" %}
+{% load static i18n lucide library_query %}
+
+{% block title %}{% trans "Library" %} · {% trans "Anbloq" %}{% endblock %}
+{% block library_extra_head %}
+  <script src="{% static 'library/js/library.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="library-layout" data-library-root>
+  <div class="library-sidebar-stack">
+    <aside class="library-sidebar" aria-label="{% trans 'Library sections' %}">
+      <details class="library-new-menu">
+        <summary class="button button--primary">{% icon "plus" %}<span>{% trans "New" %}</span></summary>
+        <div class="library-new-menu__panel">
+          {% if not creation_folder %}
+            <p class="library-new-menu__destination">{% trans "New items are added to My files." %}</p>
+          {% endif %}
+          <button type="button" data-dialog-open="new-folder-dialog">{% icon "folder" %}<span>{% trans "New folder" %}</span></button>
+          <a href="{{ new_note_url }}">{% icon "file-text" %}<span>{% trans "New note" %}</span></a>
+          <label>
+            {% icon "upload" %}<span>{% trans "Upload file" %}</span>
+            <input class="sr-only" type="file" name="files" form="library-upload-form" data-upload-input>
+          </label>
+          <label>
+            {% icon "upload" %}<span>{% trans "Upload multiple files" %}</span>
+            <input class="sr-only" type="file" name="files" form="library-upload-form" multiple data-upload-input>
+          </label>
+        </div>
+      </details>
+      <form id="library-upload-form" action="{% url 'library:upload' %}" method="post" enctype="multipart/form-data" data-upload-form>
+        {% csrf_token %}
+        {% if creation_folder %}<input type="hidden" name="folder" value="{{ creation_folder.id }}">{% endif %}
+      </form>
+
+      <nav class="library-section-nav">
+        <a href="{% url 'library:index' %}" {% if selected_scope == "mine" %}aria-current="page"{% endif %}>{% icon "folder" %}<span>{% trans "My files" %}</span></a>
+        <a href="{% url 'library:index' %}?scope=recent" {% if selected_scope == "recent" %}aria-current="page"{% endif %}>{% icon "clock" %}<span>{% trans "Recent" %}</span></a>
+        <a href="{% url 'library:index' %}?scope=favorites" {% if selected_scope == "favorites" %}aria-current="page"{% endif %}>{% icon "bookmark" %}<span>{% trans "Favorites" %}</span></a>
+        <a href="{% url 'library:index' %}?scope=shared" {% if selected_scope == "shared" %}aria-current="page"{% endif %}>{% icon "users" %}<span>{% trans "Shared with me" %}</span></a>
+        <a href="{% url 'library:index' %}?scope=trash" {% if selected_scope == "trash" %}aria-current="page"{% endif %}>{% icon "trash-2" %}<span>{% trans "Trash" %}</span></a>
+        <a href="{% url 'library:index' %}?scope=storage" {% if selected_scope == "storage" %}aria-current="page"{% endif %}>{% icon "hard-drive" %}<span>{% trans "Storage" %}</span></a>
+      </nav>
+
+      <a class="library-storage-summary" href="{% url 'library:index' %}?scope=storage">
+        <span><strong>{{ storage.used_bytes|filesizeformat }}</strong> {% blocktrans with limit=storage.limit_bytes|filesizeformat %}of {{ limit }} used{% endblocktrans %}</span>
+        <progress value="{{ storage.percentage|stringformat:'g' }}" max="100">{{ storage.percentage }}%</progress>
+        <small>{{ storage.plan.label }}</small>
+      </a>
+    </aside>
+    <a class="library-return-link" href="{% url 'home' %}">
+      {% icon "arrow-left" %}<span>Anbloq</span>
+    </a>
+  </div>
+
+  <section class="library-workspace" data-library-dropzone>
+    <header class="library-toolbar">
+      <div class="library-title-group">
+        <p class="eyebrow">{% trans "Anbloq Library" %}</p>
+        <h1>
+          {% if current_folder %}{{ current_folder.name }}
+          {% elif selected_scope == "recent" %}{% trans "Recent" %}
+          {% elif selected_scope == "favorites" %}{% trans "Favorites" %}
+          {% elif selected_scope == "shared" %}{% trans "Shared with me" %}
+          {% elif selected_scope == "trash" %}{% trans "Trash" %}
+          {% elif selected_scope == "storage" %}{% trans "Storage" %}
+          {% else %}{% trans "My files" %}{% endif %}
+        </h1>
+      </div>
+      <form class="library-search" action="{{ request.path }}" method="get" role="search">
+        <input type="hidden" name="scope" value="{{ selected_scope }}">
+        <label for="library-search">{% trans "Search files and folders" %}</label>
+        <div>
+          {% icon "search" %}
+          <input id="library-search" type="search" name="q" value="{{ selected_query }}" placeholder="{% trans 'Search by name or file type' %}">
+          <button class="button button--secondary" type="submit">{% trans "Search" %}</button>
+        </div>
+      </form>
+    </header>
+
+    {% if storage.warning_level %}
+      <div class="library-storage-alert library-storage-alert--{{ storage.warning_level }}" role="status">
+        {% icon "hard-drive" %}
+        <div>
+          {% if storage.warning_level == "full" %}
+            <strong>{% trans "Storage is full." %}</strong>
+            <span>{% trans "New uploads are paused. Your existing files remain available." %}</span>
+          {% elif storage.warning_level == "critical" %}
+            <strong>{% trans "Storage is almost full." %}</strong>
+            <span>{% trans "You have used at least 95% of your storage." %}</span>
+          {% else %}
+            <strong>{% trans "Storage is filling up." %}</strong>
+            <span>{% trans "You have used at least 80% of your storage." %}</span>
+          {% endif %}
+        </div>
+        <a class="button button--secondary" href="{% url 'library:index' %}?scope=storage">{% trans "View storage" %}</a>
+      </div>
+    {% endif %}
+
+    {% if current_folder %}
+      <nav class="library-breadcrumbs" aria-label="{% trans 'Folder path' %}">
+        <a href="{% url 'library:index' %}">{% trans "My files" %}</a>
+        {% for folder in breadcrumbs %}
+          <span aria-hidden="true">/</span>
+          {% if forloop.last %}<span aria-current="page">{{ folder.name }}</span>
+          {% else %}<a href="{% url 'library:folder' folder.id %}">{{ folder.name }}</a>{% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+
+    {% if show_favorite_files %}
+      <div class="library-dashboard">
+        <section>
+          <div class="library-section-heading">
+            <div><span>{% trans "Pinned by you" %}</span><h2>{% trans "Important files" %}</h2></div>
+            <a href="{% library_query scope='favorites' page=None %}">{% trans "View all" %}</a>
+          </div>
+          <div class="library-quick-grid">
+            {% for item in favorite_files %}
+              <a href="{{ item.open_url }}">
+                {% include "library/components/file_icon.html" %}
+                <span><strong>{{ item.name }}</strong><small>{{ item.updated_at|date:"Y-m-d H:i" }}</small></span>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    {% endif %}
+
+    {% if is_storage %}
+      <section class="library-storage-page">
+        <section class="library-storage-purpose" aria-labelledby="library-storage-purpose-heading">
+          <div class="library-storage-purpose__copy">
+            <span>{{ storage.plan.label }}</span>
+            <h2 id="library-storage-purpose-heading">{% trans "Space for your Anbloq files" %}</h2>
+            <p>{% trans "Keep documents, images, and other files you use on Anbloq in one private place. The Library is a small personal space, not a general cloud drive." %}</p>
+          </div>
+          <dl>
+            <div>
+              <dt>{% trans "File size limit" %}</dt>
+              <dd>{{ storage.plan.max_file_bytes|filesizeformat }}</dd>
+            </div>
+            <div>
+              <dt>{% trans "Trash retention" %}</dt>
+              <dd>{% blocktrans with days=storage.plan.trash_days %}{{ days }} days{% endblocktrans %}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="library-usage-card">
+          <div>
+            <span>{% trans "Current usage" %}</span>
+            <strong>{% blocktrans with used=storage.used_bytes|filesizeformat limit=storage.limit_bytes|filesizeformat %}{{ used }} of {{ limit }} used{% endblocktrans %}</strong>
+            <small>{{ storage.plan.label }}</small>
+          </div>
+          <b>{{ storage.percentage }}%</b>
+          <progress value="{{ storage.percentage|stringformat:'g' }}" max="100">{{ storage.percentage }}%</progress>
+        </div>
+      </section>
+    {% else %}
+      <div class="library-controls">
+        <div>
+          {% if selected_query or selected_type %}
+            <a class="button button--ghost" href="{{ clear_search_url }}">{% icon "x" %}<span>{% trans "Clear filters" %}</span></a>
+          {% endif %}
+          <form method="get">
+            <input type="hidden" name="scope" value="{{ selected_scope }}">
+            {% if selected_query %}<input type="hidden" name="q" value="{{ selected_query }}">{% endif %}
+            <label for="library-type">
+              <span>{% trans "File type" %}</span>
+              <select id="library-type" name="type" data-submit-on-change>
+                <option value="">{% trans "All types" %}</option>
+                <option value="images" {% if selected_type == "images" %}selected{% endif %}>{% trans "Images" %}</option>
+                <option value="videos" {% if selected_type == "videos" %}selected{% endif %}>{% trans "Videos" %}</option>
+                <option value="documents" {% if selected_type == "documents" %}selected{% endif %}>{% trans "Documents" %}</option>
+                <option value="notes" {% if selected_type == "notes" %}selected{% endif %}>{% trans "Notes" %}</option>
+                <option value="pdfs" {% if selected_type == "pdfs" %}selected{% endif %}>{% trans "PDFs" %}</option>
+                <option value="audio" {% if selected_type == "audio" %}selected{% endif %}>{% trans "Audio" %}</option>
+                <option value="other" {% if selected_type == "other" %}selected{% endif %}>{% trans "Other files" %}</option>
+              </select>
+            </label>
+            <label for="library-sort">
+              <span>{% trans "Sort by" %}</span>
+              <select id="library-sort" name="sort" data-submit-on-change>
+                <option value="name" {% if selected_sort == "name" %}selected{% endif %}>{% trans "Name" %}</option>
+                <option value="type" {% if selected_sort == "type" %}selected{% endif %}>{% trans "Type" %}</option>
+                <option value="modified" {% if selected_sort == "modified" %}selected{% endif %}>{% trans "Modified" %}</option>
+              </select>
+            </label>
+          </form>
+        </div>
+        <div class="library-view-toggle" aria-label="{% trans 'View' %}">
+          <a href="{{ list_url }}" {% if selected_layout == "list" %}aria-current="page"{% endif %} aria-label="{% trans 'List view' %}">{% icon "list" %}</a>
+          <a href="{{ grid_url }}" {% if selected_layout == "grid" %}aria-current="page"{% endif %} aria-label="{% trans 'Grid view' %}">{% icon "grid-2x2" %}</a>
+        </div>
+      </div>
+
+      {% if folder_items or file_items %}
+        {% if selected_layout == "grid" %}
+          <div class="library-entry-grid">
+            {% for item in folder_items %}
+              <article class="library-grid-card">
+                <a class="library-grid-card__main" href="{{ item.open_url }}">
+                  {% include "library/components/file_icon.html" %}
+                  <strong>{{ item.name }}</strong>
+                  <small>{% trans "Folder" %} · {{ item.updated_at|date:"Y-m-d" }}</small>
+                </a>
+                {% include "library/components/item_actions.html" %}
+              </article>
+            {% endfor %}
+            {% for item in file_items %}
+              <article class="library-grid-card">
+                <a class="library-grid-card__main" href="{{ item.open_url }}">
+                  {% include "library/components/file_icon.html" %}
+                  <strong>{{ item.name }}</strong>
+                  <small>{% if item.is_note %}{% trans "Note" %} · {% endif %}{{ item.size|filesizeformat }} · {{ item.updated_at|date:"Y-m-d" }}</small>
+                </a>
+                {% include "library/components/item_actions.html" %}
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="library-entry-list" role="table" aria-label="{% trans 'Files and folders' %}">
+            <div class="library-entry-list__header" role="row">
+              <span role="columnheader">{% trans "Name" %}</span>
+              <span role="columnheader">{% trans "Owner" %}</span>
+              <span role="columnheader">{% trans "Modified" %}</span>
+              <span role="columnheader">{% trans "Size" %}</span>
+              <span role="columnheader" class="sr-only">{% trans "Actions" %}</span>
+            </div>
+            {% for item in folder_items %}
+              <div class="library-list-row" role="row">
+                <a class="library-list-row__name" href="{{ item.open_url }}" role="cell">
+                  {% include "library/components/file_icon.html" %}
+                  <span><strong>{{ item.name }}</strong><small>{% trans "Folder" %}</small></span>
+                </a>
+                <span role="cell">@{{ item.owner.username }}</span>
+                <time role="cell" datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"Y-m-d H:i" }}</time>
+                <span role="cell">—</span>
+                {% include "library/components/item_actions.html" %}
+              </div>
+            {% endfor %}
+            {% for item in file_items %}
+              <div class="library-list-row" role="row">
+                <a class="library-list-row__name" href="{{ item.open_url }}" role="cell">
+                  {% include "library/components/file_icon.html" %}
+                  <span><strong>{{ item.name }}</strong><small>{% if item.is_note %}{% trans "Note" %}{% else %}{{ item.mime_type }}{% endif %}</small></span>
+                </a>
+                <span role="cell">@{{ item.owner.username }}</span>
+                <time role="cell" datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"Y-m-d H:i" }}</time>
+                <span role="cell">{{ item.size|filesizeformat }}</span>
+                {% include "library/components/item_actions.html" %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if folder_page.has_other_pages or file_page.has_other_pages %}
+          <nav class="library-pagination" aria-label="{% trans 'Library pages' %}">
+            {% if folder_page.has_previous or file_page.has_previous %}
+              <a class="button button--secondary" href="{% library_query page=pagination_previous %}">{% trans "Previous" %}</a>
+            {% endif %}
+            <span>{% blocktrans with page=pagination_page %}Page {{ page }}{% endblocktrans %}</span>
+            {% if folder_page.has_next or file_page.has_next %}
+              <a class="button button--secondary" href="{% library_query page=pagination_next %}">{% trans "Next" %}</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <section class="library-empty-state">
+          {% icon "folder" %}
+          {% if selected_scope == "trash" %}
+            <h2>{% trans "Trash is empty" %}</h2>
+            <p>{% trans "Deleted files and folders will stay here until you restore or permanently delete them." %}</p>
+          {% elif selected_query or selected_type %}
+            <h2>{% trans "No matching files" %}</h2>
+            <p>{% trans "Try another name or remove a file type filter." %}</p>
+            <a class="button button--secondary" href="{{ clear_search_url }}">{% trans "Clear filters" %}</a>
+          {% elif selected_scope == "shared" %}
+            <h2>{% trans "Nothing shared with you" %}</h2>
+            <p>{% trans "Files and folders shared by other Anbloq members will appear here." %}</p>
+          {% elif selected_scope == "favorites" %}
+            <h2>{% trans "No favorites yet" %}</h2>
+            <p>{% trans "Mark important files or folders as favorites to keep them close." %}</p>
+          {% elif selected_scope == "recent" %}
+            <h2>{% trans "No recent files" %}</h2>
+            <p>{% trans "Files you open will appear here." %}</p>
+          {% else %}
+            <h2>{% trans "This folder is empty" %}</h2>
+            <p>{% trans "Upload a file, create a folder, or start a note." %}</p>
+            <div class="library-empty-state__actions">
+              <a class="button button--primary" href="{{ new_note_url }}">{% trans "New note" %}</a>
+              <button class="button button--secondary" type="button" data-dialog-open="new-folder-dialog">{% trans "Create folder" %}</button>
+            </div>
+          {% endif %}
+        </section>
+      {% endif %}
+    {% endif %}
+
+    <div class="library-drop-overlay" aria-hidden="true">
+      {% icon "upload" %}
+      <strong>{% trans "Drop files to upload" %}</strong>
+      <span>
+        {% if creation_folder %}
+          {% trans "They will be added to this folder." %}
+        {% else %}
+          {% trans "New items are added to My files." %}
+        {% endif %}
+      </span>
+    </div>
+    <div class="library-upload-progress" data-upload-progress data-upload-error="{% trans 'Upload failed. Check the files and try again.' %}" data-network-error="{% trans 'The upload connection failed. Try again.' %}" hidden role="status" aria-live="polite">
+      <span data-upload-status>{% trans "Preparing upload…" %}</span>
+      <progress max="100" value="0" data-upload-meter>0%</progress>
+    </div>
+  </section>
+</div>
+
+<dialog id="new-folder-dialog" class="library-dialog">
+  <form action="{% url 'library:create_folder' %}" method="post">
+    {% csrf_token %}
+    {% if creation_folder %}<input type="hidden" name="parent" value="{{ creation_folder.id }}">{% endif %}
+    <div class="library-dialog__header">
+      <div><span>{% trans "Organize files" %}</span><h2>{% trans "New folder" %}</h2></div>
+      <button type="button" data-dialog-close aria-label="{% trans 'Close' %}">{% icon "x" %}</button>
+    </div>
+    {% if not creation_folder %}
+      <p class="library-dialog__destination">{% trans "This folder will be created in My files." %}</p>
+    {% endif %}
+    <label for="folder-name">{% trans "Folder name" %}</label>
+    <input id="folder-name" name="name" maxlength="180" placeholder="{% trans 'Untitled folder' %}" autocomplete="off" required>
+    <div class="library-dialog__actions">
+      <button class="button button--ghost" type="button" data-dialog-close>{% trans "Keep browsing" %}</button>
+      <button class="button button--primary" type="submit">{% trans "Create folder" %}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

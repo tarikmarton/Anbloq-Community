@@ -1,0 +1,209 @@
+agm	Albert Atserias, Martin Grohe and Dániel Marx, Size Bounds and Query Plans for Relational Joins	https://arxiv.org/abs/1711.03860
+algorithmic-mechanism-design	Noam Nisan and Amir Ronen, Algorithmic Mechanism Design	https://www.eecs.harvard.edu/cs286r/courses/spring02/papers/mechanism-design.pdf
+alive2	Nuno P. Lopes et al., Alive2: Bounded Translation Validation for LLVM	https://web.ist.utl.pt/nuno.lopes/pubs/alive2-pldi21.pdf
+amplitude-amplification	Gilles Brassard et al., Quantum Amplitude Amplification and Estimation	https://arxiv.org/abs/quant-ph/0005055
+apsp	Virginia Vassilevska Williams and Ryan Williams, Subcubic Equivalences Between Path, Matrix, and Triangle Problems	https://www.cs.cmu.edu/~ryanw/tria-mmult.pdf
+arikan-polar	Erdal Arıkan, Channel Polarization	https://arxiv.org/abs/0807.3917
+arm-memory	Christopher Pulte et al., Simplifying ARM Concurrency: Multicopy-Atomic Axiomatic and Operational Models for ARMv8	https://www.cl.cam.ac.uk/~pes20/armv8-mca/
+barrier-functions	Aaron D. Ames et al., Control Barrier Functions: Theory and Applications	https://arxiv.org/abs/1903.11199
+bayes-by-backprop	Charles Blundell et al., Weight Uncertainty in Neural Networks	https://arxiv.org/abs/1505.05424
+bbs	IETF CFRG, The BBS Signature Scheme	https://datatracker.ietf.org/doc/draft-irtf-cfrg-bbs-signatures/
+bfv	Junfeng Fan and Frederik Vercauteren, Somewhat Practical Fully Homomorphic Encryption	https://eprint.iacr.org/2012/144
+blame	Philip Wadler and Robert Bruce Findler, Well-Typed Programs Can’t Be Blamed	https://homepages.inf.ed.ac.uk/wadler/papers/blame/blame.pdf
+bounded-model-checking	Armin Biere et al., Symbolic Model Checking without BDDs	https://fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf
+buchberger	Bruno Buchberger, An Algorithm for Finding the Basis Elements of the Residue Class Ring of a Zero Dimensional Polynomial Ideal	https://doi.org/10.1016/j.jsc.2005.09.007
+c11	ISO/IEC JTC1/SC22/WG14, C11 Committee Draft N1570	https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf
+calibration	Chuan Guo et al., On Calibration of Modern Neural Networks	https://arxiv.org/abs/1706.04599
+causal-representation	Bernhard Schölkopf et al., Toward Causal Representation Learning	https://arxiv.org/abs/2102.11107
+cgal-arrangements	CGAL, 2D Arrangements User Manual	https://doc.cgal.org/latest/Arrangement_on_surface_2/index.html
+cheri-faq	University of Cambridge, CHERI Frequently Asked Questions	https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/cheri-faq.html
+cheri-v8	Robert N. M. Watson et al., CHERI Instruction-Set Architecture, Version 8	https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-951.html
+circuit-discovery	Arthur Conmy et al., Towards Automated Circuit Discovery for Mechanistic Interpretability	https://arxiv.org/abs/2304.14997
+ckks	Jung Hee Cheon, Andrey Kim, Miran Kim and Yongsoo Song, Homomorphic Encryption for Arithmetic of Approximate Numbers	https://eprint.iacr.org/2016/421
+cl-credentials	Jan Camenisch and Anna Lysyanskaya, An Efficient System for Non-Transferable Anonymous Credentials with Optional Anonymity Revocation	https://cs.brown.edu/research/pubs/pdfs/2001/Camenisch-2001-ENT.pdf
+clarke-tax	Edward H. Clarke, Multipart Pricing of Public Goods	https://doi.org/10.1007/BF01726210
+clip	Alec Radford et al., Learning Transferable Visual Models From Natural Language Supervision	https://arxiv.org/abs/2103.00020
+coherence-primer	Vijay Nagarajan et al., A Primer on Memory Consistency and Cache Coherence	https://pages.cs.wisc.edu/~markhill/papers/primer2020_2nd_edition.pdf
+collins-cad	George E. Collins, Quantifier Elimination for Real Closed Fields by Cylindrical Algebraic Decomposition	https://doi.org/10.1007/3-540-07407-4_17
+communication	Eyal Kushilevitz and Noam Nisan, Communication Complexity	https://www.cambridge.org/core/books/communication-complexity/427E022FCBAC3FB5CEE4D39008D1E118
+compcert	Xavier Leroy, Formal Verification of a Realistic Compiler	https://xavierleroy.org/publi/compcert-CACM.pdf
+compcert-manual	CompCert, Verified Compiler and Reference Manual	https://compcert.org/man/manual001.html
+confidential-computing	Confidential Computing Consortium, Why Is Attestation Required for Confidential Computing?	https://confidentialcomputing.io/2023/04/06/why-is-attestation-required-for-confidential-computing/
+cook-reckhow	Stephen Cook and Robert Reckhow, The Relative Efficiency of Propositional Proof Systems	https://www.cs.utoronto.ca/~sacook/homepage/cook_reckhow.pdf
+cops	Wyatt Lloyd et al., Don’t Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS	https://www.cs.princeton.edu/~wlloyd/papers/cops-sosp11.pdf
+cousot	Patrick Cousot and Radhia Cousot, Abstract Interpretation	https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml
+cpc	Aaron van den Oord, Yazhe Li and Oriol Vinyals, Representation Learning with Contrastive Predictive Coding	https://arxiv.org/abs/1807.03748
+cql	Aviral Kumar et al., Conservative Q-Learning for Offline Reinforcement Learning	https://arxiv.org/abs/2006.04779
+crdt-study	Marc Shapiro et al., A Comprehensive Study of Convergent and Commutative Replicated Data Types	https://inria.hal.science/inria-00555588
+cubical	Cyril Cohen, Thierry Coquand, Simon Huber and Anders Mörtberg, Cubical Type Theory: A Constructive Interpretation of the Univalence Axiom	https://arxiv.org/abs/1611.02108
+cxl	CXL Consortium, About Compute Express Link	https://computeexpresslink.org/about-cxl/
+cytron-ssa	Ron Cytron et al., Efficiently Computing Static Single Assignment Form and the Control Dependence Graph	https://www.cs.utexas.edu/~pingali/CS380C/2010/papers/ssaCytron.pdf
+dataflow-model	Tyler Akidau et al., The Dataflow Model	https://research.google/pubs/the-dataflow-model-a-practical-approach-to-balancing-correctness-latency-and-cost-in-massive-scale-unbounded-out-of-order-data-processing/
+dbtoaster	Yanif Ahmad et al., DBToaster: Higher-order Delta Processing for Dynamic, Frequently Fresh Views	https://arxiv.org/abs/1207.0137
+ddpm	Jonathan Ho, Ajay Jain and Pieter Abbeel, Denoising Diffusion Probabilistic Models	https://arxiv.org/abs/2006.11239
+dec-pomdp	Daniel S. Bernstein et al., The Complexity of Decentralized Control of Markov Decision Processes	https://arxiv.org/abs/1301.3836
+decentralized-control	Frans A. Oliehoek and Christopher Amato, A Concise Introduction to Decentralized POMDPs	https://link.springer.com/book/10.1007/978-3-319-28929-8
+deep-sdf	Jeong Joon Park et al., DeepSDF: Learning Continuous Signed Distance Functions for Shape Representation	https://arxiv.org/abs/1901.05103
+dichotomy	Nilesh Dalvi and Dan Suciu, The Dichotomy of Conjunctive Queries on Probabilistic Structures	https://arxiv.org/abs/cs/0612102
+differential-dataflow	Frank McSherry et al., Differential Dataflow	https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf
+diffusion-policy	Cheng Chi et al., Diffusion Policy: Visuomotor Policy Learning via Action Diffusion	https://arxiv.org/abs/2303.04137
+dijkstra-wp	Edsger W. Dijkstra, Guarded Commands, Non-determinacy and Formal Derivation of Programs	https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD472.html
+dkg	Rosario Gennaro, Stanisław Jarecki, Hugo Krawczyk and Tal Rabin, Secure Distributed Key Generation for Discrete-Log Based Cryptosystems	https://doi.org/10.1007/s00145-006-0347-3
+dp-sgd	Martín Abadi et al., Deep Learning with Differential Privacy	https://arxiv.org/abs/1607.00133
+dpdk	DPDK project, Poll Mode Driver	https://doc.dpdk.org/guides-25.11/prog_guide/ethdev/ethdev.html
+dwork-dp	Cynthia Dwork et al., Calibrating Noise to Sensitivity in Private Data Analysis	https://www.microsoft.com/en-us/research/publication/calibrating-noise-to-sensitivity-in-private-data-analysis/
+ebpf-verifier	Linux kernel documentation, eBPF Verifier	https://docs.kernel.org/bpf/verifier.html
+edge-sampling	Tzu-Mao Li et al., Differentiable Monte Carlo Ray Tracing through Edge Sampling	https://cseweb.ucsd.edu/~tzli/diffrt/
+effect-handlers	Gordon Plotkin and Matija Pretnar, Handling Algebraic Effects	https://arxiv.org/abs/1312.1399
+egg	Max Willsey et al., egg: Fast and Extensible Equality Saturation	https://arxiv.org/abs/2004.03082
+egnn	Víctor Garcia Satorras, Emiel Hoogeboom and Max Welling, E(n) Equivariant Graph Neural Networks	https://arxiv.org/abs/2102.09844
+epidemic	Alan Demers et al., Epidemic Algorithms for Replicated Database Maintenance	https://www.cs.cornell.edu/courses/cs6464/2009sp/papers/demers87.pdf
+eqsat	Ross Tate et al., Equality Saturation: A New Approach to Optimization	https://www.cs.cornell.edu/~ross/publications/eqsat/
+factor-graphs	Frank Dellaert and Michael Kaess, Factor Graphs for Robot Perception	https://www.cs.cmu.edu/~kaess/pub/Dellaert17fnt.pdf
+failure-detectors	Tushar Chandra and Sam Toueg, Unreliable Failure Detectors for Reliable Distributed Systems	https://cs.nyu.edu/~apanda/classes/sp24/papers/chandra-toueg.pdf
+farm	Aleksandar Dragojević et al., FaRM: Fast Remote Memory	https://www.microsoft.com/en-us/research/publication/farm-fast-remote-memory/
+faugere-f4	Jean-Charles Faugère, A New Efficient Algorithm for Computing Gröbner Bases (F4)	https://doi.org/10.1016/S0022-4049(99)00005-5
+faugere-f5	Jean-Charles Faugère, A New Efficient Algorithm for Computing Gröbner Bases without Reduction to Zero (F5)	https://doi.org/10.1145/780506.780516
+fedavg	H. Brendan McMahan et al., Communication-Efficient Learning of Deep Networks from Decentralized Data	https://arxiv.org/abs/1602.05629
+fidge	Colin J. Fidge, Timestamps in Message-Passing Systems That Preserve the Partial Ordering	https://fileadmin.cs.lth.se/cs/Personal/Amr_Ergawy/dist-algos-papers/4.pdf
+fips204	NIST, FIPS 204: Module-Lattice-Based Digital Signature Standard	https://csrc.nist.gov/pubs/fips/204/final
+fips205	NIST, FIPS 205: Stateless Hash-Based Digital Signature Standard	https://csrc.nist.gov/pubs/fips/205/final
+five-point	David Nistér, An Efficient Solution to the Five-Point Relative Pose Problem	https://doi.org/10.1109/TPAMI.2004.17
+flamingo	Jean-Baptiste Alayrac et al., Flamingo: A Visual Language Model for Few-Shot Learning	https://arxiv.org/abs/2204.14198
+flashattention	Tri Dao et al., FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness	https://arxiv.org/abs/2205.14135
+flp	Michael Fischer, Nancy Lynch and Michael Paterson, Impossibility of Distributed Consensus with One Faulty Process	https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf
+frequency-moments	Noga Alon, Yossi Matias and Mario Szegedy, The Space Complexity of Approximating the Frequency Moments	https://theory.stanford.edu/~matias/papers/ams_jcss.pdf
+fri	Eli Ben-Sasson et al., Fast Reed–Solomon Interactive Oracle Proofs of Proximity	https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2018.14
+frost	Deirdre Connolly et al., RFC 9591: The Flexible Round-Optimized Schnorr Threshold Protocol	https://www.rfc-editor.org/rfc/rfc9591.html
+futamura	Yoshihiko Futamura, Partial Evaluation of Computation Process	https://static.aminer.org/pdf/PDF/001/006/665/partial_evaluation_of_computation_process_an_approach_to_a_compiler.pdf
+gallager-ldpc	Robert G. Gallager, Low Density Parity Check Codes	https://dspace.mit.edu/entities/publication/6efcd810-4862-40aa-b4e7-88dc677a413c
+gaussian-splatting	Bernhard Kerbl et al., 3D Gaussian Splatting for Real-Time Radiance Field Rendering	https://arxiv.org/abs/2308.04079
+gentry	Craig Gentry, A Fully Homomorphic Encryption Scheme	https://crypto.stanford.edu/craig/craig-thesis.pdf
+gibbard	Allan Gibbard, Manipulation of Voting Schemes: A General Result	https://www.eecs.harvard.edu/cs286r/courses/fall11/papers/Gibbard73.pdf
+gin	Keyulu Xu et al., How Powerful Are Graph Neural Networks?	https://arxiv.org/abs/1810.00826
+gmw	Oded Goldreich, Silvio Micali and Avi Wigderson, How to Play Any Mental Game	https://web.cs.miami.edu/home/burt/learning/Csc609.062/docs/gmw.pdf
+gnn-wl	Christopher Morris et al., Weisfeiler and Leman Go Neural: Higher-order Graph Neural Networks	https://arxiv.org/abs/1810.02244
+gradual-guarantee	Jeremy Siek et al., Refined Criteria for Gradual Typing	https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SNAPL.2015.274
+graph-queries	Foto Afrati et al., Enumerating Subgraph Instances Using Map-Reduce	https://arxiv.org/abs/1208.0615
+groth16	Jens Groth, On the Size of Pairing-Based Non-Interactive Arguments	https://eprint.iacr.org/2016/260
+groves	Theodore Groves, Incentives in Teams	https://doi.org/10.2307/1914085
+guruswami-sudan	Venkatesan Guruswami and Madhu Sudan, Improved Decoding of Reed–Solomon and Algebraic-Geometry Codes	https://doi.org/10.1109/18.782097
+haken	Armin Haken, The Intractability of Resolution	https://doi.org/10.1016/0304-3975(85)90144-6
+hj-reachability	Ian M. Mitchell, Alexandre M. Bayen and Claire J. Tomlin, A Time-Dependent Hamilton–Jacobi Formulation of Reachable Sets for Continuous Dynamic Games	https://people.eecs.berkeley.edu/~tomlin/papers/journals/mbt05_tac.pdf
+hlc	Sandeep Kulkarni et al., Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases	https://cse.buffalo.edu/tech-reports/2014-04.pdf
+hnsw	Yury A. Malkov and Dmitry A. Yashunin, Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs	https://arxiv.org/abs/1603.09320
+hoare	C. A. R. Hoare, An Axiomatic Basis for Computer Programming	https://doi.org/10.1145/363235.363259
+hotstuff	Maofan Yin et al., HotStuff: BFT Consensus in the Lens of Blockchain	https://arxiv.org/abs/1803.05069
+hott-book	The Univalent Foundations Program, Homotopy Type Theory	https://arxiv.org/abs/1308.0729
+impagliazzo-wigderson	Russell Impagliazzo and Avi Wigderson, P = BPP if E Requires Exponential Circuits	https://doi.org/10.1145/258533.258590
+intel-speculation-mitigations	Intel, Mitigation Overview for Side Channel Exploits in Linux	https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/technical-documentation/mitigation-overview-side-channel-exploits-linux.html
+io-uring	Linux manual pages, io_uring(7)	https://man7.org/linux/man-pages/man7/io_uring.7.html
+iris	Ralf Jung et al., Iris from the Ground Up: A Modular Foundation for Higher-Order Concurrent Separation Logic	https://robbertkrebbers.nl/research/articles/iris_ground_up.pdf
+jitterbug	Luke Nelson et al., Specification, Implementation, and Verification of Just-in-Time Compilers for In-Kernel Virtual Machines	https://www.usenix.org/conference/osdi20/presentation/nelson
+join-estimates	Viktor Leis et al., How Good Are Query Optimizers, Really?	https://vldb.org/pvldb/vol9/p204-leis.pdf
+kernel-pti	Linux kernel documentation, Page Table Isolation	https://docs.kernel.org/arch/x86/pti.html
+kzg	Aniket Kate, Gregory M. Zaverucha and Ian Goldberg, Polynomial Commitments	https://cacr.uwaterloo.ca/techreports/2010/cacr2010-10.pdf
+lamport-time	Leslie Lamport, Time, Clocks, and the Ordering of Events in a Distributed System	https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+learned-index	Tim Kraska et al., The Case for Learned Index Structures	https://arxiv.org/abs/1712.01208
+legoos	Yizhou Shan et al., LegoOS: A Disseminated, Distributed OS for Hardware Resource Disaggregation	https://www.usenix.org/conference/osdi18/presentation/shan
+linear-logic	Jean-Yves Girard, Linear Logic	https://doi.org/10.1016/0304-3975(87)90045-4
+linearizability	Maurice Herlihy and Jeannette Wing, Linearizability: A Correctness Condition for Concurrent Objects	https://www.cs.cmu.edu/~wing/publications/HerlihyWing90.pdf
+liquid-types	Patrick Rondon, Ming Kawaguchi and Ranjit Jhala, Liquid Types	https://goto.ucsd.edu/~rjhala/papers/liquid_types.pdf
+little	John D. C. Little, A Proof for the Queuing Formula L = λW	https://doi.org/10.1287/opre.9.3.383
+local-hamiltonian	Julia Kempe, Alexei Kitaev and Oded Regev, The Complexity of the Local Hamiltonian Problem	https://arxiv.org/abs/quant-ph/0406180
+longformer	Iz Beltagy, Matthew E. Peters and Arman Cohan, Longformer: The Long-Document Transformer	https://arxiv.org/abs/2004.05150
+mae	Kaiming He et al., Masked Autoencoders Are Scalable Vision Learners	https://arxiv.org/abs/2111.06377
+martin-lof	Per Martin-Löf, Intuitionistic Type Theory	https://archive-pml.github.io/martin-lof/pdfs/Bibliopolis-Book-retypeset-1984.pdf
+memory-persistency	Steven Pelley, Peter M. Chen and Thomas F. Wenisch, Memory Persistency	https://web.eecs.umich.edu/~pmchen/papers/pelley14.pdf
+miller-patterns	Dale Miller, A Logic Programming Language with Lambda-Abstraction, Function Variables, and Simple Unification	https://www.lix.polytechnique.fr/Labo/Dale.Miller/papers/jlc91.pdf
+millwheel	Tyler Akidau et al., MillWheel: Fault-Tolerant Stream Processing at Internet Scale	https://research.google/pubs/millwheel-fault-tolerant-stream-processing-at-internet-scale/
+mipstar	Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright and Henry Yuen, MIP* = RE	https://arxiv.org/abs/2001.04383
+model-checking	Christel Baier and Joost-Pieter Katoen, Principles of Model Checking	https://mitpress.mit.edu/9780262026499/principles-of-model-checking/
+moulin	Hervé Moulin, On Strategy-Proofness and Single Peakedness	https://doi.org/10.1007/BF00128122
+mpc-book	James B. Rawlings, David Q. Mayne and Moritz M. Diehl, Model Predictive Control: Theory, Computation, and Design	https://sites.engineering.ucsb.edu/~jbraw/mpc/index.html
+mppi	Grady Williams, Andrew Aldrich and Evangelos Theodorou, Model Predictive Path Integral Control using Covariance Variable Importance Sampling	https://arxiv.org/abs/1509.01149
+mu-calculus	Dexter Kozen, Results on the Propositional μ-Calculus	https://www.cs.cornell.edu/kozen/Papers/mu.pdf
+multiple-view	Richard Hartley and Andrew Zisserman, Multiple View Geometry in Computer Vision	https://www.robots.ox.ac.uk/~vgg/hzbook/
+nerf	Ben Mildenhall et al., NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis	https://arxiv.org/abs/2003.08934
+nisan-wigderson	Noam Nisan and Avi Wigderson, Hardness vs. Randomness	https://doi.org/10.1016/S0022-0000(05)80043-1
+numa-policy	Linux kernel documentation, NUMA Memory Policy	https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html
+nvdiffrast	Samuli Laine et al., Modular Primitives for High-Performance Differentiable Rendering	https://arxiv.org/abs/2011.03277
+nvm-model	SNIA, NVM Programming Model	https://www.snia.org/tech_activities/standards/curr_standards/npm
+occupancy-networks	Lars Mescheder et al., Occupancy Networks: Learning 3D Reconstruction in Function Space	https://arxiv.org/abs/1812.03828
+offline-rl	Sergey Levine et al., Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems	https://arxiv.org/abs/2005.01643
+ood-baseline	Dan Hendrycks and Kevin Gimpel, A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks	https://arxiv.org/abs/1610.02136
+orbslam	Raúl Mur-Artal, J. M. M. Montiel and Juan D. Tardós, ORB-SLAM: A Versatile and Accurate Monocular SLAM System	https://arxiv.org/abs/1502.00956
+orthogonal-vectors	Orthogonal Vectors and the Subquadratic World	https://www.cs.toronto.edu/tss/files/papers/Orthogonal%20Vectors%20and%20the%20Subquadratic%20World.pdf
+parameterized	Marek Cygan et al., Parameterized Algorithms	https://link.springer.com/book/10.1007/978-3-319-21275-3
+parity-circuits	Merrick Furst, James Saxe and Michael Sipser, Parity, Circuits, and the Polynomial-Time Hierarchy	https://doi.org/10.1007/BF01744431
+partial-synchrony	Cynthia Dwork, Nancy Lynch and Larry Stockmeyer, Consensus in the Presence of Partial Synchrony	https://groups.csail.mit.edu/tds/papers/Lynch/jacm88.pdf
+path-oram	Emil Stefanov et al., Path ORAM	https://arxiv.org/abs/1202.5150
+paxos	Leslie Lamport, Paxos Made Simple	https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+paxos-commit	Jim Gray and Leslie Lamport, Consensus on Transaction Commit	https://arxiv.org/abs/cs/0408036
+pbft	Miguel Castro and Barbara Liskov, Practical Byzantine Fault Tolerance	https://www.cs.cmu.edu/~gibbons/15-712/papers/castro99.pdf
+pcp	Sanjeev Arora and Shmuel Safra, Probabilistic Checking of Proofs	https://www.cs.umd.edu/~gasarch/TOPICS/pcp/AS.pdf
+persistence-stability	David Cohen-Steiner, Herbert Edelsbrunner and John Harer, Stability of Persistence Diagrams	https://scholars.duke.edu/publication/696545
+persistent-homology	Afra Zomorodian and Gunnar Carlsson, Computing Persistent Homology	https://doi.org/10.1007/s00454-004-1146-y
+pgm-index	Paolo Ferragina and Giorgio Vinciguerra, The PGM-index	https://arxiv.org/abs/1910.06169
+pir	Benny Chor, Oded Goldreich, Eyal Kushilevitz and Madhu Sudan, Private Information Retrieval	https://web.cs.ucla.edu/~miodrag/cs259-security/chor95private.pdf
+plonk	Ariel Gabizon, Zachary J. Williamson and Oana Ciobotaru, PLONK	https://eprint.iacr.org/2019/953
+plotkin-sos	Gordon Plotkin, A Structural Approach to Operational Semantics	https://homepages.inf.ed.ac.uk/gdp/publications/sos_jlap.pdf
+polyhedra	Patrick Cousot and Nicolas Halbwachs, Automatic Discovery of Linear Restraints Among Variables of a Program	https://www.di.ens.fr/~cousot/COUSOTpapers/POPL78.shtml
+porcupine	Anish Athalye, Porcupine Linearizability Checker	https://github.com/anishathalye/porcupine
+pregel	Grzegorz Malewicz et al., Pregel: A System for Large-Scale Graph Processing	https://research.google/pubs/pregel-a-system-for-large-scale-graph-processing/
+probabilistic-db	Nilesh Dalvi and Dan Suciu, Efficient Query Evaluation on Probabilistic Databases	https://homes.cs.washington.edu/~suciu/probdb.pdf
+product-quantization	Hervé Jégou, Matthijs Douze and Cordelia Schmid, Product Quantization for Nearest Neighbor Search	https://doi.org/10.1109/TPAMI.2010.57
+programming-refinements	The F* authors, Programming and Proving in F*	https://fstar-lang.org/tutorial/book/
+property-testing	Oded Goldreich, Shafi Goldwasser and Dana Ron, Property Testing and Its Connection to Learning and Approximation	https://eccc.weizmann.ac.il/report/1996/057/download/
+provenance-semiring	Todd J. Green, Grigoris Karvounarakis and Val Tannen, Provenance Semirings	https://www.cs.ucdavis.edu/~green/papers/pods07.pdf
+qip	Rahul Jain, Zhengfeng Ji, Sarvagya Upadhyay and John Watrous, QIP = PSPACE	https://arxiv.org/abs/0907.4737
+qpcp	Dorit Aharonov, Itai Arad and Thomas Vidick, The Quantum PCP Conjecture	https://arxiv.org/abs/1309.7495
+qsvt	András Gilyén et al., Quantum Singular Value Transformation and Beyond	https://arxiv.org/abs/1806.01838
+raft	Diego Ongaro and John Ousterhout, In Search of an Understandable Consensus Algorithm	https://raft.github.io/raft.pdf
+randomized-smoothing	Jeremy M. Cohen, Elan Rosenfeld and J. Zico Kolter, Certified Adversarial Robustness via Randomized Smoothing	https://arxiv.org/abs/1902.02918
+rats	IETF, RFC 9334: Remote ATtestation procedureS Architecture	https://www.rfc-editor.org/rfc/rfc9334.html
+razborov-disjointness	Alexander Razborov, On the Distributional Complexity of Disjointness	https://doi.org/10.1016/0304-3975(92)90260-M
+regev-lwe	Oded Regev, On Lattices, Learning with Errors, Random Linear Codes, and Cryptography	https://arxiv.org/abs/2401.03703
+renyi-dp	Ilya Mironov, Rényi Differential Privacy	https://arxiv.org/abs/1702.07476
+resolution-width	Eli Ben-Sasson and Avi Wigderson, Short Proofs Are Narrow—Resolution Made Simple	https://people.inf.ethz.ch/emo/SatSem05/Papers/BensassonWidgerson01.pdf
+response-time	Mathai Joseph and Paritosh Pandya, Finding Response Times in a Real-Time System	https://doi.org/10.1093/comjnl/29.5.390
+reynolds-separation	John C. Reynolds, Separation Logic: A Logic for Shared Mutable Data Structures	https://www.cs.cmu.edu/~jcr/seplogic.pdf
+ring-lwe	Vadim Lyubashevsky, Chris Peikert and Oded Regev, On Ideal Lattices and Learning with Errors over Rings	https://eprint.iacr.org/2012/230
+robust-predicates	Jonathan Richard Shewchuk, Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates	https://www.cs.cmu.edu/~quake/robust.html
+satterthwaite	Mark A. Satterthwaite, Strategy-Proofness and Arrow’s Conditions	https://doi.org/10.1016/0022-0531(75)90050-2
+scaffold	Sai Praneeth Karimireddy et al., SCAFFOLD: Stochastic Controlled Averaging for Federated Learning	https://arxiv.org/abs/1910.06378
+score-sde	Yang Song et al., Score-Based Generative Modeling through Stochastic Differential Equations	https://arxiv.org/abs/2011.13456
+scott-domains	Dana Scott and Christopher Strachey, Toward a Mathematical Semantics for Computer Languages	https://courses.grainger.illinois.edu/cs522/sp2016/scott-strachey-den-sems.pdf
+se3-transformer	Fabian B. Fuchs et al., SE(3)-Transformers: 3D Roto-Translation Equivariant Attention Networks	https://arxiv.org/abs/2006.10503
+sec-hardware	University of California, Berkeley, ABC: A System for Sequential Synthesis and Verification	https://people.eecs.berkeley.edu/~alanmi/abc/abc.htm
+secure-aggregation	Keith Bonawitz et al., Practical Secure Aggregation for Privacy-Preserving Machine Learning	https://research.google/pubs/practical-secure-aggregation-for-privacy-preserving-machine-learning/
+selinger	Patricia Selinger et al., Access Path Selection in a Relational Database Management System	https://courses.cs.duke.edu/cps216/spring03/papers/selinger-etal-1979.pdf
+session-types	Kohei Honda, Vasco Vasconcelos and Makoto Kubo, Language Primitives and Type Discipline for Structured Communication-Based Programming	https://filipendule.github.io/mgs/honda.vasconcelos.kubo.pdf
+shamir	Adi Shamir, IP = PSPACE	https://crypto.cs.mcgill.ca/~crepeau/COMP647/2007/TOPIC01/Shamir-IP%3DPSPACE.pdf
+shamir-secret	Adi Shamir, How to Share a Secret	https://web.mit.edu/6.857/OldStuff/Fall03/ref/Shamir-HowToShareASecret.pdf
+sketching	Armando Solar-Lezama et al., Combinatorial Sketching for Finite Programs	https://people.csail.mit.edu/asolar/papers/Solar-LezamaTBSS06.pdf
+snapshot-isolation	Hal Berenson et al., A Critique of ANSI SQL Isolation Levels	https://arxiv.org/abs/cs/0701157
+sparse-autoencoders	Trenton Bricken et al., Towards Monosemanticity: Decomposing Language Models With Dictionary Learning	https://transformer-circuits.pub/2023/monosemantic-features/index.html
+spdz	Ivan Damgård, Valerio Pastro, Nigel Smart and Sarah Zakarias, Multiparty Computation from Somewhat Homomorphic Encryption	https://eprint.iacr.org/2011/535
+ssi	Dan R. K. Ports and Kevin Grittner, Serializable Snapshot Isolation in PostgreSQL	https://arxiv.org/abs/1208.4179
+stabilizer-thesis	Daniel Gottesman, Stabilizer Codes and Quantum Error Correction	https://arxiv.org/abs/quant-ph/9705052
+staging	Walid Taha and Tim Sheard, Multi-Stage Programming with Explicit Annotations	https://doi.org/10.1145/258994.259019
+stark	Eli Ben-Sasson et al., Scalable, Transparent, and Post-Quantum Secure Computational Integrity	https://eprint.iacr.org/2018/046
+stoke	Eric Schkufza, Rahul Sharma and Alex Aiken, Stochastic Superoptimization	https://arxiv.org/abs/1211.0557
+superposition	Leo Bachmair and Harald Ganzinger, Rewrite-Based Equational Theorem Proving with Selection and Simplification	https://pure.mpg.de/rest/items/item_1834970_5/component/file_1857487/content
+surface-codes	Austin G. Fowler et al., Surface Codes: Towards Practical Large-Scale Quantum Computation	https://arxiv.org/abs/1208.0928
+swim	Abhinandan Das, Indranil Gupta and Ashish Motivala, SWIM	https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf
+switching	Johan Håstad, Almost Optimal Lower Bounds for Small Depth Circuits	https://www.csc.kth.se/~johanh/largesmalldepth.pdf
+sygus	Rajeev Alur et al., Syntax-Guided Synthesis	https://www.cis.upenn.edu/~alur/Fmcad13.pdf
+transformer	Ashish Vaswani et al., Attention Is All You Need	https://arxiv.org/abs/1706.03762
+triejoin	Todd L. Veldhuizen, Leapfrog Triejoin: A Simple, Worst-Case Optimal Join Algorithm	https://arxiv.org/abs/1210.0481
+uc	Ran Canetti, Universally Composable Security	https://eprint.iacr.org/2000/067
+uncertainty	Alex Kendall and Yarin Gal, What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?	https://arxiv.org/abs/1703.04977
+unique-games	Subhash Khot, On the Power of Unique 2-Prover 1-Round Games	https://static.aminer.org/pdf/PDF/000/104/637/on_the_power_of_unique_prover_round_games.pdf
+unsupervised-disentangling	Francesco Locatello et al., Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations	https://arxiv.org/abs/1811.12359
+vicreg	Adrien Bardes, Jean Ponce and Yann LeCun, VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning	https://arxiv.org/abs/2105.04906
+voting-complexity	John J. Bartholdi III, Craig A. Tovey and Michael A. Trick, The Computational Difficulty of Manipulating an Election	https://www.cs.cmu.edu/~arielpro/mfai_papers/BTT89.pdf
+wcoj	Hung Q. Ngo et al., Worst-Case Optimal Join Algorithms	https://arxiv.org/abs/1203.1952
+work-stealing	Robert Blumofe and Charles Leiserson, Scheduling Multithreaded Computations by Work Stealing	https://doi.org/10.1145/324133.324234
+yao	Andrew C. Yao, Protocols for Secure Computations	https://doi.org/10.1109/SFCS.1982.38
+z3	Leonardo de Moura and Nikolaj Bjørner, Z3: An Efficient SMT Solver	https://www.microsoft.com/en-us/research/publication/z3-an-efficient-smt-solver/

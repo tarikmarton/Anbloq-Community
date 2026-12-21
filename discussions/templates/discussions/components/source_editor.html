@@ -1,0 +1,29 @@
+{% load i18n lucide form_accessibility %}
+<section class="composer-section source-editor" data-source-editor data-added="{% trans 'Source added.' %}" data-duplicate="{% trans 'This source is already in the field.' %}">
+  <header class="composer-section__heading">
+    {% icon "link" %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <span class="composer-section__hint">{% trans "Optional" %}</span>
+  </header>
+  <div class="composer-section__body form-field">
+    {{ field|accessible_widget }}
+    <p class="help-text" id="{{ field.id_for_label }}-help">{{ field.help_text }}</p>
+    <div class="source-editor__toolbar">
+      {% if form.library_sources.field.queryset.exists %}
+        <div class="source-editor__library" data-source-library hidden>
+          <label class="sr-only" for="source-library-choice">{% trans "Sources from your library" %}</label>
+          <select id="source-library-choice" data-source-choice>
+            <option value="">{% trans "Choose a saved source" %}</option>
+            {% for source in form.library_sources.field.queryset %}
+              <option value="{{ source.pk }}" data-source-url="{{ source.url }}" data-source-title="{{ source.title }}">{{ source.title }}</option>
+            {% endfor %}
+          </select>
+          <button class="button button--secondary" type="button" data-source-insert disabled>{% icon "plus" %}<span>{% trans "Insert" %}</span></button>
+        </div>
+      {% endif %}
+      <a class="source-editor__manage" href="{% url 'source_library' %}">{% icon "library" %}<span>{% trans "Manage source library" %}</span></a>
+    </div>
+    <p class="source-editor__status" role="status" data-source-status></p>
+    {% if field.errors %}<div class="field-errors" id="{{ field.id_for_label }}-errors">{{ field.errors }}</div>{% endif %}
+    {% if form.library_sources.errors %}<div class="field-errors" role="alert">{{ form.library_sources.errors }}</div>{% endif %}
+  </div>
+</section>

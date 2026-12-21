@@ -1,0 +1,494 @@
+## boundary-test-cases
+
+### Choose distinct values immediately around the exact cutoff
+
+A storage rule accepts integer counts from four through twelve. Test three, four, five and eleven, twelve, thirteen. These examples can distinguish an inclusive lower or upper comparison from a strict one. If counts are discrete, use the nearest supported value on each side. See [inclusive and exclusive tests](inclusive-and-exclusive-tests).
+
+```text
+Count    3  4  5  11  12  13
+Accept   N  Y  Y   Y   Y   N
+```
+
+### Check more than the returned boolean
+
+A rejected input may also need an error reason and state preservation. Test a count that passes the lower check but fails because another field is missing. That combination catches accidental interactions between independent boundaries.
+
+## reproducing-an-ordinary-bug
+
+### Record the starting state and exact action sequence
+
+Suppose a second save incorrectly duplicates a line. Create an empty note, save after adding A, then save again without edits. The expected persistent state remains one A. Capture what actually happened and the environment used. See [state sequence tests](state-sequence-tests).
+
+```text
+Starting file empty
+Save input A → expects one line
+Save unchanged input A again → still expects one line
+Failure signature: A appears twice
+```
+
+### Reproduce before changing several things at once
+
+A restart between saves may clear relevant memory and make the bug disappear. Try that as a separate comparison. Save a minimal fixture when failure is stable enough to serve as a regression check.
+
+## minimal-failing-input
+
+### Remove one irrelevant part and rerun the same check
+
+A report made from twenty rows fails after encountering two adjacent records with an equal primary key. Reduce the fixture by removing blocks. Keep rows needed to preserve the equal-key condition and the observable failure. See [reproducing a bug](reproducing-an-ordinary-bug).
+
+```text
+Full fixture: 20 rows, failure
+Remove unrelated half: 10 rows, still fails
+Keep just tied pair with different IDs: still fails
+Keep only one of the pair: passes
+```
+
+### Retain the reason the small fixture is representative
+
+A reduction can accidentally trigger a different error before reaching the original defect. Compare exception location or incorrect output when each smaller fixture fails. Record the preconditions that must remain, such as data order.
+
+## test-setup-action-assertion
+
+### Separate a fixture from the action being evaluated
+
+To test draining a queue, initialize it with two jobs, invoke one dequeue, then check both the returned first job and remaining order. If the assertion itself removes a second job, it introduces another action and makes a failure harder to interpret. See [FIFO order](fifo-queue-example).
+
+```text
+Setup: queue with A then B
+Action: remove one item
+Assertions: result is A, remaining sequence contains B
+Optional independent case: removal from empty queue
+```
+
+### Make setup expose only what the behavior requires
+
+Shared fixtures can save duplication, but test-specific details should remain findable. Name values by their role. A test that checks both the result and the state guards against a function that peeks without removing.
+
+## readable-test-case-inputs
+
+### Give the competing roles visibly different data
+
+Testing width and height with a square of size four hides accidental coordinate swaps. Use width seven and height three, and check a point near the right boundary. The values themselves serve as evidence of what the test distinguishes. See [row and column indices](grouped-row-and-column-indices).
+
+```text
+Grid 3 rows × 7 columns
+Valid coordinate (row=2, column=6)
+Transposed coordinate (row=6, column=2) invalid
+Symmetric grid 7×7 would hide this particular swap
+```
+
+### Remove unrelated fields from the fixture
+
+A fixture should preserve fields that determine behavior, with clear defaults for others. A named builder can support the case if it keeps relevant values visible. Compare expected output using the same exact coordinate convention as the interface.
+
+## table-driven-test-cases
+
+### Give each case a reason for being present
+
+A parser for nonnegative integers can test zero, a positive number, a negative number, whitespace and an invalid literal. Each row contains input and expected outcome, plus a case name identifying the rule. See [boundary data](boundary-test-cases).
+
+```text
+zero: "0" → 0
+positive: "18" → 18
+below minimum: "-1" → range error
+invalid spelling: "many" → parse error
+```
+
+### Use a table when the action stays the same
+
+A row needing a different setup, state sequence or concurrency condition may deserve a separate test. If a case fails, the output should identify its input and expected outcome. Ensure every row builds fresh mutable data when required.
+
+## independent-tests-and-fixtures
+
+### Make the starting resource belong to the test
+
+One test adds a route to a table and another expects a newly built table to be empty. If both reuse a mutable module-level table, the second can fail only after the first runs. Construct an independent table per test or reset it with an explicit lifecycle. See [shallow copies](shallow-container-copies).
+
+```text
+Isolated run of empty-table test: passes
+After add-route test with shared data: fails
+After giving both fresh tables: outcome independent of order
+```
+
+### Check other process-level state too
+
+An environment variable, clock override or cache can persist between tests even if the main object is recreated. Run suspected tests alone and in both orders. Restore external state through the test tool's cleanup mechanism.
+
+## assertions-in-a-debugging-session
+
+### Check one assumption just before it is used
+
+A calculation dividing by an item count can inspect whether the list actually contains results. An assertion that the count remains equal to the result length helps locate where a stale counter first diverged. Place it immediately after the update that should preserve the invariant. See [loop invariants](tracking-loop-invariants-by-example).
+
+```text
+Before append: count=2, length=2
+After faulty append: count=2, length=3
+Invariant fails immediately, before the later average calculation
+```
+
+### Treat external input failures as ordinary validation
+
+Assertions can be disabled in some runtimes and should not be the only check for malformed data. Use them to express internal assumptions during investigation and test the real boundary behavior with explicit error outcomes.
+
+## stepping-over-and-into
+
+### Use a call boundary to narrow the search
+
+A function builds a label by formatting a parsed number. At the call to the parser, stepping over shows the returned number without pausing inside that helper. If the number is already wrong, repeat and step into the parser to inspect the conversion path. See [tracing nested calls](tracing-nested-calls).
+
+```text
+Caller receives raw "008"
+Step over parse → observe parsed value
+If wrong, step into parse before repeating the conversion
+Step out returns to label assembly
+```
+
+### Inspect values in the frame that owns them
+
+A local input can have the same name in several frames. Check active frame and line before interpreting the value. A conditional breakpoint can reach the failing case without stepping through many valid inputs.
+
+## unit-test-versus-integration
+
+### Put each promise at the boundary it needs
+
+A numeric parser can be examined alone with an invalid string and a valid zero. An import integration test processes an encoded file, invokes parsing and observes stored records. The second can reveal an encoding or field-mapping error invisible to direct parser calls. See [structured file parsing checkpoints](parse-a-text-record-with-checkpoints).
+
+```text
+Unit: parse("0") → number zero
+Integration: input file with header and zero → stored record with correct ID and value
+A real consumer checks the committed result
+```
+
+### Keep failures diagnostic at both levels
+
+Cover many parse cases with fast direct tests. Add boundary-crossing cases for contracts between components, such as empty text being passed to the parser. Include one failing integration case to check what the top-level caller can observe.
+
+## regression-test-fixed-behavior
+
+### Demonstrate that the old behavior actually fails the check
+
+An exporter used to omit a final record lacking a newline. Preserve an input containing A followed by a terminator and B without one. The test should expect both records, which distinguishes the repaired behavior from the earlier output containing only A. See [end-of-file detection](detecting-end-of-file).
+
+```text
+Fixture bytes: A LF B
+Earlier output: [A]
+Expected repaired output: [A,B]
+```
+
+### Assert the promised result
+
+A later reader may correctly use a different iteration method. A test requiring a particular internal method establishes a brittle constraint. Run a paired test with a final newline to preserve compatibility with common inputs.
+
+## test-double-for-a-clock
+
+### Check just before and at an expiry boundary
+
+A cache entry expires at five seconds after a fixed starting instant. Advance a fake clock to 4.999 seconds and observe a hit. Advance it to 5.000 seconds and expect expiry if the rule is inclusive. This takes no real waiting. See [dependency arguments](dependency-arguments).
+
+```text
+Fake time 0.000: put record
+Fake time 4.999: read hit
+Fake time 5.000: read miss under the stated contract
+```
+
+### Give the substitute the same time model as production
+
+Use an elapsed-time fake when the implementation uses a monotonic clock. For calendar deadlines, use explicit instants and time zones. Test the boundary and verify the clock is consulted through the expected adapter.
+
+## test-double-for-a-reader
+
+### Expose short reads without making a test depend on timing
+
+A reader for a six-byte header can receive two bytes and then four. A test double can return those pieces through the standard read interface. A double that always returns entire requested blocks would miss the reader's aggregation behavior. See [reading a fixed-size block](reading-a-fixed-size-block).
+
+```text
+Planned chunks: [AB, CDEF]
+First call obtains AB
+Second call obtains CDEF
+Parsed header bytes: ABCDEF
+```
+
+### Simulate exhaustion and errors as distinct outcomes
+
+Return a proper end-of-input signal after AB to test truncation. Simulate the interface's I/O error independently to test diagnostic handling. Keep at least one test using the real transport or stream type when its adapter matters.
+
+## capturing-output-from-a-test
+
+### Assert the channel of each piece of output
+
+A formatter produces two data rows and a diagnostic warning about a skipped row. Capture standard output and standard error independently. If the warning goes to the data stream, the test can detect contamination despite all rows being present. See [output and error streams](standard-output-and-standard-error).
+
+```text
+stdout expected: row A, row C
+stderr expected: diagnostic for row B
+Exit status: according to policy for skipped rows
+```
+
+### Decide which formatting is part of the observable contract
+
+A machine-readable output may require exact bytes and final terminators. For a human-facing warning, checking a reason or stable identifier can avoid pinning incidental wording. Test output side effects separately from values returned directly.
+
+## property-tests-for-sorting
+
+### Detect element loss and unstable tie handling
+
+A test checking nondecreasing order alone accepts a function that returns an empty list. Add a comparison of input and output multiplicities. For stable record ordering, label equal-key records distinctly and compare their relative order. See [stable ordering](stable-ordering-in-practice).
+
+```text
+Input records (2,A), (1,B), (2,C)
+Sorted stable output: B,A,C
+Empty output passes order alone but fails preservation
+B,C,A passes key order but fails stability
+```
+
+### Generate cases with repeated keys intentionally
+
+Uniform large key ranges produce few ties, so restrict some generated cases to a small palette. Include already ordered, reversed and duplicate-heavy inputs. A generated failure should report both the original data and the specific violated property.
+
+## round-trip-tests
+
+### Test the direction that actually defines the guarantee
+
+A serializer can round-trip an internal object through encode and decode even if it canonicalizes whitespace. Decoding a hand-written file and then writing it may produce changed bytes. State whether preservation concerns parsed values or the original representation. See [lossless record round trips](lossless-round-trip-for-records).
+
+```text
+Internal value {n:2} → serialize → parse → same value
+Source bytes with extra spaces → parse → serialize → possibly different bytes
+A format fixture can verify interoperability independently
+```
+
+### Add examples the two halves cannot agree on by accident
+
+A writer and reader can share an incorrect field order and pass their own round trip. Check an independently known payload or reader. Include empty text, delimiters, and the largest allowed numeric value.
+
+## metamorphic-testing-with-transforms
+
+### Derive the relation between results before running tests
+
+If a pure routine computes range as maximum minus minimum, adding seven to every input should leave the result unchanged. For `[2,5,9]` both the original range and the range of `[9,12,16]` are seven. See [properties invariant under transformations](transformations-and-invariant-properties).
+
+```text
+Base input [2,5,9] → range 7
+Transformed [9,12,16] → range 7
+Reversed order [9,5,2] → still range 7
+```
+
+### Combine relations with an independently known example
+
+A function returning a constant could pass a test checking only shift invariance. Combine numerical examples and relations that detect different defects. Avoid generating values where fixed-width overflow violates the transformation's assumptions.
+
+## tolerances-in-numeric-tests
+
+### Show where absolute and relative tolerances each apply
+
+Against value two million, a relative tolerance of one millionth permits an error of two. At expected zero it permits zero. An absolute tolerance can account for meaningful near-zero errors. State the comparison formula used by your numeric environment. See [floating-point tolerance tests](float-tolerance-tests).
+
+```text
+Expected 2,000,000, actual 2,000,001 → difference 1
+Expected 0, actual 0.0001 → difference 0.0001
+Absolute tolerance 0.001 admits second difference
+```
+
+### Choose tolerances from the computation or required precision
+
+A threshold large enough to hide a unit conversion bug gives false confidence. Specify behavior for NaN and infinities according to the interface. Test one value just above and just below the permitted error.
+
+## deterministic-random-test-runs
+
+### Save the input actually responsible for a failure
+
+An ordering property fails on a generated case containing three equal priorities. Save the seed and simplify the failing list if your testing tool can do so. An explicit failing value remains replayable even if generation strategy or library changes. See [replay seeds](sampling-and-keeping-a-replay-seed).
+
+```text
+Environment: named generator and configuration
+Saved case: tied keys with three distinct IDs
+Expected: preserve their original order
+Turn the concrete failure into a direct regression fixture
+```
+
+### Keep independent runs useful after debugging
+
+Replaying one seed helps diagnose one behavior. Testing newly generated values can reveal other issues. Make a failing run display its case and distinguish a genuine property violation from an environment-dependent failure.
+
+## diagnostic-logging-context
+
+### Follow one record across several phases without storing its contents
+
+An importer can report that record R12 failed validation after successful decoding. A phase name, stable record ID and bounded reason make the failure traceable without reproducing the full record in logs. See [file errors by stage](file-errors-by-stage).
+
+```text
+start run=R phase=decode
+record run=R item=R12 phase=validate outcome=reject reason=range
+finish run=R accepted=18 rejected=1
+```
+
+### Check logs on a real failure shape
+
+Record keys and reason fields should distinguish two failures that require different responses. Avoid treating the presence of one log line as proof of a successful transaction. Test diagnostics with synthetic sensitive fields and ensure they are excluded where required.
+
+## flaky-test-order-dependence
+
+### Reproduce the suspected pair under controlled order
+
+Suppose an expiry test passes alone and fails when a previous test leaves a fake clock active. Run each separately, then together in both orders without parallel scheduling. Comparing results isolates a state dependency. See [fresh fixtures](independent-tests-and-fixtures).
+
+```text
+Test B alone: pass
+A then B: B fails
+B then A: both pass
+Restoring the clock after A removes the difference
+```
+
+### Look for implicit shared state and asynchronous work
+
+Cache entries, locale, environment variables and background tasks can all persist. Fix the fixture lifecycle or the application resource ownership so every test order works. Check the outcome again under ordinary test execution.
+
+## test-name-scenario-and-outcome
+
+### Name the boundary that matters to the result
+
+A cache test called `test_cache_2` gives little clue when it fails. A name expressing “reading at the exact expiry returns a miss” identifies both scenario and promise. It helps reviewers see why the exact timestamp belongs in the fixture. See [testing with a fake clock](test-double-for-a-clock).
+
+```text
+Scenario: existing value and time exactly at expiry
+Action: look up its key
+Outcome: miss under an inclusive expiry contract
+```
+
+### Use a different name for a different obligation
+
+A check that verifies cleanup of an expired item concerns stored state as well as the return value. Make that meaningful in the name or add a separate test. Avoid basing the name on a helper call unless the helper is itself the public contract.
+
+## checking-exception-details
+
+### Narrow the block that is expected to fail
+
+An import test should build its fixture before asserting that parsing raises a particular error. Wrapping setup and parse together can accidentally pass if a fixture already raises the same exception. Check a stable reason or field when callers depend on it. See [explicit error results](error-results-and-exceptions).
+
+```text
+Setup: create valid bytes containing a bad count field
+Within expected exception scope: call parser
+Assert error identifies field count
+Inspect any expected state preservation afterward
+```
+
+### Keep message assertions aligned with consumers
+
+A specific human sentence may change while exception type and error code remain useful. If the exact message is part of the product contract, test it deliberately. Use an otherwise valid fixture to exercise the specific condition.
+
+## branch-and-statement-coverage
+
+### Observe how one executed branch leaves another untested
+
+A function starts with a count of zero, increments inside an if when a flag is true and then returns. With true input, every statement executes. The false exit from the condition remains untested. Use a false input to exercise that distinct behavior. See [decision tables](decision-tables-for-rules).
+
+```text
+Case flag=true: increment path, result 1
+Case flag=false: skip path, result 0
+One true case can execute every statement while missing a branch
+```
+
+### Check behavior, not only reachability
+
+Coverage reports where code ran. It does not show whether the test made an assertion capable of detecting a wrong output. Add observed expected results and choose an input that distinguishes competing behaviors.
+
+## manual-trace-versus-breakpoints
+
+### Predict a short execution before inspecting it
+
+When a loop over three values returns an unexpected sum, write an expected row for each input and accumulator before running. A breakpoint at the update statement can show the first divergence. A hand trace provides independent expected values for that comparison. See [tracing program state](tracing-program-state).
+
+```text
+Input [3,1,4], initial sum 0
+After 3 expect 3
+After 1 expect 4
+After 4 expect 8
+Compare each with the live variable
+```
+
+### Observe an input while keeping side effects in mind
+
+Inspecting state in a debugger can affect timing and evaluating an expression may execute code. For concurrent or time-sensitive failures, use deterministic scheduling or suitable logs when possible. Keep a minimal failing input for repeatable inspection.
+
+## golden-file-tests
+
+### Make differences attributable to an intended output change
+
+A report test compares emitted bytes with an approved fixture. If records use an unspecified order or timestamps from the current clock, differences can appear on every run. Control those inputs when they are outside the tested behavior. See [stable file processing order](processing-files-in-stable-order).
+
+```text
+Fixture input: fixed IDs and dates
+Baseline: reviewed output file
+Run: generate to a separate path
+Compare: report first changed row or byte range
+```
+
+### Review expected-file updates as part of behavior changes
+
+Automatically replacing the baseline on failure can bless a defect. Inspect the difference and decide whether the changed bytes are intentional. For structured output with irrelevant formatting, compare parsed values alongside any necessary formatting checks.
+
+## state-sequence-tests
+
+### Observe meaningful outcomes after every transition
+
+A work item starts ready, becomes running on claim, then complete on finish. A repeated finish can remain complete under an idempotent contract. Starting with finish should return an invalid-transition result without changing ready. See [state transition tables](state-transition-table).
+
+```text
+Ready → claim → Running
+Running → finish → Complete
+Complete → finish → Complete under stated retry rule
+Ready → finish → rejection
+```
+
+### Test a sequence that reaches the same state by different paths
+
+Cached fields and event histories can differ even when a final status matches. Check what the model promises about observable history. To find a defect, compare the expected and actual update immediately after each transition.
+
+## tests-that-separate-bad-outputs
+
+### Construct a case that fails a plausible incorrect implementation
+
+A function returning first maximum index can confuse value and position. On `[2,7,7,1]`, the value is seven and first index is one. Returning two would also disclose that the code overwrote a previous match on equality. See [finding both extremes](minimum-and-maximum-together).
+
+```text
+Desired answer: index 1
+Wrong value/index swap: 7
+Wrong tie rule: index 2
+Adding a duplicate turns the tie into an observable condition
+```
+
+### Keep each failure explainable
+
+A compact test can detect several mistakes when expected outcomes remain distinct. Add a singleton or empty case separately if it exercises a different contract. Validate that the test would fail when the defect it targets is present.
+
+## triaging-several-test-failures
+
+### Trace shared fixtures before fixing downstream symptoms
+
+Several tests report missing parsed records. The earliest failure shows the fixture could not open its input path. If they share initialization, one path change may explain the later missing rows. Reproduce the earliest failure in isolation to confirm the causal sequence. See [file errors by stage](file-errors-by-stage).
+
+```text
+First observed: opening fixture fails
+Downstream: parser receives no data, report has zero rows
+Fix or isolate the fixture, rerun the originally failing set
+```
+
+### Preserve genuinely independent failures
+
+After the shared cause is fixed, remaining failures may reflect separate behavior. Classify by first violated assumption or boundary. Test the smallest affected operation before rerunning everything and keep logs for issues that persist.
+
+## test-data-and-privacy
+
+### Use synthetic fields that reproduce the format behavior
+
+To test a parser on accented names and commas, use invented examples with those features. A database dump may bring unrelated sensitive fields into test artifacts. Make the fixture small enough that every included detail has a clear purpose. See [minimal failing input](minimal-failing-input).
+
+```text
+Example row: ID T-17, label "Café, East", count zero
+Exercises encoding, quoted comma and zero handling
+No need for a real customer record
+```
+
+### Preserve edge conditions while changing irrelevant identities
+
+Replace record IDs consistently if relationships matter. Check that synthetic dates and values still trigger the relevant boundaries. Review generated logs for incidental sensitive output and avoid deriving test data from inaccessible production state.

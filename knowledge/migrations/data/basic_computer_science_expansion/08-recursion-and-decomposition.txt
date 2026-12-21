@@ -1,0 +1,331 @@
+# Recursion and Decomposition|undergrad|erickson
+
+## recursion-base-case|Choosing a Base Case for Recursion
+A base case produces an answer directly for an input that needs no further recursive work.
+
+### Look for the smallest legal input
+
+A recursive sum can stop on an empty list and return zero. A routine computing the smallest element of a guaranteed nonempty list can stop at a list of one item and return it. Its [input contract](function-contracts) determines whether empty input needs a separate result.
+
+### Trace the transition to the base
+
+For values 4 and 8, a first-plus-rest approach calls the routine on 8 and eventually on the empty tail. Check even a singleton call, since its recursive step can reach a smaller domain than expected. A [termination measure](termination-measures) establishes that this descent stops.
+
+## recursion-shrinking-inputs|Making Each Recursive Call Smaller
+A recursive decomposition has to make progress toward a base case under a well-founded measure.
+
+### Find the measure
+
+A recursive digit counter on a positive decimal integer can replace the input by its floor quotient by ten. At an input of 374 the successive values are 37 and 3. Below ten, return one digit. See [integer division](integer-float-division) for the exact reduction.
+
+### Handle skipped and invalid values
+
+A recurrence repeatedly subtracting two can skip zero on odd inputs. A base case covering values at most one could be correct for a properly specified nonnegative domain. [Base cases](recursion-base-case) and decreasing steps should be checked together.
+
+## recursion-call-stack-trace|Tracing a Recursive Call Stack
+Each active invocation keeps its own local values and the work to resume when a nested call returns.
+
+### Write the suspended operation
+
+For a recursive sum where the call at \(n\) returns \(n\) plus the sum at \(n-1\), a call at three waits for two, which waits for one. The [call frame](stack-frames) stores the relevant local value until the nested result arrives.
+
+### Read the return path
+
+With the base result at zero equal to zero, returning yields subtotals one, three, and six. An error may occur either while entering calls or while combining their returned values. Use a [hand trace](tracing-program-state) with one column for pending operations.
+
+## tail-recursive-state|Tail Calls and Accumulated State
+A tail call is made when its result can become the current function's result without further computation.
+
+### Move the pending work
+
+An ordinary recursive sum may return \(n+f(n-1)\), leaving an addition pending. An accumulator version calls a helper on the smaller input and a new accumulated sum, then returns that call directly. This resembles a [loop accumulator](loop-accumulators) written with new arguments each step.
+
+### Separate source form from runtime behavior
+
+The tail position allows some runtimes to reuse a frame. It does not by itself guarantee that the language implementation does so. [Tail-call elimination](tail-call-elimination) explains the runtime conditions that make deep tail recursion practical.
+
+## tree-size-recursively|Counting Nodes in a Tree Recursively
+A tree can be counted by adding each node to the sizes of all its child subtrees. An empty subtree contributes zero.
+
+### Trace an uneven tree
+
+Take a root with a leaf on the left and a right child that has one child of its own. The subtree counts are one and two. The root raises the total to four. Each nested call reports the same kind of result under its [function contract](function-contracts).
+
+### Check the representation assumption
+
+If two references lead to the same node in a shared graph, recursively counting both paths can count it twice. Use a [visited set](set-of-visited-states) when the task counts distinct reachable objects.
+
+## height-of-a-tree|Measuring Tree Height Recursively
+Tree height describes the longest root-to-leaf path. Decide whether the measure counts edges or nodes.
+
+### Use one convention
+
+For height in edges, a leaf has height zero. If an empty tree is assigned height minus one, an internal node can compute one plus the maximum child height. This pairs the [base case](recursion-base-case) with the recurrence.
+
+### Check a chain and a fork
+
+Three nodes in a single chain have two edges of height. A root with two leaf children has height one even though it also contains three nodes. [Counting nodes](tree-size-recursively) measures a different feature of the same structures.
+
+## preorder-and-postorder-traces|Tracing Preorder and Postorder Tree Visits
+The position of a node's action relative to its children determines whether the traversal processes parents before or after descendants.
+
+### Walk a three-node fork
+
+For a root R with ordered leaf children A then B, preorder emits R, A, B. Postorder emits A, B, R. [Recursive call tracing](recursion-call-stack-trace) can mark the print at entry or at return to produce either result.
+
+### Choose by dependency
+
+Building a textual path from a parent can use information available at entry. Gathering a directory size needs the children's totals before computing the parent's. That calculation follows [recursively counting descendants](tree-size-recursively), even when each child contributes a nonunit weight.
+
+## flatten-tree-leaves|Collecting the Leaves of a Tree
+To collect leaves in order, emit the current node if it has no children. Otherwise traverse its children in their declared order.
+
+### Trace a nested set of folders
+
+A root with leaves A and C and one internal B between them can emit A, B's leaves, and C. If B has D and E, the final sequence is A, D, E, C. [Tree traversal order](preorder-and-postorder-traces) determines the order of those visits.
+
+### Avoid repeated concatenation
+
+Returning a separate full list from each node and repeatedly copying its contents can add work on deep trees. Yield leaves or append to a shared output under a clear [mutation contract](side-effects-in-functions) when the space and interface call for it.
+
+## divide-and-combine|Divide, Solve, and Combine
+Divide and conquer splits a problem into smaller instances, solves them, and combines the answers using a rule tied to the goal.
+
+### Find the boundary between subproblems
+
+To find a maximum in 5, 2, 9, 6, divide into pairs. Their maxima are 5 and 9. The overall maximum is 9. A [base case](recursion-base-case) can return one element directly if the problem promises a nonempty collection.
+
+### Account for all the work
+
+Here the combine step compares two candidates. Merging sorted halves requires visiting both halves. An analysis using [recursion trees](recursion-trees) can expose how much work the combine step adds at each level.
+
+## splitting-an-interval-recursively|Splitting a Half-Open Interval Recursively
+Two half-open subintervals can cover a segment exactly once and give clear stopping conditions for recursive processing.
+
+### Name each subinterval
+
+For \([2,7)\) with midpoint 4, the pieces are \([2,4)\) and \([4,7)\). The first ends just before four and the second includes four, so their union covers every original index once. This follows [slice boundaries](sequence-slice-boundaries).
+
+### Check the one-element interval
+
+In \([2,3)\), a floor midpoint can equal the start. Recursing on the unchanged right interval would stall. Stop when the segment length is zero or one, according to the task. See [making recursive inputs smaller](recursion-shrinking-inputs).
+
+## binary-search-a-worked-trace|Binary Search by Hand
+Binary search repeatedly uses sorted order to discard positions that cannot contain the desired value or boundary.
+
+### Trace an absent target
+
+For sorted 2, 6, 9, 13 and target 8, using midpoint index two first compares 9. Search earlier offsets, then compare 6 at one. The first position with value at least eight is index two. [Monotone predicates](monotone-predicates) explain why the boundary remains meaningful even without an exact match.
+
+### Distinguish the returned result
+
+A lookup can return missing because the insertion boundary holds 9. An insertion routine can return the same boundary as its solution. [Loop invariants](loop-invariants) show how the half-open interval preserves that boundary.
+
+## merging-sorted-halves|Merging Two Sorted Sequences
+Merging selects the smaller current head from two sorted sources until both sources are exhausted.
+
+### Walk the heads
+
+From 2, 7 and 3, 5, take 2, then 3, then 5, then append 7. At each choice the smaller head cannot be larger than any unvisited entry within either source. This is the combine step in a common [divide-and-conquer](divide-and-combine) sort.
+
+### Choose the tie rule
+
+Taking from the left source first when keys tie preserves original ordering for halves of one sequence. [Stable ordering](stable-ordering-in-practice) explains why this matters when records have names as well as sortable scores.
+
+## counting-recursive-calls|Counting Recursive Calls
+The time used by recursion depends on the number of invocations and the cost inside each one. Stack depth measures only the longest active path.
+
+### Count a regular tree
+
+A full recursion tree with branching two and depth three has level counts 1, 2, 4, and 8. That gives 15 invocations and at most four simultaneously active along a path. [Call stack traces](recursion-call-stack-trace) show the active path for specific operations.
+
+### Inspect which nodes actually recur
+
+If one branch terminates early for certain data, its descendants no longer occur. Use [recursion trees](recursion-trees) to count the nodes of the real branching rule rather than assuming a full tree.
+
+## overlapping-recursive-subproblems|Recognizing Overlapping Recursive Subproblems
+Recursive calls overlap when different branches request the same subproblem. Reusing its answer can avoid repeating an entire subtree of work.
+
+### Trace a small recurrence
+
+With a Fibonacci-style recurrence, computing the value at five asks for four and three. Computing four then asks for three and two, so three is requested more than once. This differs from splitting independent halves in [divide and conquer](divide-and-combine).
+
+### Name the subproblem key
+
+For a recurrence depending only on the index, that index identifies an answer. If the answer depends on a remaining budget too, include it in the key. [Dynamic programming states](dynamic-programming-states) describe how to identify sufficient state.
+
+## recursive-memoization|Memoizing a Recursive Function
+Memoization saves a finished answer under the state that produced it and reuses that answer for later requests for the same state.
+
+### Trace the first reuse
+
+If a recursive count from five reaches the state two through several branches, only the first request needs to calculate two. Later requests read its answer. A [dictionary cache](using-a-map-for-caching) needs the full recursive state as its key.
+
+### Account for outstanding work
+
+A cache of finished answers alone does not make a cyclic recursive dependency safe. A state can request itself again before its first answer is stored. See [visited states](set-of-visited-states) for reachability tasks and choose a method suitable for cycles.
+
+## bottom-up-recurrence-evaluation|Evaluating a Recurrence from the Bottom Up
+A bottom-up evaluation records base values first and computes larger states in an order respecting all dependencies.
+
+### Calculate a small sequence
+
+Let \(a_0=1\), \(a_1=2\), and \(a_n=a_{n-1}+a_{n-2}\). Then \(a_2=3\), \(a_3=5\), and \(a_4=8\). [Overlapping subproblems](overlapping-recursive-subproblems) explain why caching earlier terms saves work in a top-down version too.
+
+### Keep only needed states
+
+This recurrence can discard every term older than the preceding two when only the last result is needed. If the caller wants all terms, preserve them as an output sequence. [Return contracts](function-contracts) govern which memory-saving choices are legal.
+
+## recursion-into-worklist|Replacing Recursion with an Explicit Worklist
+An explicit worklist stores pending tasks in ordinary data structures. Its ordering governs which task the traversal performs next.
+
+### Simulate a traversal stack
+
+For a root with left and right children, pushing right and then left causes left to be popped first. That preserves the order of a left-first preorder recursion. [Stack and queue order](queue-of-sequence-operations) explains why a queue gives a different traversal.
+
+### Retain return actions when needed
+
+Postorder may require a marker saying a node's children were scheduled and its final action remains. Add the marker and the children in an order consistent with the stack. [Preorder and postorder](preorder-and-postorder-traces) help check the result on one fork.
+
+## recursive-deep-inputs|Handling Deep Recursive Inputs
+Even a terminating recursion can reach a depth beyond the runtime's available stack or a configured recursion limit.
+
+### Distinguish length from depth
+
+A complete binary tree with many nodes can often have far smaller depth than a one-child chain with the same size. [Tree height](height-of-a-tree) predicts simultaneous recursive calls more directly than node count.
+
+### Choose a robust traversal
+
+If users can submit a long, valid chain, use an explicit worklist or reject a documented maximum depth at the input boundary. Test a chain near that limit. [Worklist traversal](recursion-into-worklist) can preserve order without nesting one language-level call per node.
+
+## recursive-grammar-examples|Reading a Small Recursive Grammar
+A recursive grammar can describe arbitrarily deep nested structures using a limited set of production rules.
+
+### Build a concrete sentence
+
+If \(S\) may become the empty string or become an opening parenthesis followed by \(S\) and a closing parenthesis, the language includes empty, (), and (()). It does not generate ()() with this rule alone. [Context-free grammars](context-free-grammars) provide the formal vocabulary.
+
+### Map the rule to a procedure
+
+A generator can add one enclosing pair per supplied depth and stop at zero. A parser for this narrow grammar can check one enclosing pair and recurse on the inside. [Choosing a base case](recursion-base-case) ensures the empty structure is accepted deliberately.
+
+## walking-nested-records|Walking Nested Records and Lists
+Recursive traversal can visit values in nested records by handling containers and leaf values according to their shape.
+
+### Trace a path to a value
+
+In a record with field items holding two names, a leaf path can record the field name and the element index. For the second name the offset is one. [Record fields](record-fixed-fields) and [zero-based indices](zero-based-indexing) contribute different path components.
+
+### Check shared or cyclic structures
+
+A tree-shaped serialized input has finite containment. A live object may share a container or point back to itself. Decide whether paths or distinct objects are being visited, and track identity for cycle detection when that representation permits cycles.
+
+## backtracking-and-choice-points|Backtracking and Choice Points
+Backtracking tries a choice, explores its consequences, and restores the state needed to try another choice.
+
+### Trace a two-step choice
+
+Choosing one of A or B and then one of 1 or 2 yields A1, A2, B1, and B2. After emitting A1, remove the last choice before appending 2. [Recursive call tracing](recursion-call-stack-trace) helps show which completed choice each frame leaves behind.
+
+### Use copies intentionally
+
+If the partial solution is shared and mutable, adding that same object to the results can make all stored answers reflect the last edits. Store a snapshot at completion. [Shallow container copies](shallow-container-copies) explain when a copy suffices.
+
+## generating-subsets-by-recursion|Generating Subsets by Inclusion Choices
+For each distinct item, a recursive generator can branch into including it and leaving it out. The base case records the completed choices.
+
+### Check a small universe
+
+For items A and B, the leaves yield the empty subset, A, B, and A with B. One decision per item gives \(2^n\) leaves on \(n\) distinct items. Use [counting recursive calls](counting-recursive-calls) to distinguish total visits from the number of returned items.
+
+### Decide how duplicates enter
+
+Two equal input values at distinct positions produce multiple selection paths with equal value sets. If the result should contain unique subsets by value, apply a clear equality rule first. See [membership and duplicates](set-membership-and-duplicates).
+
+## recursive-permutations|Generating Permutations by Choosing the Next Item
+To enumerate input permutations, choose each possible first item and recursively enumerate arrangements of what remains.
+
+### Show the smallest full case
+
+For A, B, and C, the branch starting with A gives ABC and ACB. Repeating for B and C yields six arrangements. [Backtracking](backtracking-and-choice-points) can preserve the remaining items and append each choice in turn.
+
+### Check duplicate symbols
+
+For A, A, and B, choosing input positions produces six paths but only three distinct text outputs. If unique outputs are wanted, choose among available symbols and track counts. [Frequency maps](dictionary-count-frequencies) can store those counts across levels.
+
+## pruning-an-impossible-branch|Pruning an Impossible Branch
+Pruning skips descendants of a search state when a justified bound establishes that none can satisfy the goal.
+
+### Choose a sound rule
+
+To choose nonnegative values totaling seven, a partial sum of nine can be pruned because adding values cannot lower it. That reasoning depends on the [precondition](preconditions-in-functions) that all values are nonnegative.
+
+### Show where the rule fails
+
+If minus two is still available, a partial sum of nine can reach seven. Blindly keeping the same prune changes the set of valid solutions. Compare a pruned and an exhaustive [backtracking search](backtracking-and-choice-points) over that small counterexample.
+
+## recursive-list-processing|Processing a List as First Item and Remainder
+A list computation can separate the first item from the rest and combine the first contribution with the result for the remainder.
+
+### Derive a count rule
+
+For blue, red, blue, count blue by adding one for the first item and recursing on red, blue. The empty remainder contributes zero. This uses a [base case](recursion-base-case) with a neutral result.
+
+### Account for copies
+
+In Python, slicing the rest of a long list at each call creates additional lists. Passing a starting position instead avoids those suffix copies, while still introducing one call per step. See [slice copying](copying-a-sequence-slice) before choosing a representation for the remainder.
+
+## recursing-over-digits|Processing Digits with Quotient and Remainder
+Repeated division by the base can separate an integer into its least significant digit and the digits that precede it.
+
+### Trace an integer
+
+For 407, division by ten gives quotient 40 and digit 7. Division of 40 gives quotient 4 and digit 0. The measured digit order is therefore 7, 0, 4. [Quotient and remainder](quotient-and-remainder) guarantees the decimal reconstruction step.
+
+### Preserve zeros and sign deliberately
+
+To produce human text, emit a digit after building the more significant prefix. The input zero needs its ordinary spelling rather than no digits. Specify how to handle signed inputs under the [function contract](function-contracts).
+
+## structural-induction-on-lists|Structural Induction on Lists
+Structural induction proves a property for empty input and shows how extending an arbitrary shorter list preserves that property.
+
+### Prove a length relation
+
+For concatenation with a fixed list B, the empty list joined with B has length \(|B|\). If the property holds for tail A, adding a head to A adds one to the concatenated length too. This mirrors [first-item and remainder processing](recursive-list-processing).
+
+### Connect a proof to an implementation
+
+A merge routine might preserve the total number of items by consuming one head and writing one output at each step. Its [postcondition](postconditions-in-functions) needs that relation along with sortedness to describe a correct result.
+
+## induction-on-tree-shapes|Induction on Tree Shapes
+A structural proof for finite trees shows the claim for the smallest tree and assumes it for each child when proving it for a larger node.
+
+### Count child edges
+
+A leaf has one node and zero edges. Assembling \(k\) child trees adds one root and one edge to each child. If child \(i\) has \(n_i-1\) edges, the whole tree has \(\sum_i n_i\) edges and \(1+\sum_i n_i\) nodes.
+
+### Identify the real assumption
+
+The formula uses disjoint child subtrees and one incoming parent edge per child root. Shared nodes break that calculation. See [tree node counts](tree-size-recursively) and [recursive grammar structure](recursive-grammar-examples).
+
+## mutual-recursion-even-odd|Reasoning About Mutual Recursion
+Mutually recursive functions call one another. Their combined transitions must reach a base case for every allowed input.
+
+### Trace complementary questions
+
+For a nonnegative integer, even at zero returns true and odd at zero returns false. For a positive integer, even can ask odd about one less, and odd can ask even about one less. Calling even at three reaches odd at two, even at one, and odd at zero.
+
+### Check shared progress
+
+Each call decreases the same nonnegative number. An argument that counts only calls within one function can miss part of the chain. [Shrinking input measures](recursion-shrinking-inputs) and the [call stack](recursion-call-stack-trace) make both paths visible.
+
+## balancing-recursive-splits|Balancing Recursive Subproblem Sizes
+The shape of recursive splits affects maximum depth and the amount of work. A split that removes one item can be much deeper than halving the size.
+
+### Trace size only
+
+Starting from sixteen, halving yields 8, 4, 2, and 1 on one path. Removing one yields 15 through 1 and reaches fifteen descents. [Recursion depth](recursive-deep-inputs) explains the resulting pressure on active calls.
+
+### Account for the combine step
+
+When every split also scans the entire current subproblem, balanced levels of total size sixteen differ from the triangle of sizes in a repeatedly one-sided split. [Recursion tree costs](recursion-trees) give a systematic way to count both.

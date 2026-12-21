@@ -1,0 +1,16 @@
+{% load i18n %}
+<form class="guest-nsfw-form" method="post" action="{% url 'guest_content_settings' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ nsfw_return_url|default:request.get_full_path }}">
+  <p id="guest-nsfw-description">{% trans "NSFW posts may contain adult content. You must be 18 or older to view them. No account is needed." %}</p>
+  <p class="guest-nsfw-form__hint">{% trans "Your choice lasts for this browser session. You can change it using NSFW content at the bottom of the page." %}</p>
+  {% if nsfw_error %}<p class="guest-nsfw-form__error" role="alert">{{ nsfw_error }}</p>{% endif %}
+  <label class="guest-nsfw-form__confirmation">
+    <input type="checkbox" name="confirm_adult" required {% if guest_shows_nsfw %}checked{% endif %}>
+    <span>{% trans "I confirm that I am 18 or older." %}</span>
+  </label>
+  <div class="guest-nsfw-form__actions">
+    <button class="button button--secondary" type="submit" name="visibility" value="hide" formnovalidate autofocus>{% trans "Keep NSFW posts hidden" %}</button>
+    <button class="button button--primary" type="submit" name="visibility" value="show">{% trans "Show NSFW posts" %}</button>
+  </div>
+</form>

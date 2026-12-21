@@ -1,0 +1,26 @@
+{% extends "discussions/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <header class="section-header">
+    <h1>{{ title }}</h1>
+    {% if sent %}
+      <p>{% blocktrans %}We sent a confirmation to {{ email }}. You can also save or print this page.{% endblocktrans %}</p>
+    {% else %}
+      <p role="alert">{% trans "We saved your declaration, but the email failed. Save or print this page." %}</p>
+    {% endif %}
+  </header>
+  <section class="form-card">
+    <p>{{ statement }}</p>
+    <dl class="premium-details">
+      {% for label, value in details %}
+        <div><dt>{{ label }}</dt><dd dir="auto">{{ value|linebreaksbr }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+</div>
+{% endblock %}

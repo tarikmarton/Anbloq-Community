@@ -1,0 +1,331 @@
+# Statistical Learning Fundamentals|undergrad|isl
+
+## learning-examples-features-and-targets|Examples, Features, and Targets
+An example supplies observed features used for prediction and, in supervised learning, a target specifying the answer for training or evaluation.
+
+### Trace a simple measurement task
+
+A record can store parcel weight and distance as features and delivery time as the target. Time cannot be an input when predicting it before delivery. See [record granularity](data-one-observation-per-row).
+
+### Represent when each value is known
+
+A feature computed later may be available in historical data and absent at real prediction time. [Data leakage](evaluation-data-leakage) explains why that timing belongs in the design.
+
+## learning-classification-and-regression|Classification and Regression Targets
+Classification predicts a categorical outcome under the task's definition. Regression predicts a numerical quantity.
+
+### Trace two delivery questions
+
+Predicting delivery duration is a regression task. Predicting whether it arrives within three days is a classification task with a defined boundary. [Ordered thresholds](classification-thresholds) can derive that category from observed durations.
+
+### Choose a relevant loss
+
+A numeric error of one hour can matter differently near a deadline. A classification mistake concerns the decision outcome instead. See [preconditions and contracts](function-contracts) for communicating the target and units.
+
+## learning-baseline-with-majority-class|A Majority-Class Baseline
+A majority baseline predicts the most frequent training class, offering an interpretable reference for a classification task.
+
+### Trace a skewed dataset
+
+With ninety ordinary and ten special cases, always returning ordinary gives 90 percent training accuracy. It identifies none of the special cases. [Rates with counts](data-showing-rates-and-their-counts) show the denominator behind the score.
+
+### Compare on held-out data
+
+Measure the baseline and candidate under the same evaluation conditions. A useful model may improve the rare outcome even if overall accuracy differs little. See [precision and recall](precision-recall-and-roc).
+
+## learning-constant-mean-for-square-error|The Mean as a Constant Squared-Error Predictor
+For a list of real targets, the arithmetic mean minimizes squared error among constant predictions.
+
+### Trace three targets
+
+For 2, 4, 6, predicting four gives squared residuals 4, 0, and 4. Predicting three gives 1, 1, and 9, for a total of eleven instead of eight. [The sample mean](data-unweighted-means-and-weighted-means) gives the minimizing value.
+
+### Use a comparable reference
+
+A fitted model should be compared with a mean estimated from training data and evaluated on the same held-out targets. See [training and test boundaries](train-validation-test).
+
+## learning-median-as-absolute-loss-baseline|The Median as a Constant Absolute-Error Predictor
+A median of real targets minimizes total absolute error among constant predictions. The minimizer can be nonunique with an even number of observations.
+
+### Trace three observations
+
+For 1, 3, 20, prediction 3 gives absolute errors 2, 0, and 17, total 19. Prediction 8 gives 7, 5, and 12, total 24. See [the median](data-median-from-ordered-observations).
+
+### Compare another criterion
+
+Squared error gives large residuals more influence, so its constant optimum can move toward twenty. [A mean baseline](learning-constant-mean-for-square-error) supplies that comparison.
+
+## learning-mae-and-mse-by-hand|Absolute and Squared Prediction Loss by Hand
+Mean absolute error averages residual magnitudes. Mean squared error averages their squares, giving larger residuals more numerical influence.
+
+### Trace three errors
+
+Errors of 0, minus 2, and 4 give MAE 2 and MSE \(20/3\). The former has the target's units and the latter squared units. [Units in measurement](values-with-units) matter when publishing them.
+
+### Check rare large errors
+
+Two predictors can have similar mean absolute error and different squared error when one makes larger rare mistakes. [Weighted and unweighted means](data-unweighted-means-and-weighted-means) describe the averaging choices.
+
+## learning-residual-plot-and-systematic-errors|Looking for Patterns in Prediction Residuals
+Residuals compare observed and predicted values. A plot against input or fitted value can reveal errors that one aggregate hides.
+
+### Trace an ordered set
+
+If small inputs consistently have positive observed-minus-predicted residuals and large inputs negative ones, a mean residual can hide the pattern. [Scatter plots](data-scatter-plot-independent-values) preserve the pairing.
+
+### Choose a meaningful comparison
+
+Inspect residuals across relevant groups or input ranges and retain count per group. [Aggregates and subgroups](data-an-aggregate-can-hide-subgroups) explain why differences can disappear in one total.
+
+## learning-feature-scale-and-distance|Feature Scale in a Distance-Based Model
+Distance can be dominated by variables with large numerical scale, even when all features are meant to have comparable influence.
+
+### Trace two differences
+
+A difference of three in a count and 1000 in milliseconds yields a Euclidean distance dominated by the latter. Converting milliseconds to seconds changes the comparison. See [numeric vector distances](numerics-max-and-euclidean-distance).
+
+### Fit transformations appropriately
+
+A model can scale each feature according to a documented policy. Compute statistics using training data where the scale is learned, and carry them to later inputs. See [evaluation leakage](evaluation-data-leakage).
+
+## learning-standardizing-with-a-training-mean|Standardizing a Feature with Training Statistics
+Centering subtracts a chosen mean. Standardization also divides by a positive scale, often a training standard deviation.
+
+### Trace a feature value
+
+With training mean 10 and scale 2, an input of 14 transforms to \((14-10)/2=2\). Applying the same stored parameters makes representations comparable. See [variance and scale](variance-by-two-point-example).
+
+### Handle constant features
+
+A zero scale needs a documented behavior because division is undefined. A later sample with a new mean is still transformed using the selected fitted parameters. [Train and test boundaries](train-validation-test) explain that separation.
+
+## learning-one-hot-for-unordered-labels|Encoding an Unordered Feature with One-Hot Values
+One-hot features give each supported category a separate position without assigning an ordinary numeric order to category names.
+
+### Trace three categories
+
+Colors red, blue, and gray can be represented by 100, 010, and 001 under a fixed vocabulary. Treating them as integers one, two, three would create artificial distances. See [one-hot state encoding](one-hot-state-encoding).
+
+### Handle an unseen value
+
+Choose a separate unknown label, a rejection rule, or an encoding with specified behavior. Keep the mapping stable for later inputs. [Exhaustive conditions](exhaustive-conditions) help cover supported and unsupported cases.
+
+## learning-nearest-neighbor-one-dimensional|A Nearest Neighbor on a Number Line
+Nearest-neighbor prediction chooses training examples with smallest distance to a query under the prescribed feature representation.
+
+### Trace a query value
+
+With examples at 2 labeled A and 7 labeled B, a query at 4 is two units from A and three from B. The nearest is A. See [absolute value](negative-numbers-and-absolute-value).
+
+### Choose a tie policy
+
+At 4.5 both distances are equal. Use a deterministic rule or multiple neighbors under the model's contract. [Stable ordering](stable-ordering-in-practice) illustrates a related tie guarantee.
+
+## learning-k-neighbor-majority-and-ties|Voting Among Several Nearby Examples
+A nearest-neighbor classifier can predict from the labels of the k closest examples. Choice of k and a tie rule affect the decision.
+
+### Trace three neighbors
+
+If the nearest labels are B, A, A, one-neighbor classification gives B and three-neighbor voting gives A. [Frequency counts](dictionary-count-frequencies) represent that vote.
+
+### Account for ambiguous distances
+
+Two candidates can tie for the final included neighbor. Specify the distance and tie handling, or use appropriate weighting. [Feature scaling](learning-feature-scale-and-distance) influences which examples are close.
+
+## learning-decision-tree-threshold-hand|Following a Decision Tree Prediction
+A trained decision tree can route a row through chosen feature tests until it reaches a leaf carrying a prediction.
+
+### Trace one row
+
+A tree might test weight below five, then distance at least ten in one branch. Weight five follows the first test's other side. See [comparison endpoints](inclusive-and-exclusive-tests).
+
+### Record the reason path
+
+For a small model, list the tests actually visited and chosen branches. A new input can differ in a field the path never reads. [Decision tree splits](decision-tree-splits) explains how such branches can be selected during training.
+
+## learning-impurity-of-a-mixed-node|Impurity of a Small Decision Tree Node
+A classification node can use the distribution of labels to measure how mixed its examples are under a chosen impurity rule.
+
+### Trace Gini impurity
+
+For two A and two B labels, \(1-\sum p_i^2=1-(1/2)^2-(1/2)^2=1/2\). A pure node gives zero because one probability is one. [Frequency proportions](data-reading-a-frequency-table) supply those class fractions.
+
+### Compare a candidate split
+
+A split producing two pure child nodes removes that measured impurity on the examples. Evaluate how it generalizes separately. See [tree split selection](decision-tree-splits).
+
+## learning-linear-prediction-from-weights|Reading a Linear Prediction from Its Weights
+A linear predictor combines features with coefficients and may include an intercept. Each term has meaning at the chosen input scale.
+
+### Compute one prediction
+
+For \(y=2+3x_1-x_2\), inputs \(x_1=2,x_2=4\) give four. The intercept is two at the all-zero input. See [dot products](numerics-dot-product-sign-and-angle).
+
+### Check units and interpretation
+
+If the first feature changes from meters to centimeters, its coefficient must adapt for the same predictions. [Feature scaling](learning-feature-scale-and-distance) explains why coefficient magnitudes can depend on representation.
+
+## learning-residuals-for-a-fitted-line|Computing Residuals for a Fitted Line
+A residual records the difference between an observation and the model's prediction under a specified sign convention.
+
+### Trace two predictions
+
+For \(\hat y=1+2x\), x=2 gives five. If observed y is six, the observed-minus-predicted residual is one. At x=3 with observed six, the residual is minus one. [Linear prediction](learning-linear-prediction-from-weights) supplies the fitted values.
+
+### Use residuals beyond a total
+
+Their sum is zero here, while both predictions differ from observations. [Absolute and squared losses](learning-mae-and-mse-by-hand) retain magnitudes.
+
+## learning-constant-and-slope-in-regression|Slope and Intercept in a One-Feature Model
+An intercept is the predicted value at feature zero. A slope reports how much predicted output changes for a unit feature increase.
+
+### Trace a short line
+
+If \(\hat y=3+2x\), moving from x=4 to x=5 moves predictions from eleven to thirteen. A numerical unit conversion changes how a slope is expressed. See [values with units](values-with-units).
+
+### Check the range of examples
+
+When feature zero lies far outside observed inputs, the intercept can still define the line but be unsuitable as a direct physical claim. See [interpolation and fitting](numerics-interpolating-versus-fitting).
+
+## learning-loss-on-worked-training-data|Training Loss and Previously Unseen Examples
+Training loss summarizes predictions on data used for fitting. Performance on new inputs needs evaluation on a relevant separate set.
+
+### Trace a memorizing predictor
+
+A model can record every training input and replay its known target exactly. It may have an arbitrary rule for a new input. [Dictionary caches](using-a-map-for-caching) illustrate the replay mechanism.
+
+### Choose a held-out check
+
+Compare ordinary training and evaluation cases with distinct identities. Preserve the procedure that keeps evaluation examples separate. [Training and test roles](train-validation-test) explain which set supports the comparison.
+
+## learning-underfitting-by-example|Underfitting a Simple Pattern
+A model can be too restricted to capture a relationship useful on both training and new data under the task's loss.
+
+### Trace a constant predictor
+
+For values increasing roughly with x, a fixed mean predicts the same output for small and large inputs. Residuals can show a systematic pattern. See [constant squared-error predictors](learning-constant-mean-for-square-error).
+
+### Compare an appropriate model
+
+A line could reduce structured error if the pattern is close to linear. Evaluate it with the same held-out setup. [Residual plots](learning-residual-plot-and-systematic-errors) help show what changed.
+
+## learning-overfitting-by-example|Overfitting Examples That Include Noise
+A flexible model can follow idiosyncrasies in training observations and lose accuracy on new observations from the intended population.
+
+### Trace an interpolant
+
+A curve passing through every noisy measurement can oscillate between measured points. A simpler fitted curve can leave some training residuals while predicting intermediate values better. See [interpolation and fitting](numerics-interpolating-versus-fitting).
+
+### Test beyond the observed points
+
+Use a separate set with realistic inputs and the same target rule. [Training versus unseen loss](learning-loss-on-worked-training-data) describes the evaluation difference.
+
+## learning-regularization-as-a-tradeoff|A Penalty on Large Model Coefficients
+Regularization can combine prediction loss with a penalty on selected parameter values. Its effect depends on the form and weight of that penalty.
+
+### Trace a simple comparison
+
+At equal training loss, a squared-coefficient penalty favors a model with coefficient 2 over one with coefficient 5 under comparable scales. See [linear prediction weights](learning-linear-prediction-from-weights).
+
+### Choose the penalty strength on held-out evidence
+
+A strong penalty can suppress useful variation. A weak one may have little effect. [Ridge regression](ridge-regression) gives the specific quadratic case and its geometry.
+
+## learning-hyperparameters-and-fitted-coefficients|Fitted Parameters and Model Settings
+Fitted parameters are produced by training. Hyperparameters or model settings govern that process or define a choice among possible models.
+
+### Trace a neighbor model
+
+The chosen value of k determines how many nearby examples vote. It can be selected using validation data. The stored training examples and chosen feature transformation then determine predictions. See [neighbor voting](learning-k-neighbor-majority-and-ties).
+
+### Protect the final check
+
+Repeatedly changing settings based on final results makes that data part of the selection process. [Model evaluation boundaries](train-validation-test) gives the appropriate separation.
+
+## learning-from-unlabeled-points|Grouping Unlabeled Examples
+Unsupervised learning can find structure using available features without designated target labels for each example.
+
+### Trace four points
+
+Points near one and two can group separately from points near eight and nine under a distance-based objective. A model still needs a distance and an assigned number or rule for groups. See [feature scale](learning-feature-scale-and-distance).
+
+### Interpret clusters carefully
+
+A grouping can depend on preprocessing or initialization. The groups do not automatically represent known categories. [K-means optimization](k-means-objective) explains a common specific objective.
+
+## learning-cluster-center-by-averaging|Updating a Cluster Center by Averaging
+For fixed assignments in ordinary Euclidean k-means, choosing the arithmetic mean of each nonempty cluster minimizes its sum of squared distances.
+
+### Trace two groups
+
+A cluster containing 1 and 3 gets center two. A cluster at 8, 9, and 10 gets center nine. [Constant squared loss](learning-constant-mean-for-square-error) gives the one-dimensional reason.
+
+### Check empty assignments
+
+A chosen center can receive no examples. The training algorithm needs a rule for that case. See [k-means alternating steps](k-means-objective).
+
+## learning-projection-to-one-direction|Projecting Data Onto One Direction
+A projection onto a unit direction can turn a vector into one coordinate measured along that direction.
+
+### Trace a coordinate
+
+For vector \((3,4)\) and direction \((1,0)\), the dot product is three. Reconstructing the projected point gives \((3,0)\). [Dot products](numerics-dot-product-sign-and-angle) supply the coordinate.
+
+### Choose the direction from the task
+
+A different direction retains another kind of variation. When learning the direction from centered data, [principal components](principal-component-analysis) maximize a defined variance criterion.
+
+## learning-class-probability-and-decision|A Predicted Probability and an Action Rule
+A probability estimates an outcome. A separate threshold or policy determines what action follows from that estimate.
+
+### Trace one prediction
+
+A score of 0.7 can trigger an action at threshold 0.6 and fail to trigger it at 0.8. The prediction did not change. See [comparison boundaries](inclusive-and-exclusive-tests).
+
+### Choose from actual costs
+
+Action thresholds depend on the task and quality of probability estimates. Check errors across relevant groups. [Calibrating probabilities](probability-calibration) explains agreement between scores and observed frequencies.
+
+## learning-logistic-score-at-zero|The Logistic Function Turns a Score into a Probability
+Logistic regression transforms a real score with a logistic function so its predicted probability lies between zero and one for finite scores.
+
+### Trace the center
+
+At score zero, \(1/(1+e^0)=1/2\). A positive score gives a result above one half, and a negative one gives below. See [linear score construction](learning-linear-prediction-from-weights).
+
+### Interpret the score carefully
+
+A change of one in the linear score has a consistent log-odds meaning. Its probability difference depends on the starting point. [Logistic regression and odds](logistic-regression) formalizes that relationship.
+
+## learning-ensemble-averaging-small-predictions|Averaging Several Model Predictions
+An ensemble can combine several regressors or probability predictors by averaging outputs under a documented rule.
+
+### Trace a small example
+
+Predictions 2, 4, and 5 average to \(11/3\). If all three share the same error pattern, averaging cannot remove that common error. See [weighted means](data-unweighted-means-and-weighted-means).
+
+### Learn or choose weights carefully
+
+Weights chosen using one observed outcome may overfit that example. Use a representative validation procedure and preserve an independent final check. [Random forest errors](random-forest-variance) describe the role of correlated errors in one ensemble family.
+
+## learning-choosing-a-model-from-limited-examples|Choosing a Model When Examples Are Limited
+A model choice should reflect data size, relevant variation, and what evidence is available for evaluation.
+
+### Trace a small experiment
+
+With only a few observations, a high-capacity curve can exactly fit values and remain poorly tested between them. A simpler baseline can expose whether added capacity genuinely improves the task. See [overfitting](learning-overfitting-by-example).
+
+### Report uncertainty separately
+
+Describe the validation method and count of relevant cases. A single success over a tiny evaluation set has limited resolution. [Sample behavior](frequency-estimates-from-samples) explains that constraint.
+
+## learning-recording-a-prediction-interface|Documenting Inputs and Outputs of a Prediction
+A model interface needs the feature fields, units, allowed missing values, and meanings of results or error states.
+
+### Trace a scoring call
+
+If distance was trained in kilometers, giving meters without conversion changes the predicted score. Include examples with exact expected preprocessing. See [database and measurement units](sql-storing-units-in-a-table).
+
+### Keep decisions explicit
+
+A result can expose a probability and a separate policy outcome. Verify their interpretation independently. [Probability and action thresholds](learning-class-probability-and-decision) describe those responsibilities.

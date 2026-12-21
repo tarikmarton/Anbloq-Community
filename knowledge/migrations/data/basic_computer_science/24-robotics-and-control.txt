@@ -1,0 +1,221 @@
+# Robotics, Estimation, and Control|graduate|modern-robotics,underactuated
+
+## rotation-matrices-and-frames|Rotation Matrices and Frame Conventions
+Interpret matrix columns as rotated basis vectors and use the transpose to undo a rotation under a consistent frame convention.
+
+### Columns describe what happens to basis vectors
+
+A planar rotation by \(90^\circ\) counterclockwise sends \((1,0)\) to \((0,1)\) and \((0,1)\) to \((-1,0)\). Those images are the matrix columns. Multiplication then sends \((2,1)\) to \((-1,2)\). A rotation preserves dot products, so its columns are orthonormal, its inverse is its transpose and a proper rotation has determinant one.
+
+### Active motion and coordinate changes use related inverse maps
+
+Rotating a vector in one fixed frame changes the vector described in that frame. Expressing an unchanged vector in a rotated frame usually applies the inverse coordinate map. Label both the source and target frame whenever composing measurements. A transposed matrix may otherwise produce a plausible but wrong direction. [Rigid transform composition](rigid-transform-composition) includes translations. [Quaternions](rotation-quaternions) encode proper three-dimensional rotations with different coordinates.
+
+## rigid-transform-composition|Rigid Transform Composition and Inversion
+Track the origin and basis of each frame so a chain of translations and rotations applies every offset in the intended coordinates.
+
+### Translate after expressing the vector in the target frame
+
+For a map from coordinates in B to coordinates in A, write \(p_A=R_{AB}p_B+t_{AB}\). To compose with a map from C to B, substitute its expression for \(p_B\). The combined translation is \(R_{AB}t_{BC}+t_{AB}\). Adding offsets directly would be correct only when their coordinates already agree.
+
+### Inverting negates the offset in the new coordinates
+
+Rearrange the same equation to obtain \(p_B=R_{AB}^\top(p_A-t_{AB})\). The inverse translation is therefore \(-R_{AB}^\top t_{AB}\), not just a componentwise negation in the original frame. A round-trip test on both an origin and a nonzero point can expose order mistakes. [Rotation conventions](rotation-matrices-and-frames) explain the transpose. [Forward kinematics](robot-forward-kinematics) composes many such maps along a robot mechanism.
+
+## rotation-quaternions|Unit Quaternions and Smooth Rotation Interpolation
+Use the double representation of a rotation to select compatible quaternion signs before interpolating.
+
+### Unit length carries the rotation contract
+
+A unit quaternion with scalar part \(\cos(\theta/2)\) and vector part \(u\sin(\theta/2)\) represents rotation by angle \(\theta\) about unit axis \(u\), under a stated handedness convention. Both \(q\) and \(-q\) represent the same physical rotation. Multiplying quaternions composes rotations in an order determined by the active or passive convention.
+
+### Interpolate on the sphere of representatives
+
+Two equivalent signs for an endpoint can give different paths between representative points. To use the shorter arc when appropriate, choose signs with nonnegative dot product before spherical interpolation. Repeated floating-point updates can also drift from unit length, so account for normalization. [Rotation matrices](rotation-matrices-and-frames) express the same geometric action. [Trajectory time scaling](trajectory-time-scaling) decides how fast an interpolated motion proceeds.
+
+## robot-forward-kinematics|Forward Kinematics of a Planar Two-Link Arm
+Calculate an endpoint from joint angles and explain why a downstream joint angle adds to upstream orientation.
+
+### Each link’s direction includes its parent’s rotation
+
+For lengths \(l_1,l_2\) and relative joint angles \(\theta_1,\theta_2\), the first link points at \(\theta_1\) and the second at \(\theta_1+\theta_2\). The endpoint is the sum of their two directed length vectors. At \(l_1=l_2=1\), \(\theta_1=0,\theta_2=\pi/2\), the end is \((1,1)\). Treating the second angle as an absolute orientation in general would skip the parent rotation.
+
+### Separate joint configuration from task coordinates
+
+The same endpoint can correspond to different joint arrangements. Constraints such as joint limits and nearby objects are properties of configurations, even when the desired task is a point in space. [Rigid transform composition](rigid-transform-composition) gives the general chain calculation. [Jacobian inverse kinematics](jacobian-inverse-kinematics) estimates how to change joints when only the desired local endpoint movement is supplied.
+
+## jacobian-inverse-kinematics|Jacobian Inverse Kinematics and Damped Steps
+Linearize the change of an endpoint and bound excessive joint updates by regularizing the local inverse problem.
+
+### A Jacobian maps small joint changes to task changes
+
+Near configuration \(q\), a task map \(f\) changes by approximately \(J(q)\Delta q\). Given a desired position correction \(e\), solve a least-squares problem for joint increment \(\Delta q\). If several joint combinations give the same local effect, an additional criterion can prefer a small step or respect limits. After a finite step, recompute the error because the approximation was local.
+
+### Damping limits amplification near weak directions
+
+Adding \(\lambda\|\Delta q\|^2\) to \(\|J\Delta q-e\|^2\) can keep near-singular directions from producing huge joint changes. This leaves some residual rather than insisting on a poorly determined exact update. Position, orientation and joint units need compatible scaling. [Singularities](robot-motion-singularities) explain the lost task directions. [Ridge regression](ridge-regression) derives the same regularized algebra in a statistical setting.
+
+## robot-motion-singularities|Kinematic Singularities and Lost Motion Directions
+Use the Jacobian rank to identify endpoint velocities unavailable at a configuration and distinguish local motion from global reachability.
+
+### A fully extended arm cannot move every way to first order
+
+For a planar two-link arm stretched along the horizontal axis, a small rotation of either joint moves its endpoint vertically to first order. Both Jacobian columns point along that direction, so horizontal velocity is missing in the local linear model. Bending over a finite interval can still change horizontal position through higher-order motion. The singularity describes the instantaneous map.
+
+### Near a singularity the inverse may be poorly conditioned
+
+A small singular value means a large joint velocity can produce only a small task velocity in a particular direction. Inverting that direction without restriction can request a step outside feasible joint limits. Damping or changing the trajectory can trade accuracy for feasible movement. [Forward kinematics](robot-forward-kinematics) gives the nonlinear map being differentiated. [Singular values](singular-value-decomposition) quantify these directional effects.
+
+## robot-configuration-spaces|Configuration Spaces and Collision-Free Paths|planning-algorithms,modern-robotics
+Translate collision constraints into forbidden configurations and check edges through continuous motion rather than testing endpoints alone.
+
+### A configuration specifies the physical pose of all relevant parts
+
+For a planar arm, its joint-angle pair specifies where both links lie. Two configurations with clear endpoints can still differ in whether an intermediate link crosses an obstacle. A configuration-space obstacle is the set of joint states causing a forbidden contact under the geometry model. An allowed path is a continuous sequence outside that set, with additional dynamics needed for execution.
+
+### A discrete edge stands for more than its samples
+
+A planner linking two free samples must test enough of the intervening motion or obtain a conservative guarantee. A thin forbidden region can lie between accepted endpoints. The distance metric also matters when angles are periodic. [Forward kinematics](robot-forward-kinematics) maps joint states to link geometry. [Grid and sampling planning](robot-motion-planning) chooses which feasible connections to search.
+
+## occupancy-grid-mapping|Occupancy Grids and Log-Odds Updates
+Track evidence for one map cell and interpret the assumptions behind adding log-odds increments from repeated measurements.
+
+### A cell stores uncertainty rather than an exact wall
+
+Represent each cell by an occupancy probability. The log odds \(\log(p/(1-p))\) are zero when \(p=1/2\). Under a simplified conditional independence model, multiplying odds by a measurement likelihood ratio becomes addition in log odds. Repeated agreeing evidence then moves away from zero. A range measurement can support free space along the observed ray and occupied space near its reported endpoint, subject to the sensor model.
+
+### Shared measurement errors affect the interpretation of confidence
+
+Pose uncertainty and repeated views can correlate observations. Adding each as independent can make a map overconfident. Grid resolution also affects which shapes the cell representation can distinguish. [Conditional probability](conditional-probability) supplies the underlying update logic. [Simultaneous localization and mapping](adv-simultaneous-localization-and-mapping) treats pose and map estimates together.
+
+## kalman-filter|Scalar Kalman Filtering and Measurement Gain|kalman-paper,underactuated
+Compute a posterior estimate from a predicted mean and a noisy observation, and see how relative variances set its gain.
+
+### A reliable prediction moves less toward a noisy observation
+
+For scalar state observed directly with independent noise, let predicted variance be \(P\) and measurement noise variance be \(R\). The measurement gain is \(K=P/(P+R)\). With \(P=4,R=1\), the gain is \(0.8\). A predicted mean of ten and observation thirteen then produce \(10+0.8(13-10)=12.4\). The correction scales the innovation, the difference between observed and predicted measurement.
+
+### A filter alternates two different updates
+
+Prediction propagates the state and uncertainty using a dynamics model. Correction conditions on the arriving measurement. In the ideal linear Gaussian model, the means and covariances have precise probabilistic meanings. Poor process or measurement assumptions can misrepresent uncertainty even when estimates look smooth. [Covariance propagation](covariance-propagation) accounts for prediction. [Extended filtering](extended-kalman-filter) addresses a nonlinear measurement by local approximation.
+
+## covariance-propagation|Covariance Propagation Under Linear Dynamics|kalman-paper,underactuated
+Derive the covariance of a linear transformation with independent noise and see how position and velocity become correlated.
+
+### A linear map pushes uncertainty along its own directions
+
+For random vector \(x\) of covariance \(P\) and independent centered noise of covariance \(Q\), the covariance of \(Ax+w\) is \(APA^\top+Q\). Subtract the transformed mean and expand the outer product. Independence makes mixed terms vanish. Deterministic coordinate changes can use the first term without process noise.
+
+### Position prediction can share uncertainty with velocity
+
+For \(p'=p+\Delta t\,v\) and unchanged velocity, if \(p,v\) initially have zero covariance, then \(\operatorname{Cov}(p',v)=\Delta t\,\operatorname{Var}(v)\). A later position measurement can therefore inform velocity through the joint prediction. The covariance depends on units as well as relative errors. [Kalman filtering](kalman-filter) combines this prediction with measurements. [Observability](linear-observability) asks which hidden directions can in principle be inferred from outputs.
+
+## extended-kalman-filter|Extended Kalman Filtering and Linearization
+Propagate an estimate through a nonlinear measurement using its local derivative and examine where that approximation becomes weak.
+
+### Evaluate the measurement at the predicted state
+
+For a two-dimensional position \(x=(p,q)\), a range sensor can predict \(h(x)=\sqrt{p^2+q^2}\). Away from the origin, its derivative row is \((p/h,q/h)\). The filter computes the innovation using the nonlinear prediction \(h(x)\), then uses this derivative to relate state covariance to local measurement sensitivity. At position \((3,4)\), the range is five and the coefficients are \(0.6,0.8\).
+
+### A local derivative is reliable only over a suitable region
+
+Near the origin the derivative is undefined there and can change rapidly nearby. A broad distribution may make local linearization a poor substitute for propagating the full distribution. Coordinate angle wrap and observation timing also matter. [Linear Kalman filtering](kalman-filter) gives the exact model in its setting. [Particle filtering](particle-filter) represents uncertainty by samples rather than one Gaussian approximation.
+
+## particle-filter|Particle Filters and Effective Sample Size|particle-filter-original,underactuated
+Represent a posterior by weighted samples and diagnose when most of its weight has collapsed onto a few particles.
+
+### Propagate candidates, then weight by observation likelihood
+
+A particle filter approximates a state distribution using samples and weights. Move each sample through the dynamics model or another proposal, then update its weight using the relevant likelihood and proposal correction. Normalize so weights sum to one. Particles whose predictions poorly explain the measurement contribute less. One benefit is that particles can represent several distinct plausible regions.
+
+### Resampling trades weighted variation for duplicates
+
+For normalized weights \(w_i\), the diagnostic \(1/\sum_i w_i^2\) is \(n\) for \(n\) equal weights. With weights \(0.9,0.1\), it is about \(1.22\). Resampling draws particles with probability proportional to weight, which concentrates computation but can duplicate existing states. It does not invent unexplored regions by itself. [Conditional probability](conditional-probability) gives the weighting logic. [Extended Kalman filtering](extended-kalman-filter) uses a continuous local model instead.
+
+## linear-observability|Observability from Time-Separated Measurements
+Use the dynamics to infer a hidden state component from more than one output and distinguish observability from accurate estimation.
+
+### Dynamics can expose a component that sensors never read directly
+
+For constant-velocity state \((p,v)\), a position sensor supplies \(y_0=p\). After a known nonzero interval \(\Delta t\), it supplies \(y_1=p+\Delta t\,v\) under the ideal model. Subtracting and dividing by \(\Delta t\) recovers velocity. The two measurement rows are linearly independent even though each sensor call measures position only.
+
+### Rank and conditioning are different checks
+
+In a linear time-invariant model, stacking the output map and its products with successive powers of the transition matrix describes which initial states give distinct output sequences. Full column rank gives observability under the usual assumptions. A very small interval can still make velocity estimates sensitive to noise. [Condition numbers](condition-numbers) quantify sensitivity. [Covariance propagation](covariance-propagation) explains how a filter carries that uncertainty across time.
+
+## pid-feedback|PID Feedback and Integral Windup
+Separate error, accumulated error, and error rate, then trace how actuator saturation can make integral state misleading.
+
+### The three terms respond to different history
+
+A proportional term scales the current discrepancy between target and observation. An integral term accumulates persistent discrepancy, which can help overcome a constant disturbance. A derivative term responds to change and can help damp motion, but differentiating noisy measurements can amplify fluctuations. Discrete implementations must account for sample intervals and the choice of error or measurement taken by the derivative term.
+
+### An actuator can be unable to apply the requested control
+
+If a cart command reaches its allowed maximum while error persists, an unconstrained integral can keep growing. When the error later changes sign, stored integral may still request a saturated command. Anti-windup designs condition or correct the integration according to the applied control. [Feedback delays](feedback-delay-and-sampling) affect how those terms see errors. [State feedback](linear-state-feedback) treats stabilization through a state model.
+
+## linear-state-feedback|Linear State Feedback and Closed-Loop Dynamics
+Substitute a feedback rule into the dynamics and use the resulting state transition to test local discrete-time stability.
+
+### A feedback gain changes the state update
+
+For scalar dynamics \(x_{k+1}=ax_k+bu_k\), choose \(u_k=-Kx_k\). The closed-loop multiplier becomes \(a-bK\). If \(a=1.2,b=1,K=0.5\), it becomes \(0.7\). Without disturbances or saturation, repeated multiplication by \(0.7\) drives the state to zero. For vector states the closed-loop matrix is \(A-BK\), and the discrete-time stability condition concerns its eigenvalues.
+
+### A feasible control law also depends on what can be measured and applied
+
+Not every state direction can be moved through the available actuators. State estimates may be needed when only some components are observed. Actuator saturation can invalidate the linear behavior far from the target. [Observability](linear-observability) concerns available state information. [Lyapunov reasoning](lyapunov-stability) can verify a decrease property without requiring a complete analytical trajectory.
+
+## lyapunov-stability|Lyapunov Functions and Local Stability
+Use a nonnegative measure that decreases along trajectories and state which conclusions require strict decay or a region condition.
+
+### A scalar can certify direction without solving the trajectory
+
+For \(\dot x=-kx\) with \(k>0\), take \(V(x)=x^2/2\). Then \(\dot V=x\dot x=-kx^2\), strictly negative off the equilibrium. The level sets give neighborhoods from which the trajectory cannot escape toward larger \(V\). A suitable positive-definite \(V\) with strict decrease supports asymptotic stability under the standard assumptions in its region.
+
+### A certificate must cover the dynamics actually applied
+
+If the input saturates or a disturbance arrives, the derivative may no longer have the same sign everywhere. Certify the subset where the bound holds or include a disturbance model. Nonincreasing \(V\) alone may permit motion along a level set. [Linear state feedback](linear-state-feedback) supplies one class of systems where a quadratic candidate is natural. [Advanced autonomous-system verification](adv-autonomous-system-verification) studies barriers and reachable sets for specific safety properties.
+
+## trajectory-time-scaling|Trajectory Time Scaling and Boundary Conditions
+Turn a geometric path into timed motion and choose a scalar schedule that starts and ends with zero speed.
+
+### One parameter identifies a location along a path
+
+Let \(q(s)\) describe a path for \(0\le s\le1\). A time scaling \(s(t)\) makes the motion \(q(s(t))\). Velocity is the path derivative times \(\dot s\), so the same geometry can be traversed with different speed limits and durations. If the path itself crosses an obstacle, changing timing alone does not remove that crossing in a static environment.
+
+### Endpoint derivatives follow from the timing function
+
+For normalized time \(u=t/T\), take \(s=3u^2-2u^3\). It starts at zero and ends at one, with time derivative \(6u(1-u)/T\) zero at both ends. Its peak normalized path speed is \(1.5/T\). Acceleration constraints require checking another derivative and the path curvature. [Configuration spaces](robot-configuration-spaces) describe geometric feasibility. [Model predictive control](adv-model-predictive-control) replans timed actions under constraints and feedback.
+
+## robot-motion-planning|Grid Search and Sampling-Based Motion Planning|planning-algorithms,underactuated
+Search collision-free connections in a discrete or sampled representation and identify which completeness claim belongs to each.
+
+### A grid represents only selected configurations
+
+For an indoor cart with a simple motion model, a grid graph can connect neighboring free positions using allowed steps. An admissible lower distance bound can guide [A* search](a-star-search). A returned graph path still needs its edge motions validated. If the grid is coarse, two nearby free cells can miss a narrow viable passage or suggest a connection crossing an unmodeled boundary.
+
+### Sampling builds useful edges without filling a full grid
+
+A sampling-based planner selects configurations and tries local connections, building a graph or tree. More samples can improve coverage under the planner’s assumptions, but finite sampling does not certify absence of a continuous path. The local collision and dynamics checks define which connections are meaningful. [Configuration-space geometry](robot-configuration-spaces) defines the continuous problem these discrete steps approximate.
+
+## feedback-delay-and-sampling|Sampling, Sensor Delay, and Feedback Timing
+Relate a measurement to the state at its timestamp and account for stale control when the plant continues evolving.
+
+### Control is applied at an identifiable time
+
+A sensor can report a position late because acquiring and processing data takes time. If a cart moves at one meter per second, 100 ms of unaccounted delay corresponds to a tenth of a meter under constant velocity. The latest delivered value may describe an older physical state. Filtering or prediction should use timestamps and the control history rather than treating arrival time as measurement time.
+
+### A feedback model must include its sampling schedule
+
+In discrete control, an action can be held between updates. Changing the sampling interval changes both the modeled dynamics and measured rates. Missed deadlines can therefore affect stability and constraint satisfaction. [Kalman prediction](covariance-propagation) advances uncertainty to a chosen time. [Rate-monotonic scheduling](rate-monotonic-scheduling) explains one set of assumptions for verifying computation deadlines.
+
+## multi-robot-task-allocation|Multi-Robot Assignment and Coordination Constraints|planning-algorithms,modern-robotics
+Compute a minimum-cost assignment for independent tasks and see when shared resources call for a richer planning model.
+
+### An assignment chooses a complete pairing
+
+Suppose two inspection robots each perform one task. Robot one has costs one and two for tasks A and B. Robot two has costs two and ten. Assigning the cheapest individual pair first gives total eleven, while one taking B and two taking A costs four. A [minimum-cost flow](min-cost-flow-potentials) or assignment model accounts for the alternatives together.
+
+### Independence is a modeling assumption
+
+Travel costs can depend on prior assignments, a shared charging port, or a corridor that permits only one robot at a time. Then local task costs do not capture all interactions. Including time or resource state can change the best plan. [Configuration spaces](robot-configuration-spaces) describe joint motion constraints. [Decentralized multi-agent planning](adv-decentralized-multi-agent-planning) examines situations where decisions must also respect partial information and communication limits.

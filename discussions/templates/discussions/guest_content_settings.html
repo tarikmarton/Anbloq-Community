@@ -1,0 +1,10 @@
+{% extends "discussions/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "NSFW content" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+<section class="narrow-layout">
+  <h1>{% trans "Show NSFW posts?" %}</h1>
+  {% include "discussions/components/guest_nsfw_form.html" %}
+</section>
+{% endblock %}

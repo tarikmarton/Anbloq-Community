@@ -1,0 +1,3 @@
+{% for post in posts %}
+  {% include "discussions/components/post_card.html" with post=post defer_feed_images=defer_feed_images %}
+{% endfor %}

@@ -1,0 +1,331 @@
+# Testing and Debugging|undergrad|py-testing
+
+## boundary-test-cases|Choosing Boundary Test Cases
+A boundary test checks the values at and immediately around a place where the intended outcome changes.
+
+### Choose adjacent cases
+
+If a service accepts integer quantities from one through ten, use 0, 1, 10, and 11. The pairs reveal whether the minimum and maximum are inclusive. Their interpretation belongs in the [function contract](function-contracts).
+
+### Test structural boundaries too
+
+A scan can succeed on ten items and fail on zero because initialization expects an element. Add lengths zero, one, and two when working with order, neighbors, or indexing. See [off-by-one errors](loop-off-by-one) for examples where a short sequence reveals the wrong start.
+
+## reproducing-an-ordinary-bug|Reproducing an Ordinary Program Bug
+A useful reproduction specifies the initial state, exact input, observed behavior, and expected outcome for a single defect.
+
+### Keep the original evidence
+
+For a report missing its final line, save a small input file and whether the last record ends in a newline. Verify the expected output with a plain-text comparison. [Line iteration](iterating-over-lines) explains why this particular input boundary can matter.
+
+### Remove unrelated inputs
+
+If a two-line file still fails, compare it with a one-line file and another with a terminator. Record the relevant runtime and settings with the [program run](reproducible-program-runs) so another maintainer can replay it.
+
+## minimal-failing-input|Finding a Smaller Failing Input
+Reduce a failing input by removing features whose presence is unnecessary for observing the same defect.
+
+### Preserve the observed failure
+
+A CSV report with one hundred rows may fail after a row containing a comma inside a quoted field. Delete blocks of rows and rerun the same check. Keep a saved copy so you can confirm the smaller input produces the same result, following a [reproducible run](reproducible-program-runs).
+
+### Check a changed symptom
+
+If the reduced input now fails during header parsing, it exposes another behavior. Restore the required header and continue simplifying. [Reading original input and output](reading-sample-input-output) helps define what to preserve.
+
+## test-setup-action-assertion|Separating Setup, Action, and Assertion in Tests
+A test is easier to review when it establishes useful state, performs one operation, and checks the behavior that operation promises.
+
+### Use one setup role per value
+
+To test a stack pop, create a stack containing A then B, invoke pop once, and expect B. If top order is the goal, two distinct entries distinguish it from a queue. [Sequence operations for stacks and queues](queue-of-sequence-operations) define the expected result.
+
+### Check the effect when promised
+
+If removing B is also part of the contract, inspect that A remains. A test that calls pop again just to inspect state performs another effect. [Observable side effects](observing-side-effects) guide which aspect you should assert.
+
+## readable-test-case-inputs|Making Test Inputs Explain Themselves
+A test's values should make its assumed units, boundary, and expected result apparent to a reader.
+
+### Make units visible
+
+For a timeout conversion, use 1500 milliseconds and expect 1.5 seconds. A pair of zero values would succeed even if the conversion scale were wrong. [Naming units](naming-units-and-meanings) makes the significance of both values clear.
+
+### Change one variable when possible
+
+For a display rounding test, retain the same input and compare results at two requested precisions. This identifies display as the parameter under test. [Testable program inputs](testable-program-inputs) explain how to select cases that distinguish plausible incorrect implementations.
+
+## table-driven-test-cases|Table-Driven Tests
+A table-driven test enumerates inputs and expected outcomes in rows while sharing one execution and assertion procedure.
+
+### Choose varied rows
+
+For a shipping classification, include ordinary affordable, boundary qualifying, and over-limit cases. Give each row a descriptive label to identify the case in output. Start from a [decision table](decision-tables-for-rules) if the operation depends on multiple rules.
+
+### Keep the expected answers independent
+
+If the implementation computes expected and actual results by the same formula, a shared mistake can pass. For a small set, write the results directly after checking them by hand. [Function postconditions](postconditions-in-functions) give you additional properties to assert.
+
+## independent-tests-and-fixtures|Independent Tests and Fresh Fixtures
+Tests should establish the state they rely on so running one case independently produces the same outcome as running the suite.
+
+### Find leaked state
+
+If one test appends to a shared list and a later test expects the original length, running them together may fail. Running the later test alone may pass. The behavior follows [mutable object sharing](mutable-values).
+
+### Allocate one fixture per test
+
+Create or reset writable data for each test, then check for expected cleanup. Immutable reference data can be shared freely when the test never alters it. A test with two passes in reversed order can expose an unintended [program state dependency](input-state-and-output).
+
+## assertions-in-a-debugging-session|Using Assertions to Debug Data Flow
+A debugging assertion records an expected property at a point where a wrong value can still be connected to its cause.
+
+### Find the closest invariant
+
+Suppose a batch contains an invalid negative size after processing. Check the size just after parsing and again just after each normalization step. The first failing check narrows the origin of the bug. [Tracing program state](tracing-program-state) gives a way to place those checks systematically.
+
+### Distinguish diagnostic assertions from validation
+
+Python assertions can be omitted under optimization. Check untrusted or ordinary invalid input explicitly and return a documented outcome. This is a separate responsibility from [domain validation](validating-parsed-values) at the interface.
+
+## stepping-over-and-into|Stepping Through Calls in a Debugger|py-debugger
+A debugger can continue over a call as one step, enter it to inspect parameters, or run until its current frame returns.
+
+### Choose the frame of interest
+
+While checking `total = add_tax(amount)`, step over a known-good call to see the assigned total. Step into it when the input or its calculation is suspect. [Nested call traces](tracing-nested-calls) describe which bindings belong to each call.
+
+### Use a conditional stopping point
+
+For an unexpected third order, a breakpoint can stop only when the order identifier matches. Inspect the line before the problematic calculation. Record input and actual output afterward so a [small reproduction](reproducing-an-ordinary-bug) survives the debugger session.
+
+## unit-test-versus-integration|Unit Tests and Integration Tests
+A unit test checks a focused component's behavior. An integration test exercises a boundary between cooperating components.
+
+### Pick a small decision
+
+A function formatting a quantity can be tested with direct string expectations and values like zero or 1500. A parser connected to the formatter also needs a case checking the unit survives the exchange. [Function composition](composing-two-functions) explains the role of the intermediate value.
+
+### Exercise a real boundary
+
+Two individually correct components can disagree on text encoding, omitted fields, or date formats. Pass a representative file through both and verify the final effect. Keep focused tests for the underlying [domain rules](validating-parsed-values).
+
+## regression-test-fixed-behavior|Writing a Regression Test for a Fixed Defect
+A regression test uses input that once failed and asserts the observable behavior supplied by the fix.
+
+### Verify that it detects the defect
+
+If an aggregate previously lost its last row, write a small case that expects the sum to include that row. Confirm the test fails against the old behavior for the intended reason. A [minimal failing input](minimal-failing-input) keeps that cause apparent.
+
+### Assert the promise
+
+The test should focus on the resulting total and relevant error state. An assertion tied to a helper's exact internal calls can resist harmless refactoring. Use the [postcondition](postconditions-in-functions) to decide which facts must survive implementation changes.
+
+## test-double-for-a-clock|Testing Time-Dependent Code with a Fake Clock
+A fake clock supplies controlled times to a routine so a test can cross a deadline without sleeping or changing the system time.
+
+### State the time sequence
+
+For a ten-second timeout, supply an initial time of 100 and then 109 and 110 in seconds. Verify what happens before and at the deadline. Provide that clock through a [dependency argument](dependency-arguments).
+
+### Keep the clock meaning consistent
+
+Elapsed time needs a clock whose differences give elapsed duration. Calendar policies need a local date or time-zone-aware instant. A fake supplying elapsed values should use the same [units](values-with-units) as the production clock interface.
+
+## test-double-for-a-reader|Testing a Reader with In-Memory Input
+An in-memory input can exercise parsing behavior while avoiding files when the reader accepts a stream or iterable.
+
+### Choose representative records
+
+A parser can receive two normal lines and a final line without a terminator in a test. This verifies the parser's [line iteration behavior](iterating-over-lines) without depending on the working directory.
+
+### Keep one test for the real interface
+
+A fake text stream supplies decoded strings directly. It does not check how the real program opens a file, chooses an encoding, or reports a missing path. Add an [integration test](unit-test-versus-integration) for the real file boundary.
+
+## capturing-output-from-a-test|Capturing Output in a Test
+Capture output when writing text is part of the public behavior. Inspect return values directly when they carry the result.
+
+### Keep output channels separate
+
+A command can write valid records to standard output and diagnostics to standard error. Test the empty-success case and the unreadable-input case. [Exit status and output](exit-status-and-output) identifies a third observation that callers need.
+
+### Compare the intended representation
+
+A report promised one line may need a newline at the end, even when a terminal display makes the difference subtle. Review [text representations](values-printed-as-text) for escapes and whitespace before normalizing output in an assertion.
+
+## property-tests-for-sorting|Property Tests for Sorting|hypothesis-guide
+A sort can be tested over generated lists by checking order and preservation of multiplicities independently.
+
+### Write two properties
+
+For any output, each neighboring pair should be nondecreasing. The frequencies of input and output values should match. An implementation returning empty output passes the first condition only. See [function postconditions](postconditions-in-functions) for why both belong to the guarantee.
+
+### Generate informative input
+
+Include empty lists, repeated values, sorted lists, and reverse order. When stability is promised, label tied records and track their original order. [Stable ordering](stable-ordering-in-practice) adds that separate property to the test.
+
+## round-trip-tests|Round-Trip Tests for Encoders and Decoders|hypothesis-guide
+A round-trip test encodes a value and decodes the result to verify that the intended information survives.
+
+### Name the preserved value
+
+For a reversible UTF-8 round trip on valid text, decoding its encoded bytes recovers the string. A lossy display formatter can intentionally discard precision. State what equality means across the [representation boundary](parse-versus-format).
+
+### Add an independently known example
+
+An encoder and decoder could agree on an incorrect format. Include a known byte spelling where external compatibility matters. For example, NFC é encodes to C3 A9 in UTF-8. [Strings, bytes, and text encoding](strings-bytes-and-text) explains the underlying distinction.
+
+## metamorphic-testing-with-transforms|Metamorphic Tests with Related Inputs|hypothesis-guide
+A metamorphic test checks how an output should change when the input undergoes a known transformation.
+
+### Choose a relation you can justify
+
+For a sum of exact integers, permuting the values leaves the result unchanged. Duplicating the whole list doubles it. These relations derive from the same [accumulation rule](loop-accumulators) and can be checked across generated cases.
+
+### Keep one direct oracle
+
+An incorrect function that always returns zero satisfies both relations. Pair them with a worked input whose result is known independently. Use [testable program inputs](testable-program-inputs) to choose an example reliably detecting that constant answer.
+
+## tolerances-in-numeric-tests|Specifying Tolerances in Numeric Tests
+An approximate test needs a tolerance derived from the input units, expected scale, and error budget of the computation.
+
+### Check close and far cases
+
+If a displacement is measured to within 0.002 meters, a result differing by 0.001 meters can be acceptable. A difference of 0.02 meters fails that particular criterion. [Absolute and relative tolerances](float-tolerance-tests) compare errors at two useful scales.
+
+### Preserve a known special case
+
+A computation may be required to return exactly zero for empty work even when other outputs are approximate. Assert exactness when that is a real part of the [function contract](function-contracts) and keep other checks within the documented numerical budget.
+
+## deterministic-random-test-runs|Recording Random Choices in Tests|hypothesis-guide
+A randomized test should preserve a failing example or enough information to reproduce it under the stated environment.
+
+### Save the concrete input
+
+If a generated sequence of length nineteen breaks the program, keep the sequence itself and its expected behavior. A seed can replay a particular generator under known conditions, but the input remains useful even if the generator changes. [Reproducing program runs](reproducible-program-runs) explains other dependencies to record.
+
+### Reduce before fixing
+
+Minimize the sequence while preserving failure. A three-item counterexample may reveal an equal-key tie that was hidden in the original case. Turn it into a direct [regression test](regression-test-fixed-behavior).
+
+## diagnostic-logging-context|Choosing Context for Diagnostic Logs
+A diagnostic message is useful when it connects a relevant operation with the observed state and a clear result.
+
+### Choose a compact record
+
+For a batch importer, a row number and field name can identify invalid numeric data without copying the whole source record into the log. Keep source numbering with [enumeration](enumerating-values-with-indices).
+
+### Correlate repeated steps
+
+If one job loads and processes many rows, give messages a job identifier so interleaved runs can be separated. An operation's [observable inputs and outputs](input-state-and-output) determine which detail is necessary to reproduce an ordinary failure.
+
+## flaky-test-order-dependence|Detecting Order Dependence in Flaky Tests
+A flaky test can depend on prior state, timing, environment differences, or nondeterministic execution. Narrow the cause with deliberate changes.
+
+### Test sequence dependence first
+
+When one test fails after a specific earlier test, run it alone and then after that earlier case. If the result changes, inspect shared configuration, files, and mutable objects. [Independent fixtures](independent-tests-and-fixtures) create a clear starting state.
+
+### Preserve the evidence
+
+Repeating only the whole suite may hide the particular order. Save the two-test sequence and verify a fix under both orders. A [minimal failing input](minimal-failing-input) applies to test sequences as well as program data.
+
+## test-name-scenario-and-outcome|Naming Tests by Scenario and Outcome
+A useful test name states the situation and the expected behavior so a failure can be understood outside the file.
+
+### Include the boundary
+
+A name indicating that a search of an empty sequence returns a missing result describes both its input and output. A name like `test_search_2` gives neither. Match the wording in the [function contract](function-contracts).
+
+### Avoid incidental implementation details
+
+A label saying “returns existing entry when the caller sets the same value twice” remains useful across refactoring. A label naming a particular internal method can go stale. The goal is discoverability when looking at [test action and assertion](test-setup-action-assertion).
+
+## checking-exception-details|Testing an Expected Exception
+Check the promised exception near the exact operation that should raise it. Preserve enough context to distinguish it from unrelated failures.
+
+### Keep setup outside the check
+
+If a parser should reject `"2.5"` as an integer count, prepare the input and then call the parser inside the exception assertion. A setup mistake could otherwise raise the same general error before the operation begins. [Conversion failure](exception-as-control-result) explains which operation should supply the result.
+
+### Assert stable details
+
+A stable field identifier can be checked when callers rely on it. Avoid relying on full traceback wording unless that wording is a public contract. See [reading tracebacks](reading-python-tracebacks) for how a failure can come from several call sites.
+
+## branch-and-statement-coverage|Statement and Branch Coverage
+Coverage indicates which code ran during tests. Branch coverage checks whether the alternatives of a decision were traversed.
+
+### Find a missing alternative
+
+An if statement increments a count for a qualifying item. A test with only qualifying items can execute every statement in that function. The false branch still needs a case. [Truth tables](boolean-truth-tables) can expose more independent conditions inside the test.
+
+### Keep meaningful assertions
+
+Executing both branches leaves correctness unanswered if no result is checked. Specify the promised result for a qualifying and an unqualified item and inspect the resulting state. [Function postconditions](postconditions-in-functions) guide those checks.
+
+## manual-trace-versus-breakpoints|Choosing a Hand Trace or a Debugger|py-debugger
+A hand trace focuses attention on a few values. A debugger can inspect the program's actual state where a larger calculation becomes surprising.
+
+### Pick a small model
+
+For an off-by-one loop over three items, list the visited indices on paper and compare them with the expected range. [Tracing program state](tracing-program-state) can reveal a reasoning mistake before changing the source.
+
+### Inspect the live state when needed
+
+A debugger can stop at the first unexpected index and show values inherited from callers. Record those starting values to reproduce the failure from a smaller call. [Stepping through calls](stepping-over-and-into) explains how to find the relevant frame.
+
+## golden-file-tests|Testing Stable Output Against a Reference File
+A reference file records an approved, representative output so accidental formatting or content changes become visible.
+
+### Choose something a reader can audit
+
+For a small export, two records including an empty field and a quoted value can exercise meaningful formatting. Keep the file readable as text when that matches the public interface. This develops the idea of [capturing output](capturing-output-from-a-test).
+
+### Review a deliberate update
+
+If serialization changes, inspect the diff and confirm the new file matches the requested contract. Time stamps or random fields can be supplied as fixed test inputs. See [reproducible runs](reproducible-program-runs) for controlling such dependencies.
+
+## state-sequence-tests|Testing Sequences of State Transitions
+A stateful test exercises several events in order and verifies which effects persist across the events.
+
+### Choose a sequence that accesses a corner
+
+A reminder can start enabled, be disabled, and then receive a second disable command. Check its state after each command and count notifications if they are observable. [Idempotent transitions](idempotent-state-transitions) explain the promised repeat behavior.
+
+### Check invalid orderings
+
+For draft, submitted, and confirmed states, attempt confirmation before submission. Then submit normally. The invalid action should leave enough state for the valid path to continue. Use the [transition table](state-transition-table) to choose supported and rejected steps.
+
+## tests-that-separate-bad-outputs|A Good Test Distinguishes Plausible Wrong Results
+Choose an input for which a realistic implementation mistake gives a different result from the promised behavior.
+
+### Think of two formulas
+
+A mean routine should divide by the number of items. Dividing by the largest item gives the same result for values 1, 2, and 3 because the largest is three. Try values 2, 2, and 6 to distinguish those denominators. [Testable inputs](testable-program-inputs) follow this same principle.
+
+### Check order with labels
+
+Values that are equal can hide an ordering bug unless each is labeled. A stable tie test should carry distinct IDs with equal sort keys. See [stable ordering](stable-ordering-in-practice).
+
+## triaging-several-test-failures|Triaging Several Test Failures
+Several failures can share a faulty dependency or setup assumption. Find the earliest useful evidence before editing each failing case.
+
+### Group by failing observation
+
+If five report tests first fail during file reading, inspect the input path once. A single failure during formatting may need a different investigation. [Tracebacks](reading-python-tracebacks) identify the originating operation for each reported symptom.
+
+### Recheck after a focused change
+
+Fixing the common fixture can remove redundant failures and expose the behavior those tests were written to check. Run the focused tests and then the suite. [Independent fixtures](independent-tests-and-fixtures) reduce the chance of adding a new order dependence.
+
+## test-data-and-privacy|Using Synthetic Data in Tests
+Synthetic test records keep real personal information out of source files, test output, and review systems.
+
+### Keep the properties that matter
+
+For a name parser, choose invented examples with spaces, accents, and different lengths when those features matter. A test can cover text boundaries without copying a real contact list. [Code points and visible characters](character-positions-in-unicode) guide that choice.
+
+### Check that failures stay informative
+
+Use fictional identifiers and assert the location of a failing field without recording unrelated fields. This is an application of [diagnostic logging context](diagnostic-logging-context) and keeps the test usable across environments.

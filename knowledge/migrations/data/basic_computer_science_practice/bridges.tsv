@@ -1,0 +1,37 @@
+reading-python-tracebacks	exception-propagation-through-calls	calling path
+source-program-and-process	operating-system-resource-roles	operating system
+script-entry-points	module-import-surface	top-level statements
+reproducible-program-runs	eval-keeping-model-and-data-versions-together	relevant combination
+local-and-global-lookup	separating-module-state-from-settings	module setting
+retrying-a-function-safely	sql-durable-identity-for-repeated-submission	same request identity
+loop-retry-budget	services-bounded-retry-on-slow-dependency	consume the full budget
+records-with-optional-fields	sql-partial-update-omitted-field	profile patch
+adjacency-list-records	proof-worklist-check-on-a-small-dependency-graph	visited vertices
+group-rates-and-overall-rates	eval-macro-versus-micro-averaging	unweighted mean
+bitwise-xor-to-toggle	signal-hamming-distance-between-words	positions whose memberships changed
+clock-period-and-frequency	signal-sampling-rate-means-samples-per-second	period
+file-position-and-seeking	regular-files-and-pipe-streams	may not support seeking
+atomic-file-replacement-example	cached-writes-and-durable-writes	persistence after a crash
+loading-a-small-config-file	fail-fast-in-config-loading	supplied negative timeout
+diagnostic-logging-context	protective-logs-with-a-privacy-boundary	without copying the whole source record
+round-trip-tests	coding-lossless-test-with-a-byte-reference	known byte spelling
+git-identifying-the-deployed-version	services-success-criteria-for-a-release	currently served version
+tensor-shapes-and-broadcasting	neural-tensor-axis-and-shape	axis
+stable-softmax	neural-softmax-on-two-equal-scores	subtract
+probability-calibration	eval-binning-predictions-for-calibration	bin
+barycentric-coordinates	graphics-barycentric-vertex-weights-by-example	weights
+huffman-coding	coding-huffman-small-frequency-table	smallest
+prefix-code-lengths	coding-prefix-free-by-concrete-words	prefix
+hamming-code-construction	signal-minimum-distance-and-error-detection	distance
+quantum-circuit-model	quantum-basis-states-and-amplitudes	amplitudes
+quantum-circuit-model	quantum-gate-and-unit-length	unitary
+tensor-product-entanglement	quantum-making-a-bell-pair-in-two-gates	Bell
+density-operators	quantum-classical-mixture-and-bell-outcomes	mixture
+bounded-model-checking	proof-bounded-check-scope	bound
+virtual-memory-translation	memory-pages-by-range	offset
+memory-mapped-files	memory-map-versus-explicit-reading	read
+http-cache-validation	web-conditional-response-with-a-validator	304
+transactional-outbox	sql-writing-a-state-and-notification-intent	transaction
+eventual-consistency-and-sessions	services-kinds-of-replica-reads	replica
+primary-backup-failover	services-primary-and-copy-duties	primary
+kalman-filter	robot-relative-weight-of-two-estimates	measurement

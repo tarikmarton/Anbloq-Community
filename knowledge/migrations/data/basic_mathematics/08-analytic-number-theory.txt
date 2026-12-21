@@ -1,0 +1,296 @@
+# Analytic Number Theory|graduate|number
+
+## dirichlet-series|Dirichlet Series and Half-Planes of Convergence
+A Dirichlet series attaches complex exponents to arithmetic coefficients. Its convergence geometry is a half-plane because the terms contain real logarithms.
+
+For \(F(s)=\sum a_n n^{-s}\), define \(n^{-s}=\exp(-s\log n)\). If the series converges absolutely at real part \(\sigma_0\), then it converges uniformly on \(\operatorname{Re}s\ge\sigma_0\) by comparison with \(\sum |a_n|n^{-\sigma_0}\). The sum is holomorphic on the interior.
+
+\[F(s)G(s)=\sum_{n\ge1}(a*b)(n)n^{-s}\]
+
+whenever both sides are formed in the shared region of absolute convergence. Grouping terms by the product of indices explains the [Dirichlet convolution](dirichlet-convolution).
+
+### A cancellation example
+
+The alternating series \(\sum_{n\ge1}(-1)^{n-1}n^{-s}\) converges for \(\operatorname{Re}s>0\) by [partial summation](partial-summation) because the partial sums of the signs are bounded. Its absolute convergence still requires \(\operatorname{Re}s>1\).
+
+## euler-products|Euler Products and Multiplicative Coefficients
+An Euler product rewrites a Dirichlet series using its prime-power coefficients. Absolute convergence justifies passing from finite products to all primes.
+
+If \(a\) is multiplicative, expansion of the product over a finite set of primes gives the sum over integers supported on that set. Inside the absolute convergence region, every integer eventually appears and the omitted tail tends to zero.
+
+\[\sum_{n\ge1}\frac{a_n}{n^s}
+ =\prod_p\left(\sum_{j\ge0}\frac{a_{p^j}}{p^{js}}\right).\]
+
+### The role of complete multiplicativity
+
+For completely multiplicative \(a\), each factor is geometric. For the divisor function \(d(n)\), the prime-power coefficients are \(j+1\), so the factor is \((1-p^{-s})^{-2}\), giving \(\zeta(s)^2\). Distinct local factors later encode [Frobenius matrices](adv-langlands).
+
+## riemann-zeta|The Riemann Zeta Function in Its Convergent Half-Plane
+In its initial half-plane, the zeta function is both a series over positive integers and a product over primes.
+
+Since \(\sum n^{-\sigma}\) converges for \(\sigma>1\), the [Euler product](euler-products) follows by unique prime factorization. It is nonzero in that region because the series of analytic logarithms \(\sum_p\sum_{k\ge1}p^{-ks}/k\) converges absolutely there.
+
+\[\zeta(s)=\sum_{n=1}^\infty n^{-s}=\prod_p(1-p^{-s})^{-1},\qquad \operatorname{Re}s>1.\]
+
+### A proof hidden near the boundary
+
+As real \(s\downarrow1\), comparison with \(\int_1^\infty x^{-s}\,dx\) makes \(\zeta(s)\) unbounded. A finite product over primes would stay bounded there, yielding another proof of infinitely many primes. Locating singularities and zeros beyond this initial domain requires [analytic continuation](zeta-continuation).
+
+## zeta-continuation|Continuing Zeta Past Its Defining Series
+Subtracting the integral approximation to the integer count extends zeta to the right half-plane, with one simple pole.
+
+By partial summation, \(\zeta(s)=s\int_1^\infty\lfloor x\rfloor x^{-s-1}\,dx\) on its original domain. Decompose \(\lfloor x\rfloor=x-\{x\}\). The fractional part is bounded, so its integral converges locally uniformly for \(\operatorname{Re}s>0\).
+
+\[\zeta(s)=\frac{s}{s-1}-s\int_1^\infty\{x\}x^{-s-1}\,dx.\]
+
+### A pole visibly of residue one
+
+Only the rational term has a singularity at \(1\), with residue one. The Dirichlet series itself still diverges at real \(s\le1\). The integral gives a different representation for the same analytic continuation. The [functional equation](zeta-functional-equation) reaches the remaining half-plane.
+
+## gamma-function|The Gamma Function and Its Shifts
+The gamma function interpolates factorials and appears as an archimedean factor in functional equations.
+
+For \(\operatorname{Re}s>0\), integrate \(t^{s-1}e^{-t}\) over \(t>0\). Near zero convergence comes from the real part of \(s\), and at infinity the exponential dominates all powers. Integration by parts gives \(\Gamma(s+1)=s\Gamma(s)\).
+
+\[\Gamma(s)=\int_0^\infty e^{-t}t^{s-1}\,dt,\qquad \Gamma(n+1)=n!\quad(n\ge0).\]
+
+### The half-integer normalization
+
+Substituting \(t=u^2\) at \(s=1/2\) gives twice the positive Gaussian integral, namely \(\sqrt\pi\). The recurrence continues \(\Gamma\) meromorphically, with simple poles at \(0,-1,-2,\dots\). The [Mellin transform](mellin-transform) viewpoint explains why powers \(t^{s-1}\) introduce this factor.
+
+## theta-poisson|Theta Transformation from Poisson Summation
+Summing a Gaussian on the integer lattice produces a function invariant under reciprocal scaling up to a square root.
+
+Let \(\theta(t)=\sum_{n\in\mathbb Z}e^{-\pi n^2t}\) for \(t>0\). With Fourier convention \(e^{-2\pi i x\xi}\), the transform of \(e^{-\pi t x^2}\) is \(t^{-1/2}e^{-\pi \xi^2/t}\). The rapidly decaying terms justify [Poisson summation](poisson-summation).
+
+\[\theta(t)=t^{-1/2}\theta(1/t).\]
+
+### Splitting one integral into two tails
+
+Under a Mellin integral, change variables \(t\mapsto1/t\) on the interval \((0,1)\) and use this identity. Both transformed integrals then range over \((1,\infty)\), where \(\theta(t)-1\) decays exponentially. The factors of \(t\) exchange \(s\) and \(1-s\), giving the mechanism behind the [zeta functional equation](zeta-functional-equation).
+
+## zeta-functional-equation|The Functional Equation of Zeta
+Completing zeta by a gamma factor produces a meromorphic function symmetric under reflection about one half.
+
+For \(\operatorname{Re}s>1\), integrate \((\theta(t)-1)/2\) against \(t^{s/2-1}\). Termwise integration gives \(\pi^{-s/2}\Gamma(s/2)\zeta(s)\). The [theta transformation](theta-poisson) rewrites the portion below one as an exponentially convergent integral plus two elementary pole terms.
+
+\[\Lambda(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s),\qquad \Lambda(s)=\Lambda(1-s).\]
+
+### Reading the trivial zeros
+
+At \(s=-2,-4,\ldots\), the gamma factor has a simple pole and the reflected value \(\Lambda(1-s)\) is finite and nonzero. Thus zeta has simple zeros there to cancel those poles. The [Riemann hypothesis](riemann-hypothesis) concerns zeros in the strip \(0<\operatorname{Re}s<1\).
+
+## von-mangoldt|The von Mangoldt Function and Prime Powers
+The von Mangoldt function weights a prime power by the logarithm of its prime. It is the coefficient in a logarithmic derivative of zeta.
+
+Writing the logarithm of the absolutely convergent Euler product as a sum over \(p^k\) gives factors \(1/k\). Differentiation brings down \(-k\log p\), canceling \(k\). This weights \(p^k\) by \(\log p\) for every \(k\ge1\).
+
+\[-\frac{\zeta'(s)}{\zeta(s)}=\sum_{n\ge1}\frac{\Lambda(n)}{n^s},\quad
+\Lambda(n)=\begin{cases}\log p&n=p^k,\ k\ge1,\\0&\text{otherwise}.\end{cases}\]
+
+### A divisor identity
+
+If \(n=\prod p^{a_p}\), its prime-power divisors contribute \(\sum_p a_p\log p=\log n\). Hence \(\log=\mathbf1*\Lambda\) and \(\Lambda=\mu*\log\) by [Möbius inversion](moebius-inversion). The sum of \(\Lambda(n)\) up to \(x\) is the weighted prime count \(\psi(x)\).
+
+## chebyshev-functions|The Chebyshev Functions Theta and Psi
+Weighted prime sums are easier to connect to analytic identities than the unweighted prime-counting function.
+
+Set \(\theta(x)=\sum_{p\le x}\log p\) and \(\psi(x)=\sum_{p^k\le x}\log p\). Grouping by \(k\) gives \(\psi(x)=\sum_{k\ge1}\theta(x^{1/k})\), with the sum ending at \(\log_2 x\). For \(k\ge2\), the primes that contribute are at most \(\sqrt x\).
+
+\[\psi(x)-\theta(x)=O(\sqrt x\,(\log x)^2).\]
+
+### A weighted jump
+
+At \(x=8\), \(\psi\) jumps by \(\log2\) since \(8=2^3\), while \(\theta\) stays unchanged. The displayed bound follows by using at most \(\sqrt x\) terms in each higher-power contribution and each logarithm at most \(\log x\). This shows that \(\psi(x)\sim x\) implies \(\theta(x)\sim x\), the weighted version of the [prime number theorem](prime-number-theorem).
+
+## prime-number-theorem|The Prime Number Theorem
+The number of primes up to a bound is asymptotic to that bound divided by its natural logarithm. A weighted count has an equivalent asymptotic.
+
+Partial summation with the weight \(1/\log t\) removes the logarithms from \(\theta(x)\). If \(\theta(x)\sim x\), the leading term is \(\theta(x)/\log x\), and the remaining integral is \(O(x/(\log x)^2)\).
+
+\[\pi(x)\sim\frac{x}{\log x},\qquad \psi(x)\sim x.\]
+
+### What the complex proof needs at the boundary
+
+The logarithmic derivative \(-\zeta'/\zeta\) has a simple pole of residue one at \(s=1\). Nonvanishing of \(\zeta(1+it)\) for \(t\ne0\) excludes other poles on that line. A [Tauberian theorem](tauberian-theorems) converts this analytic information into the asymptotic for the nonnegative coefficients \(\Lambda(n)\). Precise error estimates motivate further work in [analytic number theory](adv-analytic-number-theory).
+
+## partial-summation|Partial Summation for Arithmetic Sums
+Partial summation trades a weighted sum for an integral involving an unweighted cumulative function.
+
+Let \(A(t)=\sum_{n\le t}a_n\) and \(f\) be continuously differentiable on \([1,x]\). Summing the formula \(f(n)=f(x)-\int_n^x f'(t)\,dt\) groups the integral at each \(t\) over \(n\le t\).
+
+\[\sum_{n\le x}a_nf(n)=A(x)f(x)-\int_1^x A(t)f'(t)\,dt.\]
+
+### An oscillating series
+
+For alternating signs, \(A(t)\) is bounded. Taking \(f(t)=t^{-s}\) causes the boundary term to tend to zero and the integral to converge absolutely for \(\operatorname{Re}s>0\). Thus the [Dirichlet series](dirichlet-series) converges on that larger region by cancellation, even though the individual terms are absolutely summable only for \(\operatorname{Re}s>1\).
+
+## dirichlet-characters|Dirichlet Characters and Conductors
+A Dirichlet character is a multiplicative character of a residue unit group, extended by zero on nonunits.
+
+For modulus \(q\), take a homomorphism \((\mathbb Z/q\mathbb Z)^\times\to\mathbb C^\times\). Its nonzero values are roots of unity, and extension by zero is completely multiplicative on integers. If the character on units factors through a proper divisor modulus, its conductor records the smallest modulus from which it is induced.
+
+\[\chi(n)=0\quad\text{if }\gcd(n,q)>1,\qquad \chi(mn)=\chi(m)\chi(n).\]
+
+### A character modulo four
+
+The character \(\chi_4\) takes \(1\) on \(1\bmod4\), \(-1\) on \(3\bmod4\), and zero on even integers. It is primitive since the unit group modulo two is trivial. Averaging such characters resolves residue classes by [orthogonality](dirichlet-orthogonality).
+
+## dirichlet-orthogonality|Character Orthogonality on Residue Classes
+Averaging all characters of a finite unit group detects one residue class. This projects prime counts into arithmetic progressions.
+
+For a finite abelian group \(G\) and \(u\ne1\), a character \(\eta\) exists with \(\eta(u)\ne1\), as follows from the cyclic decomposition. Multiplication of all characters by \(\eta\) permutes them. Their sum at \(u\) thus equals \(\eta(u)\) times itself and is zero.
+
+\[\mathbf1_{n\equiv a\bmod q}
+ =\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\chi(n)
+ \qquad(\gcd(a,q)=1).\]
+
+### Separating residues modulo four
+
+On odd integers, the projection onto \(1\bmod4\) is \((\chi_0+\chi_4)/2\), while the projection onto \(3\bmod4\) uses the difference. The same averaging principle gives inner products in [finite group character theory](characters).
+
+## gauss-sums|Gauss Sums and Finite Fourier Transforms
+A Gauss sum is a Fourier coefficient of a multiplicative character. For a nontrivial character modulo a prime, its absolute value is the square root of that prime.
+
+Write \(e_p(x)=e^{2\pi i x/p}\) and \(\tau(\chi)=\sum_x\chi(x)e_p(x)\). For \(m\ne0\bmod p\), substituting \(y=mx\) shows the Fourier coefficient at \(m\) is \(\overline{\chi(m)}\tau(\chi)\). The coefficient at zero vanishes by [orthogonality](dirichlet-orthogonality).
+
+\[\sum_{x\bmod p}\chi(x)e_p(mx)=\overline{\chi(m)}\tau(\chi)\qquad(m\ne0\bmod p).\]
+
+### The magnitude by Parseval
+
+Finite Fourier Parseval says the sum of squared coefficient magnitudes equals \(p\sum_x|\chi(x)|^2=p(p-1)\). All \(p-1\) nonzero-frequency terms have the same magnitude, so \(|\tau(\chi)|^2=p\). Such factors enter the functional equations of [Dirichlet \(L\)-functions](dirichlet-l-functions).
+
+## dirichlet-l-functions|Dirichlet L-Functions
+Dirichlet L-functions weight the zeta series by a character. Nonprincipal characters give cancellation and change the behavior at one.
+
+For \(\operatorname{Re}s>1\), [complete multiplicativity](dirichlet-characters) gives the Euler factors. A nonprincipal character sums to zero over a full period, so its partial sums are bounded and [partial summation](partial-summation) also gives convergence for \(\operatorname{Re}s>0\).
+
+\[L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}=\prod_{p\nmid q}(1-\chi(p)p^{-s})^{-1}
+ \quad(\operatorname{Re}s>1).\]
+
+### A real value at the boundary
+
+For \(\chi_4\), the series at one is the alternating sum over odd denominators, equal to \(\arctan(1)=\pi/4\). For a principal character, the finitely many omitted Euler factors multiply zeta and leave a pole at one. Nonvanishing at one for all nonprincipal characters underlies [Dirichlet’s theorem on primes](dirichlet-primes-progressions).
+
+## dirichlet-primes-progressions|Primes in Arithmetic Progressions
+Every reduced residue class contains infinitely many primes. The character method isolates that class in prime Euler products.
+
+For \(\gcd(a,q)=1\), apply [orthogonality](dirichlet-orthogonality) to the logarithms of \(L(s,\chi)\) for real \(s>1\). In the log series, all terms from prime powers \(p^k\), \(k\ge2\), stay bounded as \(s\downarrow1\). The principal character contributes the pole of zeta in logarithmic form. Nonvanishing for the other characters keeps their logarithms bounded.
+
+\[\sum_{p\equiv a\bmod q}p^{-s}
+ =\frac1{\varphi(q)}\log\frac1{s-1}+O_q(1)\qquad(s\downarrow1).\]
+
+### Strength of the conclusion
+
+A finite set of primes would give a bounded sum, so every reduced class has infinitely many. The asymptotic for the unweighted prime count in each class needs additional control along the whole line \(\operatorname{Re}s=1\), as in the proof of the [prime number theorem](prime-number-theorem).
+
+## euler-maclaurin|The Euler–Maclaurin Summation Formula
+Euler–Maclaurin compares a discrete sum with an integral and systematic endpoint corrections.
+
+For smooth \(f\) on integer endpoints \(a,b\), integrate by parts against the periodic Bernoulli polynomials. The jumps of the first Bernoulli polynomial produce the discrete values. Further integrations transfer derivatives to \(f\) and give endpoint differences.
+
+\[\sum_{n=a}^b f(n)=\int_a^b f(t)\,dt+\frac{f(a)+f(b)}2
+ +\frac{f'(b)-f'(a)}{12}+R,\]
+
+where the remainder after this term is \(-\tfrac12\int_a^b B_2(\{t\})f''(t)\,dt\). Equivalently, one can continue integration by parts to obtain higher corrections and a higher-derivative remainder.
+
+### Recovering a familiar sum
+
+For \(f(t)=t^2\) on \([1,N]\), \(f''\) is constant and the periodic Bernoulli polynomial has integral zero over each integer interval. The formula gives \(N(N+1)(2N+1)/6\). Applied to \(t^{-s}\), the correction terms extend [zeta continuation](zeta-continuation).
+
+## mellin-transform|Mellin Transforms and Scaling
+The Mellin transform pairs a function with powers of its argument. Scaling becomes multiplication by a power of the scale.
+
+Define \(\mathcal M f(s)=\int_0^\infty f(t)t^{s-1}\,dt\) where absolutely convergent. For \(f(at)\) with \(a>0\), substituting \(u=at\) gives \(a^{-s}\mathcal M f(s)\). In logarithmic coordinates \(t=e^u\), fixing \(\operatorname{Re}s\) turns the imaginary direction into a [Fourier transform](fourier-transform).
+
+\[\mathcal M(e^{-a t})(s)=a^{-s}\Gamma(s),\qquad \operatorname{Re}s>0.\]
+
+### A Dirichlet series from an exponential sum
+
+Taking \(f(t)=\sum_{n\ge1}e^{-nt}\) gives \(\mathcal M f(s)=\Gamma(s)\zeta(s)\) for \(\operatorname{Re}s>1\), where absolute convergence justifies summing transforms. The singularity of \(f(t)\) near zero governs the initial convergence bound.
+
+## perron-formula|Perron’s Formula and Dirichlet Coefficients
+A vertical contour integral reconstructs a summatory function from a Dirichlet series. A reciprocal factor in the integrand acts as a threshold.
+
+For \(c>0\), the symmetric limit of the integral of \(y^s/s\) along \(c-iT\) to \(c+iT\), divided by \(2\pi i\), equals one for \(y>1\) and zero for \(0<y<1\). The boundary value at \(y=1\) is one half. This comes from the pole at zero and closing in the direction where \(y^s\) decays.
+
+\[\sum_{n\le x}a_n=
+ \lim_{T\to\infty}\frac1{2\pi i}\int_{c-iT}^{c+iT}F(s)\frac{x^s}{s}\,ds
+ \quad(x>0,\ x\notin\mathbb Z),\]
+
+with \(c>\max(0,\sigma_a)\), where \(\sigma_a\) is the abscissa of absolute convergence.
+
+### Why moving the line is useful
+
+With \(F=-\zeta'/\zeta\), a shifted contour crosses poles from zeta’s pole and zeros. Their residues give the main term and oscillations of the prime count in [explicit formulas](explicit-formulas).
+
+## tauberian-theorems|A Tauberian Route from a Pole to an Asymptotic
+A Tauberian theorem turns boundary behavior of a transform into a statement about its original coefficients. Positivity is a crucial hypothesis.
+
+One Dirichlet-series form of Wiener–Ikehara starts with nonnegative \(a_n\) and \(F(s)=\sum a_n n^{-s}\) convergent for \(\operatorname{Re}s>1\). If \(F(s)-A/(s-1)\) extends holomorphically to a neighborhood of every point of the line \(\operatorname{Re}s=1\), then
+
+\[\sum_{n\le x}a_n=Ax+o(x).\]
+
+### Same simple pole, extra boundary singularities
+
+The pole at one by itself need not suffice. For example \(a_n=1+\cos(\log n)\) is nonnegative, and its series is \(\zeta(s)+\tfrac12\zeta(s-i)+\tfrac12\zeta(s+i)\). The shifted poles produce oscillatory terms of order \(x\) in the sum, as integrating \(t^{\pm i}\) shows. The full boundary hypothesis is what yields the [prime number theorem](prime-number-theorem).
+
+## elementary-sieve|Inclusion–Exclusion as a Sieve
+Removing multiples of small primes can be expressed exactly with Möbius inversion. The number of divisors creates a cost even before estimates enter.
+
+For \(P(z)=\prod_{p<z}p\), the indicator of \(\gcd(n,P(z))=1\) is \(\sum_{d\mid\gcd(n,P(z))}\mu(d)\). For integers up to \(x\), interchange the finite sums to count multiples of each divisor.
+
+\[\#\{1\le n\le x:(n,P(z))=1\}
+ =\sum_{d\mid P(z)}\mu(d)\lfloor x/d\rfloor.\]
+
+### Four terms with an exact result
+
+For \(P=2\cdot3\) and \(x=30\), the sum is \(30-15-10+5=10\). In general replacing floors by \(x/d\) gives main term \(x\prod_{p<z}(1-1/p)\), but an error bounded by the number of divisors of \(P(z)\). [Selberg’s upper-bound sieve](selberg-sieve) uses weights with a controlled support.
+
+## mertens-estimates|Mertens’ Prime Harmonic Sum and Product
+The reciprocals of primes grow cumulatively like an iterated logarithm. A product over primes records a closely related scale.
+
+Mertens’ estimates include \(\sum_{p\le x}1/p=\log\log x+B+o(1)\) and the product formula below. Their connection comes from \(-\log(1-1/p)=1/p+O(p^{-2})\). The difference has an absolutely convergent prime sum, so the product and sum have compatible constants.
+
+\[\prod_{p\le x}(1-1/p)\sim\frac{e^{-\gamma}}{\log x}.\]
+
+### A density estimate with a warning from the error term
+
+The product is the exact fraction of residues modulo \(\prod_{p\le x}p\) avoiding those primes by [Chinese remaindering](chinese-remainder). It does not by itself count survivors in a much shorter interval. The support and remainder terms in an [elementary sieve](elementary-sieve) are needed for that step.
+
+## riemann-hypothesis|The Riemann Hypothesis and Weighted Prime Counts
+The Riemann hypothesis places every nontrivial zero of zeta on the central line. The zero locations control the error in prime counting.
+
+Write a nontrivial zero as \(\rho=\beta+i\gamma\), with \(0<\beta<1\). The conventional [completed zeta function](zeta-functional-equation) pairs zeros by reflection, and conjugation pairs their imaginary parts. A zero contributes a term on the scale \(x^\beta\) to the oscillatory prime formula.
+
+\[\operatorname{Re}\rho=\tfrac12\quad\text{for every nontrivial zero }\rho
+\quad\Longleftrightarrow\quad
+ \psi(x)=x+O\!\left(x^{1/2}(\log x)^2\right).\]
+
+### The importance of controlling a collection of zeros
+
+The equivalence is between the assertion for every nontrivial zero and the stated error estimate for large \(x\). One cannot sum absolute estimates for infinitely many zeros without controlling truncation. [Explicit formulas](explicit-formulas) give the appropriate formulation.
+
+## explicit-formulas|An Explicit Formula for the Chebyshev Function
+An explicit formula expresses weighted prime powers as a main term plus contributions of the zeros of zeta.
+
+Let \(\psi_0(x)\) be the average of the left and right limits of \(\psi\) at \(x>1\). Applying [Perron’s formula](perron-formula) to \(-\zeta'/\zeta\) and shifting the vertical contour makes the pole at \(1\) contribute \(x\). A zero \(\rho\) of multiplicity \(m\) gives residue \(-m x^\rho/\rho\).
+
+\[\psi_0(x)=x-\lim_{T\to\infty}\sum_{|\operatorname{Im}\rho|\le T}\frac{x^\rho}{\rho}
+            -\log(2\pi)-\tfrac12\log(1-x^{-2}).\]
+
+### The remaining residues
+
+The sum counts nontrivial zeros with multiplicity in symmetric order. The trivial zeros give the logarithmic term by the power series for \(\log(1-u)\). The factor \(1/s\) supplies the constant through the value of \(-\zeta'/\zeta\) at zero. Compare the initial [prime-power weights](von-mangoldt).
+
+## selberg-sieve|Selberg’s Upper-Bound Sieve
+A square of weighted divisor sums majorizes unsieved survivors. Choosing weights becomes a quadratic optimization problem.
+
+Let \(\lambda_1=1\) and take real \(\lambda_d\) supported on small divisors of \(P(z)\). If \(n\) is coprime to \(P(z)\), only \(d=1\) contributes to its divisor sum, so the square equals one. For other \(n\) the square remains nonnegative.
+
+\[\mathbf1_{(n,P(z))=1}\le
+ \left(\sum_{d\mid(n,P(z))}\lambda_d\right)^2.\]
+
+### Where the quadratic form comes from
+
+Assume the count of \(n\) divisible by \(r\) has a main term \(Xg(r)\) and a controllable remainder. Expanding the square produces counts indexed by \([d,e]\). The main term is \(X\sum_{d,e}\lambda_d\lambda_e g([d,e])\). Minimizing it under \(\lambda_1=1\) yields useful upper bounds. This differs from the exact but long divisor sum of the [inclusion–exclusion sieve](elementary-sieve).

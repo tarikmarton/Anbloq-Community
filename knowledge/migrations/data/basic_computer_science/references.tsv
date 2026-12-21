@@ -1,0 +1,138 @@
+adam-original	Diederik P. Kingma and Jimmy Ba, Adam: A Method for Stochastic Optimization	https://arxiv.org/abs/1412.6980
+adamw-original	Ilya Loshchilov and Frank Hutter, Decoupled Weight Decay Regularization	https://arxiv.org/abs/1711.05101
+aead-interface	IETF, RFC 5116: An Interface and Algorithms for Authenticated Encryption	https://www.rfc-editor.org/rfc/rfc5116.html
+aries	C. Mohan et al., ARIES: A Transaction Recovery Method	https://www.cs.cmu.edu/~15849g/readings/mohan92.pdf
+astar-original	Peter Hart, Nils Nilsson and Bertram Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Paths	https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf
+avro-spec	Apache Avro, Specification and Schema Resolution	https://avro.apache.org/docs/1.12.0/specification/
+beam-guide	Apache Beam, Programming Guide	https://beam.apache.org/documentation/programming-guide/
+bgp-rfc	IETF, RFC 4271: A Border Gateway Protocol 4	https://www.rfc-editor.org/rfc/rfc4271.html
+boneh-shoup	Dan Boneh and Victor Shoup, A Graduate Course in Applied Cryptography	https://crypto.stanford.edu/~dabo/cryptobook/
+bounded-model-checking	Armin Biere et al., Symbolic Model Checking without BDDs	https://fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf
+cache-oblivious	Matteo Frigo et al., Cache-Oblivious Algorithms	https://supertech.mit.edu/biblio/cache-oblivious-algorithms/
+calibration	Chuan Guo et al., On Calibration of Modern Neural Networks	https://arxiv.org/abs/1706.04599
+cegar-paper	Edmund M. Clarke et al., Counterexample-Guided Abstraction Refinement	https://doi.org/10.1184/R1/6604547
+cmu-databases	CMU 15-445/645, Introduction to Database Systems: Lectures	https://15445.courses.cs.cmu.edu/fall2026/schedule.html
+codd-relational	Edgar F. Codd, A Relational Model of Data for Large Shared Data Banks	https://course.ccs.neu.edu/cs3200sp18s3/ssl/readings/codd.pdf
+coherence-primer	Vijay Nagarajan et al., A Primer on Memory Consistency and Cache Coherence	https://pages.cs.wisc.edu/~markhill/papers/primer2020_2nd_edition.pdf
+continuations-appel	Andrew W. Appel, Compiling with Continuations	https://www.cambridge.org/core/books/compiling-with-continuations/7CA9C36DCE78AD82218E745F43A4E740
+cooley-tukey	James W. Cooley and John W. Tukey, An Algorithm for the Machine Calculation of Complex Fourier Series	https://research.ibm.com/publications/an-algorithm-for-the-machine-calculation-of-complex-fourier-series
+cornell-compilers	Andrew C. Myers, Cornell CS 4120: Compiler Course Notes	https://www.cs.cornell.edu/courses/cs4120/2026sp/notes/
+count-min-original	Graham Cormode and S. Muthukrishnan, An Improved Data Stream Summary: The Count-Min Sketch and Its Applications	https://doi.org/10.1016/j.jalgor.2003.12.001
+count-sketch-original	Moses Charikar, Kevin Chen and Martin Farach-Colton, Finding Frequent Items in Data Streams	https://users.cs.utah.edu/~pandey/courses/cs6968/spring23/papers/frequent.pdf
+cpp-order	ISO C++ Working Draft, Order and Consistency	https://eel.is/c++draft/atomics.order
+cpp-races	ISO C++ Working Draft, Multi-Threaded Executions and Data Races	https://eel.is/c++draft/intro.races
+crafting-interpreters	Robert Nystrom, Crafting Interpreters	https://craftinginterpreters.com/contents.html
+crdt-overview	Nuno Preguiça, Carlos Baquero and Marc Shapiro, Conflict-Free Replicated Data Types	https://arxiv.org/abs/1806.10254
+cuckoo	Rasmus Pagh and Flemming Friche Rodler, Cuckoo Hashing	https://doi.org/10.1016/j.jalgor.2003.12.002
+damas-milner	Luís Damas and Robin Milner, Principal Type-Schemes for Functional Programs	https://www.cs.tufts.edu/comp/150FP/archive/robin-milner/damas-milner-original.pdf
+dataflow-model	Tyler Akidau et al., The Dataflow Model	https://research.google.com/pubs/archive/43864.pdf
+ddpm-original	Jonathan Ho, Ajay Jain and Pieter Abbeel, Denoising Diffusion Probabilistic Models	https://arxiv.org/abs/2006.11239
+deep-learning-book	Ian Goodfellow, Yoshua Bengio and Aaron Courville, Deep Learning	https://www.deeplearningbook.org/
+distributed-snapshots	K. Mani Chandy and Leslie Lamport, Distributed Snapshots: Determining Global States of Distributed Systems	https://lamport.azurewebsites.net/pubs/chandy.pdf
+distributed-time	Leslie Lamport, Time, Clocks, and the Ordering of Events in a Distributed System	https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+dns-negative-caching	IETF, RFC 2308: Negative Caching of DNS Queries	https://www.rfc-editor.org/rfc/rfc2308.html
+dp-foundations	Cynthia Dwork and Aaron Roth, The Algorithmic Foundations of Differential Privacy	https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf
+dynamo-original	Giuseppe DeCandia et al., Dynamo: Amazon’s Highly Available Key-Value Store	https://cdn.amazon.science/ac/1d/eb50c4064c538c8ac440ce6a1d91/dynamo-amazons-highly-available-key-value-store.pdf
+erickson	Jeff Erickson, Algorithms	https://jeffe.cs.illinois.edu/teaching/algorithms/
+esl	Trevor Hastie, Robert Tibshirani and Jerome Friedman, The Elements of Statistical Learning	https://link.springer.com/book/10.1007/978-0-387-84858-7
+fenwick	Peter M. Fenwick, A New Data Structure for Cumulative Frequency Tables	https://doi.org/10.1002/spe.4380240306
+flink-checkpoints	Apache Flink, Checkpointing under Backpressure	https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/checkpointing_under_backpressure/
+gradual-intro	Jeremy G. Siek and Walid Taha, Gradual Typing for Functional Languages	https://jsiek.github.io/home/siek06gradual.pdf
+greenwald-khanna	Michael Greenwald and Sanjeev Khanna, Space-Efficient Online Computation of Quantile Summaries	https://www.cis.upenn.edu/~sanjeev/papers/sigmod01_quantiles.pdf
+harris-original	Chris Harris and Mike Stephens, A Combined Corner and Edge Detector	https://www.bmva.org/bmvc/1988/avc-88-023.html
+hazard-pointers	Maged M. Michael, Hazard Pointers: Safe Memory Reclamation for Lock-Free Objects	https://research.ibm.com/publications/hazard-pointers-safe-memory-reclamation-for-lock-free-objects
+herlihy-shavit	Maurice Herlihy and Nir Shavit, The Art of Multiprocessor Programming	https://www.sciencedirect.com/book/9780124159501/the-art-of-multiprocessor-programming
+higham	Nicholas J. Higham, Accuracy and Stability of Numerical Algorithms	https://nhigham.com/accuracy-and-stability-of-numerical-algorithms/
+hkdf-rfc	IETF, RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function	https://www.rfc-editor.org/rfc/rfc5869.html
+hopcroft-ullman	John Hopcroft, Rajeev Motwani and Jeffrey Ullman, Context-Free Grammars and Languages	https://www.cs.columbia.edu/~toni/Courses/CSTheory2023/Handouts/Hopcroft-Motwani-Ullman-2001.pdf
+hpke-rfc	IETF, RFC 9180: Hybrid Public Key Encryption	https://www.rfc-editor.org/rfc/rfc9180.html
+http-cache-rfc	IETF, RFC 9111: HTTP Caching	https://www.rfc-editor.org/rfc/rfc9111.html
+huffman-original	David A. Huffman, A Method for the Construction of Minimum-Redundancy Codes	https://doi.org/10.1109/JRPROC.1952.273898
+hyperloglog	Philippe Flajolet et al., HyperLogLog: The Analysis of a Near-Optimal Cardinality Estimation Algorithm	https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf
+indyk-motwani	Piotr Indyk and Rajeev Motwani, Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality	https://www.cs.princeton.edu/courses/archive/spr05/cos598E/bib/IndykM-curse.pdf
+ipv6-pmtu	IETF, RFC 8201: Path MTU Discovery for IP Version 6	https://www.rfc-editor.org/rfc/rfc8201.html
+isl	Gareth James et al., An Introduction to Statistical Learning	https://www.statlearning.com/
+kalman-paper	Rudolf E. Kalman, A New Approach to Linear Filtering and Prediction Problems	https://skoge.folk.ntnu.no/puublications_others/1960_Kalman%20-%20A%20new%20approach%20to%20linear%20filtering%20and%20prediction%20problems%20-%20Orinal%20version%20with%20comments.pdf
+linearizability	Maurice P. Herlihy and Jeannette M. Wing, Linearizability: A Correctness Condition for Concurrent Objects	https://www.cs.cmu.edu/~wing/publications/HerlihyWing90.pdf
+linux-dma-api	Linux Kernel Documentation, Dynamic DMA Mapping Guide	https://docs.kernel.org/core-api/dma-api-howto.html
+linux-numa	Linux Kernel Documentation, NUMA Memory Policy	https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html
+linux-page-tables	Linux Kernel Documentation, Page Tables	https://docs.kernel.org/mm/page_tables.html
+little	John D. C. Little, A Proof for the Queuing Formula L = λW	https://doi.org/10.1287/opre.9.3.383
+liu-layland	C. L. Liu and James W. Layland, Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment	https://www.cs.ru.nl/~hooman/DES/liu-layland.pdf
+llvm-langref	LLVM Project, LLVM Language Reference Manual	https://llvm.org/docs/LangRef.html
+lsm-original	Patrick O’Neil et al., The Log-Structured Merge-Tree	https://doi.org/10.1007/s002360050048
+mackay	David J. C. MacKay, Information Theory, Inference, and Learning Algorithms	https://www.inference.org.uk/mackay/itila/book.html
+matching-stability	David Gale and Lloyd Shapley, College Admissions and the Stability of Marriage	https://www-users.cse.umn.edu/~reiner/Classes/GaleShapleyOriginalArticle.pdf
+mcs	Eric Lehman, F. Thomson Leighton and Albert R. Meyer, Mathematics for Computer Science	https://courses.csail.mit.edu/6.042/spring18/
+merkle-rfc	IETF, RFC 9162: Certificate Transparency Version 2.0	https://www.rfc-editor.org/rfc/rfc9162.html
+message-passing	Justin Gilmer et al., Neural Message Passing for Quantum Chemistry	https://proceedings.mlr.press/v70/gilmer17a.html
+minhash-original	Andrei Z. Broder, On the Resemblance and Containment of Documents	https://doi.org/10.1109/SEQUEN.1997.666900
+mit-computation-structures	MIT OpenCourseWare, Computation Structures	https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/
+mit-distributed	MIT 6.5840, Distributed Systems: Course Readings	https://pdos.csail.mit.edu/6.5840/schedule.html
+mit6006	MIT OpenCourseWare, Introduction to Algorithms: Lecture Notes	https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/
+mit6045	MIT OpenCourseWare, Automata, Computability, and Complexity: Lecture Notes	https://ocw.mit.edu/courses/6-045j-automata-computability-and-complexity-spring-2011/resources/lecture-notes/
+mit6046	MIT OpenCourseWare, Design and Analysis of Algorithms: Lecture Notes	https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/pages/lecture-notes/
+modern-robotics	Kevin M. Lynch and Frank C. Park, Modern Robotics: Mechanics, Planning, and Control	https://modernrobotics.northwestern.edu/nu-gm-book-resource/
+networking-book	Larry Peterson and Bruce Davie, Computer Networks: A Systems Approach	https://book.systemsapproach.org/
+nist-authentication	NIST, Digital Identity Guidelines: Authentication and Authenticator Management	https://csrc.nist.gov/pubs/sp/800/63/B/4/final
+nist-ssdf	NIST, Secure Software Development Framework	https://csrc.nist.gov/pubs/sp/800/218/final
+optimistic-concurrency	H. T. Kung and John T. Robinson, On Optimistic Methods for Concurrency Control	https://www.eecs.harvard.edu/~htk/publication/1981-tods-kung-robinson.pdf
+ospf-rfc	IETF, RFC 2328: OSPF Version 2	https://www.rfc-editor.org/rfc/rfc2328.html
+ostep	Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau, Operating Systems: Three Easy Pieces	https://pages.cs.wisc.edu/~remzi/OSTEP/
+partial-evaluation	Neil D. Jones, Carsten K. Gomard and Peter Sestoft, Partial Evaluation and Automatic Program Generation	https://raspi.itu.dk/people/sestoft/pebook/pebook.html
+particle-filter-original	Neil J. Gordon, David J. Salmond and Adrian F. M. Smith, Novel Approach to Nonlinear and Non-Gaussian Bayesian State Estimation	https://people.bordeaux.inria.fr/pierre.delmoral/gordon-salmond-smith-1993.pdf
+paxos-commit	Jim Gray and Leslie Lamport, Consensus on Transaction Commit	https://arxiv.org/abs/cs/0408036
+pbrt	Matt Pharr, Wenzel Jakob and Greg Humphreys, Physically Based Rendering	https://pbr-book.org/4ed/contents
+persistent-ds	James R. Driscoll et al., Making Data Structures Persistent	https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf
+pki-rfc	IETF, RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile	https://www.rfc-editor.org/rfc/rfc5280.html
+plai	Shriram Krishnamurthi, Programming Languages: Application and Interpretation	https://www.plai.org/
+planning-algorithms	Steven M. LaValle, Planning Algorithms	https://msl.cs.uiuc.edu/planning/
+posix-fsync	The Open Group, POSIX fsync	https://pubs.opengroup.org/onlinepubs/9799919799/functions/fsync.html
+posix-mmap	The Open Group, POSIX mmap	https://pubs.opengroup.org/onlinepubs/9799919799/functions/mmap.html
+postgresql-docs	PostgreSQL Global Development Group, PostgreSQL Documentation	https://www.postgresql.org/docs/current/
+postgresql-explain	PostgreSQL Global Development Group, Using EXPLAIN	https://www.postgresql.org/docs/current/using-explain.html
+prefix-sums	Guy E. Blelloch, Prefix Sums and Their Applications	https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html
+quic-rfc	IETF, RFC 9000: QUIC Multiplexed and Secure Transport	https://www.rfc-editor.org/rfc/rfc9000.html
+quickcheck-paper	Koen Claessen and John Hughes, QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs	https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf
+raft-paper	Diego Ongaro and John Ousterhout, In Search of an Understandable Consensus Algorithm	https://raft.github.io/raft.pdf
+random-forests	Leo Breiman, Random Forests	https://doi.org/10.1023/A:1010933404324
+randomized-book	Michael Mitzenmacher and Eli Upfal, Probability and Computing	https://www.cambridge.org/core/books/probability-and-computing/3A5B47DB315FC64B9256C5C8131C5EFA
+ransac-original	Martin A. Fischler and Robert C. Bolles, Random Sample Consensus	https://www.ene.unb.br/gaborges/disciplinas/efe/papers/fischler1981.pdf
+rats-rfc	IETF, RFC 9334: Remote Attestation Procedures Architecture	https://www.rfc-editor.org/rfc/rfc9334.html
+reed-solomon	Irving S. Reed and Gustave Solomon, Polynomial Codes over Certain Finite Fields	https://doi.org/10.1137/0108018
+resnet-original	Kaiming He et al., Deep Residual Learning for Image Recognition	https://arxiv.org/abs/1512.03385
+rip-rfc	IETF, RFC 2453: RIP Version 2	https://www.rfc-editor.org/rfc/rfc2453.html
+riscv-spec	RISC-V International, The RISC-V Instruction Set Manual: Unprivileged Architecture	https://docs.riscv.org/reference/isa/unpriv/unpriv-index.html
+roofline	Samuel Williams, Andrew Waterman and David Patterson, Roofline: An Insightful Visual Performance Model for Multicore Architectures	https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/Archive/EECS-2008-134.pdf
+rpc-original	Andrew D. Birrell and Bruce Jay Nelson, Implementing Remote Procedure Calls	https://www.cs.cmu.edu/afs/cs/academic/class/15712-f08/www/readings/birrell842.pdf
+saltzer-schroeder	Jerome H. Saltzer and Michael D. Schroeder, The Protection of Information in Computer Systems	https://www.cs.virginia.edu/~evans/cs551/saltzer/
+selinger	Patricia Selinger et al., Access Path Selection in a Relational Database Management System	https://courses.cs.duke.edu/compsci516/cps216/spring03/papers/selinger-etal-1979.pdf
+shamir-original	Adi Shamir, How to Share a Secret	https://web.mit.edu/6.857/OldStuff/Fall03/ref/Shamir-HowToShareASecret.pdf
+shannon-original	Claude E. Shannon, A Mathematical Theory of Communication	https://web.mit.edu/6.441/spring05/reading/shannon1948.pdf
+shewchuk	Jonathan Richard Shewchuk, Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates	https://www.cs.cmu.edu/~quake/robust.html
+simclr	Ting Chen et al., A Simple Framework for Contrastive Learning of Visual Representations	https://arxiv.org/abs/2002.05709
+sipser	Michael Sipser, Introduction to the Theory of Computation	https://math.mit.edu/~sipser/book
+slsa-provenance	SLSA, Provenance v1.2	https://slsa.dev/spec/v1.2/provenance
+smtlib	SMT-LIB Initiative, Standard Logics	https://smt-lib.org/logics.shtml
+software-foundations	Benjamin C. Pierce et al., Software Foundations	https://softwarefoundations.cis.upenn.edu/
+sql-isolation	Hal Berenson et al., A Critique of ANSI SQL Isolation Levels	https://arxiv.org/abs/cs/0701157
+static-analysis-book	Anders Møller and Michael I. Schwartzbach, Static Program Analysis	https://cs.au.dk/~amoeller/spa/
+sutton-barto	Richard S. Sutton and Andrew G. Barto, Reinforcement Learning: An Introduction	https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf
+szeliski	Richard Szeliski, Computer Vision: Algorithms and Applications	https://link.springer.com/book/10.1007/978-3-030-34372-9
+tcp-congestion	IETF, RFC 5681: TCP Congestion Control	https://www.rfc-editor.org/rfc/rfc5681.html
+tcp-rfc	IETF, RFC 9293: Transmission Control Protocol	https://www.rfc-editor.org/rfc/rfc9293.html
+tcp-rto	IETF, RFC 6298: Computing TCP’s Retransmission Timer	https://datatracker.ietf.org/doc/html/rfc6298
+tls-service-id	IETF, RFC 9525: Service Identity in TLS	https://www.rfc-editor.org/rfc/rfc9525.html
+tls13-rfc	IETF, RFC 8446: The Transport Layer Security Protocol Version 1.3	https://www.rfc-editor.org/rfc/rfc8446.html
+tournament-choices	Nicholas R. Miller, A New Solution Set for Tournaments and Majority Voting	https://userpages.umbc.edu/~nmiller/RESEARCH/AJPS80.pdf
+transformer-original	Ashish Vaswani et al., Attention Is All You Need	https://arxiv.org/abs/1706.03762
+trefethen-bau	Lloyd N. Trefethen and David Bau III, Numerical Linear Algebra	https://people.maths.ox.ac.uk/trefethen/text.html
+udp-rfc	IETF, RFC 768: User Datagram Protocol	https://www.rfc-editor.org/rfc/rfc768.html
+underactuated	Russ Tedrake, Underactuated Robotics	https://underactuated.csail.mit.edu/
+ungar-gc	David Ungar, Generation Scavenging: A Non-Disruptive High Performance Storage Reclamation Algorithm	https://www.cs.tufts.edu/comp/250RTS/archive/david-ungar/generation-scavenging.pdf
+union-find	Robert E. Tarjan, Efficiency of a Good But Not Linear Set Union Algorithm	https://www.uni-trier.de/fileadmin/fb4/prof/INF/DEA/Uebungen_LVA-Ankuendigungen/ws07/KAuD/effi.pdf
+watrous	John Watrous, The Theory of Quantum Information	https://cs.uwaterloo.ca/~watrous/TQI/
+watrous-computation	John Watrous, Understanding Quantum Information and Computation	https://arxiv.org/abs/2507.11536
+web-authentication	W3C, Web Authentication Level 2	https://www.w3.org/TR/webauthn-2/
+work-stealing	Robert D. Blumofe and Charles E. Leiserson, Scheduling Multithreaded Computations by Work Stealing	https://www.cs.utexas.edu/~venkatar/sys_perf_analysis/ws_theory.pdf
+zhang-calibration	Zhengyou Zhang, A Flexible New Technique for Camera Calibration	https://doi.org/10.1109/34.888718

@@ -1,0 +1,75 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "User reviews" %} · Anbloq{% endblock %}
+{% block meta_description %}{% trans "Public reviews of Anbloq written and voted on by its users." %}{% endblock %}
+
+{% block content %}
+<div class="review-layout">
+  <header class="section-header review-hero">
+    <div>
+      <p class="eyebrow">{% trans "Platform record" %}</p>
+      <h1>{% icon "users" %}<span>{% trans "User reviews" %}</span></h1>
+      <p>{% trans "Reviews of Anbloq written by its users. Votes rank the reviews and make shared experiences easier to find." %}</p>
+    </div>
+    {% if user.is_authenticated %}
+      {% if own_review %}
+        <a class="button button--primary" href="{% url 'user_reviews:edit' own_review.pk %}">
+          {% icon "square-pen" %}<span>{% trans "Edit your review" %}</span>
+        </a>
+      {% else %}
+        <a class="button button--primary" href="{% url 'user_reviews:create' %}">
+          {% icon "square-pen" %}<span>{% trans "New review" %}</span>
+        </a>
+      {% endif %}
+    {% else %}
+      <a class="button button--primary" href="{% url 'login' %}?next={% url 'user_reviews:create' %}">
+        {% icon "log-in" %}<span>{% trans "Log in to write" %}</span>
+      </a>
+    {% endif %}
+  </header>
+
+  <search>
+    <form class="filter-bar review-filter" method="get" action="{% url 'user_reviews:index' %}">
+      <label>
+        <span>{% trans "Search reviews" %}</span>
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          placeholder="{% trans 'Author, title, or review text' %}"
+        >
+      </label>
+      <label>
+        <span>{% trans "Sort" %}</span>
+        <select name="sort">
+          {% for value, label in sort_choices %}
+            <option value="{{ value }}" {% if selected_sort == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button button--secondary" type="submit">
+        {% icon "search" %}<span>{% trans "Apply" %}</span>
+      </button>
+    </form>
+  </search>
+
+  <div class="review-list">
+    {% for review in page_obj %}
+      {% include "user_reviews/components/review_card.html" with review=review %}
+    {% empty %}
+      <section class="empty-state">
+        <h2>{% trans "No user reviews match this view" %}</h2>
+        <p>{% trans "Change the search or write the first review of Anbloq." %}</p>
+        {% if user.is_authenticated %}
+          {% if not own_review %}
+            <a class="button button--primary" href="{% url 'user_reviews:create' %}">{% trans "New review" %}</a>
+          {% endif %}
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+
+  {% include "user_reviews/components/pagination.html" with page_obj=page_obj query=query selected_sort=selected_sort %}
+</div>
+{% endblock %}

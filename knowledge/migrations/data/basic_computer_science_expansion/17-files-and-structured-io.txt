@@ -1,0 +1,331 @@
+# Files and Structured I/O|undergrad|py-io
+
+## absolute-and-relative-file-paths|Absolute and Relative File Paths
+An absolute path identifies a location from a filesystem root. A relative path needs a base directory supplied by the process or caller.
+
+### Trace two working directories
+
+Resolving `data/report.csv` from a project directory opens that project's data file. Resolving it from the user's home directory names a different location. A [running process](source-program-and-process) has environmental state such as the current working directory.
+
+### Choose where the base comes from
+
+A user-provided command path can be relative to the caller's directory. A resource bundled with a module may instead be located relative to the installed package. Record the base when [reproducing a run](reproducible-program-runs).
+
+## path-components-and-joining|Combining Path Components
+A path library can join a base folder and relative components under the rules of the target operating system.
+
+### Trace a simple join
+
+Combining a project folder, the component `data`, and `sales.csv` constructs a location under that folder. A final component that is already absolute can change how common libraries resolve the result. See [absolute and relative paths](absolute-and-relative-file-paths).
+
+### Validate the purpose of a component
+
+A component chosen by a caller may be intended as a single filename. Check that it fits that contract before joining it. [Domain validation](validating-parsed-values) distinguishes what a path API can represent from what a particular application accepts.
+
+## reading-a-text-file-explicitly|Opening a Text File with an Explicit Encoding
+Opening a file as text asks the runtime to decode bytes. Choosing the encoding explicitly makes the result independent of many environment defaults.
+
+### Use the format's declared encoding
+
+For a UTF-8 report containing café, decode bytes using UTF-8 and compare the resulting text with the expected spelling. [Encoding and decoding](text-encoding-round-trip) explain how the bytes determine that result.
+
+### Handle a bad input file
+
+An older file may use a different encoding or contain corrupted bytes. The reader can give a useful diagnostic or handle the documented fallback. [Decoding error policies](text-decoding-error-policies) identify which information survives that decision.
+
+## opening-a-file-in-binary-mode|Opening a File in Binary Mode
+A binary stream reads bytes and writes bytes. This preserves exact line endings and encoded data for a format parser or archive.
+
+### Inspect a short header
+
+Reading a length field from binary input supplies bytes such as `00 04`. Treating that data as a text string first can introduce decoding concerns unrelated to the length. Use [binary byte order](reading-byte-order) to interpret the field.
+
+### Choose the correct boundary
+
+A text parser usually wants decoded characters. A file copier or a reader validating absolute byte offsets can work on bytes directly. [Line numbers and byte offsets](line-numbers-versus-byte-offsets) distinguish the diagnostics suitable for those two paths.
+
+## file-read-write-append-modes|File Modes for Reading, Writing, and Appending
+A file open mode determines which operations are permitted and whether an existing file is preserved, truncated, or extended.
+
+### Check before opening
+
+In Python, write mode truncates an existing file when opened successfully. Append mode preserves earlier content and directs appended writes to the end. The [observable effect](observing-side-effects) can therefore occur before a newly generated report is fully ready.
+
+### Use a test fixture
+
+Create a temporary file containing old data, run the intended operation, and inspect the content afterward. A write test should specify whether the old data survives. [Fresh fixtures](independent-tests-and-fixtures) keep this check independent of real files.
+
+## with-block-file-lifetime|Closing Files with a Context Manager
+A context manager gives acquired file resources a scope. Exiting that scope closes the file whether ordinary processing finishes or an exception propagates.
+
+### Trace a failed parse
+
+Open a file, read its first row, and encounter invalid numeric data. In a Python `with` block using a file object, leaving the block closes that file. [Branching on a failed conversion](exception-as-control-result) supplies the diagnostic path.
+
+### Keep iteration within the lifetime
+
+A lazy result that still reads from the file may fail if iteration begins after the block exited. Eagerly gather necessary values before closing or keep ownership with the delayed reader. See [one-pass iterators](iterator-exhaustion).
+
+## line-by-line-or-whole-file|Reading a File Line by Line or All at Once
+A line-based reader can process records as they arrive. Reading the entire file is useful when evaluation needs a bounded whole document.
+
+### Match memory to the operation
+
+Computing the sum of one value per line needs the current line and an accumulator. Retaining every line increases memory with file size. [Time and space accounting](time-and-space-in-algorithms) separates retained state from total bytes processed.
+
+### Know where the format permits lines
+
+A quoted CSV field can span physical lines, so a format-aware parser should decide when a record is complete. [CSV quotes and newlines](csv-field-quotes-and-newlines) give an example where splitting first changes the meaning.
+
+## reading-a-fixed-size-block|Reading Fixed-Size Blocks from a Stream
+A bounded read requests at most some number of bytes. Depending on the interface, a short result can require handling instead of assuming a full record.
+
+### Use a concrete payload contract
+
+A four-byte header can arrive as two bytes followed by two more on a stream. Buffer until complete or until the source reports exhaustion under that API. [Length-prefixed records](length-prefixed-records-by-example) make the required byte count explicit.
+
+### Process each buffer correctly
+
+On the last file block shorter than the work buffer, hash or copy only the bytes actually read. A [boundary test](boundary-test-cases) with an input smaller than the block reveals accidental processing of unused space.
+
+## file-position-and-seeking|File Positions and Seeking
+A seekable stream can move its position before the next read or write. Offset rules depend on the stream type.
+
+### Trace a binary read
+
+From byte offset zero, reading three bytes of a normal file moves the next position to offset three. Seeking to zero then rereading can produce those original bytes if the file was not changed. [Binary mode](opening-a-file-in-binary-mode) preserves the underlying offsets.
+
+### Respect text and stream limitations
+
+Python text positions can be opaque cookies from tell, with restricted seek operations. Pipes may not support seeking at all. A [function precondition](preconditions-in-functions) should name the access pattern a format parser requires.
+
+## detecting-end-of-file|Detecting End of File Without Losing a Record
+An input API signals when no more data is available. Detect that signal separately from ordinary empty fields and short final records.
+
+### Read a final line
+
+For a file whose last line contains `done` without a terminator, Python's line read returns that text and a later read returns the empty end marker. A blank line with a terminator instead includes a newline. See [line iteration](iterating-over-lines).
+
+### Report a truncated record
+
+If a header promises more payload bytes, exhaustion before that length is a malformed record. [Length framing](length-prefixed-records-by-example) distinguishes clean end between records from premature end within one.
+
+## buffering-and-flushing-output|Buffered Writes and Flushing
+A writer can hold bytes in a buffer before delivering them to the next layer. A flush asks that layer to receive the buffered output.
+
+### Observe delayed visibility
+
+A program writing a short progress line may not make it visible immediately when output is buffered. A flush can make it available to downstream readers sooner. [Exit status and command output](exit-status-and-output) are still separate observations.
+
+### Understand persistence separately
+
+Flushing a language-level buffer can leave data cached by the operating system. Durable storage needs the applicable sync semantics and recovery discipline. See [file replacement and durability](atomic-file-replacement-example) for why finishing a write has several layers.
+
+## atomic-file-replacement-example|Replacing a Generated File After a Complete Write
+A generated output can be written to a temporary file and then moved into place with an atomic replacement operation on a supported filesystem.
+
+### Trace a failed generation
+
+An old report remains readable while a new report is written elsewhere. If generation fails half through, there is no need to present a partial report. [File write modes](file-read-write-append-modes) explain why opening the final file for ordinary writing differs.
+
+### State the filesystem assumptions
+
+A replacement typically needs the temporary and final paths on the same filesystem. Visibility and persistence after a crash have distinct guarantees. Add [integration tests](unit-test-versus-integration) for the actual platform and document sync requirements if necessary.
+
+## temporary-file-purpose-and-lifetime|Temporary Files and Their Lifetime
+A temporary file can hold intermediate data without committing a result to its long-term path. Define who owns it and when it is cleaned up.
+
+### Trace ownership
+
+A report writer can create a unique temporary file, write completed content, and then hand it off to a replacement operation. If writing fails, the caller should know whether the writer cleans that file. [A context-managed file lifetime](with-block-file-lifetime) addresses the open handle.
+
+### Avoid shared test state
+
+Parallel report tests should not reuse the same temporary name. Use the platform's temporary-file or directory facility and confine fixtures to it. [Fresh fixtures](independent-tests-and-fixtures) keep cleanup from affecting another test.
+
+## processing-files-in-stable-order|Processing Directory Entries in a Stable Order
+Filesystem enumeration need not return a useful sort order. Select a sort key when a result depends on the visitation sequence.
+
+### Trace input order effects
+
+If a summary keeps the first record for a duplicate ID, processing January before February can retain a different value from the reverse order. [Deduplication in source order](deduplicating-in-input-order) explains why.
+
+### State the comparison rule
+
+Names like `part2` and `part10` may sort differently by text and by numeric suffix. Choose the promised rule explicitly and include both in a test. [Lexicographic versus numeric order](lexicographic-and-numeric-order) gives the comparison.
+
+## updating-a-file-metadata-field|File Metadata and File Content
+Metadata can describe an entry's name, permissions, size, or timestamps. Several of those values can change without an edit to the logical document.
+
+### Trace a rename
+
+Changing `draft.txt` to `final.txt` can leave its bytes untouched while changing how callers locate it. An open handle and a pathname can also continue to refer to different views after replacement. [Atomic replacement](atomic-file-replacement-example) shows one reason the distinction matters.
+
+### Choose what to compare
+
+Two exports with equal byte content may have different modification times. Compare bytes or an appropriate digest when content equality is required. [Record round trips](lossless-round-trip-for-records) define other meaningful notions of equality.
+
+## text-input-from-standard-stream|Reading Text from Standard Input
+A command can consume standard input supplied by a terminal, redirected file, or upstream program without choosing the path itself.
+
+### Trace a reusable calculator
+
+A tool summing one number per line can read the same stream interface from typed input and from a file supplied by the shell. [Text line iteration](iterating-over-lines) supplies record boundaries under a line-oriented format.
+
+### Keep reports on the right channels
+
+Write machine-readable results to ordinary output and put diagnostic text on the error stream under the CLI contract. [Exit status and output](exit-status-and-output) gives the calling script an independent success signal.
+
+## standard-output-and-standard-error|Standard Output and Standard Error
+A process can emit ordinary output and diagnostics through separate streams, letting a caller capture or redirect them independently.
+
+### Trace an export
+
+A report command writes a CSV header and rows to standard output. A diagnostic about a bad row belongs to standard error for that interface. Mixing it into stdout can render downstream CSV parsing invalid. See [CSV field structure](csv-records-and-embedded-commas).
+
+### Test both streams
+
+A missing-file case can produce an error message, no data on ordinary output, and a nonzero exit status. Assert all promised outcomes without assuming terminal display order between streams. [Capturing output](capturing-output-from-a-test) gives a testing boundary.
+
+## bounded-file-imports|Giving a File Import a Size Budget
+An importer can declare limits on bytes, records, and parsed expansion so it uses resources predictably on valid and invalid inputs.
+
+### Check more than one measure
+
+A short file may have many small records. A recursively structured document can use more memory after parsing than its bytes suggest. [Collection memory](collection-sizes-and-memory) distinguishes stored representations.
+
+### Stop at a documented boundary
+
+If an import allows up to one thousand records, test counts 999, 1000, and 1001. Say whether partial rows are committed before a failure. [Complete file replacement](atomic-file-replacement-example) illustrates why publication can wait for validation.
+
+## parse-a-text-record-with-checkpoints|Parsing Text into Records in Stages
+A staged reader can separate decoding, record boundaries, field conversion, and domain validation so each failure has a location.
+
+### Trace a two-column measurement
+
+Read the bytes, decode text, parse station and reading fields, then convert the reading to a number. A row with a valid numeric spelling of minus one can still violate the measurement rule. [Structural versus domain validation](structural-versus-domain-validation) explains that final check.
+
+### Retain source information
+
+Attach the original line number before filtering or grouping rows. Return an error identifying the field whose conversion failed. [Source line numbers and offsets](line-numbers-versus-byte-offsets) describe the evidence to retain.
+
+## converting-rows-without-loading-all|Converting Records Without Loading the Entire File
+A stream-to-stream conversion can read one record, transform it, and write the output before reading the next.
+
+### Trace two independent records
+
+An exporter changing Celsius readings to Fahrenheit can convert each complete row separately. Memory need only hold the active record when no other rule requires history. See [mapping each item](map-transform-loop).
+
+### Identify global requirements
+
+Sorting all rows or deduplicating repeated keys needs additional state. A stream can still expose incremental output while an index retains the needed history. [Grouping by keys](grouped-records-with-maps) shows what accumulates.
+
+## file-errors-by-stage|Distinguishing File Open, Read, and Decode Errors
+Opening a path, reading data, and interpreting what was read can fail for different reasons.
+
+### Follow the path first
+
+An absent source fails when opening or locating it. A readable source may later fail parsing because the format is wrong. [Absolute and relative paths](absolute-and-relative-file-paths) help investigate which file was actually requested.
+
+### Choose distinct reported outcomes
+
+For a reader used by another command, include enough structured context for it to distinguish no file, incomplete file, and invalid data. The result or exception should implement a documented [function contract](function-contracts) usable by both tests and callers.
+
+## using-read-only-input-handles|Separating Read-Only Inputs from Writable Results
+Using an input stream for reading and a different output stream for writing makes file ownership and observed effects easier to review.
+
+### Trace a mistaken source operation
+
+An import reads `rows.csv` and produces `cleaned.csv`. Opening the first in truncating mode destroys the data before a row is read. [File open modes](file-read-write-append-modes) define the observed effect of that call.
+
+### Protect completed results
+
+If the source and result can refer to the same file through different paths, confirm the program supports that case. Compute a separate complete output under a clear [replacement contract](atomic-file-replacement-example) when preserving the source until success matters.
+
+## checking-a-file-after-writing|Verifying a Written File at the Consumer Boundary
+Testing a file writer works best by reading its actual output under the expected consumer contract.
+
+### Choose an example with two boundaries
+
+An export of a title containing a comma and an empty optional field reveals quoting and empty-field rules together. Read the result with a format-aware parser. See [embedded commas](csv-records-and-embedded-commas) and [missing fields](csv-missing-field-versus-empty-string).
+
+### Check exact bytes when promised
+
+An interchange test may also need a byte-for-byte reference document for line endings or headers. [Reference files](golden-file-tests) can capture the expected layout independently of the export code.
+
+## typed-file-record-results|Returning Typed Records and Diagnostics from a Reader
+A reader can expose parsed values together with source locations or reasons for rejected records, according to its error policy.
+
+### Trace an optional row
+
+While reading a catalogue, a normal row can return ID and quantity as typed fields. A malformed quantity can produce a row-specific diagnostic. [Typed conversions](typed-input-records) separate input spelling from stored meaning.
+
+### Decide whether to continue
+
+An interactive tool may gather several diagnostics before asking for repair. A batch update may require all rows to be valid before changing storage. Use [structured decisions](result-records-for-decisions) to convey completion status to the caller.
+
+## metadata-before-reading-large-inputs|Checking Metadata Before Reading Large Input
+File metadata can guide whether a reader attempts an operation, but actual bytes and filesystem state can change before or during the read.
+
+### Trace a changing size
+
+A file reported as small can grow during work. Budgeting only from an initial size check may allow more data than intended. [Bounded imports](bounded-file-imports) need limits enforced on bytes or records actually processed.
+
+### Check unsized streams too
+
+Some streams may provide no ordinary total size. Read in bounded chunks and count what was received. [Fixed-size reads](reading-a-fixed-size-block) help keep the allocation independent of the total stream length.
+
+## loading-a-small-config-file|Reading a Small Configuration File
+Configuration should have a declared structure, visible defaults, and a clear reaction to invalid supplied values.
+
+### Trace default and supplied data
+
+A settings file omitting timeout may receive a default of 30 seconds. A supplied negative timeout normally requires a diagnostic under a nonnegative rule. [Required and optional fields](schema-required-versus-optional) define when omission is expected.
+
+### Record the active settings sources
+
+A command option can override a file value when that precedence is documented. Test a conflict between two sources to verify which one wins. See [merging settings](overriding-settings-with-maps).
+
+## cache-key-when-a-file-changes|When a Cached File Result Becomes Stale
+Caching a parsed result by path alone can return old data when the same path begins naming updated content.
+
+### Trace a modified report
+
+Reading `daily.csv` first yields three rows. Replacing that file with four rows leaves the path identical. A [result cache](using-a-map-for-caching) needs some rule for deciding whether the stored result is still valid.
+
+### Choose a freshness contract
+
+Metadata, a content fingerprint, or explicit invalidation may be appropriate depending on cost and consistency requirements. Test replacements as well as in-place edits. [Content and metadata](updating-a-file-metadata-field) explain why each signal describes something different.
+
+## directory-entry-types|Files, Directories, and Other Directory Entries
+A directory can contain ordinary files, other directories, links, and other entry types supported by the platform.
+
+### Trace an entry filter
+
+An import taking only regular CSV files should reject a folder ending in `.csv` even if the suffix meets the name rule. [File extensions and signatures](validating-file-type-by-structure) explain why names alone cannot establish the expected input.
+
+### State traversal behavior
+
+Decide whether to descend into nested directories and follow linked entries. Repeatedly following links can revisit the same underlying locations. [Visited sets](set-of-visited-states) describe a model for tracking already visited identities.
+
+## line-writer-final-newline|Writing a Final Newline Deliberately
+A record writer needs to decide whether every record ends with a newline or whether newlines only separate adjacent records.
+
+### Compare two results
+
+Writing two lines by joining them with a newline puts a boundary between them and no final one. Writing each line with a terminator produces an extra final separator byte sequence. [Joining text fragments](joining-text-fragments) explains this placement rule.
+
+### Test the empty and singleton cases
+
+A single record may need a trailing newline even though no join separator is produced. An empty export can remain empty if no header is required. [Physical line endings](line-ending-representations) define the expected bytes.
+
+## idempotent-file-exports|Making a Repeatable File Export
+A repeatable export from unchanged inputs gives the same logical contents or bytes, depending on its declared guarantee.
+
+### Find a source of drift
+
+Unordered directory enumeration can reorder rows while all values stay the same. Stable ordering by a relevant key fixes that source. See [processing files in stable order](processing-files-in-stable-order).
+
+### Test identical reruns
+
+Produce two independent exports from the same fixture and compare using the required equality. If creation times belong in the output, supply a fixed time when testing byte equality. [Reproducing a run](reproducible-program-runs) helps list the other inputs.

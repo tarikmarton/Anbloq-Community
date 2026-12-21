@@ -1,0 +1,78 @@
+{% extends "library/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Shared Library item" %} · {% trans "Anbloq" %}{% endblock %}
+{% block content %}
+<main class="library-shared-page">
+  <header class="library-shared-header">
+    <div>
+      <p class="eyebrow">{% trans "Shared from Anbloq Library" %}</p>
+      <h1>{% if shared_file %}{{ shared_file.name }}{% else %}{{ current_folder.name }}{% endif %}</h1>
+      <p>
+        {% blocktrans with username=share.owner.username %}Shared by @{{ username }}{% endblocktrans %}
+        · {{ share.get_permission_display }}
+      </p>
+    </div>
+    {% if user.is_authenticated %}
+      <a class="button button--secondary" href="{% url 'library:index' %}?scope=shared">{% trans "Open my Library" %}</a>
+    {% else %}
+      <a class="button button--secondary" href="{% url 'login' %}?next={{ request.path|urlencode }}">{% trans "Log in to Anbloq" %}</a>
+    {% endif %}
+  </header>
+
+  {% if shared_file %}
+    <section class="library-shared-file">
+      {% include "library/components/file_icon.html" with item=shared_file %}
+      <div>
+        <strong>{{ shared_file.name }}</strong>
+        <span>{{ shared_file.mime_type }} · {{ shared_file.size|filesizeformat }}</span>
+      </div>
+      <a class="button button--primary" href="{% url 'library:shared_preview' share.link_token shared_file.id %}">{% trans "Open preview" %}</a>
+      <a class="button button--secondary" href="{% url 'library:shared_download' share.link_token shared_file.id %}">{% trans "Download" %}</a>
+    </section>
+  {% else %}
+    <div class="library-entry-list" role="table" aria-label="{% trans 'Shared files and folders' %}">
+      <div class="library-entry-list__header" role="row">
+        <span role="columnheader">{% trans "Name" %}</span>
+        <span role="columnheader">{% trans "Type" %}</span>
+        <span role="columnheader">{% trans "Modified" %}</span>
+        <span role="columnheader">{% trans "Size" %}</span>
+        <span role="columnheader"></span>
+      </div>
+      {% for item in folders %}
+        <div class="library-list-row" role="row">
+          <a class="library-list-row__name" href="{% url 'library:shared_folder' share.link_token item.id %}" role="cell">
+            {% icon "folder" "icon library-entry-icon library-entry-icon--folder" %}
+            <span><strong>{{ item.name }}</strong><small>{% trans "Folder" %}</small></span>
+          </a>
+          <span role="cell">{% trans "Folder" %}</span>
+          <time role="cell" datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"Y-m-d H:i" }}</time>
+          <span role="cell">—</span>
+          <span></span>
+        </div>
+      {% endfor %}
+      {% for item in files %}
+        <div class="library-list-row" role="row">
+          <a class="library-list-row__name" href="{% url 'library:shared_preview' share.link_token item.id %}" role="cell">
+            {% include "library/components/file_icon.html" %}
+            <span><strong>{{ item.name }}</strong><small>{{ item.mime_type }}</small></span>
+          </a>
+          <span role="cell">{{ item.mime_type }}</span>
+          <time role="cell" datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"Y-m-d H:i" }}</time>
+          <span role="cell">{{ item.size|filesizeformat }}</span>
+          <a class="library-row-download" href="{% url 'library:shared_download' share.link_token item.id %}" aria-label="{% blocktrans with name=item.name %}Download {{ name }}{% endblocktrans %}">{% icon "download" %}</a>
+        </div>
+      {% empty %}
+        {% if not folders %}
+          <div class="library-inline-empty">{% trans "This shared folder is empty." %}</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <footer class="library-shared-footer">
+    {% icon "lock-keyhole" %}
+    <span>{% trans "Access is granted by this unguessable share link. Do not forward it unless the owner expects you to." %}</span>
+  </footer>
+</main>
+{% endblock %}

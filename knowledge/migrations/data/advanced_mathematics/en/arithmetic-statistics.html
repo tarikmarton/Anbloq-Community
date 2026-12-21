@@ -1,0 +1,99 @@
+<h2>From individual number fields to families</h2>
+<p>Arithmetic statistics asks how often an arithmetic invariant occurs in a family.
+The counting rule is part of the question. For quadratic fields a natural ordering is
+by the absolute value of the field discriminant \(D\). Every bound \(X\) leaves finitely
+many fields. Real and imaginary quadratic fields have different unit ranks, so their
+statistics are treated separately. A typical goal is the limiting proportion of fields
+with a specified \(\ell\)-primary ideal class group as \(X\) increases.</p>
+
+<h2>What the ideal class group measures</h2>
+<p>Nonzero ideals in the ring of integers \(\mathcal O_K\) factor uniquely into prime
+ideals. The ideal class group \(\operatorname{Cl}(K)\) is the group of nonzero fractional
+ideals modulo principal ideals. Its order is the class number. A trivial class group
+means that \(\mathcal O_K\) is a principal ideal domain, which entails unique
+factorization of elements.</p>
+<p>For \(K=\mathbb Q(\sqrt{-5})\), the ring of integers has discriminant \(-20\).
+The ideal \(\mathfrak p=(2,1+\sqrt{-5})\) has norm \(2\). If principal, it would
+have a generator of norm \(2\). But \(a+b\sqrt{-5}\) has norm \(a^2+5b^2\), which
+cannot equal \(2\) for integers \(a,b\). The prime \(2\) ramifies, so
+\(\mathfrak p^2=(2)\). Minkowski’s bound \((2/\pi)\sqrt{20}&lt;3\) gives each class a
+representative of norm at most \(2\). The only candidates are the unit ideal and
+\(\mathfrak p\), giving \(\operatorname{Cl}(K)\cong\mathbb Z/2\mathbb Z\).
+The statistical problem is to understand which groups occur when the field varies.</p>
+
+<h2>Cohen–Lenstra weights</h2>
+<p>Fix an odd prime \(\ell\). For an imaginary quadratic field chosen by discriminant,
+the Cohen–Lenstra heuristics predict that the limiting probability of a given finite
+abelian \(\ell\)-group \(G\) is
+\[
+ \mathbb P(\operatorname{Cl}(K)[\ell^\infty]\cong G)
+  =\frac{c_\ell}{|\operatorname{Aut}(G)|},
+ \qquad c_\ell=\prod_{j=1}^\infty(1-\ell^{-j}).
+\]
+The prediction for real quadratic fields has an additional weight \(1/|G|\) and a
+different normalization, reflecting the extra unit rank. The odd-prime condition
+matters. Genus theory already imposes extra structure on the \(2\)-ranks of
+quadratic class groups.
+<cite data-source-url="https://doi.org/10.1007/BFb0099440" data-source-title="Henri Cohen and Hendrik Lenstra, Heuristics on class groups of number fields (1984)"></cite></p>
+<p>The denominator distinguishes groups of the same order. The cyclic group of
+order nine has six automorphisms, one for every unit modulo nine. For
+\((\mathbb Z/3\mathbb Z)^2\), the first basis vector has eight choices and the
+second has six choices outside the first line. Hence there are \(48\) automorphisms.
+The predicted frequency for the cyclic group is eight times as high.</p>
+<table>
+  <caption>Selected probabilities for the 3-primary part in imaginary quadratic fields</caption>
+  <thead>
+    <tr><th scope="col">Group</th><th scope="col">Automorphisms</th><th scope="col">Predicted share</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">\(0\)</th><td>\(1\)</td><td>\(c_3\)</td></tr>
+    <tr><th scope="row">\(\mathbb Z/3\mathbb Z\)</th><td>\(2\)</td><td>\(c_3/2\)</td></tr>
+    <tr><th scope="row">\(\mathbb Z/9\mathbb Z\)</th><td>\(6\)</td><td>\(c_3/6\)</td></tr>
+    <tr><th scope="row">\((\mathbb Z/3\mathbb Z)^2\)</th><td>\(48\)</td><td>\(c_3/48\)</td></tr>
+  </tbody>
+</table>
+<p>A model uses the cokernel of a random square matrix over \(\mathbb Z_\ell\).
+The entries are sampled with respect to Haar measure, so their reductions at each
+finite level are uniform. As the matrix size grows, the cokernel distribution
+converges to the inverse-automorphism weights. An extra column gives the additional
+factor \(1/|G|\). This constructs the distributions independently of number fields.
+The arithmetic question is whether class groups obey them.
+<cite data-source-url="https://math.mit.edu/~poonen/papers/bounded-ranks.pdf" data-source-title="Jennifer Park, Bjorn Poonen, John Voight, and Melanie Matchett Wood, A heuristic for boundedness of ranks of elliptic curves, section 4 (2019)"></cite></p>
+
+<h2>A proved moment and its link to cubic fields</h2>
+<p>One statistic of the model is the expected number of surjections onto a fixed
+group. A finite abelian group \(G\) has \(|G[3]|-1\) surjections onto
+\(\mathbb Z/3\mathbb Z\), since every nonzero linear form on \(G/3G\) is
+surjective and \(|G/3G|=|G[3]|\). Davenport and Heilbronn proved that
+\(|\operatorname{Cl}(K)[3]|\) averages to \(2\) for imaginary quadratic fields
+and \(4/3\) for real quadratic fields, in discriminant order. These values
+agree with the corresponding Cohen–Lenstra moments.</p>
+<p>An index-three subgroup of \(\operatorname{Cl}(K)\) corresponds by class field theory
+to an unramified cyclic cubic extension of \(K\). Quadratic conjugation acts
+on classes by inversion, because an ideal times its conjugate gives a principal
+ideal. The resulting Galois extension over \(\mathbb Q\) has group \(S_3\).
+Its cubic subfields are isomorphic to one another. For a quadratic fundamental
+discriminant, counting the cubic fields of that discriminant corresponds
+to counting these index-three subgroups. Each kernel comes from two surjections
+onto \(\mathbb Z/3\mathbb Z\), one for each choice of target generator. This yields
+\((|\operatorname{Cl}(K)[3]|-1)/2\) kernels.
+<cite data-source-url="https://www.math.utoronto.ca/~ila/DH2.pdf" data-source-title="Harold Davenport and Hans Heilbronn, On the density of discriminants of cubic fields II (1971)"></cite></p>
+
+<h2>Counting fields by discriminant</h2>
+<p>Binary cubic forms parametrize cubic rings up to a change of basis. Restricting to
+irreducible forms corresponding to maximal orders lets one count fields without
+counting every defining polynomial separately. Geometry of numbers counts lattice
+points in fundamental regions, and local conditions select the maximal orders.
+Let \(N_+(X)\) and \(N_-(X)\) count isomorphism classes of cubic fields with
+positive and negative discriminant respectively, of absolute value at most \(X\).
+The Davenport–Heilbronn main terms are
+\[
+ N_+(X)\sim\frac{X}{12\zeta(3)},\qquad
+ N_-(X)\sim\frac{X}{4\zeta(3)}.
+\]
+Fields with one real embedding and a conjugate complex pair are therefore three
+times as frequent in this limit as totally real cubic fields. Secondary terms
+explain why finite ranges can depart visibly from the limiting proportions.
+Likewise, a proved class-group moment tests a particular statistic. The full
+distribution calls for more information, such as additional controlled moments.
+<cite data-source-url="https://arxiv.org/abs/1005.0672" data-source-title="Manjul Bhargava, Arul Shankar, and Jacob Tsimerman, On the Davenport–Heilbronn theorems and second order terms (2013)"></cite></p>

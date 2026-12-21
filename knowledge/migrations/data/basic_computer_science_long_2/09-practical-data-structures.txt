@@ -1,0 +1,510 @@
+## stack-last-in-first-out
+
+### Follow the history through a pop and a new push
+
+A text editor can store completed edit commands on a stack. After inserting a word and then correcting its spelling, undo needs to reverse the correction first. Popping gives the last command with its reversal data. See [tracing a recursive call stack](recursion-call-stack-trace) for another situation where suspended work resumes in reverse order.
+
+```text
+Bottom → top
+[] → [insert] → [insert, correct]
+Undo returns correct and leaves [insert]
+A new edit pushes replace → [insert, replace]
+```
+
+### Check which histories should survive a new action
+
+If redo is available, a new edit after undo generally starts a different future history. Decide what happens to the old redo stack. Test empty undo and two undo steps with a redo before accepting the model.
+
+## fifo-queue-example
+
+### Observe each removal rather than only the final state
+
+Put upload jobs A, B, C in a queue in that order. After dequeuing A, insert D. A correct FIFO queue removes B next even though D is the newest item. An implementation that accidentally uses the same end for insertion and removal behaves as a stack. See [stack order](stack-last-in-first-out).
+
+```text
+Front → back
+enqueue A, B, C: [A, B, C]
+remove: A, remaining [B, C]
+enqueue D: [B, C, D]
+drain: B, C, D
+```
+
+### Separate retrieval order from completion order
+
+With multiple workers, B can finish before A even if A was retrieved first. Promise FIFO retrieval when that is what the queue can guarantee. If downstream effects must appear in order, test that requirement independently under different processing times.
+
+## deque-at-both-ends
+
+### Choose the end that matches each operation
+
+For a sliding-window maximum, keep candidate indices in increasing order and their values in decreasing order. Remove expired indices from the left. When a new value arrives, remove smaller candidates from the right because the newer larger value outlives them. See [running minima](running-minimum) for the related idea of retaining an extreme.
+
+```text
+Values [3, 1, 4, 2], width 2
+After indices 0, 1: deque [(0,3), (1,1)], maximum 3
+At 2: expire 0, discard 1, insert (2,4), maximum 4
+At 3: insert (3,2), maximum 4
+```
+
+### Maintain index information when values repeat
+
+Two equal readings can expire at different steps. Storing only their values makes expiry ambiguous unless you also store counts or positions. Test windows of length one and duplicate maxima at opposite window boundaries.
+
+## matching-delimiters-with-a-stack
+
+### Stop when the most recent opener requires a different symbol
+
+Reading `([)]` pushes opening parenthesis and then opening bracket. The next closing parenthesis conflicts with the bracket at the top. Equal counts of each delimiter cannot prove nesting order. A stack stores the kind and optionally the position of each unmatched opener. See [stack order](stack-last-in-first-out).
+
+```text
+position 0: ( → [(]
+position 1: [ → [(, []
+position 2: ) → expected ]
+result: mismatch at position 2
+```
+
+### Test both ends of incomplete input
+
+An unmatched closer may arrive while the stack is empty. An unmatched opener may remain when all input has been consumed. Quoted strings and comments require lexical handling if their delimiters should be ignored. Confirm those rules independently from nesting.
+
+## priority-queue-by-example
+
+### Choose a tie policy that survives reordering
+
+Three tickets arrive as `(3, A)`, `(1, B)` and `(1, C)`. If lower numbers mean greater urgency and arrival order breaks ties, removal yields B, C, A. A sequence number in the comparison key encodes that policy even if ticket payloads are not directly comparable. See [sorting with keys](sorting-using-key-functions).
+
+```text
+Key (numeric priority, insertion sequence)
+A: (3, 0)
+B: (1, 1)
+C: (1, 2)
+Removal order: B, C, A
+```
+
+### Clarify what happens when priority changes
+
+Changing the stored payload alone can break a heap's ordering if a key changes in place. Use an update operation that restores order, or insert a new version and skip obsolete entries when they reach the front. Test a priority change across a tie.
+
+## binary-heap-by-hand
+
+### Restore the min-heap rule along one path
+
+In the array `[2, 5, 7, 9, 8]`, each parent is no larger than its children. Appending three puts it below seven. Exchanging their positions restores that edge, and three is still no smaller than the root two. The array layout is not a sequential sort. See [priority queue behavior](priority-queue-by-example).
+
+```text
+Before insertion: [2,5,7,9,8]
+Append 3 at index 5, parent at 2 holds 7
+Swap: [2,5,3,9,8,7]
+Parent at 0 holds 2, so stop
+```
+
+### Verify the parent rule on every occupied index
+
+For zero-based array positions, the parent of \(i>0\) is \(\lfloor(i-1)/2\rfloor\). A test checking only the root misses broken interior edges that can affect later removals. Insert a small item, an equal item and a large item.
+
+## linked-list-by-nodes
+
+### Save the link that would be lost by overwriting first
+
+In the list A to C to D, insert B between A and C by setting B's next link to C, then A's next link to B. If A loses its link before C is saved, the suffix can become unreachable from the head. See [tracing program state](tracing-program-state) for drawing individual reference changes.
+
+```text
+Initially A.next = C, C.next = D
+Set B.next = A.next
+Set A.next = B
+Traversal from A now visits A, B, C, D
+```
+
+### Distinguish finding a node from changing known links
+
+Given a handle to A, insertion after it changes a fixed number of links. Finding A by an arbitrary key may still require scanning the list. Test inserting after the tail and before the first node through the head reference.
+
+## doubly-linked-list-neighbors
+
+### Trace both directions after removing one node
+
+To remove B from A, B, C, link A forward to C and C backward to A. Updating only the forward link leaves backward traversal reaching the removed node. Where the list owns B's links, clearing them can prevent stale traversal through a detached handle. See [sentinel nodes](sentinel-nodes-in-lists).
+
+```text
+Before: A.next=B, B.prev=A, B.next=C, C.prev=B
+After:  A.next=C, C.prev=A
+Forward A → C; reverse C → A
+```
+
+### Check head and tail ownership explicitly
+
+Removing the first real node can change the list's head. Removing its only element can change head and tail together. Test reverse traversal after removing an interior node, a head and a singleton. Include forward and backward link consistency assertions.
+
+## ring-buffer-layout
+
+### Use a count to distinguish identical boundary indices
+
+In a capacity-four buffer with head at three and count two, occupied entries lie at positions three and zero. The next write occurs at position one because \((3+2)\bmod4=1\). A numeric order of occupied indices would display them in the wrong queue order. See [rotating a sequence](rotating-a-sequence).
+
+```text
+Head=3, count=2, capacity=4
+Logical order: indices 3, 0
+Write at 1: count becomes 3
+Remove at 3: head becomes 0, count becomes 2
+Logical order now: indices 0, 1
+```
+
+### Choose one full-state representation
+
+With head and next-write indices alone, their equality can indicate both empty and full. Store a count, add a flag, or deliberately reserve one slot. Test the wraparound at capacity and again after draining every item.
+
+## bounded-queue-overflow-policy
+
+### Simulate a burst larger than storage
+
+For capacity two and arrivals A, B, C with no removals, rejecting C preserves A and B. Dropping the oldest retains B and C. Blocking delays completion of C's insertion until there is room. Select a policy from the meaning of lost or delayed work. See [ring buffer layout](ring-buffer-layout) for the separate storage representation.
+
+```text
+Capacity 2, third arrival C
+Reject newest → [A, B], C reported rejected
+Drop oldest  → [B, C], A reported dropped
+Block        → [A, B], C pending
+```
+
+### Make overflow visible in a test and operational data
+
+A telemetry sampler may tolerate an explicit count of dropped old readings. A queue of promised exports needs the caller to learn when work was rejected. Test capacity one, an exact fit and a burst just beyond capacity.
+
+## binary-search-tree-order
+
+### Check the entire descendant range
+
+A root key ten may have a left child five and a right child fifteen. Placing twelve to the right of five satisfies the immediate comparison with five but violates the root's required range for its left subtree. A validator should pass allowable bounds down the traversal. See [tree height](height-of-a-tree).
+
+```text
+Enter root 10 with no bounds
+Left child 5 requires key < 10
+Right descendant of 5 there requires 5 < key < 10
+Candidate key 12 fails the inherited upper bound
+```
+
+### Declare how duplicates enter the structure
+
+A search tree can store repeated counts in a node, store rows under a shared key, or adopt a tie-breaker. Use consistent order during insertion, search and deletion. A sorted insertion sequence can also form a chain unless the tree balances.
+
+## binary-tree-inorder
+
+### Show the middle visit on a branching example
+
+For root seven, left child three with right descendant five, and right child nine, inorder visits the left subtree before seven. It visits three before five because three has no left child. Under binary search tree ordering, the full sequence is sorted. See [binary search tree order](binary-search-tree-order).
+
+```text
+Tree edges: 7 left→3, 7 right→9, 3 right→5
+Inorder: 3, 5, 7, 9
+Preorder: 7, 3, 5, 9
+```
+
+### Test a zero-child and a one-child node
+
+Starting with a root-only tree gives one output. A node with a missing left child still needs to emit its own key before its right branch. Inorder is a traversal definition for any binary tree, while sorted output requires the search ordering invariant.
+
+## tree-maps-versus-dictionary-order
+
+### Choose an order that supports the intended query
+
+Insert keys 30, 10 and 20 in that order. An insertion-ordered dictionary iterates 30, 10, 20. An ordered tree map can iterate 10, 20, 30 by key. If you need the first key at least fifteen and the following entries up to twenty-five, tree order gives a natural starting point. See [sorted range queries](sorted-range-query).
+
+```text
+Insertion order: 30, 10, 20
+Key order: 10, 20, 30
+Keys in [15,25): 20
+Equal contents can still expose different iteration orders
+```
+
+### Consider cost under updates and repeated queries
+
+Sorting dictionary keys for one report may be entirely adequate. Frequent sorted-range operations can justify maintaining order through every insertion and deletion. Test values out of insertion order, replacement of an existing key, and range queries that select nothing.
+
+## sorted-range-query
+
+### Use two lower bounds for a half-open interval
+
+On keys `[2, 4, 4, 8, 12]`, selecting \([4,12)\) starts at index one and stops at index four. Both fours are included and twelve is excluded. The output length is the difference of boundaries. See [ordered list search](ordered-list-search) for computing the two positions without scanning every outside value.
+
+```text
+First key ≥ 4: index 1
+First key ≥ 12: index 4
+Selected indices: 1, 2, 3
+Keys: 4, 4, 8
+```
+
+### Budget the cost of emitting results separately
+
+Locating the boundaries can take logarithmic comparisons on a sorted random-access array. Returning \(k\) entries still involves enumerating those \(k\) entries. Define the policy for a reversed interval and test duplicate keys exactly at both endpoints.
+
+## trie-prefix-worked-example
+
+### Mark complete keys independently from existing branches
+
+Inserting `"at"` and `"atom"` makes the node for `at` both terminal and a parent. A walk for `"ato"` succeeds as a prefix but should fail as exact membership unless that node is terminal. Keeping the two checks separate preserves both vocabulary and suggestion behavior. See [prefix and suffix matches](prefix-and-suffix-matches).
+
+```text
+root → a → t (terminal) → o → m (terminal)
+Prefix "ato": path exists
+Exact "ato": false
+Exact "at": true
+```
+
+### Delete only branches no other key uses
+
+Removing `at` can clear its terminal marker while retaining the continuation to `atom`. Removing `atom` can prune empty suffix nodes until reaching another terminal or a branch. Test exact lookup and prefix listing after removing each word in separate runs.
+
+## hash-bucket-collisions
+
+### Follow two equal bucket indices with different keys
+
+A table of five buckets can use integer remainder for a toy hash index. Keys seven and twelve both go to bucket two. A chained table checks the actual entries in that bucket, so it can store both keys and select the right value. See [hashable values](hashable-value-basics).
+
+```text
+Bucket 2 holds (7, amber) and (12, blue)
+Find key 12: check 7, then 12 → blue
+Find key 17: same bucket, neither key matches → absent
+```
+
+### Check updates within a shared bucket
+
+Replacing the value for twelve should preserve seven and should not grow the entry count. Removing seven should leave twelve accessible. Collisions become more costly when many keys accumulate in one place, so measure bucket occupancy rather than treating equal indices as exceptional corruption.
+
+## load-factor-in-a-table
+
+### Relate a table-wide ratio to individual searches
+
+Six entries in eight buckets give load factor \(\alpha=6/8=0.75\). Separate chaining can hold more entries than buckets, while ordinary open addressing requires vacant capacity for new insertions. Two equal load factors can hide very different distributions. See [linear probing](open-addressing-by-hand).
+
+```text
+Example bucket counts with 8 buckets
+Evenly spread: 1,1,1,1,1,1,0,0
+Clustered:     6,0,0,0,0,0,0,0
+Both have 6 entries; longest chain differs
+```
+
+### Choose when to resize with the method in mind
+
+A resize threshold is a policy that balances extra memory against search cost. For probing, recently removed entries may still affect lookup even if they no longer count as live keys. Test workload history as well as total population.
+
+## open-addressing-by-hand
+
+### Trace a search over a deleted slot
+
+In capacity seven with remainder as the index, keys six and thirteen begin at index six. Insert six there and thirteen at wrapped index zero. If deletion of six marks its slot as never used, a later search can stop before reaching thirteen. See [hash collisions](hash-bucket-collisions).
+
+```text
+Before removal: slot 6 = key 6, slot 0 = key 13
+After removal: slot 6 = tombstone, slot 0 = key 13
+Search 13 checks 6, then wraps to 0
+```
+
+### Distinguish a probe stopping condition from a reusable slot
+
+A never-used slot can rule out a key farther along an unchanged linear probe sequence. A tombstone preserves that sequence. Insertion may reuse a tombstone after ensuring the key is not already present. Test a cluster that wraps around the end.
+
+## hash-table-growth-and-reinsertion
+
+### Recompute positions for the new capacity
+
+With remainder indexing, key nine begins at index four for capacity five. At capacity eleven its home position is nine. Copying the old slot into the larger array without rebuilding would leave it unreachable to the new lookup. See [load factor](load-factor-in-a-table).
+
+```text
+Key    index mod 5    index mod 11
+9      4              9
+14     4              3
+20     0              9
+```
+
+### Explain why individual expensive resizes can be affordable
+
+Geometric growth avoids rebuilding at every increase in size. Sizes that roughly double give a geometric sum of previously moved entries. A resize can still take substantial time on a single insertion. Test keys that collide before resizing and others that collide afterward.
+
+## parent-pointers-in-a-disjoint-set
+
+### Walk paths to roots before and after compression
+
+Suppose B points to A, C points to B, and A points to itself. Finding C follows two pointers and returns A. Compression can then point C directly to A without changing which members belong to which components. See [working with tree structure](tree-size-recursively).
+
+```text
+Before: C → B → A → A
+find(C) yields A
+After full compression: C → A, B → A
+Membership equivalence has not changed
+```
+
+### Join roots and keep cycles out of the forest
+
+To merge two components, compare their representative roots and link one root beneath the other if they differ. Connecting arbitrary interior nodes can invalidate representation assumptions. Test repeated union of two nodes already sharing a root and a later lookup through a compressed chain.
+
+## map-and-list-for-recency
+
+### Keep lookup and recency order synchronized
+
+A cache with capacity two stores A and B in that use order. Looking up A moves A to the most recent end. Inserting C should then evict B. The lookup map locates the entry and the linked list records its position in recency order. See [doubly linked list updates](doubly-linked-list-neighbors).
+
+```text
+Least recent → most recent
+[A,B] before reading A
+[B,A] after reading A
+Insert C, evict B → [A,C]
+Map contains exactly A and C
+```
+
+### Update existing keys without duplicating their order entries
+
+Replacing A's value should reuse or remove its former list node according to the cache contract. A stale node can later trigger eviction of an active value. Test repeated inserts of one key, capacity one and a lookup that misses.
+
+## intervals-as-pairs
+
+### Match the endpoint rule to a concrete schedule
+
+Time reservations `[9,10)` and `[10,11)` touch at ten without sharing a time. The same pairs interpreted as closed intervals overlap at ten. Use a written boundary convention when comparing arrivals with reservations. See [inclusive versus exclusive tests](inclusive-and-exclusive-tests).
+
+```text
+Probe    in [9,10)    in [10,11)
+9.5      yes          no
+10       no           yes
+11       no           no
+```
+
+### Validate shape before measuring length
+
+For numeric half-open intervals, \([a,a)\) is empty and has length zero. A pair with \(b<a\) can be rejected rather than interpreted without a policy. State the units and whether endpoints are comparable on the same timeline.
+
+## merging-ordered-intervals
+
+### Use a gap and a containment case in the trace
+
+Start with ordered half-open intervals `[1,5)`, `[2,4)`, `[5,7)` and `[9,10)`. If adjacent intervals should coalesce, the first three combine into `[1,7)`. The contained interval ending at four must never shorten the accumulated endpoint. See [interval representations](intervals-as-pairs).
+
+```text
+Current [1,5), read [2,4) → end max(5,4)=5
+Read [5,7) → adjacency allowed, end 7
+Read [9,10) → gap, emit [1,7)
+End → emit [9,10)
+```
+
+### Read the desired result before picking the comparison
+
+If intervals describe existing reservations and retaining their boundaries matters, touching intervals may stay separate. For a union of coverage, coalescing adjacent half-open intervals preserves the set. Test an actual overlap, a touch, and a gap.
+
+## adjacency-list-records
+
+### Decide which rows an edge must update
+
+In a directed graph with A pointing to B and C, the adjacency list of A contains B and C. B does not contain A unless the reverse edge also exists. In an undirected graph represented by symmetric lists, both endpoints normally receive an entry for an edge. See [visited states](set-of-visited-states).
+
+```text
+Directed adjacency
+A: B, C
+B: []
+C: A
+Outdegree(A)=2, indegree(A)=1
+```
+
+### Keep declared vertices even when no edge points away
+
+A sink or isolated vertex still belongs to the graph. Omitting its empty row can distort vertex counts or cause traversal to fail when reached. If parallel edges or weights are meaningful, adjacent records need fields that preserve those distinctions.
+
+## edge-list-versus-matrix
+
+### Compare the exact size units for one graph
+
+With one thousand vertices and three thousand directed edges, a dense adjacency matrix reserves one million cells. An edge list stores three thousand records, with endpoint fields and optional attributes. Cell size and record size differ, so compare bytes before claiming a memory ratio. See [collection memory](collection-sizes-and-memory).
+
+```text
+Directed edge A→C
+Matrix: set cell (A,C), leave (C,A) unset
+Edge list: add record (A,C)
+A list of all edges alone does not record isolated vertex B
+```
+
+### Choose by the question your code asks frequently
+
+A matrix can answer whether a particular edge exists by indexed access after mapping vertex IDs to positions. An edge list naturally scans all edges. An adjacency list can enumerate outgoing neighbors without scanning unrelated edges. Test isolated vertices under every conversion.
+
+## storing-a-sparse-vector
+
+### Match indices before multiplying values
+
+For vectors of length six with nonzeros \(x_1=3,\ x_4=-2\) and \(y_1=4,\ y_3=8,\ y_4=5\), only indices one and four contribute to the dot product. The result is \(3\cdot4-2\cdot5=2\). See [joining by keys](maps-and-sets-for-joins).
+
+```text
+Index    x     y    product
+1        3     4     12
+3        0     8      0
+4       -2     5    -10
+Total               2
+```
+
+### Validate dimensional metadata and repeated indices
+
+Empty storage can represent an all-zero vector of any supported length. The declared length remains essential. A sparse file with repeated coordinates needs a rule to combine or reject them. Test a nonzero at the last valid index. For a dot product, reject unequal declared lengths even when both maps are empty.
+
+## prefix-sum-range-lookups
+
+### Derive one query from the two stored boundaries
+
+For values `[8, -3, 4, 6]`, store a leading zero followed by cumulative sums. The sum on \([1,3)\) equals the cumulative total ending at boundary three minus the total ending at boundary one. This removes exactly the prefix outside the queried range. See [prefix total scans](prefix-total-scan).
+
+```text
+Boundary     0  1  2  3   4
+Prefix sum   0  8  5  9  15
+Sum [1,3) = 9 - 8 = 1, matching -3 + 4
+Sum [2,2) = 5 - 5 = 0
+```
+
+### Reconsider the structure when cells change often
+
+A point update affects every later cumulative total. Pure prefix sums work well on a static snapshot with many reads. With frequent mutations, a tree of partial sums can localize updates. Test negative values because cumulative totals need not be monotonic.
+
+## sentinel-nodes-in-lists
+
+### Apply the same link changes at the boundary
+
+In a circular doubly linked list with sentinel S, an empty list has both of S's links pointing to itself. To insert A, link A to S in both directions, then link S to A in both directions. The sentinel is infrastructure rather than a value. See [doubly linked lists](doubly-linked-list-neighbors).
+
+```text
+Empty: S.next=S, S.prev=S
+Add A: S.next=A, S.prev=A, A.next=S, A.prev=S
+Remove A: S.next=S, S.prev=S
+Iteration stops at S on all three states
+```
+
+### Write tests that detect sentinel leakage
+
+Iterating an empty list should produce zero elements. With one value the traversal should stop after it, even if it compares equal to a default data value. Detect the sentinel by identity or an explicit role rather than value equality.
+
+## sorted-insertion-versus-full-sort
+
+### Count movements separately from comparisons
+
+Given an ordered array `[2,5,9,12]`, inserting three uses search to find position one. In a contiguous array it still needs to shift five, nine and twelve. A logarithmic search bounds comparisons, while movement depends on distance to the end. See [binary search by hand](binary-search-a-worked-trace).
+
+```text
+Insert 3 → find position 1 → shift 3 elements
+Insert 13 → find position 5 → shift 0 after previous insert
+The same search policy supports different movement costs
+```
+
+### Relate the method to when consumers require sorted output
+
+For a whole batch that becomes visible together, sorting once or sorting incoming records and merging can avoid repeated movements. If each insertion must become immediately visible in key order, maintain an ordered structure. Test batches in descending and ascending arrival order.
+
+## per-key-work-queues
+
+### Keep order within each key while scheduling across keys
+
+Jobs A1 and A2 for customer A arrive before B1 for customer B. Each queue retains its own FIFO order. A round-robin scheduler can retrieve A1, B1, A2 when both keys remain active. The grouping rule and scheduler solve different parts of the work. See [FIFO queues](fifo-queue-example).
+
+```text
+Initial: A=[A1,A2], B=[B1]
+Take A1 → A=[A2], B=[B1]
+Take B1 → A=[A2], B=[]
+Take A2 → both queues empty
+```
+
+### Decide when a queue is still active
+
+An implementation may discard empty per-key containers to save memory. It must coordinate that with producers so an enqueue cannot land in an abandoned container. Test a new job arriving just after draining its key and operations for several independent keys.

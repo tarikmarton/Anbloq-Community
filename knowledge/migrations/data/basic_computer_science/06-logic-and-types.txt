@@ -1,0 +1,227 @@
+# Logic, Type Systems, and Program Proof|graduate|software-foundations,plai
+
+## propositional-entailment|Propositional Entailment and Countermodels
+Check whether premises force a conclusion by translating failure of entailment into a satisfiability question.
+
+### Entailment quantifies over valuations
+
+Write \(\Gamma\models\varphi\) when every Boolean valuation satisfying \(\Gamma\) also satisfies \(\varphi\). For premises \(p\lor q\) and \(p\to r\), the conclusion \(q\lor r\) follows. If \(p\) is false, the first premise forces \(q\). If \(p\) is true, the second forces \(r\). The conclusion \(r\) alone does not follow: taking only \(q\) true satisfies both premises.
+
+### Look for one valuation of the opposite case
+
+Entailment holds precisely when \((\bigwedge\Gamma)\land\neg\varphi\) is unsatisfiable. A satisfying assignment becomes a concrete countermodel. When premises themselves are inconsistent, no valuation satisfies them, so they entail every formula in classical semantics. [Resolution](resolution-basics) provides a proof rule for deriving clauses or contradiction. [SAT encodings](boolean-satisfiability-encodings) help retain circuit structure when converting premises to clauses.
+
+## first-order-quantifiers|Quantifier Order and First-Order Models
+Read quantified statements against a domain and work out when a witness can depend on another variable.
+
+### The earlier quantifier controls witness dependence
+
+Over the integers, \(\forall x\,\exists y\,(x<y)\) is true because \(y=x+1\) works for each chosen \(x\). In \(\exists y\,\forall x\,(x<y)\), one fixed integer must exceed every integer, which is impossible. A formula’s syntax fixes which variables may influence each choice. Its truth also depends on the domain and interpretation of the order relation.
+
+### Negation exchanges universal and existential requirements
+
+To refute a universal claim, it suffices to find an element where its body fails. Hence \(\neg\forall x\,P(x)\) is equivalent to \(\exists x\,\neg P(x)\) in classical logic. Applying the rule through several nested quantifiers keeps their order while switching their kinds. [Capture-avoiding substitution](lambda-calculus-substitution) protects free variables when a quantified formula is instantiated. [Automated theorem proving](adv-automated-theorem-proving) adds search and unification to reasoning over quantified clauses.
+
+## resolution-basics|Resolution and Clausal Refutation
+Prove the soundness of the resolution rule and follow a short refutation down to the empty clause.
+
+### The eliminated variable separates two cases
+
+From clauses \(p\lor C\) and \(\neg p\lor D\), resolve on \(p\) to obtain \(C\lor D\). If \(p\) is false, satisfaction of the first clause forces \(C\). If it is true, the second forces \(D\). In both cases the resolvent holds. Resolving \(p\lor q\) with \(\neg p\lor r\), for example, derives \(q\lor r\).
+
+### The empty clause has no satisfying assignment
+
+Add unit clauses \(\neg q\) and \(\neg r\). Resolving the derived clause with the first unit leaves \(r\). Resolving with the second yields the empty disjunction, which is false under every valuation. This proves unsatisfiability by sound rules. Different resolution orders can create proofs of very different size. [Proof complexity](adv-proof-complexity) studies these differences systematically. [First-order unification](first-order-unification) extends the idea to complementary literals with matching terms.
+
+## first-order-unification|First-Order Unification and the Occurs Check
+Solve term equations with substitutions and explain why a finite variable cannot denote a term that properly contains itself.
+
+### Decompose equal outer constructors
+
+Unify terms by taking equations between them. Equal function symbols of equal arity yield equations on corresponding arguments. Distinct rigid symbols conflict. An equation of the form \(x=t\), with \(x\) a variable absent from \(t\), allows substitution through the remaining equations. For \(f(x,g(y))=f(g(a),g(z))\), decomposition gives \(x=g(a)\) and \(y=z\). Additional choices for \(z\) are left unconstrained.
+
+### A self-reference changes the allowed term model
+
+The equation \(x=f(x)\) has no finite-term solution. Whatever term replaces \(x\), applying \(f\) creates a strictly larger term. The occurs check rejects this equation before substitution. In usual first-order unification, the most general solution represents other solutions as further substitutions. [Hindley–Milner inference](hindley-milner-inference) solves related equations over type constructors. [First-order proof search](adv-automated-theorem-proving) uses unification to connect clauses with compatible instances.
+
+## natural-deduction|Natural Deduction and Proof Terms
+Read introduction and elimination rules as operations on evidence and connect implication to function abstraction.
+
+### A rule says how evidence can be built or used
+
+To introduce \(A\land B\), supply a derivation of each side. The two elimination rules retrieve either derivation. To prove \(A\to B\) by implication introduction, assume \(A\) in a temporary context, derive \(B\) and discharge the assumption. Implication elimination applies the resulting derivation of \(A\to B\) to evidence for \(A\). An evidence-producing view tracks dependencies that a truth table omits.
+
+### Computation can reduce a proof detour
+
+Under the proof-term interpretation, conjunction corresponds to pairs and implication to functions. A proof of \((A\land B)\to A\) can be written \(\lambda p.\pi_1p\). Applying it to a pair reduces to its first component. This is a computational counterpart to removing a proof that introduces a conjunction immediately before eliminating it. [Simply typed functions](simply-typed-lambda-calculus) make the term rules explicit. [Dependent type theory](adv-dependent-type-theory) lets evidence types refer to the values they describe.
+
+## lambda-calculus-substitution|Capture-Avoiding Substitution and Alpha-Renaming
+Evaluate a substitution where a bound name would otherwise capture the inserted free variable.
+
+### Binding distinguishes two occurrences of the same name
+
+A lambda binds occurrences of its parameter inside the body, except where another binder shadows it. Renaming a binder together with its bound occurrences to a fresh name preserves meaning. This is alpha-equivalence. A free variable is interpreted by an outer context and must retain that status when inserted into a new expression.
+
+### Rename before placing a free variable under a binder
+
+Substitute the free variable \(y\) for \(x\) in \(\lambda y.x\). Direct replacement gives \(\lambda y.y\), in which the inserted variable has become bound. Rename the original bound \(y\) to fresh \(z\) first, obtaining \(\lambda z.x\), and then substitute to produce \(\lambda z.y\). The resulting function still refers to the outer \(y\). [Small-step evaluation](small-step-semantics) depends on this discipline for beta-reduction. [Lexical closures](lexical-closures) implement the same binding behavior with environments and stored values.
+
+## small-step-semantics|Small-Step Semantics and Evaluation Order
+Specify a one-step reduction relation and use evaluation contexts to make the order of computation explicit.
+
+### Separate the redex from its location
+
+A reduction rule computes one local piece, such as adding two integer literals. An evaluation context selects where that rule may apply next. In left-to-right call by value, evaluate the function position, then the argument, then substitute the argument value into the body. For \((\lambda x.x+1)\,(2+3)\), the steps first obtain argument \(5\), then expression \(5+1\), then value \(6\).
+
+### The step sequence exposes effects and divergence
+
+Two pure arguments may produce the same final value in either evaluation order, while two expressions writing to an output log reveal that order. An infinite computation appears as an infinite sequence of steps. A stuck computation has no next step and has not reached a value. [Progress and preservation](progress-and-preservation) rule out certain stuck states in well-typed terms. [Big-step semantics](big-step-semantics) summarizes terminating evaluations by a direct judgment.
+
+## big-step-semantics|Big-Step Semantics and Evaluation Derivations
+Build a derivation from an environment to a result and explain what a missing derivation means in an inductive semantics.
+
+### A rule combines complete subevaluations
+
+Write \(\langle e,\rho\rangle\Downarrow v\) when expression \(e\) evaluates to value \(v\) in environment \(\rho\). For addition, the rule evaluates both operands to integers and returns their sum. A variable reads its binding from \(\rho\). For an application in a lexically scoped language, the function value supplies the environment in which its body runs, enriched by the evaluated argument.
+
+### An inductive derivation must be finite
+
+A recursive computation that never returns has no finite derivation under ordinary inductive big-step rules. An expression missing a required rule, such as adding a value of the wrong shape, can also lack a derivation. To distinguish these cases, add separate judgments or use [small-step semantics](small-step-semantics), which can observe an infinite run or a stuck state. [Interpreter environments](lexical-closures) provide a concrete representation of bindings used by the application rule.
+
+## progress-and-preservation|Progress and Preservation in Type Soundness
+Combine two local theorems into a claim about complete evaluation and see why each theorem has a distinct role.
+
+### Progress describes the current well-typed term
+
+For the standard simply typed call-by-value calculus, a closed well-typed term is a value or can take a step. An application is either still evaluating a component or has values ready. The canonical forms lemma says a closed function value has the expected lambda shape, enabling the application step. Closedness matters because an unbound variable can otherwise be well typed relative to an environment but unable to evaluate alone.
+
+### Preservation carries the type to the successor state
+
+If \(e:T\) takes a step to \(e'\), preservation shows \(e':T\). For a function application step, the [substitution lemma](lambda-calculus-substitution) supplies the necessary typing argument. Iterating preservation lets progress apply again at every reachable state. The combined result excludes getting stuck in this model, but well-typed extensions with general recursion can still diverge. [Small-step semantics](small-step-semantics) gives the step relation that both theorems quantify over.
+
+## simply-typed-lambda-calculus|The Simply Typed Lambda Calculus
+Derive function types from application and abstraction rules and use self-application to expose a finite-type constraint.
+
+### The context records types of free variables
+
+In context \(\Gamma\), if \(e\) has type \(B\) after adding assumption \(x:A\), then \(\lambda x.e\) has type \(A\to B\) in \(\Gamma\). Application combines a term of type \(A\to B\) with one of type \(A\) to get type \(B\). For example, \(\lambda x.x\) can have type \(\mathrm{Bool}\to\mathrm{Bool}\) under a Boolean choice for the parameter.
+
+### Self-application forces incompatible finite structure
+
+To type \(x\,x\) with a single type \(T\) for \(x\), the left occurrence requires \(T=T\to B\) for some result type \(B\). No finite simple type has that shape. This is the same recursive equation rejected by the [occurs check](first-order-unification). The proof-rule view in [natural deduction](natural-deduction) reads the function type as implication. [Type inference](hindley-milner-inference) solves such constraints automatically where a solution exists.
+
+## hindley-milner-inference|Hindley–Milner Inference by Constraint Solving|damas-milner,plai
+Infer a function’s most general type by introducing unknowns and unifying the constraints generated by each application.
+
+### Assign a fresh variable to an unknown type
+
+When inferring \(\lambda f.\lambda x.f\,x\), assign fresh variables \(F,X,R\) for the type of \(f\), the type of \(x\), and the result. Application generates the equation \(F=X\to R\). Solving it yields
+
+\[
+(X\to R)\to X\to R .
+\]
+
+Every concrete instance chooses types for \(X\) and \(R\). The algorithm need not choose one particular instance during inference.
+
+### Solve constraints in the environment they came from
+
+An expression can constrain a type variable that also occurs in its environment. Generalizing such a shared variable would incorrectly promise independent choices later. [Let-polymorphism](let-polymorphism-and-value-restriction) generalizes only eligible variables outside the environment. [Unification](first-order-unification) solves equalities between type constructors and rejects infinite types in this calculus. The principal type property means other valid types are instances of the inferred scheme for the stated language fragment.
+
+## let-polymorphism-and-value-restriction|Let-Polymorphism and the Value Restriction|damas-milner,plai
+Explain when a let-bound definition can be reused at several types and how mutable allocation changes the rule.
+
+### Each polymorphic use chooses its own type
+
+In pure Hindley–Milner, a binding of identity can generalize its fresh argument type, giving the scheme \(\forall a.\,a\to a\). Two uses within the same expression can then instantiate it separately for an integer and a Boolean. Variables already fixed by the outer typing environment stay shared. This is part of [type inference](hindley-milner-inference), where generalization and ordinary application have different jobs.
+
+### A mutable cell has one concrete history
+
+Allocating a cell creates one location shared by all uses of the binding. If its element type could be instantiated independently at different uses, type checking could assign incompatible views to that same location. A value restriction limits generalization of effectful expressions, with details depending on the language. The issue can be understood without any unsafe execution. Track the single store location under [reference and ownership rules](ownership-and-borrowing), then distinguish allocation of the cell from reusable function definitions that allocate separate cells when called.
+
+## type-variance|Variance of Functions, Containers, and References
+Derive covariance and contravariance from substitutability and see why read–write containers generally permit neither direction.
+
+### Consumers can accept broader input
+
+Suppose \(S\) is a subtype of \(T\). A function accepting every \(T\) is safe where a function accepting \(S\) is expected. Function input is therefore contravariant. A returned \(S\) is safe where a \(T\) result is required, making output covariant. For function subtyping, compare the input type in reverse and the result type in the ordinary direction. This captures the obligations of a caller and a callee independently.
+
+### Mutability combines opposite roles
+
+A read-only container of \(S\) can provide values as \(T\). A writer accepting arbitrary \(T\) must be able to store those values. A read–write cell promises both operations, so treating a cell of \(S\) as a cell of \(T\) could allow a write that the original cell cannot promise to hold. [Algebraic data types](algebraic-data-types) show read-only product and sum structure. [Ownership and borrowing](ownership-and-borrowing) examine restrictions on mutation and shared access.
+
+## algebraic-data-types|Algebraic Data Types as Sums and Products
+Model selectable variants and simultaneous fields separately, then use cardinality to check a small representation.
+
+### A product stores all components
+
+A pair of types \(A,B\) has one state for every choice of an \(A\) value together with a \(B\) value. Finite cardinalities multiply. A tagged sum chooses one constructor and its fields, so cardinalities add. If \(B\) has exactly two Boolean values, an optional \(B\) has \(1+2=3\) values. Encoding it as a pair of two unrestricted Booleans has four states and needs a validity rule or redundant encoding.
+
+### Constructors define how a value is dismantled
+
+A tree can have an empty alternative or a node carrying a key and two subtrees. A consumer first inspects the tag, then receives fields of the selected constructor. [Pattern exhaustiveness](pattern-exhaustiveness) checks all alternatives including combinations nested inside them. [Natural deduction](natural-deduction) connects sum and product operations to logical disjunction and conjunction when types are read as propositions.
+
+## pattern-exhaustiveness|Exhaustiveness and Redundancy in Pattern Matching
+Find a concrete missing branch by expanding cases over a finite set of constructors and tracking which patterns remain useful.
+
+### Treat patterns as sets of values
+
+For an optional Boolean, clauses for empty and present true leave present false uncovered. A final wildcard covers it, but one placed first renders the later cases unreachable in ordered matching. An exhaustiveness check asks whether any value reaches the end without a match. A redundancy check asks whether a particular clause can be reached after all earlier clauses have failed.
+
+### Specialize on constructors one column at a time
+
+For a constructor pattern, restrict attention to values with that constructor and continue on its fields. A wildcard expands to matching field wildcards for every possible constructor, subject to the types. This technique works for nested patterns without listing an infinite value space. Guards that cannot be decided statically may limit the guarantee. [Algebraic data types](algebraic-data-types) provide the finite constructor choices. [Decision-tree compilation](pattern-match-compilation) turns the analyzed clauses into tests while preserving match order.
+
+## parametricity-basics|Parametricity and Free Theorems
+Use uniform behavior at a type variable to reason about a polymorphic function without reading its implementation.
+
+### A relation transports a uniform computation
+
+For a total, pure parametric calculus, a term of type \(\forall A.\,A\to A\) must preserve every relation chosen between interpretations of \(A\). Pick a relation relating a value \(a\) only to the unique value of a one-element type. The result at the one-element type has to be that value. Relation preservation forces the result at the original type to be \(a\). This proves the identity behavior under the model’s assumptions.
+
+### The type controls which observations are allowed
+
+A polymorphic list function can inspect list structure and rearrange elements. Without type-specific operations, it cannot branch on arbitrary unknown element values. Language features such as effects, runtime type inspection and nontermination change the statement or the relation used in its proof. [Let-polymorphism](let-polymorphism-and-value-restriction) explains how a language assigns reusable type schemes. [Contextual equivalence](contextual-equivalence) instead reasons through what an enclosing program can observe.
+
+## hoare-triples|Hoare Triples and Partial Correctness
+Read a specification as a relationship between pre-state and post-state, and use a loop invariant to connect the two.
+
+### Preconditions fix which runs are in scope
+
+The triple \(\{P\}\,C\,\{Q\}\) asserts that a run of command \(C\) starting in a state satisfying \(P\) ends in one satisfying \(Q\) whenever it terminates. For integers, \(\{x\ge0\}\,x:=x+1\,\{x>0\}\) follows by reasoning about the assigned value. The command may still have behavior outside the precondition. The triple makes no claim there.
+
+### At loop exit, combine the invariant with the false guard
+
+To prove a loop correct, show initialization of invariant \(I\), preservation by one body execution under \(I\) and the guard, and that \(I\) with the negated guard implies the postcondition. For a decrementing counter initially nonnegative, invariance of nonnegativity and exit when it is no longer positive imply zero. Add a [termination measure](termination-measures) to obtain total correctness. [Weakest preconditions](weakest-preconditions-foundations) calculate assertions for several common command shapes.
+
+## weakest-preconditions-foundations|Weakest Preconditions for Assignments and Sequences
+Calculate a necessary and sufficient precondition for a straight-line program by propagating the desired postcondition backward.
+
+### Substitute the assigned expression for the new variable
+
+For integer assignment \(x:=e\) with a total expression, the weakest precondition for \(Q\) substitutes \(e\) into the free occurrences of \(x\) in \(Q\). For \(x:=x+1\) and postcondition \(x<8\), the condition before assignment is \(x+1<8\), equivalently \(x<7\). It includes every start for which the desired result holds.
+
+### A sequence is composed from the end
+
+Take \(x:=x+1\) followed by \(y:=2x\) and require \(y\le10\). The second assignment needs \(2x\le10\). Pulling that through the first requires \(2(x+1)\le10\), or \(x\le4\). Conditional commands use branch guards to restrict which preconditions must hold. General loops may need separate invariants and termination proofs, as in [Hoare logic](hoare-triples). [Deductive program verification](adv-deductive-program-verification) combines these steps into verification conditions that can be proved independently.
+
+## separation-logic-foundations|Separating Conjunction and the Frame Rule
+Model the heap as disjoint fragments and prove a local update without restating all the memory it leaves untouched.
+
+### Each conjunct receives its own heap fragment
+
+A points-to assertion \(x\mapsto v\) can specify an exact one-cell heap. The formula \((x\mapsto 2)*(y\mapsto 5)\) holds when the heap splits into the two one-cell heaps and they are disjoint. Thus \(x\) and \(y\) must name different locations. Ordinary conjunction would require both assertions of the same heap and would not express this split.
+
+### An update can be extended by an independent context
+
+A local proof can express that writing \(3\) at \(x\) changes \(x\mapsto 2\) into \(x\mapsto 3\). Frame with \(y\mapsto 5\) to retain the fact about \(y\), under the logic’s locality and side conditions, including any relevant variables the command can modify. This makes a heap proof compositional. [Hoare triples](hoare-triples) provide the surrounding specification structure. [Concurrent separation logic](adv-concurrent-separation-logic) extends resource reasoning to shared invariants and synchronization.
+
+## temporal-safety-and-liveness|Temporal Specifications for Safety and Liveness
+Write trace properties for request handling and distinguish a finite bad prefix from an indefinitely missing response.
+
+### A safety violation can be exposed by a finite prefix
+
+A property forbidding two processes from being in a critical section at once is violated as soon as both are in it. Any continuation of that finite bad prefix remains a violation. On a model with observations \(\mathit{inside}_1,\mathit{inside}_2\), the invariant is \(\mathbf G\neg(\mathit{inside}_1\land\mathit{inside}_2)\). The temporal operator \(\mathbf G\) means the condition must hold at all positions.
+
+### A liveness question depends on future progress
+
+“Each request eventually receives a response” can be formalized \(\mathbf G(\mathit{req}\to\mathbf F\,\mathit{res})\) for suitable observations that pair responses with requests. After a finite wait, a later response is still possible. An infinite wait witnesses failure in the basic model. Fair scheduling assumptions matter if the responsible process can otherwise be postponed indefinitely. [Temporal model checking](adv-temporal-logic-and-model-checking) gives automata-based verification tools. [State exploration](state-space-exploration) computes finite reachability for safety properties.

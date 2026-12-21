@@ -1,0 +1,225 @@
+# Programming Languages and Compiler Research|extreme|effect-handlers
+
+## programming-language-semantics|Programming Language Semantics|plotkin-sos,scott-domains
+Operational semantics describes execution. Denotational semantics assigns mathematical meanings, and contextual equivalence asks whether any surrounding program can tell two terms apart.
+
+### From transitions to mathematical meanings
+
+A small-step semantics defines a reduction relation on configurations, including the expression and the relevant store or continuation. A deterministic step relation describes one run. Nondeterministic rules can describe many runs. A denotational model instead gives a compositional meaning to every constructor. In a domain model for recursion, a function can be the least fixed point of a continuous functional. Approximation starts at the least element, representing no result, then includes increasingly many finite observations.
+
+### Test equivalence in an arbitrary context
+
+For a deterministic language observed through termination and ground values, write
+
+\[
+e\approx e'
+\quad\Longleftrightarrow\quad
+\forall C,v,\quad C[e]\Downarrow v\iff C[e']\Downarrow v .
+\]
+
+The contexts must close and type both terms. In a call-by-value language, a binding evaluates its right side even when its variable is unused. A context that evaluates such a binding with a diverging right side never reaches a constant result. Removing that binding changes termination. A transformation that is sound for total, pure expressions can therefore require a stronger hypothesis in the presence of divergence.
+
+### Adequacy and full abstraction are separate theorems
+
+Adequacy connects denotation to what evaluation can observe, such as returning a given numeral. Full abstraction asks that equality of denotations coincide with contextual equivalence. A model might distinguish implementations that clients in the chosen language cannot distinguish. Observations must also say how they treat state, input–output and nondeterminism. Compiler preservation in [verified compiler construction](cs-verified-compilers) relies on that choice. [Algebraic effects](cs-algebraic-effects-and-handlers) structure the extra observations, and [gradual typing](cs-gradual-typing) adds casts whose failures can be observable.
+
+
+## verified-compilers|Verified Compiler Construction|compcert,compcert-manual
+Verified compilation proves a relationship between executions of source and target programs. A simulation must preserve observations even when one source step becomes several target steps.
+
+### A simulation is a relation between states
+
+A source state and a target state can represent the same computation with different registers, layouts or control positions. Write \(s\sim t\) for the invariant connecting them. A forward simulation obligation has the shape
+
+\[
+s\sim t,\quad s\xrightarrow{a}s'
+\quad\Longrightarrow\quad
+\exists t'\ (t\xRightarrow{a}t'\ \land\ s'\sim t').
+\]
+
+The doubled arrow can match multiple target steps with the same observable trace, ignoring silent internal transitions. Initial states and final results require their own obligations. If the relation permits a source step to be matched by zero target steps, a well-founded measure may be needed to rule out an infinite source run matched by a finite target run.
+
+### Eliminating an instruction is a stuttering case
+
+Suppose an intermediate language copies a temporary that the next pass coalesces with its source. That copy can become no target instruction. Immediately after the source copy, the same target state may still represent every relevant live value. Progress of the proof then rests on moving past that source instruction in an appropriate measure. The example explains why checking equality of instruction counts would say little about correctness.
+
+### Scope, traces and defined source programs
+
+CompCert organizes proofs pass by pass. Each pass relates adjacent languages, and simulation theorems compose. The precise final result accounts for nondeterministic source choices and source undefined behavior. The useful guarantee for a source program with defined behavior is about observations permitted by its formal semantics. Libraries, assembler boundaries and assumptions on the environment still have their own interfaces. Compare that [semantics](cs-programming-language-semantics), representation invariants in [SSA](cs-static-single-assignment), and per-result checking in [superoptimization](cs-superoptimization).
+
+
+## static-single-assignment|Static Single Assignment Theory|cytron-ssa
+Static single assignment gives every version of a value one definition. Dominance frontiers identify where a value needs different incoming versions.
+
+### Definitions and dominance
+
+A block dominates another if every path from the entry to that block passes through the first. In reachable code, the immediate dominators form a tree. A definition in SSA must dominate each ordinary use. A φ operand is an edge use, so the relevant dominance check is at the corresponding predecessor. This difference makes φ functions meaningful even though their operands may come from mutually exclusive paths.
+
+### A diamond needs a merge
+
+Suppose the two arms of a conditional assign versions \(x_1,x_2\) in blocks \(B_1,B_2\). After the merge, the value is defined by
+
+\[
+x_3=\phi(B_1:x_1,\ B_2:x_2).
+\]
+
+The φ selects the incoming value of the edge actually taken. It is not a computation that evaluates both alternatives. A block lies in the dominance frontier of a definition block if it has a predecessor dominated by that block but is not strictly dominated by the block itself. The join in this diamond lies in both frontiers. Iterating the frontier accounts for new merge definitions and for loop-carried values.
+
+### Renaming and data-flow precision
+
+After inserting φ nodes, traverse the dominator tree and keep the current version of each original variable. At each outgoing edge, record the version for the successor’s φ operand. Removing it on return from the subtree prevents one branch’s definition leaking into another. Pruned SSA avoids merges for values that are dead at the join. Explicit use–definition edges help [equality saturation](cs-equality-saturation) and [superoptimization](cs-superoptimization) find candidate expressions, while a [verified compiler](cs-verified-compilers) must justify conversion and later destruction of the representation.
+
+
+## equality-saturation|Equality Saturation|eqsat,egg
+Equality saturation retains many equivalent expressions in one e-graph. Rewriting adds choices, while extraction selects a representative for a specified cost model.
+
+### A class stores interchangeable expressions
+
+An e-graph groups e-nodes into equivalence classes. An e-node consists of an operator and a tuple of child class identifiers. Congruence closure enforces that equal children under the same operator produce equal parent expressions. If two classes merge, operators using either class may become congruent. Rebuilding repairs these consequences in batches. A rewrite adds a replacement and merges it with the matched expression’s class, preserving both choices.
+
+### A rewrite can be useful in either direction
+
+Over a fixed-width unsigned bit-vector domain,
+
+\[
+2x \equiv x+x \pmod{2^w}.
+\]
+
+The multiplicative form may be useful for finding other arithmetic rewrites. The additive form may share a subexpression with surrounding code. A one-way rewrite strategy commits to one local form early. An e-graph can keep both while applying other rules. An identity involving division or floating-point reassociation would need its own side conditions before merging. Once invalid expressions are equated, extraction cannot restore soundness.
+
+### Extraction measures the whole candidate
+
+With additive tree cost, extraction can repeatedly minimize each class over the costs of its e-nodes and their children. Cyclic classes require care to find finite representatives. If the target cost depends on shared expressions in a DAG, optimizing each subtree independently can double-count or miss sharing. Saturation can also take more space than available, so a search budget matters. This separates rewrite quality from extraction quality. Related representations appear in [SSA](cs-static-single-assignment), semantic checks in [superoptimization](cs-superoptimization), and equality reasoning in [automated proving](cs-automated-theorem-proving).
+
+
+## superoptimization|Superoptimization|stoke,alive2
+Superoptimization searches for a short or fast replacement for a small program fragment. Candidate generation and semantic validation are separate problems.
+
+### Decide what equivalence means
+
+For deterministic total bit-vector fragments \(P,Q\), a candidate is rejected if a solver finds
+
+\[
+\exists x\quad \operatorname{eval}(P,x)\ne\operatorname{eval}(Q,x).
+\]
+
+An unsatisfiable query proves equivalence in the modeled domain. Real compiler IRs also have definedness, flags and sometimes nondeterministic values. A refinement check may require agreement on source-defined executions and constrain when the replacement can introduce new undefined behavior. The solver’s arithmetic and memory abstractions must reflect the exact IR semantics.
+
+### A valid identity can have different costs
+
+At positive width \(w\), unsigned addition of a value to itself agrees with left shift by one modulo \(2^w\), for widths where that shift amount is valid. For example, at eight bits an input of 129 maps to 2 in either form. Cost depends on the target and context. A shorter instruction encoding can be desirable even if latency is unchanged. A fragment that exposes more instruction-level parallelism may win over an instruction-count minimum.
+
+### A candidate needs a separate equivalence check
+
+Enumerative synthesis grows candidates by a grammar. Stochastic superoptimization explores modifications and can use executions on sample inputs to reject candidates quickly. A sample cannot establish a universal equality. A validation stage can prove it or return a counterexample and send search back to the candidate space. [Program synthesis](cs-program-synthesis) uses a related loop. [Equality saturation](cs-equality-saturation) keeps known equivalences together, while [verified compilers](cs-verified-compilers) can establish the validity of entire passes.
+
+## algebraic-effects-and-handlers|Algebraic Effects and Handlers|effect-handlers
+Algebraic effects represent operations with their continuations. An effect handler gives those operations meaning and determines whether each continuation runs zero, one, or many times.
+
+### Operations and resumptions
+
+An effectful computation can be represented as a tree. Leaves return values. A node stores an operation, its argument and a continuation from each possible result to the rest of the computation. A handler supplies a return case and interpretations of operations. For a deep handler, the resumption re-enters the handler.
+
+\[
+h(\operatorname{op}(a,k))
+ =h_{\operatorname{op}}\bigl(a,x\mapsto h(k(x))\bigr).
+\]
+
+This is a form of folding over the operation tree. Its validity depends on the operation equations when effects are specified by a theory.
+
+### One operation admits several interpretations
+
+A nondeterministic choice can return either of two values, one or two. Suppose the continuation adds ten. A list-collecting handler invokes both resumptions and returns the list eleven, twelve. A first-result handler uses one resumption and returns eleven. An exception-like interpretation may use none. If a resumption captures a resource that must be used once, running it twice requires a type or ownership discipline that makes duplication legitimate.
+
+### Effects change how programs compose
+
+An effect-polymorphic function may preserve the unknown part of an effect row while adding or handling only specified operations. This permits libraries to abstract over effects without claiming purity. Handler order can be observable. State local to each nondeterministic branch is a different model from state shared across exploring branches. These observations interact with [contextual equivalence](cs-programming-language-semantics), resource use in [linear type systems](cs-linear-type-systems), and code movement in [staged compilation](cs-partial-evaluation-and-staging).
+
+## linear-type-systems|Linear Type Systems|linear-logic,session-types
+Linear types constrain how resources are used. Session types extend this reasoning to communication, where an endpoint’s type changes as messages are sent or received.
+
+### Contexts represent resource budgets
+
+In a linear context a binding must be used exactly once. An affine discipline permits discarding it as well, while retaining the restriction against arbitrary duplication. For a pair constructor, the context can be split into disjoint resources for the two components. If both components could use the same linear binding, a resource such as an exclusive token would be duplicated. Unrestricted bindings can have an explicit separate treatment, often connected to an exponential modality in linear logic.
+
+### A channel endpoint carries a protocol
+
+Consider the session type at one endpoint and its dual.
+
+\[
+!\mathrm{Int}.\,?\mathrm{Bool}.\,\mathrm{end}
+\quad\longleftrightarrow\quad
+?\mathrm{Int}.\,!\mathrm{Bool}.\,\mathrm{end}.
+\]
+
+The first endpoint sends an integer, receives a Boolean and closes. The other performs the dual sequence. Sending consumes the old endpoint state and yields a continuation endpoint for receiving. Reusing the old state would allow a second, protocol-inconsistent send. The dual peer can also be checked locally. A global progress guarantee for programs using many sessions needs further conditions, since each endpoint can be well typed while dependencies between different channels form a cycle.
+
+### From typing to runtime obligations
+
+Affine ownership can justify deterministic cleanup of a resource when the language specifies a cleanup path. Temporary borrows require rules about aliasing and lifetime. Similarly, typing an effect handler that resumes many times depends on what resources the continuation captures. These connections lead to [algebraic effects](cs-algebraic-effects-and-handlers), local resource assertions in [separation logic](cs-separation-logic), and verified inter-thread protocols in [concurrent separation logic](cs-concurrent-separation-logic).
+
+## weak-memory-models|Weak Memory Models|c11,arm-memory
+Weak memory models specify which cross-thread observations are allowed. Release and acquire can justify ordinary data publication through a precise happens-before chain.
+
+### Per-thread order and cross-thread order
+
+A shared-memory model constrains complete executions. C11 distinguishes order within a thread, the per-location modification order of atomic writes, and synchronization between threads. Happens-before combines specified order and synchronization edges transitively. Two conflicting accesses, at least one a write and at least one non-atomic, can constitute a data race if unordered by happens-before. The standard’s race rule is part of the semantics of the source program.
+
+### A safe publication argument
+
+A producer writes ordinary data and publishes a flag with a release store. A consumer first loads the flag with acquire and reads the data only after observing the producer’s release value. In this simple direct read-from case the chain is
+
+\[
+W_d\xrightarrow{\mathrm{sb}}W_f^{\mathrm{rel}}
+  \xrightarrow{\mathrm{sw}}R_f^{\mathrm{acq}}
+  \xrightarrow{\mathrm{sb}}R_d .
+\]
+
+The labels mean sequenced-before and synchronizes-with. Transitivity orders the write and read of the ordinary data. An atomic flag alone does not imply the middle edge. The publication proof therefore states exactly which value the consumer can use and excludes concurrent overwriting of the published data.
+
+### An architecture has its own execution model
+
+Arm ordering is expressed through architecture-specific events, dependencies and ordering instructions. A compiler must implement the source operations so that target executions satisfy the source model for the program in question. Cache coherence concerns behavior for individual locations, while memory consistency also constrains their relations. See [coherence protocols](cs-cache-coherence), [verified compilation](cs-verified-compilers), and ownership-based proofs of sharing in [concurrent separation logic](cs-concurrent-separation-logic).
+
+## partial-evaluation-and-staging|Partial Evaluation and Multi-Stage Programming|futamura,staging
+Partial evaluation specializes a program to known data. The Futamura projections explain when specializing an interpreter produces a compiled program or even a compiler.
+
+### Separate static input from dynamic input
+
+A partial evaluator \(\operatorname{mix}\) takes a program \(p\) and known input \(s\), then returns a residual program. For dynamic input \(d\), the intended preservation property is
+
+\[
+\operatorname{mix}(p,s)(d)=p(s,d).
+\]
+
+This is an observational equation in the language under consideration. If a loop count is static but the accumulated values are dynamic, specialization may unfold control and leave arithmetic in the residual program. Unfolding a static recursive call without a termination discipline can make specialization itself run forever.
+
+### An interpreter becomes a source of compiled code
+
+An interpreter takes a source program and runtime data. Specializing it to the source program removes interpretation work from the residual program when the relevant structure is static. This is the first Futamura projection. Specializing the partial evaluator to the interpreter gives a program that maps source programs to residual code, the second projection. Under suitable self-application, specializing the partial evaluator to itself gives a compiler generator, the third projection. Each step needs a specializer expressive enough to process the program it is given.
+
+### Staging enforces the boundary through types
+
+Binding-time analysis classifies operations by which inputs must be known. Explicit staging can provide code values and operations that quote or splice them. A variable bound only in a future stage cannot be evaluated in an earlier one. Staging rules must also preserve scope and account for effects when computations move across stages. Compare [operational semantics](cs-programming-language-semantics), [effect handlers](cs-algebraic-effects-and-handlers), and proof obligations of [verified compilers](cs-verified-compilers).
+
+## gradual-typing|Gradual Typing Theory|gradual-guarantee,blame
+Gradual typing allows precise and unknown types to coexist. Consistency determines where casts may be inserted, and blame records which boundary failed.
+
+### Consistency is a compatibility check
+
+In a simple calculus, an unknown type is consistent with every value type. Consequently
+
+\[
+\mathrm{Int}\sim ?,\qquad ?\sim\mathrm{Bool},\qquad
+\mathrm{Int}\not\sim\mathrm{Bool}.
+\]
+
+Consistency is symmetric and need not be transitive. It cannot be used as if it were ordinary type equality. A cast calculus elaborates a consistent use into a run-time check or a wrapper. The unknown type stands for incomplete static information, while the value still follows the operational rules of the language.
+
+### Higher-order casts need two directions of blame
+
+If a dynamically supplied value is used as a function from integers to Booleans, an adapter can check that calls supply integers and that returned values are Booleans. Incorrect arguments and incorrect results originate on different sides of the boundary. A blame calculus uses the polarity of the cast to assign the failure. Without checking the result when it is produced, merely seeing a function value would establish too little about the behavior of future calls.
+
+### Precision relates programs across annotations
+
+A dynamic gradual guarantee gives a semantic relation between programs when annotations are made less precise. Its precise wording depends on the calculus and how it orders errors and values. A static guarantee concerns typeability instead. Neither follows from accepting unknown types alone. Proofs compare elaborated terms and how their casts reduce. These questions connect to [language semantics](cs-programming-language-semantics), richer constraints in [refinement types](cs-refinement-type-systems), and the operational effect of handlers in [effect systems](cs-algebraic-effects-and-handlers).

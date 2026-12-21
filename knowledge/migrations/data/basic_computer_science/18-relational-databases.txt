@@ -1,0 +1,221 @@
+# Relational Databases and Query Processing|graduate|cmu-databases,postgresql-docs
+
+## relational-keys|Relational Keys and Minimal Uniqueness|codd-relational,cmu-databases
+Distinguish a superkey from a candidate key and check uniqueness against schema assumptions rather than accidental sample data.
+
+### A key identifies a tuple across every legal instance
+
+In an enrollment relation, student and course identifiers together can identify one enrollment if the policy permits at most one enrollment per pair. Adding a grade to that pair still yields uniqueness, but the resulting set is no longer minimal. A candidate key is minimal among sets that determine all attributes, and a superkey may contain extra ones. A small current table can appear unique by grade alone without that ever being a valid key.
+
+### Use constraints that reflect the operation’s identity
+
+If the same student can enroll in the same course in several semesters, include the relevant term or another enrollment identity. A chosen primary key and other unique constraints can represent different valid ways to identify a row. SQL handling of missing values needs the actual constraint semantics. [Functional dependencies](functional-dependencies) express the determining relation. [Lossless decomposition](lossless-decomposition) uses keys and determinants to show when joins recover the original data.
+
+## functional-dependencies|Functional Dependencies and Attribute Closure|codd-relational,cmu-databases
+Compute the attributes determined by a set and use the closure to prove implication and test candidate keys.
+
+### Compare pairs of rows agreeing on a determinant
+
+A dependency \(X\to Y\) says any two legal tuples agreeing on all of \(X\) also agree on \(Y\). With dependencies \(A\to B\) and \(BC\to D\), start the closure of \(AC\) with \(A,C\). Add \(B\) by the first rule, then \(D\) by the second. Repeating all applicable rules until no change computes the attributes forced by that set. If all attributes appear, the starting set is a superkey in this model.
+
+### Implication combines local facts
+
+A violation requires two tuples agreeing on a determinant but differing on an attribute it forces. A single observed table satisfying a dependency cannot establish that every future valid table does. Declare dependencies based on domain rules. [Candidate keys](relational-keys) use closure plus a minimality check. [Dependency preservation](dependency-preservation) asks whether those rules can still be checked inside separate tables.
+
+## lossless-decomposition|Lossless Joins in Relational Decomposition|codd-relational,cmu-databases
+Show when projecting a relation into two schemas and joining them reconstructs each tuple without producing spurious combinations.
+
+### The common attributes must constrain the join
+
+Decompose \(R(A,B,C)\) into \(AB\) and \(BC\), and assume \(B\to C\). Every original tuple appears in the join of its projections. For the other direction, any \(AB\) tuple arose with some \(C\) in \(R\). Every projected \(BC\) tuple with the same \(B\) has that same \(C\), so joining cannot introduce a new combination. A shared determinant of one projected side is sufficient for this binary lossless decomposition under set semantics.
+
+### Without that fact, projection can erase pairing information
+
+Rows \((a_1,b,c_1)\) and \((a_2,b,c_2)\) project to pairs that rejoin into four combinations, including two never present. The duplicate possibilities reflect lost association rather than an implementation bug. [Functional dependencies](functional-dependencies) state why a shared attribute constrains this case. [Dependency preservation](dependency-preservation) analyzes a separate requirement for checking rules after decomposition.
+
+## dependency-preservation|Dependency Preservation and Normal Form Tradeoffs|cmu-databases,codd-relational
+Check whether each original functional dependency follows from projected rules that can be enforced without rejoining the tables.
+
+### Lossless decomposition can still move a rule across a boundary
+
+Consider schema \(ABC\) with \(AB\to C\) and \(C\to B\). Decomposing into \(AC\) and \(CB\) is lossless because the shared \(C\) determines \(B\). But the projected tables alone lack a dependency enforcing \(AB\to C\). One \(A\) may appear with two different \(C\) values, and the corresponding \(CB\) rows may give both the same \(B\). Each local rule holds while the joined result violates the original dependency.
+
+### Choose which rules need local enforcement
+
+Boyce–Codd normal form asks that nontrivial determinants be superkeys. Normalizing for that property can require an explicit cross-table check for a lost dependency. Other normal forms allow some redundancy to preserve specified dependencies. [Attribute closure](functional-dependencies) makes implication testable, while [lossless joins](lossless-decomposition) check reconstruction. These two criteria should be evaluated independently for a proposed schema.
+
+## relational-algebra-operators|Relational Algebra and Expression Trees
+Explain selection, projection and join as typed transformations of rows and identify which variables must remain available to later operators.
+
+### A schema is part of an expression’s output
+
+Selection keeps rows satisfying a predicate and retains the schema. Projection keeps selected attributes. Under classical set semantics it also removes duplicates. A join combines matching tuples, commonly from relations with disambiguated attribute names. For an orders relation joined to customers, a customer identifier may be needed for matching even when the final output shows only order date and customer name.
+
+### Compare an equivalent expression before optimizing it
+
+Filtering orders by a date condition first can reduce join input when that predicate mentions only order fields and the context permits the rewrite. Removing the identifier before the join would instead remove information the operator uses. [Query rewrite laws](relational-rewrites) justify such changes formally. [Bag semantics](bag-semantics) explains why SQL can require multiplicity reasoning even for similarly shaped plans.
+
+## sql-three-valued-logic|SQL Three-Valued Logic and Missing Comparisons|postgresql-docs,cmu-databases
+Evaluate conditions with TRUE, FALSE and UNKNOWN and trace which rows survive filtering.
+
+### An ordinary comparison can have an unknown result
+
+If a nullable value is missing, comparing it with \(5\) by equality ordinarily yields UNKNOWN rather than TRUE or FALSE. Negating UNKNOWN still yields UNKNOWN. In a WHERE condition only TRUE passes, so neither equality nor its negation includes those rows. Test missingness explicitly with the language’s null predicate. This is a semantic decision, not an estimate about the likely underlying value.
+
+### Operators can use missingness in different ways
+
+An inner join on ordinary equality does not match two missing keys through that predicate. An outer join can produce missing attributes for an unmatched row by construction. A later filter can then remove the very rows the outer join added. [Join rewrite laws](relational-rewrites) account for placement of filters. [Semijoins and antijoins](semijoins-and-antijoins) show how existential tests differ from value comparisons when missing values are present.
+
+## bag-semantics|Bag Semantics and Join Multiplicities
+Calculate how multiplicities combine in SQL-style bag operations and identify where duplicate elimination changes later aggregates.
+
+### Projection can add several counts together
+
+A bag assigns a nonnegative integer multiplicity to each row value. If two rows differ only in a field that is projected away, both contribute to the projected value. A matching join multiplies left and right multiplicities for each compatible pair before equal output values are aggregated. Two identical occurrences on one side and three on the other can therefore contribute six results. A set would retain only one distinct tuple.
+
+### Duplicate elimination changes the plan’s meaning
+
+Applying DISTINCT before a join can alter an aggregate afterward. Pushing it earlier is valid only under additional facts such as a key or an objective insensitive to multiplicity. This also matters for incremental computation, where a deleted occurrence need not remove the entire value. [Join cardinality](join-cardinality) sums these counts. [Database provenance](adv-database-provenance) generalizes the arithmetic of alternative and joint derivations.
+
+## join-cardinality|Join Cardinality from Key Frequencies
+Derive the output size of an equijoin using matching frequency products and identify why a hot key can dominate the result.
+
+### Count matches separately for each key
+
+If a key \(k\) occurs \(r_k\) times in the left input and \(s_k\) in the right, it contributes \(r_ks_k\) row pairs. The full output has size \(\sum_k r_ks_k\) over matching key values under bag semantics and the stated equality predicate. If frequencies are \((5,1)\) and \((4,2)\) on two keys, the output is \(5\cdot4+1\cdot2=22\). Knowing both tables have six rows does not determine that answer.
+
+### Uniqueness or skew changes the estimate
+
+With at most one right row per key, each left row contributes at most one match. With many occurrences on both sides a single key can produce a quadratic-size result. [Selectivity and correlation](selectivity-and-correlation) explain how estimators miss such patterns. [Worst-case optimal joins](adv-worst-case-optimal-joins) address multiway queries where intermediate and final cardinalities can differ sharply.
+
+## relational-rewrites|Relational Rewrite Laws and Filter Placement|cmu-databases,postgresql-docs
+Push a predicate across a join only when the referenced fields and row-preservation rules justify it.
+
+### Independent inner-join inputs can be filtered before pairing
+
+For an inner join, a deterministic predicate mentioning only the left relation can usually be applied to that relation before joining. Each pair survives exactly when its left member passes. This reduces work without changing multiplicity under usual bag filtering. Additional observable effects or error behavior can restrict transformations outside pure relational semantics.
+
+### An outer join deliberately creates unmatched rows
+
+If a left outer join produces an unmatched row, right-side attributes are missing. Filtering on right-side equality after the join removes that row because the predicate is unknown. Applying that filter only inside the right input leaves the left row eligible to appear as unmatched. Those plans therefore differ. [Three-valued logic](sql-three-valued-logic) supplies the evaluation, and [query plan analysis](query-plan-explain) helps locate the filter that was actually executed.
+
+## nested-loop-joins|Nested Loops, Indexed Lookups, and Join Reuse
+Estimate a join that iterates one input and queries the other, then decide when repeated probe keys can share work.
+
+### Choose an outer input and an inner access path
+
+A plain nested-loop join can compare every outer row to every inner row. With an ordered inner index, each outer key can instead locate its matching range. Total cost then includes the number of outer rows times lookup work plus retrieving all matches. For ten selected orders and a unique indexed customer key, about ten lookups may be attractive. For a large outer input, repeatedly accessing dispersed pages can dominate.
+
+### Correlation and repetitions can change the cost
+
+If many outer rows share a key, a cache of inner lookups can reduce repeated seeks while still emitting the correct pair multiplicities. The saved work depends on repeated keys, memory and what each row needs. [Join cardinality](join-cardinality) bounds emission work. A [hash join](hash-joins) can arrange candidate access differently when the engine must process a large fraction of both inputs.
+
+## hash-joins|Hash Join Build, Probe, and Partition Spill
+Separate the build and probe phases of an equijoin and account for memory limits, collisions, and skew.
+
+### A bucket identifies candidates, not all matches
+
+Build a hash table from one input using join keys, retaining all matching rows for repeated keys under bag semantics. For every probe row, select its bucket and confirm key equality for candidate matches. If three build rows and two probe rows share a key, that key emits six row pairs even with ideal constant-time hashing. Building the smaller input often saves memory, subject to available properties and row widths.
+
+### Partition both sides when the build does not fit
+
+A partitioned hash join sends the same key to the same partition on both sides, then processes matching partitions separately. A heavy key can still make one partition too large and increase output work. Extra passes must be included in a cost estimate. [Join cardinalities](join-cardinality) identify the size of the output, and [merge joins](merge-joins) exploit ordering when it is cheaply available.
+
+## merge-joins|Merge Joins and Repeated Key Runs
+Join two ordered inputs by advancing the smaller key and handle duplicate runs without silently dropping pair combinations.
+
+### Ordering identifies which rows can be skipped
+
+With both inputs sorted by join key, if the current left key is smaller than the current right key, no later right row can match it. Advance left. Use the symmetric rule for smaller right keys. At equality, gather corresponding equal-key runs. A key with left run length two and right run length three contributes all six matches.
+
+### A run can need buffering or an accessible second pass
+
+A forward-only implementation cannot pair one discarded run with later rows from the other run. It may buffer one run or use a source allowing repositioning. Bounded memory and large skew affect the implementation. Sorting unsorted inputs can dominate otherwise near-linear scanning overhead excluding output. [External sort](external-merge-sort) accounts for preparing those inputs. [Hash join](hash-joins) avoids ordering requirements for equality joins but has a separate partition-spill cost.
+
+## external-merge-sort|External Merge Sort and Temporary Runs|cmu-databases,mit6046
+Size sorted runs and merge fan-in under a page-buffer limit and calculate how many complete data passes are required.
+
+### A run is sorted locally before later merging
+
+Suppose an engine sorts 1000 pages with ten buffer pages. It can begin by forming 100 runs of roughly ten pages. A later pass can use nine input pages and one output page, merging at most nine runs at a time. The run count then falls from 100 to 12 to 2 to 1. This idealized count assumes buffers can be assigned as described and output writes do not need extra reserved pages.
+
+### Each pass generally reads and writes most data
+
+If the final result is consumed directly by another operator, its write as a separate materialization can sometimes be avoided. Large record sizes, variable buffers and required ordering can change the actual cost. [The external-memory model](external-memory-model) explains why passes matter. [Merge joins](merge-joins) may benefit from the resulting order beyond the sort itself.
+
+## cardinality-histograms|Histograms and Selectivity Estimation|cmu-databases,selinger
+Estimate a range from bucket counts and distinguish information about the whole bucket from assumptions about values within it.
+
+### A bucket only records an aggregate
+
+An equi-width histogram assigns count to value intervals of equal width. If a bucket has 100 rows and a query covers half its width, a uniform-within-bucket assumption estimates 50 rows from that bucket. The count alone permits anything from zero to 100 in that half. Equi-depth buckets distribute row counts more evenly, while changing width. A separate most-common-values list can capture heavy isolated values.
+
+### Explain where estimates can be wrong
+
+Old statistics can miss a changed workload, and even current one-column statistics may miss dependencies between columns. Histograms summarizing two fields independently are insufficient for a reliable estimate of their conjunction under correlation. [Selectivity and correlation](selectivity-and-correlation) give a worked example. [Query plan inspection](query-plan-explain) can compare estimated and observed rows at the operator where the difference appears.
+
+## selectivity-and-correlation|Predicate Selectivity Under Correlation|cmu-databases,selinger
+Compare a product-of-marginals estimate with an exact joint count and trace its effect on plan choice.
+
+### Two common predicates need not filter independently
+
+In a table of 1000 records, suppose 100 belong to category \(A\), and precisely those same 100 have flag \(B\). Each condition keeps one tenth of the table. Multiplying their selectivities predicts ten rows satisfying both, while the true count is 100. If the flagged group instead never overlaps category \(A\), the true conjunction count is zero with identical individual statistics.
+
+### A mistaken intermediate size can favor the wrong operator
+
+An underestimated filter can make repeated index lookups look cheaper than processing a whole input, or reserve too little hash memory. Multicolumn statistics, constraints or sampled observations can help depending on dependencies. [Histograms](cardinality-histograms) summarize marginal values. [Cost-based query optimization](adv-cost-based-query-optimization) connects these estimates to search over physical plans.
+
+## covering-indexes|Covering Indexes and Index-Only Scans|postgresql-docs,cmu-databases
+Identify when a leaf entry has every requested value and when row visibility still requires another access.
+
+### A covered query can read values directly from an index
+
+An ordered index on customer key with an included status field can sometimes answer a query filtering by key and returning status. It need not fetch a full record merely to obtain that field when index entries already carry it. Larger leaf payloads increase index size, may reduce locality and add maintenance on writes. Include only data justified by important access patterns.
+
+### Visibility is a separate obligation for versioned engines
+
+A query must still return versions visible to its snapshot. Some engines can skip table visits only when metadata certifies visibility, while otherwise checking the row or version store. An index being covering for values is therefore not alone a guarantee about actual I/O. [B-tree page layout](b-tree-page-layout) explains physical access, and [snapshot isolation](snapshot-isolation-foundations) explains version eligibility.
+
+## composite-index-prefixes|Composite Indexes and Lexicographic Ranges|postgresql-docs,cmu-databases
+Use the order of a two-column index to identify contiguous search ranges and explain which predicates can narrow them.
+
+### Leftmost equality creates one contiguous region
+
+In an index ordered by \((a,b)\), entries for \(a=7\) lie together in order of \(b\). A condition \(a=7\) and \(10\le b<20\) then describes a contiguous interval within that region. A condition on \(b\) alone can match separate intervals for every distinct \(a\). Some engines can use repeated seeks under suitable statistics, while the simple one-range scan does not capture all such values together.
+
+### Sorting and scanning depend on the same order
+
+If \(a\) is fixed to one value, scanning its part of the index can often produce results in \(b\) order. With several \(a\) groups, their local \(b\) orders do not automatically form global \(b\) order. [B-tree nodes](b-tree-page-layout) define lookup by separators. [Cost-based optimization](adv-cost-based-query-optimization) weighs useful output ordering against alternative access costs.
+
+## query-plan-explain|Reading an Execution Plan and Actual Row Counts|postgresql-explain,cmu-databases
+Locate an estimation error at the operator that introduced it and distinguish per-loop measurements from total work.
+
+### Read child operators as the inputs to their parent
+
+An execution plan can report that a scan feeds a join, which feeds an aggregate. Compare estimated and actual cardinality starting near inputs. For a filter estimating 20 rows but passing 2000, later join errors can simply reflect that first underestimate. Examine access predicates, filters and relevant statistics before changing the join method. Observed times can include work on input subplans.
+
+### Repeated operators require the loop count
+
+If a nested loop runs an inner scan 500 times and reports an average of three rows per execution, that inner work represents about 1500 returned rows across loops. Read the exact reporting conventions for the engine. Runtime inspection should use an intended read-only example when execution would otherwise make changes. [Nested loops](nested-loop-joins) provide the repetition model. [Selectivity estimation](selectivity-and-correlation) explains why a large error can start at a simple predicate.
+
+## recursive-cte-evaluation|Recursive Queries and Working Relations|postgresql-docs,cmu-databases
+Evaluate reachability by repeatedly extending a working relation and see how row identity determines whether cyclic paths terminate.
+
+### An anchor supplies the initial rows
+
+For a graph reachability query, start with the source and repeatedly join the current frontier to edges leaving it. With set-style duplicate elimination on the vertex identity, add and continue only from new vertices. A path with three hops can require three extension rounds. In a finite graph eventually no further vertices remain.
+
+### Adding columns can change what counts as a repeat
+
+If a result row includes path length, revisiting a vertex at a new length gives a different row. Deduplicating the whole row may then fail to stop cycling. A bounded-depth query or explicit path-visited rule has a different contract from set reachability. [Breadth-first search](breadth-first-search) explains why visiting vertices once is sufficient for basic reachability. [Incremental view maintenance](adv-incremental-view-maintenance) addresses efficient changes to derived relations.
+
+## semijoins-and-antijoins|Semijoins, Antijoins, and Existential Filters|postgresql-docs,cmu-databases
+Preserve an outer row based on existence of a match and avoid accidental multiplicity changes or null-sensitive comparisons.
+
+### A matching partner is a yes-or-no witness
+
+A semijoin returns left rows that have a partner, emitting each left occurrence once even if several partners qualify. An antijoin retains those with none. This can be expressed by existence tests on the matching predicate. Joining and projecting can instead repeat a left row once per partner, and DISTINCT can remove duplicates that already belonged to the left input.
+
+### Missing values matter to the chosen expression
+
+Using a negated membership comparison can differ from a correlated nonexistence test when the result includes a missing value. Ordinary SQL equality with that value is UNKNOWN. Define the desired missing-value behavior explicitly when matching keys. [Three-valued logic](sql-three-valued-logic) explains the comparison. [Bag semantics](bag-semantics) explains why a semijoin’s output multiplicity is intentionally different from an ordinary join’s.

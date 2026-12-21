@@ -1,0 +1,331 @@
+# Numerical Computing Foundations|undergrad|fncbook,higham
+
+## numerics-absolute-and-relative-error|Absolute and Relative Error by Example
+Absolute error measures the size of a difference in the original unit. Relative error compares that difference to the magnitude of a nonzero reference.
+
+### Work two scales
+
+An approximation of 99 for a reference of 100 has absolute error one and relative error 0.01. An error of one against reference two is 0.5. [Units and scales](values-with-units) explain why those quantities convey different information.
+
+### Handle a zero reference
+
+Relative error with reference zero has no finite ratio defined by that formula. A tolerance can instead include an absolute part. See [floating-point comparison rules](float-tolerance-tests).
+
+## numerics-precision-and-accuracy|Precision and Accuracy in Numerical Results
+Precision describes the resolution or consistency of numerical information. Accuracy describes agreement with the reference or true quantity under a stated measure.
+
+### Trace a display example
+
+A clock reading printed as 3.141593 seconds can include many digits while being systematically off by a tenth of a second. The additional digits do not remove that bias. See [displayed representations](values-printed-as-text).
+
+### Report useful evidence
+
+Provide an independent expected value and state the numerical difference. Separately record the smallest representable or meaningful change. [Absolute and relative error](numerics-absolute-and-relative-error) explain the comparison measures.
+
+## numerics-error-after-rounding-intermediate-values|Rounding an Intermediate or Final Result
+Rounding before combining values can change the result. The correct stage depends on the intended numerical or domain contract.
+
+### Trace three fractions
+
+Rounding each 1.4 to a whole unit gives one, then the sum of three is three. Adding first gives 4.2 and rounding gives four. [Truncation and rounding](truncation-floor-and-rounding) supply the one-value rule.
+
+### Choose the policy deliberately
+
+A billing contract may round each line or the full total. A numerical algorithm can retain additional precision in intermediates. [Decimal amount representation](decimal-input-and-money) explains one domain with explicit rules.
+
+## numerics-floating-point-spacing-next-value|Floating-Point Spacing Changes with Magnitude
+A binary floating-point format has bounded significant precision. The distance between representable numbers changes across exponent ranges.
+
+### Trace binary64 integers
+
+Near \(2^{53}\), consecutive representable values above it are separated by two. The mathematical value \(2^{53}+1\) lies between them. [Binary rounding](binary-fraction-rounding) explains why computation chooses an available representation.
+
+### Check an increment at another scale
+
+Adding one to a small integer is exactly representable in this format. Adding one to a very large counter may round back to the existing value. See [floating-point spacing and rounding](floating-point-rounding).
+
+## numerics-subtracting-two-nearly-equal-squares|Rewriting a Difference of Nearly Equal Squares
+Equivalent algebraic formulas can use different rounding paths. Factoring can avoid subtracting separately rounded large intermediate terms.
+
+### Trace the exact identity
+
+For \(a,b\), \(a^2-b^2=(a-b)(a+b)\). With \(a=10001,b=10000\), both exact forms yield 20001. The factored form computes a small difference and a sum without first forming two squares. See [cancellation and stable formulas](cancellation-and-stable-formulas).
+
+### Check what accuracy is possible
+
+If stored inputs have already rounded to the same value, either computation can return zero. Formula changes cannot recover missing input precision. [Conditioning](condition-numbers) separates input sensitivity from arithmetic behavior.
+
+## numerics-overflow-while-computing-a-norm|Avoiding Intermediate Overflow in a Euclidean Norm
+A square-and-sum formula can overflow before taking a square root even when the actual norm fits.
+
+### Trace a scaled formula
+
+For \(a,b\), let \(m=\max(|a|,|b|)\). If \(m>0\), compute \(m\sqrt{(a/m)^2+(b/m)^2}\). This keeps the squared ratios at most one. For 3 and 4 the scaling gives five, the same exact result. [Fixed representable ranges](bounded-and-unbounded-integers) motivate checking intermediates.
+
+### Handle the exceptional scale
+
+When both inputs are zero the norm is zero without division. See [guard clauses](guard-clauses) for an implementation of that boundary.
+
+## numerics-sum-small-terms-before-large|Accumulating Small Terms Before Large Terms
+Adding a very small term to a much larger accumulated result can round away the smaller contribution.
+
+### Trace an illustrative scale
+
+In binary64, adding 1 to \(10^{16}\) can leave it unchanged. Adding together several ones first can create a representable change when combining later. See [floating-point spacing](numerics-floating-point-spacing-next-value).
+
+### Choose a summation rule from accuracy needs
+
+Reordering can help in some distributions, while cancellation and signed values complicate a simple magnitude rule. [Compensated summation](compensated-summation) retains an estimate of rounding drift inside the loop.
+
+## numerics-sign-change-to-root-interval|A Sign Change and a Bracketed Root
+Continuity and opposite endpoint signs guarantee at least one zero in the interval. They give a useful invariant for halving it.
+
+### Trace a computation
+
+For \(f(x)=x^2-2\), \(f(1)<0\) and \(f(2)>0\). At midpoint 1.5 the value is positive, so \([1,1.5]\) still brackets a root. See [bisection error bounds](numerical-root-bracketing).
+
+### State what sign change provides
+
+A sign change does not locate every root or prove uniqueness. A double root may have the same sign on both sides. [Interval endpoints](intervals-as-pairs) define which region the claim covers.
+
+## numerics-precision-needed-for-bisection|Choosing a Bisection Iteration Budget
+Bisection reduces a bracket width by a factor of two each time under the exact arithmetic model.
+
+### Compute a simple budget
+
+A width of two becomes at most \(2/2^k\) after \(k\) halvings. To reach width at most \(1/16\), take at least five halvings. [Logarithmic work](logarithmic-work-by-halving) explains the inverse relationship.
+
+### Account for practical stops
+
+If both endpoints share the last representable spacing, a computed midpoint may equal one endpoint. A termination rule can detect that case. See [floating-point spacing](numerics-floating-point-spacing-next-value).
+
+## numerics-newton-one-step-by-example|One Newton Step for a Square Root
+Newton's method uses the tangent approximation to a differentiable function to choose its next root estimate.
+
+### Compute a step
+
+For \(f(x)=x^2-2\), the derivative is \(2x\). From \(x=1.5\), the update \(x-f(x)/f'(x)\) gives \(1.5-0.25/3=17/12\), approximately 1.4167. One iteration reduces the positive residual on this example. [Approximation error](numerics-absolute-and-relative-error) can compare it with a reference.
+
+### Check what supports the step
+
+A small derivative can make an update large, especially away from a suitable root. Pair a fast local method with a [bracketed root](numerics-sign-change-to-root-interval) when bracketing is needed.
+
+## numerics-root-residual-and-location|Root Residual and Error in the Input
+A small residual means the function is close to its target value. How accurately that locates the input depends on the function's sensitivity.
+
+### Compare scaled functions
+
+For \(f(x)=10^{-6}(x-2)\), \(x=3\) gives residual \(10^{-6}\) while the input error is one. Multiplying the function by a constant changes residuals without moving its root. See [absolute error](numerics-absolute-and-relative-error).
+
+### Use a meaningful termination condition
+
+For a bracketed method, width gives another source of location evidence. [Forward and backward error](forward-backward-error) distinguish residual size from solution error more generally.
+
+## numerics-fixed-point-iteration-by-example|Fixed-Point Iteration as Repeated Substitution
+A fixed point of \(g\) satisfies \(g(x)=x\). Repeatedly applying \(g\) can approach a fixed point under suitable assumptions.
+
+### Trace a contraction
+
+For \(g(x)=(x+2)/2\), starting at 0 yields 1, 1.5, and 1.75. The fixed point is 2, and each step halves the previous error. The second update, for example, reduces a distance of one to one half. See [repeated halving](logarithmic-work-by-halving).
+
+### Try a rule that moves away
+
+The mapping \(g(x)=2x-2\) shares the fixed point two but doubles deviation from it. Verify the convergence conditions rather than infer them from the equation. [Loop progress](loop-progress-conditions) is the algorithmic counterpart.
+
+## numerics-linearly-interpolating-two-values|Linear Interpolation Between Known Values
+Linear interpolation weights two endpoint values according to a position within their interval.
+
+### Trace one position
+
+Between values 4 at x=2 and 10 at x=5, the point x=3 is one third along. The weighted result is \(4+(10-4)/3=6\). [Time and position intervals](intervals-as-pairs) identify the domain.
+
+### Treat extrapolation separately
+
+Outside the sample interval the same formula extends a line and may be unsupported by the measurements. [When to connect observations](data-when-to-connect-points) explains when an assumed intermediate value needs explanation.
+
+## numerics-interpolating-versus-fitting|Interpolation and Fitting with Noisy Observations
+An interpolant reproduces selected data values exactly. A fitted model can leave residuals while representing a simpler relationship.
+
+### Trace three points
+
+For observations (0,0), (1,2), and (2,2), a line cannot pass exactly through all three. A degree-two polynomial can. A least-squares line may instead be chosen to minimize squared residuals. See [interpolation uniqueness](polynomial-interpolation).
+
+### Choose by the source of variation
+
+If points contain measurement noise, exact agreement at observed positions can amplify it between them. [Least squares and QR](qr-least-squares) give one stable fitting method.
+
+## numerics-forward-difference-derivative|Estimating a Derivative with a Forward Difference
+A forward difference divides the change in a function over a step by the step length.
+
+### Trace a quadratic
+
+For \(f(x)=x^2\), \((f(2+h)-f(2))/h=4+h\) in exact arithmetic. With \(h=0.1\), that gives 4.1 instead of the exact derivative 4. See [relative and absolute error](numerics-absolute-and-relative-error).
+
+### Choose the step thoughtfully
+
+At a step of one hundredth the exact approximation is 4.01. A smaller step reduces this truncation error, but floating-point subtraction can lose information when sampled values become too close. See [cancellation](cancellation-and-stable-formulas).
+
+## numerics-central-difference-symmetry|A Central Difference Uses Both Sides
+A centered difference estimates a derivative from values sampled at equal distances on either side of a point.
+
+### Trace exact arithmetic
+
+For \(f(x)=x^2\), \((f(x+h)-f(x-h))/(2h)=2x\) when \(h\ne0\). At x=2 it gives four. Symmetry cancels the quadratic terms. Compare [forward differences](numerics-forward-difference-derivative).
+
+### Check the sample domain
+
+At a boundary only one side may be accessible. Runtime rounding can still affect close function values. A [precondition](preconditions-in-functions) can state whether both samples must be supported.
+
+## numerics-rectangle-rule-on-a-short-interval|Approximating an Integral with Rectangles
+A rectangle rule multiplies a sampled function value by interval width and sums the contributions over subintervals.
+
+### Trace a small calculation
+
+For \(f(x)=x\) on \([0,2]\) split into unit intervals, left samples 0 and 1 yield area 1. Right samples 1 and 2 give 3. The exact integral is 2. [Interval partitioning](splitting-an-interval-recursively) provides nonoverlapping intervals.
+
+### Interpret the error
+
+On this increasing function the left samples underestimate and the right samples overestimate. Check the sampling convention before comparing results. See [absolute error](numerics-absolute-and-relative-error).
+
+## numerics-trapezoidal-rule-by-example|A Trapezoidal Integral Approximation
+The trapezoidal rule uses the average of the two boundary values times interval width on each piece.
+
+### Trace one piece
+
+For \(f(x)=x\) from zero to two, the width is two and the endpoint mean is one, giving area two exactly. [Linear interpolation](numerics-linearly-interpolating-two-values) explains why the method is exact on straight lines.
+
+### Compare a curved function
+
+For \(f(x)=x^2\) from zero to two, the same one-piece rule gives four while the exact area is \(8/3\). Refining the [subintervals](splitting-an-interval-recursively) changes that approximation.
+
+## numerics-euler-step-on-a-trace|An Euler Step for a Differential Equation|mit-ode-numerical,fncbook
+Explicit Euler approximates the next value by adding the current slope times a chosen step.
+
+### Trace two advances
+
+For \(y'=-y\) with \(y(0)=1\) and step 0.1, Euler gives 0.9 then 0.81. Each slope is based on the latest computed state. [State tracing](tracing-program-state) can record both slope and value.
+
+### Check how the step changes behavior
+
+An inappropriate step can make a decaying solution grow or oscillate in the discrete model. Record step size when comparing with the expected curve. See [reproducible computations](reproducible-program-runs).
+
+## numerics-residual-for-a-linear-system|Computing a Linear System Residual
+A linear system residual measures the difference between the required right-hand side and the one produced by a proposed solution.
+
+### Trace an example
+
+For system \(2x=10\), approximation 4.9 produces right-hand side 9.8 and residual 0.2 with convention \(b-Ax\). [Absolute error](numerics-absolute-and-relative-error) gives a separate input error of 0.1.
+
+### Interpret the scale
+
+Scaling the equation changes the residual and leaves its solution unchanged. For larger systems sensitivity can vary by direction. See [forward and backward error](forward-backward-error).
+
+## numerics-matrix-vector-product-by-rows|A Matrix–Vector Product by Row Dot Products
+Each output component of a matrix–vector product combines one input row with the vector through matching positions.
+
+### Trace a small multiplication
+
+Rows \((2,1)\) and \((0,3)\) applied to \((4,5)\) give \(2\cdot4+1\cdot5=13\) and \(0\cdot4+3\cdot5=15\). [Row and column indices](grouped-row-and-column-indices) identify the pairing.
+
+### Check shape and missing entries
+
+The vector length must match the column count. A sparse matrix can omit known zeros while retaining its declared shape. See [sparse layout](sparse-matrix-formats).
+
+## numerics-dot-product-sign-and-angle|Dot Products and Orthogonality
+The dot product multiplies matching components and sums them. For nonzero real vectors, it relates to the cosine of the angle between them.
+
+### Work a cancellation
+
+Vectors \((2,1)\) and \((-1,2)\) give dot product \(-2+2=0\), so they are orthogonal. This is the right angle between two vectors that are both nonzero. The matched terms follow [paired iteration](zip-and-paired-iteration).
+
+### Check sizes and scale
+
+Multiplying one vector by a positive scalar changes the dot product magnitude but not the angle. Normalize appropriately before using a cosine formula, and handle the zero vector separately. See [Euclidean norms](numerics-overflow-while-computing-a-norm).
+
+## numerics-max-and-euclidean-distance|Two Distances Between Numeric Vectors
+Different norms summarize coordinate differences in different ways. Choose the one matching what the error or distance is meant to measure.
+
+### Compute two scales
+
+For differences \(3,4\), the maximum-coordinate norm is four and the Euclidean norm is five. A sum of absolute differences would give seven. [A scaled Euclidean computation](numerics-overflow-while-computing-a-norm) avoids oversized intermediate squares.
+
+### Match the tolerance to the requirement
+
+If every field must be within one unit, a max error is convenient. A combined directional distance may use Euclidean error. See [numerical test tolerance](tolerances-in-numeric-tests).
+
+## numerics-normalizing-a-nonzero-vector|Normalizing a Nonzero Vector
+Dividing a vector by its positive norm gives unit length under that norm while keeping its direction.
+
+### Trace a two-component vector
+
+Vector \((3,4)\) has Euclidean length five and normalizes to \((3/5,4/5)\). Its squared length becomes \(9/25+16/25=1\). [Euclidean distance and max norm](numerics-max-and-euclidean-distance) show why the selected norm matters.
+
+### Check the zero case
+
+The zero vector cannot be normalized by division by its norm. Decide whether to report a missing direction or reject that input under the [function contract](function-contracts).
+
+## numerics-solving-a-two-by-two-system-by-elimination|Eliminating One Variable from a Two-Equation System
+Elimination combines equations to remove terms while preserving the solution set under suitable operations.
+
+### Trace one system
+
+For \(x+y=5\) and \(2x+y=8\), subtract the first equation from the second to obtain \(x=3\). Back substitution gives \(y=2\). Check both equations using their [residuals](numerics-residual-for-a-linear-system).
+
+### Consider the numerical pivot
+
+In floating point, dividing by a very small coefficient can magnify some errors. Larger systems commonly use a pivot rule. See [partial pivoting](lu-factorization-pivoting).
+
+## numerics-rank-deficient-data-columns|Recognizing Dependent Columns in a Data Matrix
+One column can be determined by others. Such dependence can leave several coefficient vectors producing the same predictions.
+
+### Trace a two-column relationship
+
+If the second column equals twice the first, coefficients \(a,b\) contribute through \(a+2b\). Choosing \((3,0)\) and \((1,1)\) gives that same combined coefficient. [Matrix–vector multiplication](numerics-matrix-vector-product-by-rows) shows it row by row.
+
+### Check approximate dependence too
+
+Measured columns can be nearly proportional, making coefficient estimates sensitive. [Singular values and rank](singular-value-decomposition) supply information about that sensitivity.
+
+## numerics-weighted-sample-fit-through-origin|A Least-Squares Line Through the Origin
+A scalar slope through the origin can be selected to minimize the sum of squared vertical residuals.
+
+### Compute an exact example
+
+For pairs \((1,2)\) and \((2,3)\), the slope \(\sum x_i y_i/\sum x_i^2\) equals \(8/5\). Multiplying by each input gives predictions 1.6 and 3.2. [Dot products](numerics-dot-product-sign-and-angle) give the needed sums.
+
+### Check the denominator
+
+If every input x is zero, the observations cannot identify the slope. A more general fit needs its own rank checks. See [dependent data columns](numerics-rank-deficient-data-columns).
+
+## numerics-holding-dimension-and-scale-in-a-test|Checking a Numerical Routine Across Scales
+A numerical test can vary magnitude and structure separately so it reveals both model errors and representation limits.
+
+### Trace norm input choices
+
+A norm of (3,4) tests the expected answer five. A vector with very large components can test whether intermediate squares overflow even when the norm fits. See [scaled norms](numerics-overflow-while-computing-a-norm).
+
+### Retain a zero and a small value
+
+Test zero and a small nonzero vector to check absent or underflow behavior under the chosen limits. [Tolerance design](float-tolerance-tests) should state how near-zero results are compared.
+
+## numerics-testing-invariant-under-a-unit-conversion|Testing a Calculation Under a Change of Units
+A change of units can supply an independent relation that a correctly implemented numerical routine should preserve.
+
+### Trace distances
+
+Coordinates in meters become one hundred times larger numerically in centimeters. The Euclidean distance then becomes one hundred times the original under exact arithmetic. [Units and values](values-with-units) define that factor.
+
+### Choose a suitable tolerance
+
+Floating-point scaling can introduce its own rounding. Check the predicted numerical relation with a meaningful tolerance and one independently known answer. See [metamorphic tests](metamorphic-testing-with-transforms).
+
+## numerics-reading-results-with-error-and-budget|Reporting an Approximation with Its Error Criterion
+A useful numerical result describes the estimate, the stopping rule, and what evidence supports its stated accuracy.
+
+### Trace a bracket report
+
+Returning the midpoint and bracket width gives a reproducible location estimate when continuity and the sign condition hold. [Bisection budgets](numerics-precision-needed-for-bisection) explain how to control that width.
+
+### Separate unsupported claims
+
+A residual alone may be too small to reveal meaningful input error on a poorly scaled equation. State whether accuracy comes from a bound, a tolerance comparison, or an experiment. See [root residual and location](numerics-root-residual-and-location).

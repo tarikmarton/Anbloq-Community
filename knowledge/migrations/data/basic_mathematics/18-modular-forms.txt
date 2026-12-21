@@ -1,0 +1,141 @@
+# Modular Forms and Hecke Operators|graduate|modular
+
+## upper-half-plane|The Upper Half-Plane and the Modular Action
+Matrices of determinant one act on the upper half-plane by fractional linear transformations. The imaginary-part formula shows why the plane is preserved.
+
+For \(z\in\mathbb H\) and \(\gamma=\begin{pmatrix}a&b\\c&d\end{pmatrix}\) with real entries and determinant one, set \(\gamma z=(az+b)/(cz+d)\). Computing the difference with its complex conjugate yields the transformation below.
+
+\[\operatorname{Im}(\gamma z)=\frac{\operatorname{Im}z}{|cz+d|^2}.\]
+
+### Two basic motions
+
+The modular group uses \(T:z\mapsto z+1\) and \(S:z\mapsto-1/z\). The first shifts horizontally. The second sends points inside the unit semicircle outside it. These transformations give the familiar fundamental region with \(|\operatorname{Re}z|\le1/2\) and \(|z|\ge1\), with boundary identifications. Smaller [congruence subgroups](congruence-subgroups) produce other quotients.
+
+## congruence-subgroups|Congruence Subgroups of the Modular Group
+Congruence subgroups impose conditions on reductions of integer determinant-one matrices. They organize the level of a modular form.
+
+The principal congruence subgroup \(\Gamma(N)\) is the kernel of \(\mathrm{SL}_2(\mathbb Z)\to\mathrm{SL}_2(\mathbb Z/N\mathbb Z)\), so it is normal and has finite index. The larger subgroup \(\Gamma_0(N)\) requires only \(c\equiv0\bmod N\), preserving the line of the first coordinate under reduction.
+
+\[\Gamma(N)\subseteq\Gamma_1(N)\subseteq\Gamma_0(N)\subseteq\mathrm{SL}_2(\mathbb Z),\]
+
+where \(\Gamma_1(N)\) also requires \(a,d\equiv1\bmod N\).
+
+### A level-two index
+
+Modulo two, the group acts transitively on the three lines of \(\mathbb F_2^2\). The stabilizer of the first coordinate line pulls back to \(\Gamma_0(2)\), so it has index three by [orbit–stabilizer](orbit-stabilizer). Such subgroups define the levels of [modular curves](modular-curves).
+
+## modular-forms|Holomorphic Modular Forms and Weight
+A modular form obeys a fixed weight transformation law and a holomorphy condition at the cusps.
+
+For integer weight \(k\) and subgroup \(\Gamma\), a holomorphic \(f\) on \(\mathbb H\) transforms as below. At each cusp an appropriate transformed function must have a holomorphic expansion in the local cusp parameter. This condition rules out negative powers there.
+
+\[f\!\left(\frac{az+b}{cz+d}\right)=(cz+d)^k f(z),\qquad \gamma\in\Gamma.\]
+
+### Parity of the weight
+
+For a group containing \(-I\) and trivial character, \(-I\) fixes every \(z\) and multiplies the right side by \((-1)^k\). Odd weights then force \(f=0\). Even weights allow nonzero examples such as [Eisenstein series](eisenstein-series). The theory extends beyond holomorphic forms in [automorphic forms](adv-automorphic-forms).
+
+## modular-q-expansions|Fourier Expansions at Modular Cusps
+Translation symmetry turns holomorphic functions near a cusp into power series in an exponential coordinate.
+
+If translation by \(w>0\) fixes the transformed function at a chosen cusp, the coordinate \(q=e^{2\pi i z/w}\) descends to the quotient of a high half-plane by that translation. This identifies the quotient with a punctured disk. Holomorphy at the cusp means the function extends across its center.
+
+\[f(z)=\sum_{n\ge0} a_n e^{2\pi i n z/w}.\]
+
+### Width affects the exponent
+
+For \(\Gamma(N)\) with \(N\ge3\), the width of the cusp at infinity is \(N\). Thus the natural exponential has denominator \(N\), unlike the width-one parameter for the full modular group. A [cusp form](cusp-forms) has zero constant term in the appropriate expansion at every cusp.
+
+## cusp-forms|Cusp Forms and Exponential Decay
+Cusp forms vanish at every cusp. Their Fourier expansions therefore decay high in each corresponding cusp coordinate.
+
+If the \(q\)-series starts at degree one and converges near \(q=0\), the holomorphic function is \(O(q)\). Since \(|q|=e^{-2\pi y/w}\) for \(z=x+iy\), this gives an exponential estimate uniform in \(x\) at the cusp.
+
+\[f(x+iy)=O(e^{-2\pi y/w})\quad(y\to\infty).\]
+
+### Why the zero constant term matters for integrals
+
+The Petersson expression integrates \(f(z)\overline{g(z)}y^k\) against \(dx\,dy/y^2\) on a quotient. Exponential cusp decay makes this finite for cusp forms. A nonzero constant term can instead give a divergent tail. The same decay makes the [Mellin transform of a cusp form](modular-l-functions) usable.
+
+## eisenstein-series|Eisenstein Series from Lattice Sums
+A lattice sum of reciprocal powers produces a modular form by reindexing. Absolute convergence requires weight above two in this construction.
+
+For even \(k>2\), take \(G_k(z)=\sum_{(m,n)\ne(0,0)}(mz+n)^{-k}\). On compact subsets of \(\mathbb H\), \(|mz+n|\) is bounded below by a positive multiple of \(\sqrt{m^2+n^2}\), so the sum converges normally.
+
+\[G_k(\gamma z)=(cz+d)^k G_k(z)\qquad(\gamma\in\mathrm{SL}_2(\mathbb Z)).\]
+
+### The constant term comes from one row of the lattice
+
+As the imaginary coordinate tends to infinity, the terms with \(m=0\) give \(2\zeta(k)\), and the other rows tend to zero in aggregate. Dividing by this constant gives normalized \(E_k\) with constant term one. The difference \(E_4^3-E_6^2\) cancels the constants and gives the [modular discriminant](modular-discriminant) after scaling.
+
+## modular-discriminant|The Modular Discriminant and Its Product
+The discriminant modular form has weight twelve, vanishes at the full-level cusp, and has no zeros in the upper half-plane.
+
+With normalized Eisenstein series, define \(\Delta=(E_4^3-E_6^2)/1728\). The weights agree and the constant terms cancel. Its product expansion is
+
+\[\Delta(z)=q\prod_{n\ge1}(1-q^n)^{24},\qquad q=e^{2\pi i z}.\]
+
+### Reading the zero order directly
+
+The product starts with \(q\), so vanishing has order one at infinity. For \(|q|<1\), every factor is nonzero and \(\sum |q|^n\) converges, so the product is nonzero away from the cusp. The first coefficients are \(q-24q^2+252q^3+\cdots\). This form is a [Hecke eigenform](hecke-eigenforms).
+
+## hecke-operators|Hecke Operators and Fourier Coefficients
+A Hecke operator averages related lattice configurations. For full-level modular forms one can compute that average on Fourier coefficients.
+
+For a weight-\(k\) form with coefficients \(a_m\), the conventional operator \(T_n\) gives the coefficient at \(m\) by summing contributions from divisors common to \(m,n\). For a prime \(p\), this reduces to a forward coefficient and a term present only when \(p\mid m\).
+
+\[(T_n f)_m=\sum_{d\mid(m,n)}d^{k-1}a_{mn/d^2},\qquad
+  (T_p f)_m=a_{pm}+p^{k-1}a_{m/p},\]
+
+with \(a_{m/p}=0\) when \(p\nmid m\).
+
+### One index gives the eigenvalue
+
+If \(a_1=1\) and \(T_n f=\lambda_n f\), comparing the first coefficient gives \(\lambda_n=a_n\). The same operator construction has geometric analogues as correspondences in [geometric Langlands](adv-geometric-langlands).
+
+## hecke-eigenforms|Normalized Hecke Eigenforms and Recurrences
+A normalized simultaneous eigenform converts Hecke identities into multiplicative relations among its coefficients.
+
+If \(f=\sum_{m\ge1}a_mq^m\) is a full-level normalized eigenform, the eigenvalue of \(T_p\) is \(a_p\). Compare coefficients at \(m=p^r\) using the [Hecke formula](hecke-operators). This gives a recurrence with initial value \(a_1=1\).
+
+\[a_{p^{r+1}}=a_pa_{p^r}-p^{k-1}a_{p^{r-1}}\qquad(r\ge1).\]
+
+### One denominator holds all prime-power coefficients
+
+Sum the recurrence as a formal \(X\)-series. The result is \(\sum_{r\ge0}a_{p^r}X^r=(1-a_pX+p^{k-1}X^2)^{-1}\). Coefficients at coprime indices multiply by the corresponding Hecke identity. These two properties create the [Euler product](euler-products) for the eigenform’s Dirichlet series.
+
+## modular-l-functions|The Mellin Transform of a Cusp Form
+A cusp form’s Fourier coefficients define a Dirichlet series. The Mellin transform gives its gamma factor and functional equation.
+
+For a full-level cusp form of even weight \(k\), write \(f(iy)=\sum_{n\ge1}a_n e^{-2\pi ny}\). At sufficiently large real part of \(s\), termwise integration against \(y^{s-1}\) gives the completed series below. The modular transformation \(iy\mapsto i/y\) controls its behavior near zero.
+
+\[\Lambda_f(s)=(2\pi)^{-s}\Gamma(s)L(f,s)
+  =\int_0^\infty f(iy)y^{s-1}\,dy.\]
+
+### The reflected exponent
+
+Substitute \(y=1/t\) and use \(f(i/t)=i^k t^k f(it)\). This gives \(\Lambda_f(s)=i^k\Lambda_f(k-s)\). The cusp decay in both directions extends the integral to all \(s\). In the eigenform case, the [Hecke recurrence](hecke-eigenforms) supplies its local factors.
+
+## modular-curves|Modular Curves and Level Structures
+A modular curve compactifies an upper-half-plane quotient. Its points encode elliptic curves with suitable additional structure.
+
+Over \(\mathbb C\), \(z\in\mathbb H\) gives the torus \(\mathbb C/(\mathbb Z+\mathbb Zz)\). Changing the oriented lattice basis induces the modular action, and scaling the lattice does not change the complex torus up to isomorphism. Restricting allowable changes of basis remembers level data.
+
+\[Y_0(N)(\mathbb C)=\Gamma_0(N)\backslash\mathbb H,\qquad
+ X_0(N)\text{ is obtained by adding cusps}.\]
+
+### The level can remember a subgroup
+
+The level-\(\Gamma_0(N)\) moduli problem keeps a cyclic subgroup of order \(N\) on the elliptic curve. Cusps account for degenerations toward the boundary. Some objects have automorphisms, so the coarse curve and the full [moduli problem](moduli-functors) encode different detail.
+
+## petersson-product|The Petersson Inner Product
+The Petersson product pairs modular cusp forms by integrating over a quotient with a weight compensating for their transformation law.
+
+For two weight-\(k\) cusp forms on the same congruence subgroup, the product \(\overline{f(z)}g(z)\) transforms by \(|cz+d|^{2k}\). The factor \(y^k\) transforms by its inverse, and the hyperbolic area form is invariant.
+
+\[\langle f,g\rangle=
+ \int_{\Gamma\backslash\mathbb H}\overline{f(z)}g(z)y^k\,\frac{dx\,dy}{y^2}.\]
+
+### Positivity and simultaneous eigenvectors
+
+Setting \(f=g\) gives a nonnegative integral that vanishes only for the zero form. For full level, the usual Hecke operators are self-adjoint for this pairing and commute. Finite-dimensional [spectral theory](spectral-theorem) then gives an orthogonal basis of simultaneous eigenforms. The [cusp condition](cusp-forms) ensures integrability.

@@ -1,0 +1,24 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Saved blogs" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Library" %}</p>
+    <h1>{% icon "bookmark" %}<span>{% trans "Saved blogs" %}</span></h1>
+  </header>
+
+  <div class="post-list">
+    {% for saved in saved_posts %}
+      {% include "discussions/components/post_card.html" with post=saved.post %}
+    {% empty %}
+      <section class="empty-state">
+        <h2>{% trans "No saved blogs" %}</h2>
+        <p>{% trans "Save blogs you want to revisit later." %}</p>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,497 @@
+## perf-define-the-operation-before-timing
+
+### Choose explicit start and finish events
+
+A report takes six milliseconds to render from prepared rows and thirty milliseconds from request arrival through response. Both can be measured but they describe different operations. Start before data retrieval when the goal is the time a reader waits. See [end-to-end request timing](perf-tracing-an-end-to-end-request).
+
+```text
+A: render start → complete HTML, 6 ms
+B: request arrives → response complete, 30 ms
+Both observations require an explicitly named boundary
+```
+
+### Record the work included outside the measured operation
+
+Startup, file setup and retries can be paid once or on every request. Define whether each cost belongs in the reported number. Test one empty and one realistic result.
+
+## perf-wall-clock-versus-cpu-time
+
+### Interpret simultaneous compute and waiting
+
+A threaded job uses two cores for 200 milliseconds each and then waits 100 milliseconds for storage. With perfect overlap during compute, wall time could be about 300 milliseconds and aggregate CPU time about 400. Those figures answer different questions. See [CPU and elapsed time for threads](local-execution-time-vs-wait-time).
+
+```text
+Two simultaneous CPU intervals: 200 ms wall, 400 ms aggregate CPU
+IO wait: about 100 ms wall, little job CPU
+Idealized total: 300 ms wall, 400 ms CPU
+```
+
+### Match the cost to the improvement being assessed
+
+Response time concerns elapsed time. Host capacity often needs CPU utilization and work per result. Report both when overlap or waiting changes.
+
+## perf-measure-throughput-with-completed-work
+
+### Divide finished useful results by the observation interval
+
+A worker begins forty requests in five seconds and completes thirty during that interval. Counting starts would suggest eight per second. Counting completed work gives six per second. Open work can accumulate even if admissions look fast. See [arrival and service rates](services-throughput-and-arrival-rate).
+
+```text
+Window: 5 seconds
+Started: 40
+Completed: 30
+Observed completion throughput: 6 per second
+```
+
+### State how in-flight work and failures are counted
+
+At boundaries, some completions can belong to requests started earlier. Include warm-up and drain explicitly where appropriate. Test that an implementation reporting failures quickly does not appear faster under a successful-completion metric.
+
+## perf-latency-with-and-without-queueing
+
+### Time a request before it reaches a worker
+
+A job takes four milliseconds of service once it begins. Under load it spends seventeen milliseconds waiting. The response time from arrival is twenty-one milliseconds in a model with no further delays. Timing only inside the handler measures four. See [service queue delay](services-queue-delay-and-processing-time).
+
+```text
+Arrival at 0 ms
+Service starts at 17 ms
+Completion at 21 ms
+Queue delay 17, service 4, observed latency 21
+```
+
+### Use boundaries tied to the user experience
+
+Queue admission and end-to-end budgets can be separate. Track requests that are rejected or never complete in the observation window. Compare lightly loaded and near-capacity cases.
+
+## perf-comparing-median-and-tail
+
+### Compare ordered samples with the same percentile rule
+
+In latency samples `[3,4,4,5,90]` and `[3,4,4,7,12]`, both medians are four milliseconds. The largest samples differ sharply. A percentile computed on only five values has low resolution and needs a stated quantile convention. See [equal means and latency patterns](perf-why-average-does-not-tell-everything).
+
+```text
+Sample A: median 4, max 90
+Sample B: median 4, max 12
+A larger repeated experiment is needed to characterize rare slow requests
+```
+
+### Keep the denominator visible in a percentile report
+
+A high percentile estimated from very few requests can be determined by one event. Report how timeouts and errors enter the sample. Compare distributions under the same load and request mix.
+
+## perf-why-average-does-not-tell-everything
+
+### Show the same mean with different user delays
+
+Four requests taking ten milliseconds each have mean ten. Durations two, two, two and thirty-four also have mean ten. In the second run three requests are much faster and one is slower. A majority and a tail can move in different directions. See [typical and slow request durations](perf-comparing-median-and-tail).
+
+```text
+Uniform: 10,10,10,10 → mean 10
+Spread: 2,2,2,34 → mean 10
+Worst observation increases from 10 to 34
+```
+
+### Include distribution information relevant to the promise
+
+If users care about deadlines, count what share meets each one. For an observed 20-millisecond threshold, the two examples meet it on four of four and three of four requests respectively.
+
+## perf-warm-up-and-cold-start
+
+### Label when initialization happens
+
+A program spends one hundred milliseconds importing modules and building a lookup table. Each later lookup takes two milliseconds. A one-shot command can pay about 102 milliseconds, while a long-lived service can make many lookups after initialization. See [separating setup and query work](separate-preprocessing-and-query-costs).
+
+```text
+First useful response: init 100 + query 2 = 102 ms
+Later response: about 2 ms in this model
+Measure each under a repeatable start condition
+```
+
+### Keep paid-once and per-request costs in the workload
+
+Restarting the process may still leave storage or system caches warm. Define what cold means and check whether the warm condition has stabilized. Record outcomes during startup transitions.
+
+## perf-warm-and-cold-data-cache
+
+### Match the cache layer to the measured effect
+
+An initial file lookup can load pages into the OS cache. A second process may then read faster even with no application cache, because the system retains data. A benchmark should say what was reset before each run. See [a second filesystem read](filesystem-cache-and-a-second-read).
+
+```text
+Process cold + system data warm can still be fast
+Process warm + new data can still require storage
+Record application, process and dataset state separately
+```
+
+### Avoid introducing unrelated changes while resetting one layer
+
+Fully clearing caches can disrupt other workloads and does not always represent normal use. Use an isolated representative experiment. Include repeated reads and new inputs with the same sizes.
+
+## perf-time-several-input-sizes
+
+### Compare how time grows with input size
+
+Two methods measured on 100 records may finish at similar times. At 1000 and 10000 records, one may grow much faster. Use a series of sizes plus comparable data characteristics to identify the range where a difference emerges. See [empirical scaling](measuring-small-vs-large-cost).
+
+```text
+Hypothetical rates, smaller to larger
+A: 2, 4, 20 ms
+B: 2, 6, 85 ms
+Equal first measurement does not imply similar later behavior
+```
+
+### Keep input distribution and output work comparable
+
+If larger samples also contain different key patterns, size is not the only changed property. Record both dimensions and repeated measurements. Use operation counts for an independent explanation.
+
+## perf-why-repeat-a-short-benchmark
+
+### Estimate the signal relative to timer and scheduling variation
+
+A single conversion takes roughly as long as the timing overhead. Timing a batch of many independent conversions can give a clearer mean, provided each does useful work and batching effects are accounted for. Repeat the batch to see ordinary variation. See [defining a measured operation](perf-define-the-operation-before-timing).
+
+```text
+Run a fixed batch of conversions
+Check one actual result or count without changing core work
+Repeat across multiple measured batches
+Report per-operation quantity and spread
+```
+
+### Verify the compiler or runtime did not remove the work
+
+A loop whose results are unused may differ from the real operation. Keep a suitable consumer or verification step. Separate setup costs and report whether batching improves cache locality.
+
+## perf-measured-time-versus-operation-count
+
+### Give one count a physical interpretation
+
+Two searches each perform ten comparisons. If one compares integers and the other compares long strings with common prefixes, their elapsed times can differ. The count describes comparisons under an abstract model. Timing captures the environment and per-operation cost. See [primitive work counts](counting-primitive-operations).
+
+```text
+Algorithm A: 10 integer comparisons
+Algorithm B: 10 string comparisons
+Same abstract count
+Costs depend on representation and hardware
+```
+
+### Use both when diagnosing an unexpected result
+
+Track comparison count and input lengths along with elapsed time. If counts remain stable while time changes, examine costs per operation, caches and allocation.
+
+## perf-sample-profile-stack
+
+### Interpret one frame appearing in several sampled call paths
+
+A sampling profiler observes stacks during execution. If the parser appears on 40 of 100 CPU samples, it was active often under that sampling policy. A frequent ancestor can include time in child routines. See [inclusive and self time](perf-inclusive-and-self-time).
+
+```text
+Sample 1: request → parser → decode
+Sample 2: request → parser → split
+Sample 3: request → render
+Parser appears in two of these sample stacks
+```
+
+### Treat sample counts as estimates with a scope
+
+A CPU profile may say little about waiting if it samples only executing threads. A small sample can miss short frequent operations. Use the profile to choose a narrower experiment.
+
+## perf-inclusive-and-self-time
+
+### Account for a function and its descendants
+
+Suppose a handler takes ten milliseconds, spending six in a called parser and two in a formatter without overlap. Under this simple accounting, two remain for the handler's own work. Its inclusive time remains ten. See [sample-based profiles](perf-sample-profile-stack).
+
+```text
+Handler inclusive: 10 ms
+Child parser: 6 ms
+Child formatter: 2 ms
+Handler self time: 2 ms in the nonoverlapping model
+```
+
+### Check how asynchronous work and recursion are counted
+
+Nested reported durations should not simply be added into one total. A real profiler can attribute blocked time and recursive frames in specific ways. Review its definitions before deciding which routine to optimize.
+
+## perf-peak-memory-versus-total-allocations
+
+### Compare turnover with simultaneously retained data
+
+A loop allocates a one-megabyte buffer on each of one hundred iterations and releases each before the next. It allocates a hundred megabytes over the run but needs only about one megabyte simultaneously for that buffer purpose. See [temporary storage by lifetime](temporary-space-by-lifetime).
+
+```text
+Allocate and release 1 MB, repeated 100 times
+Total allocated by these requests: 100 MB
+Peak simultaneously owned by these requests: about 1 MB
+```
+
+### Use a metric that observes the suspected problem
+
+An allocator can keep released pages for reuse, so process RSS need not drop immediately. Churn can still consume CPU. Record both retained and allocated measurements under the same workload.
+
+## perf-tracing-an-end-to-end-request
+
+### Establish phase boundaries along one request
+
+A search request waits four milliseconds for admission, spends eleven in a query, five building a view and three sending its body under an idealized serial trace. Adding these gives twenty-three milliseconds. See [correlated service logs](services-structured-request-correlation).
+
+```text
+Queue 0–4 ms
+Query 4–15 ms
+Render 15–20 ms
+Send 20–23 ms
+Observed elapsed 23 ms
+```
+
+### Avoid summing intervals that overlap
+
+Parallel service requests can share elapsed time even if each records a duration. Use parent and child timing relationships when possible. Verify the trace includes the user's first and last observable work.
+
+## perf-benchmarking-with-useful-workloads
+
+### Build a workload that can expose different costs
+
+A search benchmark can include exact titles, partial matches and queries returning large results. Repeating one cached exact title excludes retrieval and rendering work many readers experience. Write down the selection of queries and why its mix represents the use case. See [evaluating different search queries](search-evaluating-several-queries).
+
+```text
+Fixture A: single exact hit
+Fixture B: ambiguous prefix with many candidates
+Fixture C: completed query with no matches
+Include realistic repeats under a recorded cache policy
+```
+
+### Keep predictable synthetic cases for diagnosis
+
+A representative mix answers performance questions, and small controlled cases help isolate causes. Report results by meaningful category as well as combined summaries.
+
+## perf-paired-tests-under-similar-conditions
+
+### Alternate comparable runs when the environment varies
+
+A host may become busier halfway through a session. Running all baseline measurements first can confuse change with time of day. Pair baseline and candidate trials under similar conditions and vary order where practical. See [repeating short measurements](perf-why-repeat-a-short-benchmark).
+
+```text
+Pair 1: A then B
+Pair 2: B then A
+Compare per-pair differences under the same fixture
+Record any unrelated interference
+```
+
+### Verify both versions performed the same operation
+
+If a candidate returns less data, faster response can reflect changed behavior. Compare outputs before interpreting time differences. Test cold and warm scenarios independently.
+
+## perf-scaling-capacity-with-concurrency
+
+### Read a throughput curve and its costs together
+
+A workload completes forty jobs per second with one worker, seventy with two, and seventy-five with four. The gains diminish, suggesting a shared constraint or increased overhead. A raw worker count alone cannot locate the bottleneck. See [speedup and efficiency](parallel-speedup-and-efficiency).
+
+```text
+Workers 1 → 40 completions/s
+Workers 2 → 70/s
+Workers 4 → 75/s
+Compare queue delay, errors and system resource use
+```
+
+### Track latency when throughput levels off
+
+Further workers can add contention and make some jobs wait longer. Measure several loads under an identical job mix, including below saturation. Count successful completions separately from rejected admissions.
+
+## perf-which-part-dominates-total-time
+
+### Estimate the best possible benefit from the affected phase
+
+If a request takes fifty milliseconds, with forty in data retrieval and ten in rendering, doubling rendering speed saves five milliseconds. Even eliminating rendering entirely saves at most ten under this serial model. See [limits from a serial fraction](parallel-serial-fraction-speedup).
+
+```text
+Baseline 40 + 10 = 50 ms
+Renderer becomes twice as fast: 40 + 5 = 45 ms
+Renderer cost zero: idealized 40 ms
+```
+
+### Recheck the measured phase when the workload changes
+
+A large HTML response can have different cost proportions from a small one. Parallel or overlapping phases need critical-path reasoning. Measure normal inputs separately.
+
+## perf-measure-an-optimization-with-correctness
+
+### Compare behavior before comparing time
+
+A faster filtering algorithm might skip records with zero values because it treats zero like absence. Include zero and null together in a fixture and compare exact accepted identities. Once both versions meet the same contract, measure their work under the same conditions. See [missing, empty and zero values](unset-empty-zero).
+
+```text
+Inputs: present zero, present positive, absent
+Baseline and candidate must agree under the contract
+Compare result IDs, values and order if promised
+Time verified executions
+```
+
+### Consider correctness under concurrency too
+
+Some optimizations reuse cached or shared state. Test after updates and under mixed requests when relevant. Measure the normal entry point as well as the isolated operation.
+
+## perf-recording-a-microbenchmark-input
+
+### Capture the data properties that govern runtime
+
+A string-search test with independent short words can behave differently from equal-length words sharing a long prefix. Record count, total bytes and repetitions or generation seed. The same nominal input size can produce different comparison work. See [operation counts and measurement](perf-measured-time-versus-operation-count).
+
+```text
+Record dataset identity and generator
+Note token lengths and duplicate rates
+Store representative failing or surprising input when feasible
+```
+
+### Define the cost included for construction
+
+Building a corpus can happen outside a query timing or be part of a cold workload. Document that choice. Verify a result so an apparently fast run still did the intended work.
+
+## perf-measuring-initial-and-steady-memory
+
+### Record what happens during startup as well as later use
+
+A program launches with little state, peaks while loading a model, then retains a smaller processed representation. Measuring only steady memory misses the startup requirement. Peak and final values answer different capacity questions. See [peak and total allocation](perf-peak-memory-versus-total-allocations).
+
+```text
+Hypothetical figures: process start 30 MB
+Load peak 240 MB
+After initialization 130 MB
+Measure under the stated accounting method
+```
+
+### Distinguish release of objects from return to the OS
+
+A runtime can reuse allocated memory without immediately lowering visible process usage. Check the relevant metric and compare several restarts or steady workloads.
+
+## perf-detecting-repeated-identical-work
+
+### Trace repeated call inputs before proposing reuse
+
+A page parses the same configuration for twenty detail cards. One known input and version could be parsed once for that request. Reuse requires a guarantee that later calls do not depend on changing state. See [simple result caches](using-a-map-for-caching).
+
+```text
+Call trace: same bytes and parser policy on 20 calls
+Candidate: parse once and pass result to cards
+Verify result equivalence and observe the number of parses
+```
+
+### Keep relevant ownership rules intact
+
+Shared results must be safe for all consumers to read. Mutable results or secret context may require separate handling. Test repeated identical and deliberately distinct inputs.
+
+## perf-investigating-too-many-small-queries
+
+### Compare one parent query and many child lookups
+
+A list receives ten authors from one query and then separately loads books for each. That can produce eleven database round trips. A suitable batched association query can reduce trips while preserving parents with no books. See [counting related records](sql-counting-grouped-related-records).
+
+```text
+Query 1: load 10 parents
+Queries 2–11: one child load each
+Batched alternative: parent query plus one planned child query
+Verify mapping of records back to parent IDs
+```
+
+### Check payload size and total cost
+
+Fetching every related field can add more bytes than the view needs. Test parents with no children and several children, then measure count, rows and end-to-end latency.
+
+## perf-when-batching-saves-fixed-overhead
+
+### Calculate per-item cost in a fixed-plus-variable model
+
+Suppose processing a request costs three milliseconds of setup and one per item. Five individual requests cost twenty milliseconds. One batch of five costs eight under the same serial model. The model does not include wait time to fill the batch. See [fixed-size batches](fixed-size-batches).
+
+```text
+5 × (3 + 1) = 20 ms
+One batch: 3 + 5 × 1 = 8 ms
+Setup saved: 12 ms
+```
+
+### Bound the delay and partial-failure behavior
+
+Batching can delay the earliest item while gathering later ones. A failed batch may need per-item outcomes. Test modest bursts, empty input and a final underfilled batch.
+
+## perf-timing-an-empty-and-a-full-result
+
+### Separate lookup cost from producing many response rows
+
+A query returning no hits can still take time to establish absence. A full result can need additional mapping, serialization and transport. Measure both to avoid generalizing the faster case to common responses. See [output work as a lower bound](work-needed-to-write-output).
+
+```text
+Small result → trace query and small response creation
+Full result → record rows, serialization and bytes sent
+Keep filtering scope and system state comparable
+```
+
+### Include successful absence and failures separately
+
+A slow dependency can fail before any rows arrive, which is a different measurement from an empty result. Verify status and response body before adding it to a performance sample.
+
+## perf-load-levels-and-tail-latency
+
+### Measure the delays at several arrival rates
+
+At low load, worker execution may dominate response time. Near capacity, short bursts can add long waits to some requests. Report a high percentile together with completed throughput and errors. See [latency with queue delay](perf-latency-with-and-without-queueing).
+
+```text
+Light load: small queue
+Moderate load: occasional waits
+Near capacity: tails may grow while service time stays similar
+Record each load and sample size
+```
+
+### Avoid hiding timed-out work
+
+Reporting only completed fast requests can make an overloaded service look healthier. Decide how to account for rejection, timeout and in-flight work. Keep the same request mix for each testing level.
+
+## perf-app-timing-with-a-monotonic-clock
+
+### Use two readings from an elapsed-time source
+
+A system's wall clock can be adjusted while a request runs. Measuring through that adjustment can give a misleading difference. A monotonic clock suitable for elapsed durations allows a local before-and-after calculation. See [time points and durations](relative-and-absolute-timestamps-in-data).
+
+```text
+Read monotonic start
+Execute measured operation
+Read monotonic end
+Duration is end minus start in the clock's units
+```
+
+### Check scope and restart behavior
+
+Monotonic readings generally are not calendar instants and may have process or platform-specific reference origins. Use a separate timestamp for reporting event dates. Document resolution and measurement boundaries.
+
+## perf-explicitly-counting-buffered-work
+
+### Time how far output actually travels
+
+Writing one hundred result lines can finish quickly if the library stores them in a user-space buffer. A consumer may only see them after flush or later operations. Decide whether the benchmark measures buffered acceptance, consumer visibility or durability. See [buffered and durable writes](cached-writes-and-durable-writes).
+
+```text
+Time A ends after write-call returns
+Time B ends after flush and observation by reader
+Stronger persistence can require another measured operation
+```
+
+### Verify useful output at the timed boundary
+
+A benchmark that discards output may omit real storage cost. Test an actual consumer reading complete bytes and state which work was inside the timing.
+
+## perf-presenting-a-result-with-its-assumptions
+
+### Report a reproducible result claim with its denominator
+
+“Twice as fast” could refer to response time or throughput. A concrete report can state that median latency fell from forty to twenty milliseconds on a fixed set of supported queries at a given load. Include failures and variation. See [typical and tail durations](perf-comparing-median-and-tail).
+
+```text
+What: median elapsed time
+Workload: fixed query mix, specified request rate
+Comparison: 40 ms to 20 ms in this sample
+Include environment, versions and observation count
+```
+
+### State where the measurement has evidence
+
+A result from a quiet staging copy may not hold for a larger production workload. Describe supported conclusions and provide enough details to rerun the comparison.

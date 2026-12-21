@@ -1,0 +1,493 @@
+## coding-symbol-alphabet-and-message
+
+### Count message positions and distinct symbols separately
+
+Over alphabet red, blue and green, message red-blue-red has length three even though it uses only two distinct symbols. Encoding a symbol may use more than one character in a textual display. The message unit is the agreed symbol. See [sets versus sequences](sets-and-sequences-distinct).
+
+```text
+Alphabet: {red,blue,green}
+Message positions: red,blue,red
+Alphabet size 3, message length 3, distinct used 2
+```
+
+### Validate what constitutes an alphabet member
+
+A decoder should distinguish an empty message from an invalid symbol. If symbols are multi-character, define token boundaries. Test an unused valid symbol and an unknown one.
+
+## coding-fixed-length-code-for-small-alphabet
+
+### Count states before assigning bit strings
+
+Five distinct symbols need at least three fixed-width bits because two bits provide four words and three provide eight. Assign five unique patterns and leave three unused unless the format has an explicit other purpose. See [unsigned ranges by width](unsigned-range-for-width).
+
+```text
+A=000 B=001 C=010 D=011 E=100
+Example EAC → 100 000 010
+Unassigned: 101,110,111
+```
+
+### Check invalid codes and record completeness
+
+A fixed-width decoder can split the stream into groups of three where the length is known. The final partial group is incomplete, and an unused assigned-width pattern needs a documented error or other meaning.
+
+## coding-variable-length-and-expected-rate
+
+### Compute expected bits per encoded symbol
+
+Suppose code lengths are one, two and two and their symbol probabilities are 0.5, 0.25 and 0.25. The expected length is \(0.5+0.5+0.5=1.5\) bits per symbol. The average concerns a distribution, not the length of one codeword. See [weighted expectation](expectation-as-weighted-average).
+
+```text
+Symbol A: P=.5, length=1, contribution=.5
+B and C: each P=.25, length=2, contribution=.5
+Expected length 1.5
+```
+
+### Include headers and padding when comparing actual files
+
+A short encoded file can use more bytes despite a favorable theoretical rate. Inspect framing overhead and compare the frequency mix of real messages.
+
+## coding-prefix-free-by-concrete-words
+
+### Stop decoding a symbol at a complete leaf
+
+Take A assigned zero, B assigned ten and C assigned eleven. Reading stream `011010`, the leading zero gives A. Next comes eleven for C, then zero for A and ten for B. Because no codeword is a prefix of another, recognizing a full word ends the current symbol. See [prefix decoding trees](coding-tree-for-prefix-decoding).
+
+```text
+Bits 0 11 0 10
+Symbols A C A B
+Each completed bit prefix returns the decoder to the root
+```
+
+### Test a stream ending partway through a word
+
+A final one alone does not select B or C and needs an incomplete-stream outcome. Prefix-free structure supports unambiguous symbol boundaries but an outer message may still need a length.
+
+## coding-ambiguity-in-a-non-prefix-code
+
+### Exhibit two parses of exactly the same bits
+
+Let A use zero, B use one and C use zero-one. Stream `01` can encode C or the pair A then B. A reader cannot reconstruct the intended message from that stream alone under this code. See [prefix-free codes](coding-prefix-free-by-concrete-words).
+
+```text
+C → 01
+AB → 0 followed by 1 → 01
+Competing symbol sequences share one binary representation
+```
+
+### Distinguish this witness from the general prefix condition
+
+Not every code lacking the prefix property is ambiguous. Some require a more involved decoder yet remain uniquely decodable. To disprove uniqueness, give two actual complete parses.
+
+## coding-tree-for-prefix-decoding
+
+### Trace branches one input bit at a time
+
+A decoding tree has A as the zero child of the root. The one child is an internal node with B at zero and C at one. Reading one then zero reaches B before restarting at the root. See [tree traversal basics](reading-a-tree-as-a-graph).
+
+```text
+Root --1→ inner --0→ B, emit B
+Root --0→ A, emit A
+Stream 100 decodes to BA
+```
+
+### Mark unfinished and impossible branches separately
+
+A truncated stream can end at an internal node. A non-full tree may also lack an outgoing edge for an invalid sequence. Test both conditions independently where the code has them.
+
+## coding-kraft-sum-on-three-lengths
+
+### Interpret the sum as capacity in a binary tree
+
+Lengths one, three and three have Kraft sum \(1/2+1/8+1/8=3/4\). At depth three, the length-one codeword occupies four of eight descendant leaves. Each length-three word occupies one additional leaf. See [prefix tree decoding](coding-tree-for-prefix-decoding).
+
+```text
+Possible assignment: 0,100,101
+Depth-three slots used: 4+1+1=6
+Two slots can remain available
+```
+
+### Distinguish proof of existence from a particular assignment
+
+A sum at most one permits some binary prefix code with those lengths. Arbitrarily chosen codewords of the same lengths can still conflict. Check actual prefixes on the proposed assignment.
+
+## coding-huffman-small-frequency-table
+
+### Merge the two smallest weights and compute weighted path cost
+
+For symbols A, B and C with weights six, three and one, merge B and C into weight four. Merge that node with A to form the root. A has depth one, B and C depth two, for weighted cost fourteen over ten symbols. See [expected variable-length cost](coding-variable-length-and-expected-rate).
+
+```text
+Merge 1+3=4
+Merge 4+6=10
+Weighted cost: 6×1 + 3×2 + 1×2 = 14 bits
+Mean 1.4 bits per symbol under these counts
+```
+
+### Handle ties and code transmission explicitly
+
+Different tie choices can produce different exact bit assignments without changing the optimal weighted cost. A decoder must know the chosen tree or a representation of its code lengths.
+
+## coding-run-length-encoding-by-symbols
+
+### Encode consecutive repetitions while retaining order
+
+The sequence `A A A B B A` can be represented by run pairs `(A,3),(B,2),(A,1)`. A single count of four As would lose the split around the B block. Decoding expands the pairs in their stored order. See [counting symbol runs](counting-symbol-runs).
+
+```text
+Input AAABBA
+Run starts at first A, ends when B arrives
+Flush final A as a length-one run
+Decode → AAABBA
+```
+
+### Include the storage size of the count fields
+
+A stream alternating A and B creates one count per symbol, which can cost more than writing raw symbols. Test a final singleton and an empty stream, and reject invalid run lengths under the format.
+
+## coding-bound-a-run-length-field
+
+### Split when a run exceeds the representable maximum
+
+A format allows run counts one through seven. A run of eighteen Bs can become counts seven, seven and four with the same symbol. Their total is eighteen. Whether adjacent encoded runs can share a symbol must be part of the format. See [fixed-width ranges](unsigned-range-for-width).
+
+```text
+Maximum count per record: 7
+Run length 18 → 7 + 7 + 4
+All pieces within range
+Original and decoded lengths agree
+```
+
+### Define the canonical split if byte identity matters
+
+Several valid partitions can produce the same output. A canonical encoder can use maximal chunks and then a shorter remainder. Test seven exactly and eight to verify the transition.
+
+## coding-delta-coding-of-monotone-values
+
+### Save the initial value and reconstruct by addition
+
+Values twelve, sixteen, sixteen and twenty-one can be encoded as initial twelve and differences four, zero and five. Starting from twelve, cumulative addition reconstructs each original position. See [prefix scans](prefix-total-scan).
+
+```text
+Sequence: 12,16,16,21
+Store starting 12 and deltas 4,0,5
+Recover: 12→16→16→21
+```
+
+### Verify signedness and resynchronization
+
+A decreasing sequence requires signed differences unless the input contract forbids it. Losing one delta can affect later recovered values. A periodic absolute checkpoint can support seeking or limit error propagation.
+
+## coding-absolute-values-versus-prediction-errors
+
+### Trace an identical prediction at writer and reader
+
+Suppose predictor uses the last sample for the next. Sequence ten, thirteen, twelve stores initial ten and residuals three and minus one. The decoder computes the same preceding value and adds the signed residual to recover the next sample. See [delta coding](coding-delta-coding-of-monotone-values).
+
+```text
+Prediction at second value 10, residual 3 → 13
+Prediction at third value 13, residual −1 → 12
+Decoder updates predictor after each recovered value
+```
+
+### Evaluate residual range and decoder agreement
+
+A useful predictor may concentrate residuals around zero. It still needs a representation for larger errors and a shared reset rule. Test negative residuals and abrupt transitions.
+
+## coding-dictionary-replacing-repeated-fragments
+
+### Count dictionary cost along with references
+
+A message repeats phrase “north bridge” several times. A dictionary can store that phrase once and put a shorter reference at each occurrence. The result saves bytes only if substitutions outweigh the dictionary and framing overhead. See [total compressed size](coding-size-with-a-header).
+
+```text
+Phrase length 12 bytes in ASCII
+Four literal copies: 48 bytes
+Four 1-byte references plus 12 dictionary bytes: 16 bytes before framing
+Compare complete sizes
+```
+
+### Keep literal spelling distinct from a reference marker
+
+The decoder must tell reference tokens from arbitrary literal input. Include escape and dictionary-boundary rules. Test a short message with an unused dictionary and one containing the reserved marker.
+
+## coding-back-reference-relative-to-output
+
+### Decode a copy instruction from already available output
+
+After emitting literal `ABC`, a toy decoder can apply distance three and length three to emit another ABC. The distance is relative to output position, not to the encoded input cursor. Check it refers to available data under the format. See [replacing repeated fragments](coding-dictionary-replacing-repeated-fragments).
+
+```text
+Output before copy: ABC
+Distance 3 points to initial A
+Copy 3 symbols: ABC
+Final output: ABCABC
+```
+
+### Specify overlapping copies when the format permits them
+
+Some formats allow newly produced symbols to become reference sources within the same command. A naive fixed slice can behave differently. Test an invalid distance and the smallest allowed overlap.
+
+## coding-size-with-a-header
+
+### Solve the break-even point in a simple overhead model
+
+If payload compression uses six bytes for every ten original bytes and metadata takes twelve bytes, approximate compressed size is \(0.6n+12\). Strict saving under this model requires \(n>30\). Actual padding and record boundaries can shift the exact threshold. See [when compression increases size](coding-when-a-compressor-increases-size).
+
+```text
+Raw 20 → payload 12 + header 12 = 24
+Raw 30 → 18 + 12 = 30
+Raw 50 → 30 + 12 = 42
+```
+
+### Report total bytes at the real storage boundary
+
+Include checksums, dictionaries and padding where applicable. Compare the result with the actual raw representation, including metadata it would also require.
+
+## coding-lossless-and-lossy-criteria
+
+### Choose the property that must survive a round trip
+
+A lossless backup decoder must recover every original byte. A lossy audio or image representation can instead preserve values within an agreed quality criterion. The test needs a reference and a measure connected to the application. See [exact round trips](lossless-round-trip-for-records).
+
+```text
+Lossless test: decoded bytes equal original bytes
+Lossy test: compare against a specified fidelity measure, such as maximum error
+Preserve structural requirements in both
+```
+
+### Keep a metadata contract alongside the signal contract
+
+A format can reconstruct sample values while discarding optional metadata. Decide whether that is allowed. Test an empty sample, ordinary data and a boundary-sensitive case.
+
+## coding-quantizing-a-numeric-sample
+
+### Apply a declared rounding rule and reconstruct a level
+
+With step size 0.25 and nearest-level quantization, input 0.62 maps to 0.5 because it is 0.12 away from 0.5 and 0.13 from 0.75. A value exactly halfway requires a tie rule. See [absolute and relative error](numerics-absolute-and-relative-error).
+
+```text
+Sample .62
+Nearest level .50
+Absolute error .12
+Midpoint .625 needs a declared tie behavior
+```
+
+### Separate finite range from spacing
+
+Values beyond the supported range may clip at the last level. Then the usual half-step bound no longer holds. Test a midpoint, a value near zero and one outside range.
+
+## coding-reference-and-quantization-error
+
+### Compute signed and absolute errors per sample
+
+With nearest levels spaced one half unit apart, input 0.1 maps to zero and 0.9 maps to one. Reconstructed-minus-original errors are minus 0.1 and plus 0.1. Their mean is zero although both samples changed. See [absolute and squared errors](learning-mae-and-mse-by-hand).
+
+```text
+Sample .1 → 0, error -.1
+Sample .9 → 1, error +.1
+Mean signed error 0
+Mean absolute error .1
+```
+
+### Decide which summary exposes your risk
+
+Maximum absolute error measures the largest difference. Mean error can expose bias but cancels opposing errors. Keep original units and include values near clipping limits.
+
+## coding-entropy-of-a-fair-bit
+
+### Evaluate two contributions to the entropy formula
+
+A fair binary symbol has two outcomes of probability \(1/2\). Each contributes \(-\tfrac12\log_2(\tfrac12)=\tfrac12\) bit, giving Shannon entropy one bit per draw. A deterministic bit has entropy zero. See [information of a rare symbol](coding-surprise-of-a-rare-symbol).
+
+```text
+Fair probabilities .5,.5 → entropy 1 bit
+Deterministic probabilities 1,0 → entropy 0 bits
+The contribution at probability zero uses the limiting value zero
+```
+
+### State whether successive draws are independent
+
+For a repeated identical bit drawn once and copied many times, each position can still have a fair marginal. The whole repeated block has only one bit of uncertainty under that model.
+
+## coding-surprise-of-a-rare-symbol
+
+### Compare a rare and common outcome under one model
+
+If symbol A has probability one eighth, its surprisal is \(-\log_2(1/8)=3\) bits. A symbol of probability one half yields one bit. This scores a realized outcome under the assumed distribution. See [binary entropy](coding-entropy-of-a-fair-bit) for the average.
+
+```text
+Probability 1/2 → 1 bit
+Probability 1/4 → 2 bits
+Probability 1/8 → 3 bits
+Independent outcomes add surprisal because their probabilities multiply
+```
+
+### Keep rare observations distinct from model impossibilities
+
+A model assigning probability zero to an observed outcome would incur unbounded log loss. Smoothing can address limited observed counts under a defined model. State the logarithm base.
+
+## coding-empirical-distribution-for-a-message
+
+### Turn a short sequence into normalized counts
+
+The message ABACAA has six symbols. A occurs four times, B once and C once. Their empirical probabilities are \(2/3\), \(1/6\) and \(1/6\). These frequencies do not describe the order of the message. See [dictionary frequency counts](dictionary-count-frequencies).
+
+```text
+A: 4 of 6
+B: 1 of 6
+C: 1 of 6
+Probabilities sum to 1
+```
+
+### Track sample scope before using the model
+
+In a short message an absent symbol may still be possible in the broader source. Use distinct training data or a smoothing policy if required. Empty input has no empirical proportions.
+
+## coding-conditional-structure-in-repeated-pairs
+
+### Compare identical symbol counts with different predictable structure
+
+Strings ABABAB and AABABB both contain three As and three Bs. Under a model that already knows the first string alternates, each later symbol is predictable from its predecessor. Marginal symbol probabilities alone ignore the ordering information. See [conditional probability](conditional-probability-with-counts).
+
+```text
+Both marginal histograms: A=3, B=3
+ABABAB: observed transitions are only A→B and B→A
+AABABB also contains A→A and B→B
+```
+
+### Include context cost when encoding
+
+A model can use recent symbols to predict the next, but storing or learning that model can have overhead. Compare complete encode sizes and test records whose start resets context.
+
+## coding-byte-padding-and-true-bit-length
+
+### Determine which final bits carry data
+
+A message with thirteen bits occupies two bytes when packed. Three positions in the final physical byte are padding under a simple format. A decoder needs the true length or another unambiguous end marker. See [fixed-length codewords](coding-fixed-length-code-for-small-alphabet).
+
+```text
+Useful bits 13
+Storage 16 bits
+Padding 3 bits
+With a recorded bit length, read exactly the first 13 defined positions
+```
+
+### Test inputs around the byte boundary
+
+With exactly eight bits there is no partial last byte. With nine there are seven pad positions. Confirm the format's pad-bit rules and what happens for an empty input.
+
+## coding-bit-order-within-a-byte
+
+### Trace the same bits with opposite packing orders
+
+If the first three bits are one, zero, one and the rest pad with zeros, most-significant-first packing yields `10100000`, or hex A0. Least-significant-first packing yields `00000101`, or hex 05. See [hexadecimal bytes](reading-hexadecimal-bytes).
+
+```text
+Stream prefix: 1,0,1
+Fill positions 7,6,5 → A0
+Fill positions 0,1,2 → 05
+The announced stream length remains 3
+```
+
+### Test across a full byte boundary
+
+Byte order describes how several bytes represent larger values. Bit order here describes placement of successive stream bits within one byte. Use a non-symmetric sequence spanning two bytes to test both.
+
+## coding-escape-a-reserved-symbol
+
+### Verify a literal marker passes through the framing layer
+
+Suppose a toy stream uses `|` as delimiter and doubles it inside a record. Data `A|B` becomes `A||B` before appending the closing delimiter. Decoding needs a rule that distinguishes doubled markers from record boundaries. See [separators and escaping](delimiters-and-escaping).
+
+```text
+Literal data: A|B
+Encoded content: A||B
+Single unescaped marker terminates under a grammar with unambiguous framing
+```
+
+### Check whether the rule covers adjacent empty records
+
+A pair of delimiters may also represent two consecutive boundaries, which makes this doubling rule ambiguous under some grammars. Use a separate escape symbol or other framing if both interpretations are allowed. Test an empty record following a delimiter.
+
+## coding-resetting-a-context-between-records
+
+### Decode a record by starting at its boundary
+
+A stream delta-codes values using the last recovered reading. To decode record two on its own, store its starting value and reset the predictor. If it inherits record one's final state, seeking directly to record two lacks that state. See [delta coding](coding-delta-coding-of-monotone-values).
+
+```text
+Record 1 encoded: absolute 10, delta +2
+Record 2 encoded: absolute 20, delta -1
+Stand-alone record 2 decodes 20,19 after reset
+```
+
+### Balance independence and compression
+
+Carrying context across records can help compression but makes recovery and seeking more dependent on earlier records. Test decoding a middle record by itself under the promised contract.
+
+## coding-lossless-test-with-a-byte-reference
+
+### Compare an independent fixture in both directions
+
+A format writer and reader may encode a short integer in the same incorrect byte order and still pass their own round trip. A known exact binary fixture breaks that symmetry. Check writer output against the fixture and decode its bytes independently. See [round-trip tests](round-trip-tests).
+
+```text
+Logical value 258
+Agreed big-endian bytes 01 02
+Writer must emit 01 02
+Reading those independent bytes must return 258
+```
+
+### Include an invalid byte sequence too
+
+A test of valid examples cannot verify rejection of truncated records or invalid field sizes. Add one with a documented failure and one spanning a meaningful boundary.
+
+## coding-distribution-mismatch-and-code-length
+
+### Measure weighted lengths after probabilities change
+
+Use a code with A length one and B, C length two. If A occurs three quarters of the time, expected length is 1.25. If A occurs only one quarter, expected length rises to 1.75 with the same code. See [expected code length](coding-variable-length-and-expected-rate).
+
+```text
+A frequency .75 → .75×1 + .25×2 = 1.25
+A frequency .25 → .25×1 + .75×2 = 1.75
+Valid code, different efficiency
+```
+
+### Compare improvements with adaptation cost
+
+Updating a dictionary or code model can introduce extra metadata. Analyze several representative blocks and include complete sizes. For small blocks, a shared fixed dictionary can cost less overall even when its bit rate is worse.
+
+## coding-when-a-compressor-increases-size
+
+### Count a short payload and its surrounding bytes
+
+A four-byte raw record might compress to two payload bytes. Adding a format header of five bytes produces seven total. Compression reduced the payload but expanded the object the consumer stores. See [size with a header](coding-size-with-a-header).
+
+```text
+Raw representation: 4 bytes
+Compressed payload: 2 bytes
+Header: 5 bytes
+Final representation: 7 bytes
+```
+
+### Choose fallback behavior using the whole object contract
+
+A format can permit writing raw data with an explicit marker when compression is unhelpful. Test an empty input, a short repeated message and already compact data.
+
+## coding-streaming-decode-and-output-budget
+
+### Check the remaining size limit before expanding a run
+
+A toy decoder is permitted to emit at most twenty bytes. It has already produced sixteen and reads a run length six. Only four output bytes remain in budget, so under an all-or-nothing run rule the expansion is rejected before writing. See [bounded imports](bounded-file-imports).
+
+```text
+Decoded so far 16
+Limit 20
+Next run 6 exceeds remaining 4
+Report limit error without completing that run
+```
+
+### Test exact boundary and repeated small expansions
+
+A per-run maximum alone can miss cumulative overflow. Check the total before every committed expansion and define treatment of partial results. Include a run of four and then another positive-length run.

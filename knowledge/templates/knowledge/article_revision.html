@@ -1,0 +1,12 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+{% block title %}{{ revision.title|default:revision.get_status_display }} · {% trans "Revision" %} {{ revision.number }} · Anbloq{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="narrow-layout article-dashboard">
+  <a class="eyebrow" href="{% url 'my_articles' %}">← {% trans "My articles" %}</a>
+  <aside class="article-notice"><strong>{{ revision.get_status_display }}</strong><p>{% trans "This workspace is private. Readers only see the latest approved version." %}</p>{% if revision.review_note %}<p><strong>{% trans "Review note" %}:</strong> {{ revision.review_note|linebreaksbr }}</p>{% endif %}</aside>
+  <div class="article-inline-actions">{% if is_owner %}{% if revision.status == "pending" %}<form method="post" action="{% url 'withdraw_article' revision.page_id %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% trans "Withdraw and edit" %}</button></form>{% else %}<a class="button button--secondary" href="{% url 'edit_article' revision.page_id %}">{% trans "Edit article" %}</a>{% endif %}{% endif %}{% if can_review and revision.status == "pending" %}<a class="button button--primary" href="{% url 'review_article' revision.pk %}">{% trans "Review article" %}</a>{% endif %}{% if revision.page.published %}<a class="button button--ghost" href="{{ revision.page.get_absolute_url }}">{% trans "Published version" %}</a>{% endif %}</div>
+  <article class="wiki-page"><p class="eyebrow">{% trans "Revision" %} {{ revision.number }} · {% if revision.author %}@{{ revision.author.username }}{% else %}{% trans "Deleted account" %}{% endif %} · {{ revision.updated_at|date:"SHORT_DATETIME_FORMAT" }}</p><h1>{{ revision.title|default:revision.get_status_display }}</h1><p class="wiki-page__lead">{{ revision.summary }}</p>{% include "knowledge/_article_body.html" %}</article>
+</div>
+{% endblock %}

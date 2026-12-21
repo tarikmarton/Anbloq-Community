@@ -1,0 +1,91 @@
+<h2>Wie eine Galois-Gruppe in Matrizen wirkt</h2>
+<p>Die absolute Galois-Gruppe \(G_K=\operatorname{Gal}(\overline K/K)\) eines Zahlkörpers sammelt die
+Symmetrien aller endlichen algebraischen Erweiterungen von \(K\). Eine \(\ell\)-adische Galois-Darstellung ist
+ein stetiger Homomorphismus nach \(\mathrm{GL}_n(L)\), wobei \(L\) eine endliche Erweiterung von
+\(\mathbb Q_\ell\) ist. Die Stetigkeit verbindet die profinite Topologie von \(G_K\) mit der
+\(\ell\)-adischen Topologie der Matrizen. Ein stabiles ganzes Gitter erlaubt Reduktionen modulo Potenzen des
+maximalen Ideals und führt zu endlich vielen Matrizen auf jeder festen Stufe.</p>
+<p>Ein Gitter entsteht etwa aus den \(\ell^m\)-Torsionspunkten einer elliptischen Kurve \(E/K\).
+Multiplikation mit \(\ell\) verbindet die Stufen. Der inverse Limes
+\[
+ T_\ell(E)=\varprojlim_m E[\ell^m](\overline K)
+\]
+ist ein freier \(\mathbb Z_\ell\)-Modul vom Rang zwei.
+Die Galois-Gruppe wirkt auf den Koordinaten der Torsionspunkte und damit auf diesem Modul.
+Die Weil-Paarung koppelt die Determinante der Darstellung an die Wirkung auf den \(\ell\)-Potenz-Einheitswurzeln.
+Insbesondere ist die Determinante der zyklotomische Charakter. Dieser geometrische Ursprung liefert
+Informationen über die Matrixwirkung, bevor man einzelne Matrizen ausrechnet.</p>
+
+<h2>Frobenius-Elemente und charakteristische Polynome</h2>
+<p>An einer endlichen Stelle \(v\) mit Restklassenkörper der Größe \(q_v\) wirkt der arithmetische
+Frobenius auf der algebraischen Abschließung des Restklassenkörpers durch \(x\mapsto x^{q_v}\).
+Die Zerlegungsgruppe an einer gewählten Fortsetzung der Stelle bildet auf diese Restklassen-Galois-Gruppe ab.
+Der Kern ist die Trägheitsgruppe. Bei einer unverzweigten Darstellung hängt das Bild des
+Frobenius daher vom gewählten Lift nur bis auf Konjugation ab. Spur, Determinante und
+charakteristisches Polynom geben messbare Größen.</p>
+<p>Ein einfaches Beispiel liefert \(\mathbb Q(i)/\mathbb Q\). Für eine ungerade Primzahl \(p\) ist
+\(i^p=i\) bei \(p\equiv1\bmod4\) und \(i^p=-i\) bei \(p\equiv3\bmod4\).
+Der quadratische Charakter erkennt damit die Zerlegung von \(p\) durch die Werte \(+1\) und \(-1\).
+Für \(T_\ell(E)\) an einer Stelle guter Reduktion mit Restcharakteristik ungleich \(\ell\) gilt allgemeiner
+\[
+ \det(XI-\rho_{E,\ell}(\operatorname{Frob}_v))
+   =X^2-\bigl(q_v+1-\#E(\mathbb F_{q_v})\bigr)X+q_v .
+\]
+Der Dichtesatz von Chebotarëv und der Charaktervergleich in Charakteristik null erklären die Stärke
+solcher Messungen. Haben zwei stetige, außerhalb endlich vieler Stellen unverzweigte
+\(\ell\)-adische Darstellungen an fast allen Stellen dieselben Frobenius-Spuren,
+so sind ihre Halbeinfachmachungen isomorph. Die Spuren erfassen im Allgemeinen keine Erweiterungsklassen
+zwischen den irreduziblen Bestandteilen.</p>
+
+<h2>Deformationsringe und der Tangentialraum</h2>
+<p>Fixiere eine endliche Menge \(S\) von Stellen, die die Stellen über \(\ell\) enthält, und schreibe \(G_{K,S}\)
+für die Galois-Gruppe der maximalen außerhalb \(S\) unverzweigten Erweiterung.
+Eine residuale Darstellung \(\bar\rho:G_{K,S}\to\mathrm{GL}_n(k)\) über einem endlichen Körper \(k\)
+soll in vollständige noethersche lokale Koeffizientenringe \(A\) mit Restklassenkörper \(k\) geliftet werden.
+Als Koeffizientenbasis kann man den Wittvektorring \(W(k)\) wählen, also den vollständigen
+unverzweigten Bewertungsring mit Restklassenkörper \(k\).
+Zwei Liftings gelten als strikt äquivalent, wenn eine modulo dem maximalen Ideal identische Matrix sie konjugiert.
+Für absolut irreduzibles \(\bar\rho\) stellt unter Mazurs Endlichkeitsbedingung ein universeller
+Deformationsring \(R_{\bar\rho}\) diesen Funktor dar.
+Konkret entspricht jedes Lifting bis auf diese Äquivalenz einem stetigen lokalen Ringhomomorphismus
+\(R_{\bar\rho}\to A\). Vorgeschriebene lokale und Determinantenbedingungen wählen passende Unterfunktoren
+und in repräsentierbaren Fällen Quotientenringe aus.
+<cite data-source-url="https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/a/189/files/2023/01/Deforming-Galois-Representations.pdf" data-source-title="Barry Mazur, Deforming Galois representations (1989)"></cite></p>
+<p>Die erste Näherung rechnet man über den dualen Zahlen \(k[\epsilon]/(\epsilon^2)\) aus. Jedes Lifting
+hat dort die Form \(\rho(g)=(I+\epsilon c(g))\bar\rho(g)\). Aus der Multiplikativität folgt
+\[
+ c(gh)=c(g)+\bar\rho(g)c(h)\bar\rho(g)^{-1}.
+\]
+Die Abbildung \(c\) ist also ein \(1\)-Kozykel mit Koeffizienten in dem durch Konjugation wirkenden Modul
+\(\operatorname{ad}\bar\rho\). Konjugation durch \(I+\epsilon M\) ändert \(c\) um einen Korand.
+Der Tangentialraum ist folglich \(H^1(G_{K,S},\operatorname{ad}\bar\rho)\), bevor man weitere Bedingungen auferlegt.
+Bei einer vorgegebenen lokalen Deformationsbedingung sind nur diejenigen Klassen zulässig, deren
+Einschränkungen zu den erlaubten lokalen Tangentialräumen gehören. Beim Heben über
+kleine Erweiterungen treten Obstruktionsklassen in \(H^2\) auf.
+Diese Rechnung erklärt, warum Galois-Kohomologie die Zahl der infinitesimalen Parameter und die möglichen
+Relationen des Deformationsrings kontrolliert.</p>
+
+<h2>Modularität über den Vergleich R = T</h2>
+<p>Gegeben sei eine residuale Darstellung, die aus einer Modulform stammt.
+Die am zugehörigen maximalen Ideal lokalisierte Hecke-Algebra \(\mathbb T\) sammelt die Eigenwertsysteme
+mit diesem residualen Typ. Wenn ihre zugehörige Galois-Darstellung die gewählten lokalen Bedingungen erfüllt,
+liefert die universelle Eigenschaft des Deformationsrings einen Ringhomomorphismus
+\[
+ R\longrightarrow\mathbb T,\qquad
+ \operatorname{tr}\rho^{\mathrm{univ}}(\operatorname{Frob}_q)\longmapsto T_q
+\]
+an den passenden unverzweigten Primzahlen \(q\).
+Ein Isomorphismus bedeutet, dass auch ein Lifting, das man zunächst aus der Geometrie kennt,
+über die Hecke-Algebra parametrisiert wird. Das ist der Kern eines Modularitätshebungssatzes.
+In der Taylor–Wiles-Methode fügt man vorübergehend Hilfsprimzahlen mit kontrollierten Kongruenzen
+hinzu. Die entstehenden Moduln lassen sich über wachsende Gruppenringe vergleichen.
+Das Zusammenfügen dieser Daten liefert die Kontrolle über die Größen von \(R\) und \(\mathbb T\),
+die eine bloße Übereinstimmung residualer Spuren nicht liefern würde.
+<cite data-source-url="https://annals.math.princeton.edu/1995/141-3/p02" data-source-title="Richard Taylor und Andrew Wiles, Ring-theoretic properties of certain Hecke algebras (1995)"></cite></p>
+<p>Wiles und Taylor–Wiles erhielten auf diesem Weg die Modularität semistabiler elliptischer Kurven über
+\(\mathbb Q\). Die Voraussetzungen betreffen unter anderem die residuale Modularität,
+Irreduzibilität und das Verhalten an den Stellen über \(\ell\). Andere lokale Bedingungen
+können andere Deformationsringe ergeben. Eine konkrete Anwendung prüft deshalb zuerst, welcher
+Deformationsfunktor die geometrische Darstellung enthält, und dann, ob der Vergleich mit der
+passenden Hecke-Algebra bewiesen ist.
+<cite data-source-url="https://annals.math.princeton.edu/1995/141-3/p01" data-source-title="Andrew Wiles, Modular elliptic curves and Fermat’s Last Theorem (1995)"></cite></p>

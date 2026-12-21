@@ -1,0 +1,95 @@
+{% load i18n lucide %}
+
+<article
+  class="review-card{% if review.deleted %} review-card--deleted{% endif %}"
+  id="review-{{ review.pk }}"
+>
+  <header class="review-card__header">
+    <div class="review-card__people">
+      <span class="member-identity"><a class="author-link" href="{% url 'profile' review.reviewer.username %}">
+        {% if review.reviewer.profile.profile_image_src %}
+          <img class="avatar" src="{{ review.reviewer.profile.profile_image_src }}" alt="" width="32" height="32" loading="lazy">
+        {% else %}
+          <span class="avatar avatar--initials" aria-hidden="true">{{ review.reviewer.username|slice:":1"|upper }}</span>
+        {% endif %}
+        <span>
+          {% include "discussions/components/member_name.html" with member=review.reviewer hide_badges=True %}
+          <small>@{{ review.reviewer.username }}</small>
+        </span>
+      </a>{% include "discussions/components/member_badges.html" with member=review.reviewer %}</span>
+    </div>
+
+    <div class="review-card__dates">
+      <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"DATE_FORMAT" }}</time>
+      {% if review.edited and not review.deleted %}
+        <span>{% trans "Edited" %}</span>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if review.deleted %}
+    <p class="removed-placeholder">{% trans "[deleted by reviewer]" %}</p>
+  {% else %}
+    <div class="review-card__content">
+      <h2>{{ review.title }}</h2>
+      {{ review.body|linebreaks }}
+    </div>
+  {% endif %}
+
+  <footer class="review-card__footer">
+    <div class="review-score" aria-label="{% blocktrans with score=review.score %}Review score: {{ score }}{% endblocktrans %}">
+      {% if user.is_authenticated and user != review.reviewer and not review.deleted %}
+        <form method="post" action="{% url 'user_reviews:upvote' review.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button
+            class="vote-button{% if review.viewer_vote == 1 %} vote-button--active{% endif %}"
+            type="submit"
+            aria-pressed="{% if review.viewer_vote == 1 %}true{% else %}false{% endif %}"
+          >
+            {% icon "arrow-up" %}
+            <span>{% trans "Upvote" %}</span>
+            <strong>{{ review.upvote_count }}</strong>
+          </button>
+        </form>
+        <form method="post" action="{% url 'user_reviews:downvote' review.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button
+            class="vote-button{% if review.viewer_vote == -1 %} vote-button--active{% endif %}"
+            type="submit"
+            aria-pressed="{% if review.viewer_vote == -1 %}true{% else %}false{% endif %}"
+          >
+            {% icon "arrow-down" %}
+            <span>{% trans "Downvote" %}</span>
+            <strong>{{ review.downvote_count }}</strong>
+          </button>
+        </form>
+      {% else %}
+        <span class="review-score__summary">{% icon "arrow-up" %} {{ review.upvote_count }}</span>
+        <span class="review-score__summary">{% icon "arrow-down" %} {{ review.downvote_count }}</span>
+      {% endif %}
+      <span class="review-score__net">
+        {% blocktrans with score=review.score %}Score {{ score }}{% endblocktrans %}
+      </span>
+    </div>
+
+    {% if user == review.reviewer and not review.deleted %}
+      <div class="review-card__actions">
+        <a class="button button--ghost" href="{% url 'user_reviews:edit' review.pk %}">
+          {% icon "square-pen" %}<span>{% trans "Edit" %}</span>
+        </a>
+        <form
+          method="post"
+          action="{% url 'user_reviews:delete' review.pk %}"
+          data-confirm="{% trans 'Delete this review? Its place in the record will remain visible.' %}"
+        >
+          {% csrf_token %}
+          <button class="button button--danger" type="submit">
+            {% icon "trash-2" %}<span>{% trans "Delete" %}</span>
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </footer>
+</article>

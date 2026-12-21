@@ -1,0 +1,229 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide seo %}
+
+{% block canonical_href %}{{ site_url }}{{ page.get_absolute_url }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ page.get_absolute_url }}{% endblock %}
+{% block hreflang %}{% include "knowledge/_language_alternates.html" %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block structured_data %}{% if article_schema %}{% json_ld article_schema %}{% endif %}{% endblock %}
+{% block og_title %}{{ page.title }}{% endblock %}
+{% block meta_description %}{% if page.summary %}{{ page.summary|striptags|truncatechars:160 }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_description %}{% if page.summary %}{{ page.summary|striptags|truncatechars:160 }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}
+  {% if page.image_url %}
+    <meta property="og:image" content="{{ page.image_url }}">
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=5">
+{% if not page.published_revision or page.wikipedia_title %}{% include "knowledge/_katex.html" %}{% endif %}
+{% endblock %}
+
+{% block title %}{{ page.title }} · Anbloq{% endblock %}
+{% block robots_meta %}{% if not page.search_indexable %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-reading-layout">
+  <article class="wiki-page">
+    <div class="wiki-page__hero{% if page.image_url %} wiki-page__hero--with-image{% endif %}">
+      <header class="wiki-page__header">
+        <nav class="wiki-page__breadcrumb eyebrow" aria-label="{% trans 'Breadcrumb' %}">
+          <a href="{% url 'knowledge' %}">{% trans "Knowledge" %}</a>
+          {% if knowledge_topic %}
+            <span aria-hidden="true">/</span>
+            <a href="{{ forum_path }}">{{ knowledge_topic.group.forum.name }}</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ group_path }}" lang="{{ group_language }}">{{ group_title }}</a>
+          {% elif page.topic %}
+            <span aria-hidden="true">/</span> <span>{{ page.topic }}</span>
+          {% endif %}
+        </nav>
+        <h1>
+          {% if page.slug == "java" %}
+            {% icon "code-2" %}
+          {% else %}
+            {% icon "book-open" %}
+          {% endif %}
+          <span{% if page.content_language %} lang="{{ page.content_language }}"{% endif %} dir="auto">{{ page.title }}</span>
+        </h1>
+        {% if page.summary %}
+          <p class="wiki-page__lead"{% if page.content_language %} lang="{{ page.content_language }}"{% endif %} dir="auto">{{ page.summary }}</p>
+        {% endif %}
+        {% include "knowledge/_language_switch.html" with switch_class="article-inline-actions" %}
+        {% if page.published_revision %}
+          <p class="muted">{% if page.published_revision.author %}<a href="{% url 'profile' page.published_revision.author.username %}">@{{ page.published_revision.author.username }}</a> · {% endif %}{% trans "Moderator approved" %} · {{ page.published_revision.reviewed_at|date:"SHORT_DATE_FORMAT" }}{% if page.wikipedia_title %} · {% trans "Edited on Anbloq" %}{% endif %}</p>
+        {% endif %}
+        <div class="article-inline-actions">{% if page.published_revision or page.wikipedia_title %}<a class="button button--ghost" href="{% url 'article_history' page.slug %}">{% trans "Article history" %}</a>{% endif %}{% if can_edit_article %}<a class="button button--secondary" href="{% url 'edit_article' page.pk %}">{% trans "Edit article" %}</a>{% endif %}</div>
+      </header>
+
+      {% if page.image_url %}
+        <figure class="wiki-page__image">
+          <img
+            src="{{ page.image_url }}"
+            alt="{{ page.title }}"
+            {% if page.image_width and page.image_height %}width="{{ page.image_width }}" height="{{ page.image_height }}"{% endif %}
+            fetchpriority="high"
+            decoding="async"
+          >
+          <figcaption>
+            {% if page.source_url %}
+              <a href="{{ page.source_url }}" rel="nofollow noopener">{% trans "Lead image from the original reference" %}</a>
+            {% else %}
+              {% trans "Article image" %}
+            {% endif %}
+          </figcaption>
+        </figure>
+      {% endif %}
+    </div>
+
+    <dl class="archive-ledger wiki-page__ledger" aria-label="{% trans 'Article metadata' %}">
+      <div>
+        <dt>{% trans "Source" %}</dt>
+        <dd>
+          {% if page.source_url %}
+            <a href="{{ page.source_url }}" rel="nofollow noopener">{% if page.wikipedia_language %}Wikipedia{% else %}{% trans "Original reference" %}{% endif %}</a>
+          {% else %}
+            Anbloq
+          {% endif %}
+        </dd>
+      </div>
+      {% if page.content_language %}
+        <div>
+          <dt>{% trans "Language" %}</dt>
+          <dd>{{ page.content_language|language_name_local }}</dd>
+        </div>
+      {% endif %}
+      <div>
+        <dt>{% if page.wikipedia_title %}{% trans "Imported" %}{% else %}{% trans "Created" %}{% endif %}</dt>
+        <dd><time datetime="{{ page.created_at|date:'c' }}">{{ page.created_at|date:"Y-m-d" }}</time></dd>
+      </div>
+      <div>
+        <dt>{% trans "Updated" %}</dt>
+        <dd><time datetime="{{ page.updated_at|date:'c' }}">{{ page.updated_at|date:"Y-m-d" }}</time></dd>
+      </div>
+      {% if article_sections %}
+        <div>
+          <dt>{% trans "Chapters" %}</dt>
+          <dd>{{ article_sections|length }}</dd>
+        </div>
+      {% endif %}
+      <div>
+        <dt>{% trans "Reading time" %}</dt>
+        <dd>{% blocktrans with minutes=reading_minutes %}{{ minutes }} min{% endblocktrans %}</dd>
+      </div>
+    </dl>
+
+    {% if article_sections|length > 1 %}
+      <details class="wiki-page__toc-inline">
+        <summary>{% icon "hash" %}<span>{% trans "In this article" %}</span><small>{% blocktrans count counter=article_sections|length %}{{ counter }} chapter{% plural %}{{ counter }} chapters{% endblocktrans %}</small></summary>
+        <ol>
+          {% for section in article_sections %}
+            <li><a href="#{{ section.id }}"><span aria-hidden="true">{{ section.number|stringformat:"02d" }}</span><span{% if page.content_language %} lang="{{ page.content_language }}"{% endif %}>{{ section.heading }}</span></a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    {% endif %}
+
+    {% if page.facts %}
+      <dl class="wiki-page__facts" aria-label="{% trans 'Page facts' %}">
+        {% for fact in page.facts %}
+          <div>
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+
+    <div class="wiki-page__sections">
+      {% if document %}
+        {% include "knowledge/_article_body.html" %}
+      {% else %}
+      {% for section in article_sections %}
+        <section id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
+          <p class="wiki-page__chapter-label">{% blocktrans with number=section.number|stringformat:"02d" %}Chapter {{ number }}{% endblocktrans %}</p>
+          <div{% if page.content_language %} lang="{{ page.content_language }}"{% endif %} dir="auto">
+            <h2 id="{{ section.id }}-title">{{ section.heading }}</h2>
+            {{ section.body|linebreaks }}
+          </div>
+        </section>
+      {% empty %}
+        <section class="empty-state empty-state--compact">
+          <h2>{% trans "No sections recorded" %}</h2>
+          <p>{% trans "This page has been created, but no reference sections are published." %}</p>
+        </section>
+      {% endfor %}
+      {% endif %}
+    </div>
+
+    <footer class="wiki-page__footer">
+      {% if page.wikipedia_title and page.source_url %}
+        <a href="{{ page.source_url }}" rel="nofollow noopener">{% icon "arrow-up-right" %}<span>{% trans "Original article and contributors on Wikipedia" %}</span></a>
+        <a href="{{ wikipedia_license }}" rel="license noopener">CC BY-SA 4.0</a>
+      {% elif page.source_url %}
+        <a href="{{ page.source_url }}" rel="nofollow noopener">{% icon "arrow-up-right" %}<span>{% trans "Original reference" %}</span></a>
+      {% endif %}
+      {% if knowledge_topic %}
+        {% with forum=knowledge_topic.group.forum %}
+          <a href="{{ forum_path }}">{% icon "book-open" %}<span>{{ forum.name }}</span></a>
+          {% if forum.discussion_category.is_active %}
+            <a href="{{ forum.discussion_category.get_absolute_url }}">{% icon "message-square" %}<span>{% trans "Browse discussions" %}</span></a>
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        <a href="{% url 'knowledge' %}">{% icon "book-open" %}<span>{% trans "Back to knowledge" %}</span></a>
+      {% endif %}
+    </footer>
+  </article>
+
+  {% if article_sections or related_pages or related_discussions %}
+    <aside class="page-context-panel" aria-label="{% trans 'Article navigation' %}">
+      {% if article_sections %}
+        <nav class="side-panel page-toc" aria-labelledby="page-toc-title">
+          <h2 id="page-toc-title">{% icon "hash" %}<span>{% trans "In this article" %}</span></h2>
+          <ol>
+            {% for section in article_sections %}
+              <li><a href="#{{ section.id }}"><span aria-hidden="true">{{ section.number|stringformat:"02d" }}</span><span{% if page.content_language %} lang="{{ page.content_language }}"{% endif %}>{{ section.heading }}</span></a></li>
+            {% endfor %}
+          </ol>
+        </nav>
+      {% endif %}
+
+      {% if related_pages %}
+        <section class="side-panel page-side-panel" aria-labelledby="related-pages-title">
+          <h2 id="related-pages-title">{% icon "book-open" %}<span>{% trans "Related pages" %}</span></h2>
+          <div class="archive-links">
+            {% for related_page in related_pages %}
+              <a href="{{ related_page.get_absolute_url }}">
+                {% if related_page.slug == "java" %}
+                  {% icon "code-2" %}
+                {% else %}
+                  {% icon "book-open" %}
+                {% endif %}
+                <span{% if related_page.content_language %} lang="{{ related_page.content_language }}"{% endif %}>{{ related_page.title }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if related_discussions %}
+        <section class="side-panel page-side-panel" aria-labelledby="related-discussions-title">
+          <h2 id="related-discussions-title">{% icon "message-square" %}<span>{% trans "Related Anbloq debates" %}</span></h2>
+          <div class="archive-links">
+            {% for related_post in related_discussions %}
+              <a href="{{ related_post.get_absolute_url }}">
+                {% icon "arrow-up-right" %}
+                <span>{{ related_post.title }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </aside>
+  {% endif %}
+</div>
+{% endblock %}

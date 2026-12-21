@@ -1,0 +1,221 @@
+# Computer Networks and Internet Protocols|graduate|networking-book
+
+## packet-switching-delay|Packet Delay: Serialization, Propagation, and Queues
+Calculate two different contributions to a packet’s travel time and account separately for waiting behind other traffic.
+
+### A link can be fast while the path stays long
+
+Transmitting a packet of \(L\) bits at rate \(R\) takes \(L/R\) seconds of serialization. For 1200 bytes at 100 Mbit/s, this is 96 microseconds. Propagation instead depends on distance and signal speed. Over 1000 km of fiber at roughly \(2\cdot10^8\) m/s, the propagation term is about five milliseconds. Raising link rate reduces serialization while leaving that distance term.
+
+### Queues add load-dependent delay
+
+A packet arriving behind an existing packet must wait for the relevant scheduling opportunity. Store-and-forward devices may also need to receive a packet before sending it onward. Treat processing, serialization, propagation and queueing as separate terms when interpreting measurements. [Little’s law](little-law) relates stable average queue residence and occupancy. [Transport windows](tcp-sliding-window) explain why a long round trip can limit how much of a fast link a sender uses.
+
+## internet-checksum|One’s-Complement Checksums in Internet Transport|tcp-rfc,networking-book
+Fold end-around carries when summing 16-bit words and distinguish accidental error checking from authenticated integrity.
+
+### A carry wraps into the low word
+
+In one’s-complement addition, sum the words and add carry bits beyond sixteen back into the low part until no carry remains. For \(0xFFFF+0x0001\), the low sixteen bits are zero and the carry folds back to one. Taking the bitwise complement yields the checksum of those words. Including the stored checksum in the receiver’s sum gives the specified all-ones result for this calculation.
+
+### The checked data must have an agreed representation
+
+Internet transport checks can include a pseudo-header that binds fields such as addresses and protocol. Enforce the specification for word boundaries, padding and coverage. The checksum detects many accidental errors but is not a cryptographic authenticity guarantee. [UDP datagrams](udp-datagrams) use a checksum with rules tied to their network context. [Authenticated encryption](authenticated-encryption) gives a separate integrity model with a protected key.
+
+## path-mtu-discovery|Path MTU and Packetization Bounds|ipv6-pmtu,networking-book
+Relate an end-to-end packet limit to the smallest link on the route and account for headers before sending application data.
+
+### The route constrains the total packet length
+
+The path maximum transmission unit is limited by the supported packet size along that route. A 1500-byte network-layer limit leaves less space for application data after IP and transport headers, with encapsulation reducing it further. Routes can change after a flow begins. An endpoint therefore cannot treat a cached path value as a permanent property of the destination.
+
+### Feedback and cautious probing have different assumptions
+
+In IPv6, forwarding nodes can report that an oversized packet cannot be forwarded, and the source adjusts packetization according to the protocol. A robust transport follows its documented method even when feedback fails to arrive and uses bounded packet sizes during recovery. Testing packetization means checking delivered data, not merely whether a local write succeeded. [UDP datagrams](udp-datagrams) retain message boundaries. [TCP streams](tcp-byte-stream) allow transport segmentation independently of application messages.
+
+## ip-longest-prefix-match|IP Forwarding and Longest Prefix Match
+Select the most specific matching route and show how binary prefix structure supports a forwarding lookup.
+
+### A prefix describes a set of destinations
+
+An IPv4 prefix of length \(k\) matches all addresses sharing its first \(k\) bits. For documentation address \(192.0.2.80\), routes for \(192.0.2.0/24\), \(192.0.2.64/26\), and the default all match. The /26 is longest and takes precedence in this comparison. The rule lets a more specific route override its aggregate without requiring every covered address to have a separate entry.
+
+### Forwarding applies choices already computed by routing
+
+A [prefix trie](trie-prefix-search) can walk address bits while remembering the deepest entry carrying a usable action. Real forwarding structures also account for update rates and memory. Multiple routes with the same prefix need a separate policy to select or share next hops. [Link-state routing](link-state-routing) computes paths within a routing domain. [Interdomain routing](interdomain-routing-policy) can choose a path based on policy before it becomes a forwarding entry.
+
+## link-state-routing|Link-State Routing and Topology Convergence|ospf-rfc,networking-book
+Compute forwarding from a shared description of links and distinguish route calculation from propagation of topology changes.
+
+### Every router builds a graph from advertised links
+
+Within a link-state scope, routers distribute information describing adjacencies and costs. A router assembles the information into a topology view and runs a shortest-path algorithm rooted at itself. For example, two links costing one each beat a direct link of cost five. The first hop on the computed path becomes a candidate forwarding action. Advertisements need versioning and lifetime rules so obsolete links can be superseded.
+
+### A topology change can be processed at different times
+
+Until update dissemination and recomputation settle, routers can temporarily use different topology views. A local shortest-path calculation is correct for its own graph but does not guarantee instant global convergence. [Dijkstra’s invariant](dijkstra-invariants) justifies the calculation from a fixed view. [Distance-vector routing](distance-vector-routing) exchanges summarized distances instead of requiring every router to maintain the same adjacency graph.
+
+## distance-vector-routing|Distance-Vector Routing and Distributed Relaxation|rip-rfc,networking-book
+Compute a route from neighbors’ advertised distances and see why old information can delay convergence after a link change.
+
+### A neighbor supplies one candidate path
+
+For fixed destination \(t\), router \(u\) can choose a neighbor \(v\) minimizing \(c(u,v)+D_v(t)\), where \(D_v(t)\) is its advertised distance. If two candidates cost \(1+4\) and \(3+1\), the second is smaller. This is a distributed form of the edge-relaxation principle, with announcements arriving asynchronously. A selected next hop is meaningful only as long as the assumptions behind its advertisement remain valid.
+
+### A lost route can remain in old advertisements
+
+After a failure, two neighbors may temporarily describe routes that indirectly depend on one another. Updating repeatedly can raise their costs until a protocol-defined limit or corrective rule takes effect. Rules such as split horizon address some cases, with effects depending on topology. [Bellman–Ford](bellman-ford) explains relaxation on a fixed graph. [Link-state routing](link-state-routing) disseminates topology changes and reasons about convergence differently.
+
+## interdomain-routing-policy|Interdomain Routing and Path Policy|bgp-rfc,networking-book
+Model a route advertisement as a prefix plus attributes and distinguish mutually consistent path policy from shortest distance.
+
+### A route carries provenance about its advertised path
+
+BGP advertises reachability to prefixes along with attributes including an autonomous-system path. A receiving network applies import policy, chooses usable routes and applies export policy to its own advertisements. The AS path helps reject loops through the local system under the protocol. Its length can inform selection, but local preferences and export rules can favor another valid route.
+
+### Routing and packet forwarding have different keys
+
+A policy can prefer one upstream for a destination prefix while choosing a different upstream for another. Packet forwarding then uses the installed action for the longest matching prefix. Origin validation and relationship policy answer different questions from basic path selection. [Longest prefix match](ip-longest-prefix-match) describes the data plane. [Link-state routing](link-state-routing) computes shortest paths under a more uniform intradomain model.
+
+## next-hop-resolution|Link-Layer Resolution of a Network Next Hop
+Translate a selected next-hop address into a local link destination and distinguish on-link delivery from sending through a router.
+
+### Resolve the next hop, not every remote destination
+
+If the forwarding table says a destination is reached through a router on the local link, the frame must target that router’s link address. The packet retains its network-layer destination for forwarding beyond the first link. For an on-link destination, resolution can instead target the destination itself. IPv4 ARP and IPv6 Neighbor Discovery provide related mechanisms with different protocol details.
+
+### Cache entries need validity and refresh rules
+
+Retaining recent mappings avoids repeating local resolution for every packet. A stale mapping can disrupt delivery until its state is refreshed, so implementations track lifetimes or reachability. An unresolved packet may wait only within a bounded queue. [Prefix lookup](ip-longest-prefix-match) provides the next-hop choice. [Packet delay](packet-switching-delay) accounts for waiting before first delivery, including resolution time.
+
+## udp-datagrams|UDP Message Boundaries and Delivery Semantics|udp-rfc,networking-book
+Use a datagram as one transport unit and identify the reliability and ordering obligations an application may need.
+
+### A send adds one message to the transport interface
+
+UDP carries datagrams. A receiving operation returns a datagram subject to buffer and truncation rules. Successive sends are not delivered as one concatenated byte stream by UDP. The transport does not itself guarantee delivery, uniqueness or ordering. An application sending a time-sensitive observation may choose to skip late observations instead of waiting for every one.
+
+### Application messages need identifiers when order matters
+
+If an application requires ordered or acknowledged records, use its chosen protocol and define sequence identity, timeout and duplicates explicitly. Changing datagram sizes also interacts with the [path MTU](path-mtu-discovery). A transport checksum establishes a limited transmission integrity check. [TCP’s byte stream](tcp-byte-stream) provides ordered delivery with different boundary semantics, while [QUIC streams](quic-streams) build additional transport behavior over datagrams.
+
+## tcp-byte-stream|TCP Streams and Application Record Boundaries|tcp-rfc,networking-book
+Reason about an ordered byte stream without assigning a transport meaning to each individual application write.
+
+### Bytes are ordered independently of packet boundaries
+
+TCP provides an ordered byte stream. A program writing “red” and then “blue” may be read as “re” followed by “dblue”, or in other chunks, depending on buffering and availability. TCP sequence positions identify bytes, not application records. Segmentation and retransmission can change the packets while preserving the transport’s intended stream behavior.
+
+### The application must frame its own records
+
+A length prefix or carefully defined delimiter can mark boundaries. A reader must accumulate enough bytes for a complete record and retain any following bytes for the next parse. Closing with an incomplete record should have an explicit application meaning. [Application framing](application-level-framing) covers bounded incomplete state. [Sliding windows](tcp-sliding-window) explain how the sender can keep several stream ranges outstanding before acknowledgment.
+
+## tcp-sliding-window|Sliding Windows and Bandwidth–Delay Product|tcp-rfc,networking-book
+Estimate how much unacknowledged byte data a sender needs to keep in flight and separate that from receiver buffering limits.
+
+### An acknowledgment advances a byte boundary
+
+A cumulative TCP acknowledgment identifies the next byte expected. It lets the sender retire earlier acknowledged bytes and advance within the allowed window. If an earlier range is missing, newly arrived later bytes can be held without moving the cumulative boundary. Selective acknowledgment can report more of the receiver’s state under the applicable protocol rules.
+
+### A window can limit an otherwise fast route
+
+At 25 MB/s and a round-trip time of 40 ms, the bandwidth–delay product is one MB. Keeping only 100 kB outstanding would bound steady rate near 2.5 MB/s in a simplified round-trip model, even before losses. Real senders also respect congestion limits and data availability. [Flow and congestion control](flow-and-congestion-control) explain why both window types may constrain one sender. [Packet delay](packet-switching-delay) separates the components of the round trip.
+
+## retransmission-timeouts|Retransmission Timers and RTT Variation|tcp-rto,tcp-rfc
+Use a smoothed round-trip estimate and variation margin to set a timeout without treating every delay increase as loss.
+
+### Varying delay needs a margin around the estimate
+
+A retransmission policy can track a smoothed round-trip time and a smoothed variation estimate. RFC 6298 combines them with clock granularity and a variation multiplier. With smoothed RTT 0.5 seconds, variation 0.2 seconds and fine timer granularity, the basic formula gives \(0.5+4(0.2)=1.3\) seconds before applying other specified limits. A variable network can need a longer margin to avoid repeated unnecessary retransmissions.
+
+### An acknowledgment can have ambiguous origin
+
+After a segment is resent, its acknowledgment may correspond to the original or the retransmitted copy. Treating either as an ordinary RTT measurement can bias the estimate unless the protocol supplies a way to disambiguate it. Timeout backoff and loss recovery affect network load as well as delivery. [Sliding windows](tcp-sliding-window) explain what material remains outstanding. [Congestion control](tcp-congestion-control) governs how sending responds to congestion signals.
+
+## tcp-congestion-control|Congestion Windows and Additive Increase|tcp-congestion,networking-book
+Track the quantity constrained by a congestion window and explain why classic increase and decrease respond asymmetrically.
+
+### A sender limits data offered to the path
+
+A congestion window bounds the amount of outstanding data based on the sender’s view of path conditions. In classic steady-state congestion avoidance, a sender increases cautiously as acknowledgments arrive. A modeled congestion signal can cause a larger proportional decrease. For an illustrative halving rule, a window of twenty equal-sized segments falls to ten, then grows gradually. The exact response depends on the algorithm and which signal occurred.
+
+### Feedback is delayed by the path
+
+Acknowledgments arrive after travel and receiver processing. Queue growth can produce delay before loss occurs, and some paths provide explicit congestion signals. Different congestion algorithms use different observations and goals. [Flow control](flow-and-congestion-control) protects receiver capacity separately. [Retransmission timers](retransmission-timeouts) decide when lack of acknowledgment warrants recovery under their own estimates.
+
+## flow-and-congestion-control|Flow Control and Congestion Control
+Identify whether a throughput ceiling comes from receiver capacity or path feedback and locate both limits in the sender’s state.
+
+### Flow control protects the receiving endpoint
+
+A receiver can advertise how much additional stream data it can accept. An application reading slowly may leave little buffer space, shrinking the advertised receive window even if the network is uncongested. Draining that buffer lets the endpoint announce more credit under the protocol. Per-stream and per-connection limits can coexist in a multiplexed transport.
+
+### Congestion control protects the shared path
+
+A separate sending limit responds to network observations such as loss or explicit congestion notification. If receiver credit permits 100 kB and the current congestion allowance permits only 40 kB, available outstanding data are bounded by the smaller limit, subject to protocol accounting. Changing receiver memory would not remove that bottleneck. [TCP sliding windows](tcp-sliding-window) give the byte accounting. [QUIC streams](quic-streams) illustrate independent stream credits inside one connection.
+
+## quic-streams|QUIC Streams, Packets, and Shared Connection Limits|quic-rfc
+Distinguish stream offsets from packets and explain how multiplexing can let one stream continue while another waits for missing bytes.
+
+### One connection can carry several independently ordered streams
+
+Data in a QUIC stream have offsets. Stream frames can share a packet with frames from another stream. A receiver can expose contiguous bytes of one stream even when a gap blocks ordered delivery of another. Retransmission of lost stream information can use different packets. This preserves the stream abstraction while transport control operates on packets.
+
+### Independence has a resource boundary
+
+Streams still share a connection’s congestion allowance and other capacity constraints. Loss can therefore reduce rate across streams without mechanically blocking all delivery at one missing byte position. Per-stream and connection-level flow control also constrain independent senders. [Head-of-line blocking](head-of-line-blocking) describes which dependency was removed. [UDP datagrams](udp-datagrams) carry the underlying packets without supplying stream semantics themselves.
+
+## head-of-line-blocking|Head-of-Line Blocking Across Queues and Streams
+Diagnose when ordered delivery of unrelated work depends on an earlier missing or unserviceable item.
+
+### A single waiting item can hold completed work behind it
+
+Imagine two application responses interleaved into one ordered byte stream. The receiver may already possess bytes of the second response, but a missing earlier interval can stop the transport from delivering beyond the gap. The response itself is ready at one layer and blocked by the delivery contract at another. A strict FIFO queue can show a similar effect when its first item waits on a destination while later items are otherwise serviceable.
+
+### Separate ordering where independence is allowed
+
+Multiple ordered streams can preserve per-stream requirements while permitting another stream’s available bytes to be delivered. Shared congestion, flow control, and application dependencies still limit progress. [QUIC multiplexing](quic-streams) gives one protocol example. [TCP byte ordering](tcp-byte-stream) explains why application framing alone cannot remove the transport-level gap.
+
+## dns-caching|DNS Caching, TTL, and Negative Answers|dns-negative-caching,networking-book
+Trace how cached positive and negative answers expire and see why changing an authoritative record need not change every resolver immediately.
+
+### A cached answer has a time-limited scope
+
+A resolver may reuse a record set within its applicable time to live. If it cached an address with 60 seconds remaining just before an authoritative update, some clients can continue receiving that value until expiry under normal caching rules. Cache keys include the relevant name, type and class. A resolver also follows applicable validation and policy rules, not merely the age of the bytes.
+
+### Absence can have its own cache lifetime
+
+Protocols distinguish cases such as a nonexistent name and a name lacking the queried record type. Negative answers may be cached according to authority information and the rules for that response. A record created after a recent negative answer can therefore take time to become visible to those clients. [HTTP cache validation](http-cache-validation) provides a different freshness protocol, while [latency budgets](latency-budgets) account for DNS work outside application response time.
+
+## application-level-framing|Length-Prefixed Records and Incremental Parsing
+Recover records from partial stream reads and bound the memory retained while an incomplete message arrives.
+
+### Parse a header before collecting the body
+
+Suppose records start with a fixed-size unsigned length field followed by that many bytes. A receiver may obtain half the length field in one read and the rest later. Keep a small header state, decode under the specified byte order, and check the length against the protocol’s supported bounds. Then accumulate the body and pass it onward only once the complete record is available.
+
+### One read can cross several logical boundaries
+
+Extra bytes after a body belong to the next header and must remain available. At end-of-stream, distinguish clean completion at a boundary from incomplete data. Retained buffers and waiting time should follow application limits. [TCP stream semantics](tcp-byte-stream) explains the independence of reads and sends. [Canonical message parsing](canonical-message-parsing) specifies which complete byte sequences represent a valid structured record.
+
+## http-cache-validation|HTTP Freshness, Validators, and Cache Keys|http-cache-rfc
+Distinguish reuse of a fresh response from validation of an older representation and preserve variation across request headers.
+
+### A cached representation has a key and a reuse policy
+
+A cache can reuse a stored response while fresh under the applicable directives. It also must associate the response with request dimensions determining the representation, including headers named by Vary where applicable. An English and German response can be different variants of one URL. Private or authorization-sensitive responses need the intended sharing policy. Freshness and cache key selection are separate checks.
+
+### A stale copy can be revalidated
+
+An entity tag can identify a representation for a conditional request. If validation shows the cached representation is still suitable, a 304 response can update metadata without retransmitting its body, under the protocol rules. Correct validator scope matters across distinct variants. [DNS caching](dns-caching) uses TTLs for a different layer. [Service identity](certificate-chain-validation) concerns trust in the connection, while freshness describes reuse of responses.
+
+## latency-budgets|Latency Budgets and Tail Measurements
+Allocate an end-to-end deadline across sequential stages and measure percentiles on whole requests instead of adding independent summaries.
+
+### Stages must use a shared time boundary
+
+For one request, sequential durations for name resolution, connection, queueing and application work can be added if they are measured without overlap. Parallel subrequests instead often contribute their maximum when the parent waits for all. A 100 ms budget with 20 ms already elapsed leaves 80 ms for work under that request’s deadline. Giving each retry another full 100 ms silently changes the contract.
+
+### Percentiles do not combine by ordinary addition
+
+On different requests, the slowest DNS and application stages can occur at different times. Adding each stage’s 99th percentile generally gives neither an exact end-to-end percentile nor its cause. Measure the distribution of complete request times, then use coherent traces to diagnose typical and slow paths. [Packet delay](packet-switching-delay) names network components. [Little’s law](little-law) describes stable averages, which answer a different question from the upper tail.

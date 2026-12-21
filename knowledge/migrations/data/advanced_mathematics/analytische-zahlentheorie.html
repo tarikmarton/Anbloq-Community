@@ -1,0 +1,105 @@
+<h2>Primzahlen als Teil eines analytischen Problems</h2>
+<p>Die analytische Zahlentheorie untersucht Folgen ganzer Zahlen mit Reihen, Integralen und Abschätzungen.
+Bei Primzahlen liegt der erste Gewinn in der eindeutigen Primfaktorzerlegung. Schreibt man
+jeden Faktor \((1-p^{-s})^{-1}\) als geometrische Reihe und multipliziert, erscheint jede positive ganze Zahl
+genau einmal. Für \(\operatorname{Re}s&gt;1\) rechtfertigt absolute Konvergenz diese Rechnung.
+\[
+ \zeta(s)=\sum_{n\ge1}n^{-s}=\prod_p(1-p^{-s})^{-1}.
+\]
+Die additive Frage, wie viele Primzahlen bis zu einer Grenze liegen, wird so mit dem Verhalten einer
+komplexen Funktion verbunden. Ein einzelner Euler-Faktor repräsentiert alle Potenzen einer Primzahl.</p>
+<p>Diese Struktur wird durch die logarithmische Ableitung sichtbar. Setze \(\Lambda(p^m)=\log p\)
+für \(m\ge1\) und \(\Lambda(n)=0\) für alle übrigen \(n\).
+Dann gilt
+\[
+ -\frac{\zeta'(s)}{\zeta(s)}=\sum_{n\ge1}\frac{\Lambda(n)}{n^s}.
+\]
+Der Übergang von Produkten zu Summen ist der Grund für die von Mangoldtsche Gewichtung.
+Mit \(\psi(x)=\sum_{n\le x}\Lambda(n)\) lässt sich erst diese gewichtete Summe analysieren
+und anschließend per partieller Summation die Zahl der Primzahlen bestimmen.</p>
+
+<h2>Funktionalgleichung und Primzahlsatz</h2>
+<p>Die Zetafunktion lässt sich meromorph auf die komplexe Ebene fortsetzen und hat bei \(s=1\) einen
+einfachen Pol mit Residuum \(1\). Mit dem Gamma-Faktor und den Polkorrekturen erhält man
+die ganze Funktion
+\[
+ \xi(s)=\tfrac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),
+ \qquad \xi(s)=\xi(1-s).
+\]
+Die Euler-Produktdarstellung liefert Nullstellenfreiheit rechts von \(1\).
+Auf der Geraden \(\operatorname{Re}s=1\) braucht es ein zusätzliches Argument.
+Für \(\sigma&gt;1\) ergibt das nichtnegative trigonometrische Polynom
+\(3+4\cos\theta+\cos(2\theta)=2(1+\cos\theta)^2\), angewandt auf den Logarithmus des Euler-Produkts,
+\[
+ \zeta(\sigma)^3|\zeta(\sigma+it)|^4|\zeta(\sigma+2it)|\ge 1 .
+\]
+Bei einer Nullstelle in \(1+it\) mit \(t\ne0\) würde die linke Seite im Grenzwert \(\sigma\downarrow1\)
+gegen null gehen. Der Pol von \(\zeta(\sigma)^3\) hat Ordnung drei, die angenommene Nullstelle trägt mindestens
+Ordnung vier bei, und der dritte Faktor bleibt beschränkt. Dieser Widerspruch liefert die benötigte
+Nullstellenfreiheit. Der Taubersatz von Wiener und Ikehara wandelt die Randinformation über \(-\zeta'/\zeta\) und seinen Pol
+in \(\psi(x)\sim x\) um. Die Beiträge höherer Primzahlpotenzen sind von kleinerer Ordnung, und
+partielle Summation liefert den Primzahlsatz \(\pi(x)\sim x/\log x\).
+<cite data-source-url="https://dlmf.nist.gov/25.4" data-source-title="NIST Digital Library of Mathematical Functions, Reflection Formulas for the Riemann Zeta Function"></cite>
+<cite data-source-url="https://dlmf.nist.gov/25.10" data-source-title="NIST Digital Library of Mathematical Functions, Zeros of the Riemann Zeta Function"></cite></p>
+
+<h2>Was Nullstellen zur Primzahlverteilung beitragen</h2>
+<p>Die Perron-Integration drückt die gewichtete Summe \(\psi(x)\) durch ein Integral aus, dessen Integrand
+\(-(\zeta'/\zeta)(s)x^s/s\) enthält. Beim Verschieben der Kontur liefert \(s=1\) den Hauptterm \(x\).
+Eine nichttriviale Nullstelle \(\rho\) trägt dagegen einen Term \(-x^\rho/\rho\) bei, mit ihrer
+Vielfachheit gerechnet. Für \(x&gt;1\), das keine Primzahlpotenz ist, lautet die explizite Formel
+\[
+ \psi(x)=x-\sum_\rho\frac{x^\rho}{\rho}
+            -\log(2\pi)-\tfrac12\log(1-x^{-2}).
+\]
+Die Summe wird symmetrisch nach der Höhe der Nullstellen genommen. An einer Sprungstelle gilt die
+Formel für den Mittelwert der beidseitigen Grenzwerte. Der Logarithmusterm mit \(x^{-2}\) fasst
+die Beiträge der trivialen Nullstellen \(-2,-4,\ldots\) zusammen.
+Lässt man \(\rho=\beta+i\gamma\), so wird \(x^\rho=x^\beta e^{i\gamma\log x}\).
+Damit bestimmt \(\beta\) die Größenordnung des einzelnen Terms, während \(\gamma\) die Oszillation bestimmt.
+Die Riemannsche Hypothese besagt, dass jede nichttriviale Nullstelle Realteil \(1/2\) hat.
+Sie würde daher wesentlich stärkere Fehlerabschätzungen ermöglichen als der Primzahlsatz allein.
+<cite data-source-url="https://dlmf.nist.gov/25.16" data-source-title="NIST Digital Library of Mathematical Functions, Mathematical Applications of the Riemann Zeta Function"></cite></p>
+
+<h2>Dirichlet-L-Funktionen und Restklassen</h2>
+<p>Ein Dirichlet-Charakter \(\chi\) modulo \(q\) ist ein Charakter von \((\mathbb Z/q\mathbb Z)^\times\),
+fortgesetzt durch null auf nicht teilerfremde Zahlen. Für \(\operatorname{Re}s&gt;1\) gilt
+\[
+ L(s,\chi)=\sum_{n\ge1}\frac{\chi(n)}{n^s}
+           =\prod_p (1-\chi(p)p^{-s})^{-1}.
+\]
+Orthogonalität der Charaktere isoliert eine reduzierte Restklasse \(a\) durch
+\[
+ \mathbf 1_{n\equiv a\bmod q}
+   =\frac{1}{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\chi(n).
+\]
+Multipliziert man mit \(\Lambda(n)\) und summiert, entsteht die Primzahlfrage in der Restklasse
+aus Summen, die von den einzelnen \(L(s,\chi)\) bestimmt werden. Nur der Hauptcharakter
+liefert den Pol bei \(1\). Die übrigen Charaktere bestimmen mit ihrem Nullstellenverhalten die Fehler.
+Für festes \(q\) ergibt sich unter den reduzierten Restklassen die gleiche asymptotische Primzahldichte.
+Wenn \(q\) mit \(x\) wächst, müssen zudem die Abhängigkeit der Fehler vom Modul und mögliche reelle
+Nullstellen nahe \(1\) berücksichtigt werden.
+<cite data-source-url="https://dlmf.nist.gov/25.15" data-source-title="NIST Digital Library of Mathematical Functions, Dirichlet L-functions"></cite></p>
+
+<h2>Siebmethoden und ihre Reichweite</h2>
+<p>Ein Sieb beginnt mit Teilbarkeitsbedingungen. Sei \(P(z)=\prod_{p\le z}p\). Die Zahl
+\(S(x,z)\) der positiven ganzen Zahlen bis \(x\), die zu \(P(z)\) teilerfremd sind,
+ergibt sich durch Inklusion und Exklusion.
+\[
+ S(x,z)=\sum_{d\mid P(z)}\mu(d)\left\lfloor\frac{x}{d}\right\rfloor
+       =x\prod_{p\le z}(1-\tfrac1p)+O(2^{\pi(z)}).
+\]
+Hier ist \(\mu(d)\) die Möbiusfunktion. Der Fehler folgt daraus, dass man bei jedem der
+\(2^{\pi(z)}\) Teiler von \(P(z)\) einen Rundungsfehler von weniger als eins zulässt.
+Für \(x=30,z=5\) bleiben genau \(1,7,11,13,17,19,23,29\).
+Bei \(z=\sqrt{x}\) würden außer \(1\) nur Primzahlen größer als \(z\) übrig bleiben.
+Die grobe Fehlerschranke wächst aber bereits so stark, dass sie den Hauptterm bei diesem \(z\) überdecken kann.</p>
+<p>Das Selberg-Sieb ersetzt die exakte Indikatorformel für obere Schranken durch optimierte Gewichte.
+Wählt man reelle \(\lambda_d\) mit \(\lambda_1=1\) und beschränktem Träger, dann ist
+\((\sum_{d\mid(n,P(z))}\lambda_d)^2\) für die überlebenden \(n\) gleich eins und sonst nichtnegativ.
+Ausmultiplizieren führt zu Zählungen von Vielfachen des kleinsten gemeinsamen Vielfachen von \(d\) und \(e\).
+Der Abstand zwischen dem Hauptterm und den kontrollierbaren Fehlern entscheidet, wie weit das Sieb reicht.
+Zudem können klassische Siebinformationen die Parität der Anzahl der Primfaktoren oft nicht unterscheiden.
+Darum sind Resultate über Fastprimzahlen mit solchen Sieben zugänglicher als viele entsprechende Aussagen
+über Primzahlen. In der Praxis wählt man zwischen \(L\)-Funktionen und Sieben danach, welche
+Verteilungsinformationen über die zugrunde liegende Folge verfügbar sind.
+<cite data-source-url="https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1950.1/ICM1950.1.ocr.pdf" data-source-title="Atle Selberg, The general sieve-method and its place in prime number theory, ICM (1950)"></cite></p>

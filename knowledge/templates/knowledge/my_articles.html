@@ -1,0 +1,13 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+{% block title %}{% trans "My articles" %} · Anbloq{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="narrow-layout article-dashboard">
+  <header class="article-workspace__heading"><div><a class="eyebrow" href="{% url 'knowledge' %}">← {% trans "Knowledge" %}</a><h1>{% trans "My articles" %}</h1><p class="muted">{% trans "Your drafts, submissions, and published articles." %}</p></div><a class="button button--primary" href="{% url 'create_article' %}">{% icon "plus" %}{% trans "Create article" %}</a></header>
+  {% for item in items %}
+    <article class="form-card article-dashboard__item"><div><h2><a href="{% url 'article_revision' item.revision.pk %}">{{ item.revision.title|default:item.revision.get_status_display }}</a></h2><p class="muted">{{ item.revision.get_status_display }} · {% trans "Revision" %} {{ item.revision.number }} · <time datetime="{{ item.revision.updated_at|date:'c' }}">{{ item.revision.updated_at|date:"SHORT_DATETIME_FORMAT" }}</time></p>{% if item.revision.review_note %}<p>{{ item.revision.review_note|truncatewords:35 }}</p>{% endif %}</div><div class="article-inline-actions">{% if item.revision.status != "pending" %}<a class="button button--secondary" href="{% url 'edit_article' item.article.pk %}">{% trans "Edit article" %}</a>{% endif %}{% if item.article.published %}<a class="button button--ghost" href="{{ item.article.get_absolute_url }}">{% trans "Published version" %}</a>{% endif %}</div></article>
+  {% empty %}<section class="empty-state"><h2>{% trans "Your first article starts here" %}</h2><p>{% trans "Write a reference article, save your draft, and submit it when it is ready for review." %}</p><a class="button button--primary" href="{% url 'create_article' %}">{% trans "Create article" %}</a></section>{% endfor %}
+  {% if pagination.has_other_pages %}<nav class="comment-pagination" aria-label="{% trans 'Pages' %}">{% if pagination.has_previous %}<a href="?page={{ pagination.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}<span>{{ pagination.number }} / {{ pagination.paginator.num_pages }}</span>{% if pagination.has_next %}<a href="?page={{ pagination.next_page_number }}">{% trans "Next" %}</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

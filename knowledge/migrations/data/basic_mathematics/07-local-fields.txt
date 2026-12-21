@@ -1,0 +1,279 @@
+# Local Fields and p-adic Methods|graduate|number
+
+## valuations|Discrete Valuations and Nonarchimedean Absolute Values
+A discrete valuation measures divisibility additively. Exponentiating its negative produces a nonarchimedean absolute value.
+
+An additive valuation \(v\) has \(v(xy)=v(x)+v(y)\) and \(v(x+y)\ge\min(v(x),v(y))\), with \(v(0)=+\infty\). If the values of \(x,y\) differ, equality holds because a strictly larger value for the sum would contradict the same inequality applied to \(x=(x+y)-y\).
+
+\[|x|_v=c^{-v(x)}\quad(c>1),\qquad |x+y|_v\le\max(|x|_v,|y|_v).\]
+
+### Divisibility in a rational calculation
+
+The \(5\)-adic values of \(25/3,5/2\) are two and one, so their sum has value one without evaluating the numerator. When the values agree, cancellation can increase the result. The associated [valuation ring](discrete-valuation-rings) collects all elements of nonnegative value.
+
+## ultrametric-spaces|Balls in Ultrametric Spaces
+The strong triangle inequality makes every point of a ball a center. Balls of the same radius are either identical or disjoint.
+
+An ultrametric has \(d(x,z)\le\max(d(x,y),d(y,z))\). If \(y\) is in the open ball \(B(x,r)\), then \(z\in B(x,r)\) implies \(d(z,y)<r\), showing \(B(x,r)\subseteq B(y,r)\). Swapping the roles gives equality. For any point outside such a ball, its own radius-\(r\) ball remains outside.
+
+\[y\in B(x,r)\quad\Longrightarrow\quad B(x,r)=B(y,r).\]
+
+### Congruence classes behave like balls
+
+In \(\mathbb Z_p\), \(a+p^n\mathbb Z_p\) is the set of points congruent to \(a\bmod p^n\). These sets are both open and closed and partition the space. Their nested partitions explain the [inverse limit](p-adic-integers) description.
+
+## p-adic-numbers|The p-adic Numbers
+The p-adic field is the completion of the rationals in the metric defined by divisibility by powers of a fixed prime.
+
+For rational \(x=p^n a/b\) with \(a,b\) prime to \(p\), define \(|x|_p=p^{-n}\). A sequence is Cauchy exactly when differences eventually become divisible by arbitrarily high powers of \(p\). The field operations extend to equivalence classes of these sequences.
+
+\[\mathbb Q_p=\widehat{\mathbb Q}^{\,|\cdot|_p},\qquad |p^n|_p=p^{-n}.\]
+
+### A geometric series with a negative integer limit
+
+In \(\mathbb Q_3\), \(\sum_{j\ge0}3^j=1/(1-3)=-1/2\), because the numerator \(1-3^{N+1}\) in the partial sum approaches one. The finite identity is the same over \(\mathbb R\). The convergence test uses the chosen absolute value. The unit ball is the ring of [\(p\)-adic integers](p-adic-integers).
+
+## p-adic-integers|The Ring of p-adic Integers
+A p-adic integer is a compatible sequence of residues modulo powers of a fixed prime. Its first digits determine its residues.
+
+The projection of an element to \(\mathbb Z/p^n\mathbb Z\) forgets all digits from position \(n\) onward. Compatibility ensures that two successive representatives differ by a multiple of \(p^n\). Conversely compatible residues give a Cauchy sequence and hence a point in the unit ball of \(\mathbb Q_p\).
+
+\[\mathbb Z_p=\varprojlim_n\mathbb Z/p^n\mathbb Z
+ =\left\{\sum_{j\ge0}a_jp^j:0\le a_j<p\right\}.\]
+
+### Writing minus one in digits
+
+The partial sums \(\sum_{j=0}^{n-1}(p-1)p^j=p^n-1\) approach \(-1\). Thus every digit of \(-1\) is \(p-1\). The reduction map to \(\mathbb F_p\) retains only the first digit, and [Teichmüller lifts](teichmuller-lifts) give multiplicative representatives of its nonzero values.
+
+## hensel-lemma|Hensel’s Lemma for Simple Roots
+A simple root over the residue field of a complete discrete valuation ring lifts uniquely to the same residue class in the ring.
+
+Let \(f\in R[X]\) and assume \(f(a)\equiv0\bmod\pi\) while \(f'(a)\) is a unit. If \(f(a_n)\equiv0\bmod\pi^n\), Taylor expansion modulo \(\pi^{n+1}\) gives a unique adjustment \(a_n+t\pi^n\) with \(t\) taken modulo \(\pi\).
+
+\[f(a_n+t\pi^n)\equiv f(a_n)+t\pi^n f'(a_n)\pmod{\pi^{n+1}}.\]
+
+### Lifting a square root of two
+
+Modulo seven, \(3^2\equiv2\). For the lift \(3+7t\) modulo \(49\), the equation is \(7+42t\equiv0\bmod49\), hence \(t\equiv1\bmod7\). The next root is \(10\bmod49\). Completeness gives a limiting root, and uniqueness at each stage gives uniqueness in its class. The same idea yields [unramified extensions](unramified-extensions).
+
+## teichmuller-lifts|Teichmüller Representatives
+Teichmüller representatives lift nonzero residue-field elements to roots of unity. Their multiplication agrees with residue multiplication.
+
+Let \(R\) be a complete discrete valuation ring with residue field \(\mathbb F_q\). Each nonzero residue is a root of \(X^{q-1}-1\) with nonzero derivative, so [Hensel’s lemma](hensel-lemma) gives a unique lift \([a]\). The product of two lifts is again a root with the expected residue, hence equals the lift of the product.
+
+\[[a][b]=[ab],\qquad [0]=0.\]
+
+### Why the section is multiplicative
+
+In \(\mathbb Z_5\), the lift of \(2\bmod5\) is a fourth root of unity, rather than the ordinary integer \(2\). Its square is the lift of \(4\), namely \(-1\). Addition does not obey the same rule. These lifts supply the digits in [Witt vectors](witt-vectors).
+
+## local-fields|Nonarchimedean Local Fields
+A nonarchimedean local field is complete for a discrete valuation and has a finite residue field. Its valuation ring is compact.
+
+Choose a uniformizer \(\pi\). Every quotient \(R/\pi^n\) is finite, with \(q^n\) elements when the residue field has \(q\). Completeness identifies \(R\) with the inverse limit of these finite rings. It is therefore compact in its valuation topology.
+
+\[R\simeq\varprojlim_n R/\pi^nR.\]
+
+### Same residue field, different characteristic
+
+The fields \(\mathbb Q_p\) and \(\mathbb F_p((t))\) both have residue field \(\mathbb F_p\), but the former has characteristic zero and the latter characteristic \(p\). The uniformizers \(p,t\) produce similar balls with different arithmetic. Passing to finite extensions separates changes to valuation and residue via the [ramification index](local-field-extensions).
+
+## local-field-extensions|Ramification Index and Residue Degree
+The degree of a finite extension of local fields is the product of its ramification index and residue degree.
+
+Normalize the valuations on \(L,K\) to have integer image. Then \(v_L|_K=e\,v_K\) for the ramification index \(e\). Let \(f=[k_L:k_K]\). In a finite extension of nonarchimedean local fields, \(\mathcal O_L\) is free of rank \([L:K]\) over \(\mathcal O_K\).
+
+\[[L:K]=ef,\qquad \pi_K\mathcal O_L=\pi_L^e\mathcal O_L.\]
+
+### The filtration counts a basis size
+
+Reduction modulo \(\pi_K\) has \(q^{[L:K]}\) elements as an \(\mathcal O_K\)-module quotient. It also has \(e\) successive factors of size \(q^f\) from the powers of \(\pi_L\). Equating the sizes proves the formula. The cases \(e=1\) and \(f=1\) are [unramified](unramified-extensions) and [totally ramified](totally-ramified) respectively.
+
+## unramified-extensions|Unramified Extensions of Local Fields
+An unramified extension changes the residue field and leaves the normalized uniformizer unchanged. Its Galois group is generated by a Frobenius lift.
+
+For a local field with residue field \(\mathbb F_q\), lift the coefficients of a monic irreducible polynomial of degree \(n\) from the residue field. A root yields an extension of degree \(n\) whose residue field already has degree at least \(n\). Thus \(f=n\) and \(e=1\).
+
+\[\operatorname{Gal}(L/K)\simeq\operatorname{Gal}(\mathbb F_{q^n}/\mathbb F_q)\simeq C_n.\]
+
+### Constructing the quadratic case over \(\mathbb Q_3\)
+
+The polynomial \(X^2+1\) is irreducible modulo three, so \(\mathbb Q_3(i)\) is unramified quadratic. Its nontrivial automorphism sends \(i\) to \(-i\), lifting \(i\mapsto i^3\) in the residue field. This is the local version of [Frobenius at an unramified prime](frobenius-elements).
+
+## totally-ramified|Totally Ramified Extensions
+A totally ramified extension enlarges the possible values of elements and leaves the residue field fixed.
+
+If \(L/K\) is totally ramified of degree \(n\), a uniformizer \(\pi_L\) has value \(1/n\) under the extension of the valuation normalized on \(K\). Any subfield containing it has ramification index a multiple of \(n\), so \(K(\pi_L)=L\). Its minimal polynomial is Eisenstein at \(\pi_K\).
+
+\[v_K(\pi_K)=1,\qquad v_K^{\mathrm{ext}}(\pi_L)=1/n.\]
+
+### Comparing two quadratic extensions
+
+For odd \(p\), \(X^2-p\) gives a totally ramified quadratic extension with uniformizer \(\sqrt p\). Adjoining the square root of a unit with nonsquare residue gives an [unramified quadratic extension](unramified-extensions) instead. Equal total degrees need not mean equal value and residue behavior.
+
+## tame-wild|Tame and Wild Ramification
+Tame ramification has index prime to the residue characteristic. Wild ramification occurs when that characteristic divides the index.
+
+For finite Galois extensions of local fields, the inertia subgroup \(I\) has order \(e\). Its action on the uniformizer modulo its square gives a map to the multiplicative group of the residue field, with kernel the wild inertia group \(P\). Since that residue group has order prime to \(p\), the \(p\)-part lies in \(P\).
+
+\[I/P\hookrightarrow k_L^\times,\qquad P\text{ is a }p\text{-group}.\]
+
+### The same polynomial degree at different primes
+
+A ramified quadratic extension of \(\mathbb Q_p\) is tame for odd \(p\), since \(e=2\) is prime to \(p\). The extension \(\mathbb Q_2(\sqrt2)\) is wild. The distinction changes [different exponents](different-discriminant) and is refined by [ramification groups](ramification-filtrations).
+
+## newton-polygons|Newton Polygons and Root Valuations
+The lower convex hull of coefficient valuations determines the multiset of root valuations in an algebraic closure.
+
+For \(f(X)=\sum a_iX^i\) with nonzero constant term, plot \((i,v(a_i))\) for nonzero coefficients and take the lower hull. A segment of slope \(-r\) and horizontal length \(m\) contributes \(m\) roots of valuation \(r\). In a product, the slopes combine as a multiset, which can be proved by looking at supporting lines and initial terms over the residue field.
+
+\[\text{slope }-r\ \text{for }X-\alpha,\qquad r=v(\alpha).\]
+
+### Distinguishing two scales
+
+For \(X^2+pX+p^3\), the points \((0,3),(1,1),(2,0)\) give slopes \(-2,-1\). The two root valuations are two and one. For \(X^n-p\), there is a single slope \(-1/n\), giving an [Eisenstein extension](eisenstein-extensions).
+
+## eisenstein-extensions|Eisenstein Polynomials over a Local Field
+A root of a monic Eisenstein polynomial is a uniformizer and generates a totally ramified extension. Its powers give an integral basis.
+
+Let \(f\) have degree \(n\), nonleading coefficients divisible by \(\pi_K\), and constant term of valuation one. It is irreducible by [Eisenstein’s criterion](eisenstein-criterion), and its [Newton polygon](newton-polygons) gives each root value \(1/n\). Thus \(L=K(\alpha)\) has ramification index \(n\).
+
+\[v\left(\sum_{j=0}^{n-1}c_j\alpha^j\right)=
+    \min_{c_j\ne0}\left(v_K(c_j)+j/n\right).\]
+
+### Why integrality is coordinatewise
+
+The summand values are distinct modulo the integers, so the minimum cannot cancel. Since \(0\le j/n<1\), it is nonnegative precisely when every \(c_j\) is integral. Therefore \(\mathcal O_L=\mathcal O_K[\alpha]\). This makes the derivative formula for the [different](different-discriminant) directly usable.
+
+## residue-fields|Residue Fields and Reduction
+Reduction sends integral elements of a valued field to the quotient by those of strictly positive valuation.
+
+An element in the valuation ring becomes zero in the residue field exactly when its valuation is positive. A unit reduces to a nonzero element. Consequently for \(f\in R[X]\) and \(x\in R\), evaluation commutes with reduction.
+
+\[\overline{f(x)}=\bar f(\bar x),\qquad k=R/\mathfrak m.\]
+
+### What a failure modulo a prime proves
+
+If a monic polynomial over \(\mathbb Z_p\) has no root modulo \(p\), then it has no root in \(\mathbb Q_p\). A putative root of negative valuation would give the leading term a strictly smaller valuation than every other term, so could not cancel. A simple residual root gives the converse by [Hensel’s lemma](hensel-lemma). Repeated residual roots need additional tests.
+
+## ramification-filtrations|Lower Ramification Groups
+Ramification groups refine inertia by how closely each automorphism acts to the identity on integral elements.
+
+For a finite Galois extension \(L/K\) of local fields, let \(G_i\) consist of automorphisms \(\sigma\) such that \(v_L(\sigma(a)-a)\ge i+1\) for every \(a\in\mathcal O_L\), with \(i\ge0\). Thus \(G_0\) is inertia. The subgroup \(G_1\) is wild inertia, and successive groups become trivial because a nonidentity automorphism moves some integral element.
+
+\[v_L(\mathfrak D_{L/K})=\sum_{i\ge0}(|G_i|-1).\]
+
+### Recovering the tame different
+
+In the tame case \(G_1=1\), so the displayed formula gives \(e-1\). A wild extension contributes further terms. The lower numbering behaves naturally for subgroups, while upper numbering is adjusted to behave naturally for quotients. Both refine the basic [inertia exact sequence](decomposition-inertia).
+
+## local-norms|Norms of Units in Unramified Extensions
+The norm from a finite unramified local field extension is onto the base unit group. On valuations it multiplies by the residue degree.
+
+Reduction sends the norm of a unit to the norm on the finite residue fields. The finite-field norm is surjective because it raises a generator of \(\mathbb F_{q^n}^\times\) to the exponent \((q^n-1)/(q-1)\). For principal units at depth \(r\ge1\), the first-order norm on successive quotients is the residue trace, also surjective.
+
+\[N_{L/K}(1+\pi^r a)\equiv1+\pi^r\operatorname{Tr}_{L/K}(a)\pmod{\pi^{r+1}}.\]
+
+### What the image misses
+
+Iterating the unit correction and using completeness proves surjectivity on units. A uniformizer of the base is also a uniformizer upstairs, and its norm is its \(n\)-th power. Thus \(K^\times/N(L^\times)\simeq\mathbb Z/n\mathbb Z\). Compare the [field norm](field-trace-norm) on vector spaces.
+
+## p-adic-power-series|Convergence of p-adic Power Series
+A series over a complete nonarchimedean field converges exactly when its terms tend to zero. This simplifies the analysis of power series.
+
+Each finite tail has absolute value bounded by the largest absolute value of a term in it. If the terms tend to zero, the partial sums are therefore Cauchy. Necessity follows by taking differences of consecutive partial sums.
+
+\[\sum_{n\ge0}a_nx^n\text{ converges}\quad\Longleftrightarrow\quad |a_nx^n|_p\to0.\]
+
+### Looking at the boundary
+
+The series \(\sum X^n\) converges for \(|X|_p<1\), but at \(|X|_p=1\) its terms all have value one in absolute value. The formal series \(\sum p^nX^n\) already converges for all \(X\in\mathbb Z_p\). The coefficient valuations determine the radius, as in [complex power series](power-series), but the actual boundary test differs.
+
+## p-adic-logarithm|The p-adic Logarithm
+The logarithm series converges on principal units. It converts multiplication near one into addition.
+
+For \(v_p(x)>0\), the terms of the logarithm have valuations \(n v_p(x)-v_p(n)\), which tend to infinity. The formal identity for \(\log((1+x)(1+y))\) may therefore be evaluated on this disk, proving the homomorphism rule.
+
+\[\log(1+x)=\sum_{n=1}^\infty(-1)^{n+1}\frac{x^n}{n}.\]
+
+### Where an inverse exists
+
+For odd \(p\), this logarithm induces a bijection \(1+p\mathbb Z_p\to p\mathbb Z_p\) with inverse the [\(p\)-adic exponential](p-adic-exponential). For \(p=2\), the analogous inverse statement works on \(1+4\mathbb Z_2\). The logarithm is also defined at \(-1\in1+2\mathbb Z_2\), where it vanishes because \((-1)^2=1\), showing why the larger group is not injective.
+
+## p-adic-exponential|The p-adic Exponential and Its Radius
+The p-adic exponential series converges where the input valuation beats the growth of the denominators in the factorials.
+
+For \(x\in\mathbb Q_p\), the \(n\)-th term has valuation \(n v_p(x)-v_p(n!)\). By the [factorial valuation formula](valuations-of-factorials), \(v_p(n!)=(n-s_p(n))/(p-1)\). Thus \(v_p(x)>1/(p-1)\) suffices. At equality the terms with \(n=p^j\) have constant valuation and prevent convergence.
+
+\[\exp(x)=\sum_{n\ge0}\frac{x^n}{n!},
+ \qquad v_p(x)>\frac{1}{p-1}.\]
+
+### An odd-prime and a binary case
+
+In \(\mathbb Q_3\), \(x=3\) meets the inequality, so its exponential lies in \(1+3\mathbb Z_3\). In \(\mathbb Q_2\), \(x=2\) does not, while \(x=4\) does. On the convergence disk, the formal identities show the series inverts the [logarithm](p-adic-logarithm).
+
+## iwasawa-algebra|The Iwasawa Algebra of a Procyclic Group
+The completed group algebra of a group isomorphic to the additive p-adic integers becomes a power series ring after choosing a topological generator.
+
+Take the inverse limit of the finite group rings \((\mathbb Z/p^r\mathbb Z)[\Gamma/\Gamma^{p^n}]\) over \(r,n\). If \(\gamma\) is a topological generator, sending \(T\) to \(\gamma-1\) identifies this inverse limit with \(\mathbb Z_p[[T]]\).
+
+\[\mathbb Z_p[[\Gamma]]\simeq\mathbb Z_p[[T]],\qquad \gamma\longleftrightarrow1+T.\]
+
+### Finite levels cut out relations
+
+At level \(\Gamma/\Gamma^{p^n}\), \(\gamma^{p^n}=1\). In the variable \(T\) this imposes \((1+T)^{p^n}-1=0\). Replacing the topological generator changes the coordinate \(T\) but preserves the completed algebra. This algebra organizes towers of ideal and Selmer groups in [Iwasawa theory](adv-iwasawa).
+
+## tate-twists|Tate Twists and Frobenius Conventions
+A Tate twist rescales a Galois representation using the cyclotomic character. It tracks how roots of unity enter tensor constructions.
+
+Define \(\mathbb Z_p(1)=\varprojlim_n\mu_{p^n}\) under the maps raising to \(p\). It is free of rank one over \(\mathbb Z_p\), with Galois action through the [cyclotomic character](cyclotomic-character). Tensoring a representation by its \(m\)-th power, or the corresponding dual power for negative \(m\), defines \(V(m)\).
+
+\[\rho_{V(m)}(\sigma)=\chi_p(\sigma)^m\rho_V(\sigma).\]
+
+### The sign depends on convention
+
+At an unramified prime \(\ell\ne p\), arithmetic Frobenius multiplies \(\mathbb Z_p(1)\) by \(\ell\). Geometric Frobenius is its inverse and multiplies by \(\ell^{-1}\). Stating the convention prevents a sign error in formulas for weights and duality in [Galois representation theory](adv-galois-representations).
+
+## continuous-galois-cohomology|Continuous Galois Cohomology in Degree One
+Continuous cocycles measure how choices of lifts fail to be Galois invariant. Quotienting by coboundaries removes the lift choice.
+
+Let a [profinite group](profinite-groups) \(G\) act continuously on a discrete module \(M\). A continuous function \(c:G\to M\) is a \(1\)-cocycle if \(c(gh)=c(g)+gc(h)\). Coboundaries have the form \(c(g)=gm-m\).
+
+\[H^1_{\mathrm{cts}}(G,M)=Z^1_{\mathrm{cts}}(G,M)/B^1_{\mathrm{cts}}(G,M).\]
+
+### Kummer classes of field elements
+
+If \(a\in K^\times\) has an \(n\)-th root \(\alpha\) in a separable closure, the ratios \(\sigma(\alpha)/\alpha\) form a multiplicative cocycle in \(\mu_n\). Changing the root changes it by a coboundary. For \(n\) prime to the characteristic, Kummer theory gives \(H^1(G_K,\mu_n)\simeq K^\times/K^{\times n}\). This calculation leads into [local \(p\)-adic representations](adv-p-adic-langlands).
+
+## tate-modules|Tate Modules from Compatible Torsion
+A Tate module assembles prime-power torsion into a module over adic integers and carries the compatible Galois actions on all finite levels.
+
+For an elliptic curve \(E/K\) and a prime \(\ell\ne\operatorname{char}K\), define the inverse limit of \(E[\ell^n]\) over a separable closure using multiplication by \(\ell\). Each term is a free rank-two module over \(\mathbb Z/\ell^n\mathbb Z\), and reduction of the limit modulo \(\ell^n\) recovers that term.
+
+\[T_\ell E=\varprojlim_n E[\ell^n](K^{\mathrm{sep}})\simeq\mathbb Z_\ell^2.\]
+
+### A compatible basis and its determinant
+
+A choice of basis gives a continuous homomorphism to \(\mathrm{GL}_2(\mathbb Z_\ell)\). Changing the basis conjugates its matrices. By the [Weil pairing](weil-pairing), the determinant equals the \(\ell\)-adic cyclotomic character. This is a concrete source of the representations studied in [the Langlands program](adv-langlands).
+
+## hilbert-symbol|The Quadratic Hilbert Symbol
+The Hilbert symbol packages norm solvability over a local field into a sign on pairs of square classes.
+
+For a local field \(K\) of characteristic different from two, \((a,b)_K=1\) precisely when \(b\) is a norm from \(K(\sqrt a)\), using the trivial value when \(a\) is a square. Equivalently \(z^2=ax^2+by^2\) has a nonzero solution. It is symmetric and multiplicative in each argument.
+
+\[(a,b)_{\mathbb R}=-1\quad\Longleftrightarrow\quad a<0\text{ and }b<0.\]
+
+### Testing a prime power norm
+
+Over \(\mathbb Q_3\), adjoining \(\sqrt{-1}\) gives an unramified quadratic extension. The [local norm calculation](local-norms) says valuations of norms are even, so \((-1,3)_3=-1\). Such signs supply explicit invariants in the [local–global theory of quadratic forms](local-global-principles).
+
+## witt-vectors|Witt Vectors and Compatible Fermat Lifts
+Witt vectors construct a characteristic-zero complete ring from a perfect residue field of prime characteristic.
+
+For a perfect field \(k\) of characteristic \(p\), the \(p\)-typical Witt ring \(W(k)\) has residue field \(k\) and uniformizer \(p\), and each element has a unique expansion in powers of \(p\) with [Teichmüller representatives](teichmuller-lifts) (defined multiplicatively also for infinite perfect \(k\)). Addition is determined by integral polynomial identities for the Witt coordinates.
+
+\[w_n(x_0,\ldots,x_n)=x_0^{p^n}+p x_1^{p^{n-1}}+\cdots+p^n x_n.\]
+
+### Why the polynomials are first written integrally
+
+These ghost polynomials convert addition and multiplication to componentwise operations over torsion-free coefficient rings. One solves the resulting identities over universal integer polynomials before reducing into \(k\). Direct evaluation of ghosts in \(k\) would lose most coordinates. For \(k=\mathbb F_p\), \(W(k)=\mathbb Z_p\). Such coefficient rings appear in [\(p\)-adic comparison theories](adv-p-adic-langlands).

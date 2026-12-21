@@ -1,0 +1,42 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Notifications" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Updates" %}</p>
+    <h1>{% icon "bell" %}<span>{% trans "Notifications" %}</span></h1>
+  </header>
+
+  <div class="notification-toolbar">
+    <nav class="notification-filters" aria-label="{% trans 'Notifications' %}">
+      <a class="button button--ghost" href="{% url 'notifications' %}" {% if not unread_only %}aria-current="page"{% endif %}>{% trans "All" %}</a>
+      <a class="button button--ghost" href="{% url 'notifications' %}?filter=unread" {% if unread_only %}aria-current="page"{% endif %}>{% trans "Unread" %} <span>({{ unread_notification_count }})</span></a>
+    </nav>
+    {% if unread_notification_count %}
+      <form method="post" action="{% url 'read_all_notifications' %}">
+        {% csrf_token %}
+        <button class="button button--secondary" type="submit">{% trans "Mark all as read" %}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if notification_page %}
+    {% include "accounts/components/notification_items.html" with notifications=notification_page %}
+    {% if notification_page.has_other_pages %}
+      <nav class="notification-pagination" aria-label="{% trans 'Notifications' %}">
+        {% if notification_page.has_previous %}<a class="button button--ghost" href="?page={{ notification_page.previous_page_number }}{% if unread_only %}&amp;filter=unread{% endif %}">{% trans "Previous" %}</a>{% endif %}
+        <span>{{ notification_page.number }} / {{ notification_page.paginator.num_pages }}</span>
+        {% if notification_page.has_next %}<a class="button button--ghost" href="?page={{ notification_page.next_page_number }}{% if unread_only %}&amp;filter=unread{% endif %}">{% trans "Next" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+  <section class="empty-state">
+    <h2>{% if unread_only %}{% trans "No unread notifications" %}{% else %}{% trans "No notifications" %}{% endif %}</h2>
+    <p>{% trans "Replies, follows, and saved discussion updates will appear here." %}</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

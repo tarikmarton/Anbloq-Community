@@ -1,0 +1,113 @@
+<h2>Symmetrien auf der oberen Halbebene</h2>
+<p>Automorphe Formen sind Funktionen, deren Verhalten unter einer diskreten Gruppe fest vorgeschrieben ist.
+Das klassische Beispiel lebt auf der oberen Halbebene \(\mathfrak H\). Die Gruppe \(\mathrm{SL}_2(\mathbb Z)\)
+wirkt durch gebrochen-lineare Transformationen
+\(\gamma z=(az+b)/(cz+d)\) für \(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\).
+Für das Niveau \(N\) nimmt man etwa die Untergruppe \(\Gamma_0(N)\) mit \(N\mid c\).
+Eine holomorphe Modulform vom Gewicht \(k\) mit Dirichlet-Charakter \(\chi\) erfüllt
+\[
+ f(\gamma z)=\chi(d)(cz+d)^k f(z)
+ \qquad(\gamma\in\Gamma_0(N)).
+\]
+Hinzu kommt Holomorphie an den Spitzen, also an den hinzugefügten Randpunkten der Modulkurve.
+An der Spitze \(\infty\) folgt aus der Translation \(z\mapsto z+1\) eine Entwicklung in \(q=e^{2\pi iz}\).
+Holomorphie dort bedeutet, dass keine negativen Potenzen von \(q\) vorkommen. Eine Spitzenform verschwindet
+an jeder Spitze. An \(\infty\) beginnt ihre Entwicklung deshalb bei \(q^1\).</p>
+
+<h2>Wie Hecke-Eigenformen ein Euler-Produkt erzeugen</h2>
+<p>Hecke-Operatoren mitteln über endlich viele Korrespondenzen auf der Modulkurve.
+Sie kommutieren in den für die Eigenwertzerlegung relevanten Familien. Ist
+\(f(z)=\sum_{n\ge1}a_nq^n\) eine gemeinsame Eigenform, so ist bei der Normierung \(a_1=1\) der Eigenwert von
+\(T_p\) für \(p\nmid N\) gerade \(a_p\). Das sieht man am ersten Fourierkoeffizienten der Formel
+\[
+ T_p f=\sum_{n\ge1}
+ \bigl(a_{pn}+\chi(p)p^{k-1}a_{n/p}\bigr)q^n ,
+\]
+wobei \(a_{n/p}=0\) für \(p\nmid n\) gilt.
+Der Vergleich bei \(n=p^r\) ergibt für \(r\ge1\) die Rekursion
+\(a_{p^{r+1}}=a_pa_{p^r}-\chi(p)p^{k-1}a_{p^{r-1}}\).
+Multipliziert man die erzeugende Reihe \(\sum_{r\ge0}a_{p^r}X^r\) mit
+\(1-a_pX+\chi(p)p^{k-1}X^2\), so streicht die Rekursion alle nichtkonstanten Koeffizienten.
+Die Hecke-Relation \(a_{mn}=a_ma_n\) für teilerfremde \(m,n\) macht aus diesen lokalen Reihen das globale Euler-Produkt.</p>
+<p>Ein Beispiel auf Niveau eins ist die Diskriminantenform
+\[
+ \Delta(z)=q\prod_{n\ge1}(1-q^n)^{24}
+          =q-24q^2+252q^3-1472q^4+\cdots.
+\]
+Der Raum der Spitzenformen vom Gewicht \(12\) auf Niveau eins ist eindimensional, also wirkt jeder Hecke-Operator
+darauf skalar. Aus dem Produkt liest man \(a_2=-24\) ab. Die Hecke-Rekursion ergibt unabhängig vom weiteren
+Ausmultiplizieren \(a_4=(-24)^2-2^{11}=-1472\).
+Der Faktor bei \(2\) für die klassisch normierte Reihe ist
+\((1+24\cdot 2^{-s}+2^{11-2s})^{-1}\).
+Bei Primzahlen, die das Niveau teilen, gelten andere lokale Formeln. Dort muss man die Verzweigung der Form berücksichtigen.</p>
+
+<h2>Maass-Formen und das Laplace-Spektrum</h2>
+<p>Man kann auf derselben Halbebene die hyperbolische Geometrie anstelle der Holomorphie zur Ausgangsbedingung machen.
+Eine Maass-Spitzenform vom Gewicht null ist eine glatte automorphe Funktion, die quadratintegrierbar ist,
+an den Spitzen verschwindenden konstanten Fourierterm hat und Eigenfunktion des hyperbolischen Laplace-Operators ist.
+Für \(z=x+iy\) gilt
+\[
+ \mathcal D u=-y^2(\partial_x^2+\partial_y^2)u
+             =\bigl(\tfrac14+r^2\bigr)u.
+\]
+Aus der Periodizität in \(x\) erhält man Fouriermoden. Einsetzen einer Mode
+\(b_n(y)e^{2\pi inx}\) in die Eigenwertgleichung führt für \(n\ne 0\) auf eine modifizierte Bessel-Gleichung.
+Das Wachstum an der Spitze wählt die abfallende Lösung
+\(\sqrt y\,K_{ir}(2\pi|n|y)\) aus. Ihre Vorfaktoren übernehmen die Rolle der Fourierdaten.
+Hecke-Eigenformen können auch hier multiplikative Koeffizienten besitzen. Die unendliche Stelle liefert nun andere
+Gamma-Faktoren als bei einer holomorphen Modulform.
+Eisensteinreihen tragen bei einer nichtkompakten Modulfläche zum kontinuierlichen Spektrum bei.
+Ein reiner Summenansatz über Maass-Spitzenformen würde bei der Analyse allgemeiner Funktionen diesen Anteil auslassen.
+<cite data-source-url="https://link.springer.com/book/10.1007/BFb0058988" data-source-title="Hervé Jacquet und Robert Langlands, Automorphic Forms on GL(2) (1970)"></cite></p>
+
+<h2>Adelische Darstellungen und lokale Faktoren</h2>
+<p>Die adelische Formulierung betrachtet Rechtstranslation auf Funktionen auf
+\(\mathrm{GL}_2(\mathbb Q)\backslash\mathrm{GL}_2(\mathbb A_{\mathbb Q})\).
+Eine irreduzible Spitzenkomponente \(\pi\) besteht aus lokalen Komponenten \(\pi_v\), einschließlich einer
+Komponente bei \(v=\infty\). An unverzweigten endlichen Stellen wird \(\pi_p\) durch ein Paar
+von Satake-Parametern beschrieben. Sind \(\alpha_p,\beta_p\) die Wurzeln von
+\(X^2-a_pX+\chi(p)p^{k-1}\), dann sind die unitär normalisierten Parameter
+\(\alpha_p p^{-(k-1)/2}\) und \(\beta_p p^{-(k-1)/2}\).
+Das erklärt den Variablenwechsel zwischen der klassischen \(L\)-Reihe und der Darstellungskonvention
+mit Symmetriezentrum \(s=1/2\). Beide Konventionen sind gebräuchlich. Ohne das Zentrum der Funktionalgleichung
+oder die Gewichtsnormalisierung kann ein Vergleich von zwei lokalen Faktoren missverständlich sein.</p>
+
+<h2>Warum die Funktionalgleichung entsteht</h2>
+<p>Für eine Spitzenform \(f\) auf Niveau eins und zunächst ausreichend großes \(\operatorname{Re}s\)
+liefert die Mellin-Transformation auf der imaginären Achse
+\[
+ \int_0^\infty f(iy)\,y^{s-1}\,dy
+ = (2\pi)^{-s}\Gamma(s)\sum_{n\ge1}\frac{a_n}{n^s}
+ = \Lambda(s,f).
+\]
+Jeder Summand ergibt nach der Substitution \(u=2\pi ny\) das Gamma-Integral.
+Teilt man das Integral bei \(y=1\), kann man den unteren Teil durch \(y\mapsto 1/y\) auf
+\([1,\infty)\) zurückführen. Die Modultransformation \(f(i/y)=(iy)^k f(iy)\)
+liefert damit \(\Lambda(s,f)=i^k\Lambda(k-s,f)\). Weil \(f(iy)\) am oberen Ende
+exponentiell abfällt, definiert das zerlegte Integral eine ganze Fortsetzung von \(\Lambda(s,f)\).
+Für \(\Delta\) ist \(i^{12}=1\).
+An allgemeinem Niveau übernimmt die Fricke-Transformation diese Rolle und bringt einen
+Niveaufaktor und eine Wurzelzahl in die vervollständigte Funktion.</p>
+<p>Die adelische Theorie von Godement und Jacquet verallgemeinert die Methode mit Zeta-Integralen für
+\(\mathrm{GL}_n\). Aus lokalen Integralen entstehen endliche Faktoren und Gamma-Faktoren der unendlichen Stellen.
+Analytische Fortsetzung und Funktionalgleichung beruhen auf der globalen Fourieranalysis.
+<cite data-source-url="https://link.springer.com/book/10.1007/BFb0070263" data-source-title="Roger Godement und Hervé Jacquet, Zeta Functions of Simple Algebras (1972)"></cite></p>
+
+<h2>Rankin–Selberg und die Größe der Koeffizienten</h2>
+<p>Für eine Spitzenform \(f\) auf Niveau eins kann man \(y^k|f(z)|^2\) gegen die nichtholomorphe
+Eisensteinreihe \(E(z,s)\) integrieren. Der Faktor \(y^k\) macht das Produkt unter der Modulgruppe invariant.
+Sei \(I(s)\) dieses Integral auf der Modulfläche mit dem hyperbolischen Maß \(dx\,dy/y^2\).
+Die Eisensteinreihe summiert über Nebenklassen der Stabilisatorgruppe der Spitze.
+Beim Entfalten des Integrals über diese Nebenklassen bleibt der Streifen \(0\le x&lt;1\), \(y&gt;0\).
+Die Integration in \(x\) streicht durch Fourier-Orthogonalität alle gemischten Terme.
+Das verbleibende Integral über \(y\) ergibt
+\[
+ I(s)=\frac{\Gamma(s+k-1)}{(4\pi)^{s+k-1}}
+       \sum_{n\ge1}\frac{|a_n|^2}{n^{s+k-1}}.
+\]
+Damit ist die im Mittel betrachtete Koeffizientengröße mit dem analytischen Verhalten von \(E(z,s)\) verknüpft.
+Ihr einfacher Pol bei \(s=1\) mit konstantem Residuum lässt den Pol des Integrals aus der Petersson-Norm von \(f\)
+ablesen. Dieselbe Vorgehensweise mit \(f\overline g\) verbindet die Koeffizienten zweier Formen.
+Der Vergleich zeigt, warum eine einzelne Form sowohl eine eigene \(L\)-Funktion als auch
+eine \(L\)-Funktion für ein Paar von Darstellungen liefert. Beide Reihen stellen verschiedene arithmetische Fragen.
+<cite data-source-url="https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/contributions-to-the-theory-of-ramanujans-function-n-and-similar-arithmetical-functions/889C98A56757531D5B2E4CD59CF1D606" data-source-title="Robert Rankin, The order of the Fourier coefficients of integral modular forms (1939)"></cite></p>

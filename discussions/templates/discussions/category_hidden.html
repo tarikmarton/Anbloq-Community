@@ -1,0 +1,17 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+{% block title %}{% trans "Category hidden" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+<div class="narrow-layout">
+  <section class="empty-state">
+    <h1>{% trans "Category hidden" %}</h1>
+    <p>{% trans "This discussion belongs to a category hidden by your content preferences. Enable it in settings to read it." %}</p>
+    {% if user.is_authenticated %}
+      <a class="button button--secondary" href="{% url 'settings' %}#categories">{% icon "settings" %}<span>{% trans "Category filters" %}</span></a>
+    {% else %}
+      <a class="button button--secondary" href="{% url 'guest_category_settings' %}">{% trans "Category filters" %}</a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

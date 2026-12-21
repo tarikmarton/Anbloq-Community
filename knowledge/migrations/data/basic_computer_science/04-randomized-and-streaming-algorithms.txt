@@ -1,0 +1,245 @@
+# Randomized, Approximation, and Streaming Algorithms|graduate|mit6046,randomized-book
+
+## indicator-expectations|Indicator Variables and Expected Work
+Convert a count into a sum of events and use linearity of expectation even when those events are dependent.
+
+### Decompose a statistic into yes-or-no contributions
+
+For a uniformly random permutation of \(n\) distinct values, let \(I_{ij}\) indicate that positions \(i<j\) are inverted. Swapping those two positions pairs permutations with and without that inversion, so each indicator has mean one-half. The expected total inversion count is
+
+\[
+\mathbb E\left[\sum_{i<j}I_{ij}\right]=\frac{n(n-1)}4.
+\]
+
+The indicators can be dependent. Knowing several comparisons can imply another through transitivity. Linearity of expectation does not require independence.
+
+### Attach the count to actual operations
+
+Insertion sort swaps adjacent inverted elements until order is restored. Each adjacent swap removes exactly one inversion, so the expected swap count on a random permutation equals the value above. Reverse order realizes twice that expectation. An expectation alone gives no good estimate of tail frequency. [Markov and Chebyshev bounds](markov-and-chebyshev) use more information about the random variable. [Randomized selection](randomized-selection) instead designs the sampling so that typical subproblems shrink quickly.
+
+## markov-and-chebyshev|Markov and Chebyshev Bounds for Algorithms
+Apply first-moment and variance bounds to random processing costs and see why a mean alone does not imply concentration.
+
+### Compare the threshold to the expected contribution
+
+For a nonnegative random variable \(X\), the threshold event \(X\ge a\) contributes at least \(a\) times its probability to the mean. Thus \(\Pr[X\ge a]\le \mathbb E[X]/a\) for \(a>0\). A randomized job taking expected work 20 has probability at most one tenth of reaching work 200. The estimate can be tight when positive work nearly always comes in a single rare expensive event.
+
+### Apply the first argument to squared deviation
+
+Using Markov on \((X-\mathbb E X)^2\) gives Chebyshev’s bound \(\operatorname{Var}(X)/t^2\) on deviation at least \(t\) from the mean. For \(100\) independent fair bits, their sum has mean \(50\) and variance \(25\). A departure of at least \(10\) has probability at most \(1/4\). Independence makes the variances add. [Limited independence](limited-independence) can suffice for that calculation. [Chernoff and Hoeffding bounds](chernoff-hoeffding) use bounded independent terms to obtain stronger tails.
+
+## chernoff-hoeffding|Chernoff and Hoeffding Bounds for Sums
+Derive exponential decay from moment generating functions and use it to budget independent repetitions.
+
+### Exponentiation makes a sum factorize
+
+For independent \(X_1,\ldots,X_n\), Markov applied to \(e^{\lambda\sum_i X_i}\) bounds an upper-tail probability by \(e^{-\lambda t}\prod_i\mathbb E e^{\lambda X_i}\) at threshold \(t\), with \(\lambda>0\). Independence gives the product. Choose \(\lambda\) to minimize the bound. For \(X_i\in[0,1]\), Hoeffding’s inequality gives
+
+\[
+\Pr[\overline X-\mathbb E\overline X\ge a]\le e^{-2na^2}.
+\]
+
+It holds even if the summands have different means.
+
+### Repetition needs fresh trials
+
+If independent runs return a correct Boolean answer with probability at least \(2/3\), majority failure needs a downward deviation of at least \(1/6\) in the correctness average. The failure bound is \(e^{-n/18}\). For a desired failure of at most \(0.01\), 83 trials suffice under this estimate. Reusing identical random decisions can invalidate concentration. [Randomized complexity](adv-randomized-complexity) turns this type of amplification into class relationships. [Chebyshev’s inequality](markov-and-chebyshev) offers a weaker bound under weaker assumptions.
+
+## limited-independence|Limited Independence and Small Random Seeds
+Construct pairwise-independent samples from two field elements and identify which probabilistic arguments still work.
+
+### Two evaluations fix an affine polynomial
+
+Choose \(a,b\) independently uniformly in a finite field. At distinct points \(x,y\), the outputs \(ax+b,ay+b\) are jointly uniform because any target pair determines \(a\) by dividing their difference by \(x-y\), and then determines \(b\). Three outputs obey an affine relation. This gives many individually uniform variables with pairwise independence using two field elements of randomness. A uniformly random polynomial of degree below \(k\) extends the argument by interpolation to \(k\) distinct evaluations.
+
+### Use the guarantee at the order the proof needs
+
+For a sum of pairwise-independent indicators, covariances vanish and [Chebyshev’s bound](markov-and-chebyshev) applies using the sum of variances. An exponential-moment proof such as [Hoeffding’s inequality](chernoff-hoeffding) needs another argument because products involving all terms need not factor. [Universal hashing](universal-hashing) often needs only a pairwise collision guarantee. The seed size and exactly which events are independent matter to each application.
+
+## uniform-random-permutations|Uniform Random Permutations and Shuffling
+Prove Fisher–Yates uniform by looking at the remaining index range and account for bias in bounded random integers.
+
+### Fill one position from the remaining items
+
+For an array of length \(n\), choose an index uniformly from \(0,\ldots,n-1\), swap its item into the last position, and recurse on the prefix. The chosen last item has probability \(1/n\). Conditional on that choice, the remaining positions are uniform by induction because the prefix contains exactly the other items. Each permutation therefore has probability \(1/n!\). Swapping every position with an index from the entire array generally has a different distribution.
+
+### A modulo reduction can be biased
+
+Uniform integers from \(0\) to \(7\) reduced modulo three produce counts \(3,3,2\). Reject values \(6,7\), then take the remainder, so every class has the same number of surviving representatives. Choose a larger generator range for large indices. Uniform shuffling underlies some [randomized selection](randomized-selection) implementations. [Reservoir sampling](reservoir-sampling) produces a fixed-size uniform subset when the final stream length is unknown.
+
+## randomized-selection|Randomized Quickselect and Progress Phases
+Bound expected selection work by isolating random pivots that shrink the remaining problem by a constant fraction.
+
+### Keep only the side containing the requested rank
+
+Pick a uniform key as pivot, [partition three ways](three-way-partition), and inspect the requested rank. If it lands in the equal bucket, return the pivot. Otherwise recurse into just one strict side with the adjusted rank. For distinct keys, a pivot in the middle half of ranks leaves at most three quarters of the keys on either side. Repeated values can only shorten the strict ranges compared with breaking ties consistently.
+
+### Charge work until the next good split
+
+At every sufficiently large active size, a fresh pivot is good with probability bounded below by a constant. Before the next good split, failed choices do not increase the problem size, so expected total work in the phase is linear in the starting size. Each completed good phase shrinks that size by a constant factor. The resulting geometric sum is \(O(n)\) in expectation, although unlucky runs can be quadratic. [Median-of-medians selection](median-of-medians) replaces the probabilistic shrink condition with a deterministic one.
+
+## reservoir-sampling|Reservoir Sampling from a Stream
+Prove uniform sampling without replacement when the input length is unknown and the sample must fit in fixed memory.
+
+### Let an arriving item compete with the reservoir
+
+Store the first \(k\) items in a reservoir. When item \(t>k\) arrives, include it with probability \(k/t\), and on inclusion replace a uniform reservoir slot. An older stored item survives that step with probability \(1-1/t\). Its marginal presence becomes \((k/(t-1))(1-1/t)=k/t\).
+
+### Uniform marginals alone would be too weak
+
+For a particular \(k\)-subset containing item \(t\), there are \(t-k\) old reservoirs that can produce it by replacement. Each old subset has probability \(1/\binom{t-1}{k}\) by induction, and replacement of the one excluded slot has probability \(1/t\). Multiplying gives \(1/\binom{t}{k}\). A particular subset excluding \(t\) occurs when it was already stored and no replacement happened, giving the same result. For known length, [uniform shuffling](uniform-random-permutations) and taking a prefix works too. [Stream processing](adv-distributed-stream-processing) adds ordering and merging questions when several inputs arrive separately.
+
+## bloom-filters|Bloom Filters and Conditional False Positives|randomized-book
+Calculate the membership error of a Bloom filter conditional on bit occupancy and see why clearing a shared bit breaks it.
+
+### The bit array stores an approximate membership claim
+
+Insert each key by setting the positions given by \(k\) hash functions in an \(m\)-bit array. Query succeeds only if all corresponding bits are set. Under independent uniform query hashes for an absent key, if exactly \(s\) bits are set, the conditional false-positive probability is \((s/m)^k\). After \(n\) inserts with independent positions, the expected occupancy fraction is \(1-(1-1/m)^{kn}\). Plugging that fraction into the power is an approximation because actual occupancy is random.
+
+### A shared bit can witness several keys
+
+Clearing an inserted item’s bits can create a false negative for another item. Counting variants maintain contributions instead, with overflow handled and deletion limited to genuinely inserted items. A Bloom filter can skip many expensive lookups in a [log-structured storage engine](lsm-tree-compaction). The [Count-Min sketch](count-min-sketch) uses a related hash array to estimate multiplicities, with a different error statement.
+
+## count-min-sketch|Count-Min Sketch and One-Sided Frequency Error|count-min-original
+Derive the additive error of a Count-Min sketch and see why row independence amplifies the guarantee.
+
+### Each collision contributes nonnegative mass
+
+Use \(d\) separately hashed rows with \(w\) counters each. For every positive update to key \(x\), add its weight to its bucket in each row. To query \(x\), return the minimum of its \(d\) buckets. In each row the count equals \(f_x\) plus collision mass. With pairwise collision probability at most \(1/w\), expected collision mass is at most \(\|f\|_1/w\) by [linearity of expectation](indicator-expectations).
+
+### Several independent rows are unlikely to all overestimate badly
+
+For \(w\ge e/\varepsilon\), [Markov’s inequality](markov-and-chebyshev) bounds the chance a row exceeds \(f_x+\varepsilon\|f\|_1\) by \(1/e\). Independent row hashes make the probability all fail at most \(e^{-d}\), for a fixed query key. Taking the minimum preserves the upper estimate for nonnegative frequencies. Signed frequencies can require a different sketch. The [CountSketch](count-sketch) uses random signs and a variance analysis for that setting.
+
+## count-sketch|CountSketch and Signed Updates|count-sketch-original
+Use random signs to cancel expected collision error and combine independent row estimates robustly.
+
+### Multiply by the query key’s sign
+
+In each row, hash key \(j\) to a bucket and update it by its frequency change times a random sign \(s_j\). Estimate \(f_x\) by multiplying its bucket by \(s_x\). The query’s own contribution becomes \(s_x^2f_x=f_x\). The other terms have expected zero under independent unbiased signs, even for signed updates. Conditioned on the bucket hash, cross terms vanish in the variance computation. With collision probability \(1/w\), mean-squared error is at most \(\sum_{j\ne x} f_j^2/w\).
+
+### The median reduces the impact of an unlucky row
+
+A large collision can still skew one estimate in either direction. [Chebyshev’s inequality](markov-and-chebyshev) controls a single row’s deviation using its variance. Taking the median of independent rows amplifies that constant-probability guarantee. Compatible sketches can be added by adding their arrays, since updates are linear. This differs from the [Count-Min sketch](count-min-sketch), whose minimum uses nonnegative collision contributions and an error scaled by total mass.
+
+## hyperloglog-cardinality|HyperLogLog and Mergeable Cardinality Estimates|hyperloglog
+Estimate distinct stream keys from geometric rank observations and merge summaries without counting duplicated items twice.
+
+### Rare bit patterns reveal how many distinct hashes arrived
+
+Hash every distinct key approximately uniformly. Use a fixed prefix to select one of \(m\) registers. In the remaining suffix, report the position of the first one, starting at one. Under fair bits, \(\Pr[\rho\ge r]=2^{-(r-1)}\) within the available width. A register retains the maximum rank it has seen. A large maximum is more likely after many distinct samples, while repeated copies of a key give the same hash and leave the maximum unchanged.
+
+### Use several registers to control variability
+
+The raw estimator is proportional to \(m^2/\sum_j2^{-M_j}\) with a register-count correction factor. It combines transformed registers rather than averaging raw maxima, which would be sensitive to rare large ranks. Merge compatible summaries by taking the componentwise maximum. This exactly reproduces the register state of the union. Small-range corrections and finite hash width matter for estimates near either extreme. [Bloom filters](bloom-filters) summarize approximate membership. [Stream aggregation](mergeable-aggregates) explains why a merge must preserve a statistic’s meaning under repartitioning.
+
+## minhash|MinHash and Jaccard Similarity|minhash-original
+Prove the equality between minimum-hash agreement and Jaccard similarity, then estimate its sampling variance.
+
+### The smallest union element is uniformly distributed
+
+For nonempty finite sets \(A,B\), choose a uniform permutation of the universe and keep the minimum under that order for each set. The minima agree exactly when the first element of \(A\cup B\) belongs to \(A\cap B\). Every union element is equally likely to be first, hence
+
+\[
+\Pr[\min A=\min B]=\frac{|A\cap B|}{|A\cup B|}.
+\]
+
+For sets with two common elements and five elements in the union, one signature position matches with probability \(2/5\).
+
+### Repetition estimates similarity before candidate retrieval
+
+With \(k\) independent orders, the fraction of matching minima is unbiased with variance \(J(1-J)/k\), where \(J\) is Jaccard similarity. Practical hash families approximate random order and handle collisions explicitly. When many signatures must be searched, [locality-sensitive hashing](locality-sensitive-hashing) can generate candidate pairs without comparing all signatures. [Indicator expectations](indicator-expectations) give the variance calculation and identify where independence of trials matters.
+
+## locality-sensitive-hashing|Locality-Sensitive Hashing and Banding|indyk-motwani,minhash-original
+Derive the candidate probability of banded similarity signatures and relate the parameters to missed matches and extra verification.
+
+### One band is a conjunction of agreements
+
+Suppose each independent signature position for two objects matches with probability \(s\), as in [MinHash](minhash) for sets. Split the signature into \(b\) bands of \(r\) positions. A pair becomes a candidate if all positions in at least one band agree. Ignoring collisions in the band encoding, the probability is
+
+\[
+1-(1-s^r)^b .
+\]
+
+For \(r=4,b=8\), similarity \(0.8\) gives candidate probability about \(0.985\). Similarity \(0.2\) gives about \(0.013\).
+
+### Candidate generation and similarity estimation use separate guarantees
+
+A larger \(r\) reduces casual matches. A larger \(b\) introduces more candidates. Exact verification of candidates can remove false positives but cannot recover pairs omitted during candidate generation. Independence and the chosen similarity measure determine whether the curve predicts performance. [Approximate nearest neighbor search](adv-approximate-nearest-neighbors) compares this kind of retrieval tradeoff to graph and quantization methods.
+
+## streaming-fingerprints|Algebraic Fingerprints for Stream Equality|randomized-book,mit6046
+Evaluate a sequence as a polynomial over a finite field and use the root bound to quantify an erroneous match.
+
+### Store an evaluation instead of an entire sequence
+
+For fixed-length sequences over \(\mathbb F_p\), encode each as a polynomial with sequence entries as coefficients. Evaluate at a shared uniform \(r\in\mathbb F_p\). Horner’s method reads coefficients from highest degree to lowest and retains just the running field element. Equal sequences always give equal evaluations. If the sequences differ, their difference is a nonzero polynomial of degree at most \(n-1\).
+
+### Bound how often different sequences agree
+
+A nonzero polynomial of degree \(d\) has at most \(d\) roots over the field, so collision probability is at most \((n-1)/p\) for inputs fixed independently of \(r\). Track lengths explicitly and choose a modulus that preserves distinct input symbols. Independent repetitions multiply failure probabilities. This is useful for comparison and verification of large benign streams. [Finite field arithmetic](finite-field-arithmetic) supplies the root argument. [Sublinear algorithms](adv-sublinear-algorithms) address other computation limits when memory or input access is restricted.
+
+## approximation-guarantees|Approximation Ratios and Optimality Bounds
+Translate algorithm guarantees between feasible objectives and bounds on the unknown optimum, including the role of scale.
+
+### A feasible answer and a bound enclose the optimum
+
+For nonnegative minimization, a factor-\(\alpha\) approximation costs at most \(\alpha\,\mathrm{OPT}\) with \(\alpha\ge1\). A computable lower bound \(L>0\) gives a certificate for any feasible cost \(C\): since \(\mathrm{OPT}\ge L\), the ratio is at most \(C/L\). If a schedule costs \(105\) and a relaxation proves no schedule can cost below \(100\), that run is certified within \(1.05\). A tiny or zero lower bound may make a ratio uninformative.
+
+### Test what happens when the objective changes units
+
+Multiplicative guarantees survive positive scaling. Adding a large constant can make a poor solution’s ratio arbitrarily close to one without improving the decision, so read the guarantee on the stated objective. An additive bound has the opposite dependence on scaling. [Linear-program rounding](lp-rounding-and-dual-certificates) commonly starts from a relaxation bound. [Hardness of approximation](adv-hardness-of-approximation) studies thresholds that algorithms cannot guarantee under stated complexity assumptions.
+
+## vertex-cover-approximation|A Two-Approximation for Vertex Cover
+Build a cover from a maximal matching and certify its ratio without solving maximum matching.
+
+### Endpoints cover every edge
+
+Repeatedly take an edge with both endpoints unused, then mark its endpoints. The chosen edges form a matching \(M\) that is maximal by inclusion. If any edge had neither endpoint in this set, adding it would preserve matching, contradicting maximality. Consequently the \(2|M|\) marked vertices are a cover.
+
+### Disjoint edges force a lower bound
+
+Any vertex cover must choose at least one endpoint of each matching edge. Those edges are disjoint, so even the optimum uses at least \(|M|\) vertices. This proves the factor two. A star can exhibit the ratio exactly: taking one edge marks the hub and one leaf, although the hub alone covers every edge. Finding a largest matching can give a stronger lower bound but is unnecessary for this algorithm. [Approximation guarantees](approximation-guarantees) formalize the certificate. [Bipartite matching](bipartite-matching) connects to the exact matching–cover relationship for bipartite graphs.
+
+## greedy-set-cover|Greedy Set Cover and Harmonic Charging
+Analyze the weighted greedy choice by charging its cost to newly covered elements and summing over an optimal cover.
+
+### Pick the cheapest gain at the current state
+
+Each set has nonnegative cost. At each step, select a set minimizing its cost divided by its number of uncovered elements, excluding sets with no gain. Charge that ratio to every element it newly covers. The total charges equal the algorithm’s total cost. A set that was excellent at the start can become expensive per new element after another choice covers most of it.
+
+### An optimal set bounds the charges of its elements
+
+Fix one optimal set \(S\) with cost \(c\). When \(r\) of its elements remain uncovered, it offers cost \(c/r\) per new element, so the greedy charge is at most that amount. Ordering the covered elements of \(S\) gives total charge at most \(cH_{|S|}\), where \(H_k=\sum_{i=1}^k1/i\). Summing over an optimal cover bounds all charges, with overlaps allowed. [Approximation ratios](approximation-guarantees) quantify the result, while [randomized rounding](randomized-rounding) obtains logarithmic-style bounds from a different relaxation argument.
+
+## knapsack-fptas|A Value-Scaling Approximation Scheme for Knapsack
+Round profits to reduce a dynamic program’s numeric range and bound the total value lost to rounding.
+
+### Measure the state by profit
+
+For nonnegative integer profits, a dynamic program can store the minimum weight achieving each profit. The raw profit range can be very large. Drop individually infeasible items, let \(P\) be the largest remaining profit, and handle \(P=0\) separately. For \(n\) remaining items and \(0<\varepsilon<1\), set \(K=\varepsilon P/n\) and replace profit \(p_i\) by \(\lfloor p_i/K\rfloor\). The sum of rounded profits is \(O(n^2/\varepsilon)\), so the profit-indexed dynamic program runs in polynomial time in \(n,1/\varepsilon\) and input bit lengths.
+
+### Rounding losses accumulate one item at a time
+
+The true value of any set is at least its rounded value times \(K\) and exceeds that surrogate by less than \(nK\). The chosen feasible set maximizes rounded value. Its true value is at least \(\mathrm{OPT}-nK\ge(1-\varepsilon)\mathrm{OPT}\), since the best single item is feasible. [Pseudopolynomial DP](pseudopolynomial-dynamic-programming) explains the unscaled state range. [Approximation guarantees](approximation-guarantees) describe the role of the requested accuracy.
+
+## lp-rounding-and-dual-certificates|Linear Relaxations and Covering Certificates
+Use a fractional solution as a lower bound and derive a deterministic rounding guarantee for bounded coverage frequency.
+
+### Fractional feasibility gives a computable lower bound
+
+In set cover with sets \(S_j\) of cost \(c_j\), use a variable \(x_j\ge0\) for each set and require \(\sum_{j:e\in S_j}x_j\ge1\) for every element \(e\). Minimizing \(\sum_j c_jx_j\) permits the indicators of every legal cover, so its optimum is a lower bound. To certify a lower bound without trusting an optimizer, assign nonnegative prices to elements with total price within each set at most its cost. Summing the coverage constraints weighted by these prices proves the bound.
+
+### Limited frequency gives a rounding threshold
+
+If each element belongs to at most \(f\) sets, some covering variable must be at least \(1/f\). Choose all sets at or above that threshold. They cover every element and cost at most \(f\) times the fractional objective. A large \(f\) can weaken the result. [Greedy set cover](greedy-set-cover) uses a harmonic bound based on set size. [Randomized rounding](randomized-rounding) can depend on element count instead.
+
+## randomized-rounding|Randomized Rounding for Covering Problems
+Convert fractional cover weights to independent selections, bound uncovered elements, and account for the cost multiplier.
+
+### Scale probabilities to amplify coverage
+
+Use a feasible fractional solution from a [covering relaxation](lp-rounding-and-dual-certificates). Include set \(j\) independently with probability \(\min(1,Lx_j)\). If an element has a covering set selected with probability one, it is always covered. Otherwise its uncovered probability is the product of \(1-Lx_j\) over its covering sets. The inequality \(1-y\le e^{-y}\) and the coverage constraint bound this product by \(e^{-L}\).
+
+### Obtain simultaneous coverage and a bounded cost
+
+For \(m\) elements, the union bound makes any coverage failure at most \(me^{-L}\). The expected cost is at most \(L\) times the fractional objective. Choosing \(L=\log(4m)\) and applying [Markov’s inequality](markov-and-chebyshev) shows there is positive probability of coverage and cost at most twice that expectation bound. A sampled result can be checked directly. Feasibility, cost and independence all enter the guarantee.

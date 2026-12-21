@@ -1,0 +1,211 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "External sources" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="narrow-layout external-source-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Sources" %}</p>
+    <h1>{% icon "link" %}<span>{% trans "External discussions" %}</span></h1>
+    <p>{% trans "Paste a public link or search saved source cards. Anbloq keeps the reference separate from the discussion." %}</p>
+  </header>
+
+  <dl class="source-overview" aria-label="{% trans 'External source summary' %}">
+    <div><dt>{% trans "Source cards" %}</dt><dd>{{ thread_count }}</dd></div>
+    <div><dt>{% trans "Platforms" %}</dt><dd>{{ thread_platform_count }}</dd></div>
+    <div><dt>{% trans "Anbloq discussions" %}</dt><dd>{{ thread_discussion_count }}</dd></div>
+  </dl>
+
+  <section class="quick-create-panel source-command-panel" aria-labelledby="source-command-title">
+    <div class="quick-create-panel__header">
+      <div>
+        <p class="eyebrow">{% trans "Source search" %}</p>
+        <h2 id="source-command-title">{% trans "Find or add a source" %}</h2>
+      </div>
+      <a class="button button--secondary" href="{% url 'create_external_source' %}">{% icon "plus" %}<span>{% trans "Full form" %}</span></a>
+    </div>
+
+    <form class="quick-search-form" method="get" action="{% url 'external_sources' %}">
+      <label for="source-command-q">
+        <span>{% trans "Link or search" %}</span>
+        <input id="source-command-q" type="search" name="q" value="{{ quick_query }}" placeholder="{% trans 'Paste a source URL or search EU AI Act' %}" autocomplete="off" enterkeyhint="search" autofocus>
+      </label>
+      <button class="button button--primary" type="submit">{% icon "search" %}<span>{% trans "Find" %}</span></button>
+    </form>
+
+    {% if quick_query %}
+      <div class="quick-result-area">
+        {% if quick_is_url %}
+          {% if quick_existing_external %}
+            <article class="quick-result-card">
+              <p class="eyebrow">{% trans "Already saved" %}</p>
+              <h3>{{ quick_existing_external.title }}</h3>
+              <p>{{ quick_existing_external.platform }} · {{ quick_existing_external.get_status_display }}</p>
+              <div class="source-command-actions">
+                <a class="button button--secondary" href="{{ quick_existing_external.source_url }}" rel="nofollow noopener" target="_blank">{% icon "arrow-up-right" %}<span>{% trans "Original source" %}</span></a>
+                {% if quick_existing_external.discussion_post %}
+                  <a class="button button--primary" href="{{ quick_existing_external.discussion_post.get_absolute_url }}">{% icon "message-square" %}<span>{% trans "Open discussion" %}</span></a>
+                {% endif %}
+              </div>
+            </article>
+          {% elif user.is_authenticated %}
+            <div class="quick-choice-grid">
+              {% for source in quick_external_sources %}
+                <form class="quick-choice-card" method="post" action="{% url 'create_external_source' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="source" value="{{ source.pk }}">
+                  <input type="hidden" name="source_url" value="{{ quick_source_url }}">
+                  <input type="hidden" name="title" value="{{ quick_title }}">
+                  <input type="hidden" name="short_excerpt" value="">
+                  <input type="hidden" name="status" value="available">
+                  <input type="hidden" name="license_note" value="{{ source.default_license_note|default:'Link-only reference; original platform remains the source of record.' }}">
+                  <input type="hidden" name="import_method" value="manual">
+                  <p class="eyebrow">{% trans "Save as" %}</p>
+                  <h3>{{ source.name }}</h3>
+                  <p>{{ quick_source_url }}</p>
+                  <button class="button button--primary" type="submit">{% icon "plus" %}<span>{% trans "Save source card" %}</span></button>
+                </form>
+              {% empty %}
+                <article class="quick-result-card">
+                  <h3>{% trans "No active source platforms" %}</h3>
+                  <p>{% trans "Use the full form after an admin adds source platforms." %}</p>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <article class="quick-result-card">
+              <p class="eyebrow">{% trans "Source link ready" %}</p>
+              <h3>{{ quick_title }}</h3>
+              <p>{% trans "Log in to save this as a source card." %}</p>
+              <a class="button button--primary" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">{% icon "log-in" %}<span>{% trans "Log in" %}</span></a>
+            </article>
+          {% endif %}
+        {% else %}
+          <div class="source-command-summary">
+            <span>{% blocktrans with query=quick_query %}Showing saved source cards for "{{ query }}".{% endblocktrans %}</span>
+            <a href="{% url 'knowledge_article' %}?title={{ quick_query|urlencode }}">{% icon "book-open" %}<span>{% trans "Search Wikipedia" %}</span></a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <form class="filter-bar archive-filter" method="get" data-auto-submit-filters>
+    {% if selected_query %}
+      <input type="hidden" name="q" value="{{ selected_query }}">
+    {% endif %}
+    <label>
+      <span>{% trans "Platform" %}</span>
+      <select name="platform">
+        <option value="">{% trans "All platforms" %}</option>
+        {% for source in sources %}
+          <option value="{{ source.slug }}" {% if selected_platform == source.slug %}selected{% endif %}>{{ source.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>{% trans "Status" %}</span>
+      <select name="status">
+        <option value="">{% trans "All statuses" %}</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  <div class="external-source-list">
+    {% for thread in threads %}
+      <article class="external-source-card{% if thread.status != 'available' %} external-source-card--muted{% endif %}">
+        <header class="external-source-card__header">
+          <p class="eyebrow">{% trans "External discussion" %} &middot; {{ thread.platform }}</p>
+          <h2>{{ thread.title }}</h2>
+          <div class="external-source-card__meta">
+            <span>{% icon "user" %}{{ thread.display_author }}</span>
+            {% if thread.published_at %}
+              <time datetime="{{ thread.published_at|date:'c' }}">{{ thread.published_at|date:"Y-m-d" }}</time>
+            {% endif %}
+            <span>{{ thread.get_status_display }}</span>
+          </div>
+        </header>
+
+        {% if thread.short_excerpt and thread.status == 'available' %}
+          <p class="external-source-card__excerpt">{{ thread.short_excerpt|truncatechars:420 }}</p>
+        {% elif thread.status != 'available' %}
+          <p class="external-source-card__excerpt">[{% blocktrans with status=thread.get_status_display %}source {{ status }}{% endblocktrans %}]</p>
+        {% endif %}
+
+        <dl class="external-source-card__facts">
+          <div>
+            <dt>{% trans "Import" %}</dt>
+            <dd>{{ thread.get_import_method_display }}</dd>
+          </div>
+          {% if thread.last_seen_at %}
+            <div>
+              <dt>{% trans "Last seen" %}</dt>
+              <dd><time datetime="{{ thread.last_seen_at|date:'c' }}">{{ thread.last_seen_at|date:"Y-m-d" }}</time></dd>
+            </div>
+          {% endif %}
+          {% if thread.import_rule %}
+            <div>
+              <dt>{% trans "Found by" %}</dt>
+              <dd>{{ thread.import_rule.name }}</dd>
+            </div>
+          {% endif %}
+          {% if thread.external_comment_count %}
+            <div>
+              <dt>{% trans "External activity" %}</dt>
+              <dd>{% blocktrans with comments=thread.external_comment_count score=thread.external_score %}{{ comments }} comments / score {{ score }}{% endblocktrans %}</dd>
+            </div>
+          {% endif %}
+          {% if thread.archive_score %}
+            <div>
+              <dt>{% trans "Archive score" %}</dt>
+              <dd>{{ thread.archive_score }}/100</dd>
+            </div>
+          {% endif %}
+          {% if thread.license_note %}
+            <div>
+              <dt>{% trans "License note" %}</dt>
+              <dd>{{ thread.license_note }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+
+        {% if thread.tags.exists %}
+          <div class="tag-list">
+            {% for tag in thread.tags.all %}
+              <a class="tag" href="{% url 'tag_detail' tag.slug %}">{{ tag.name }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <footer class="external-source-card__actions">
+          <a class="button button--secondary" href="{{ thread.source_url }}" rel="nofollow noopener" target="_blank">{% icon "arrow-up-right" %}<span>{% trans "Original source" %}</span></a>
+          {% if thread.discussion_post %}
+            <a class="button button--primary" href="{{ thread.discussion_post.get_absolute_url }}">{% icon "message-square" %}<span>{% trans "Open Anbloq discussion" %}</span></a>
+          {% else %}
+            <form method="post" action="{% url 'start_external_discussion' thread.pk %}">
+              {% csrf_token %}
+              <button class="button button--primary" type="submit">{% icon "message-square" %}<span>{% trans "Start Anbloq discussion" %}</span></button>
+            </form>
+          {% endif %}
+        </footer>
+      </article>
+    {% empty %}
+      <section class="empty-state">
+        {% if selected_query %}
+          <h2>{% trans "No source cards found" %}</h2>
+          <p>{% trans "Paste the original URL above to save it, or search Wikipedia for a knowledge page." %}</p>
+          <a class="button button--secondary" href="{% url 'external_sources' %}">{% trans "Clear search" %}</a>
+        {% else %}
+          <h2>{% trans "No external sources recorded" %}</h2>
+          <p>{% trans "Paste a public source link above to create the first source card." %}</p>
+          <a class="button button--primary" href="{% url 'create_external_source' %}">{% trans "Add source" %}</a>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

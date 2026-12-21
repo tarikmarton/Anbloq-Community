@@ -1,0 +1,38 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Report" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Moderation" %}</p>
+    <h1>{% icon "scale" %}<span>{% trans "Report" %}</span></h1>
+  </header>
+
+  <section class="report-target" aria-label="{% trans 'Reported content' %}">
+    {% if hide_preview %}
+      <p>{% trans "Reported content" %} #{{ target_post.pk }}{% if comment %} · {% trans "Comment" %} #{{ comment.pk }}{% endif %}</p>
+    {% elif post %}
+      <p class="eyebrow">{% trans "Blog" %}</p>
+      <h2>{{ post.title }}</h2>
+      <p>{{ post.content|truncatewords:34 }}</p>
+    {% else %}
+      <p class="eyebrow">{% trans "Comment" %}</p>
+      <h2>{% include "discussions/components/member_name.html" with member=comment.author %}</h2>
+      <p>{{ comment.content|truncatewords:34 }}</p>
+      <a class="tag" href="{{ target_post.get_absolute_url }}">{% icon "message-square" %}<span>{{ target_post.title }}</span></a>
+    {% endif %}
+  </section>
+
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <p><a href="{% url 'legal' %}#privacy">{% trans "Privacy policy" %}</a></p>
+    <div class="action-row">
+      <button class="button button--primary" type="submit">{% icon "scale" %}<span>{% trans "Submit report" %}</span></button>
+      <a class="button button--ghost" href="{{ target_post.get_absolute_url }}">{% trans "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

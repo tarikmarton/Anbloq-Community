@@ -1,0 +1,6 @@
+{% if language_versions|length > 1 %}
+  {% for version in language_versions %}
+    <link rel="alternate" hreflang="{{ version.code }}" href="{{ site_url }}{{ version.path }}">
+  {% endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ site_url }}{{ primary_language_path }}">
+{% endif %}

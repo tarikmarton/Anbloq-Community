@@ -1,0 +1,331 @@
+# Error Detection and Digital Signals|undergrad|mit-signals,mackay
+
+## signal-sampling-times-and-values|Sampling a Signal at Discrete Times
+A sample records a signal value at a specified time. The spacing and start time determine which parts of a changing signal are observed.
+
+### Trace a short record
+
+Sampling at times 0, 0.1, and 0.2 seconds produces three values associated with those instants. The corresponding regular interval is 0.1 second. See [clock period and frequency](clock-period-and-frequency).
+
+### Preserve irregularity when it exists
+
+If a sample arrives at 0.23 seconds, record its actual observation time rather than labeling it 0.2. [Uneven time gaps in charts](data-irregular-time-gaps-on-an-axis) show why the distinction matters.
+
+## signal-sampling-rate-means-samples-per-second|Sampling Rate and Sample Interval
+For regular sampling, rate is the reciprocal of the interval. Its unit of samples per second describes how often observations are taken.
+
+### Work a small conversion
+
+A sample every 0.02 seconds gives 50 samples per second. Covering one second with samples at both endpoints gives 51 observations at that spacing. See [inclusive boundaries](inclusive-and-exclusive-tests).
+
+### Keep interval and count separate
+
+A stored array of fifty samples does not identify the rate without its timing contract. [Timestamps and durations](relative-and-absolute-timestamps-in-data) describe metadata needed for interpretation.
+
+## signal-two-patterns-with-the-same-samples|Two Signals Can Have the Same Samples
+Sampling observes discrete points, and different continuous signals can agree at every selected point.
+
+### Trace a simple pair
+
+At integer times, the constant signal zero and \(\sin(2\pi t)\) both give zero. Between those times the sine changes. See [regular sampling](signal-sampling-times-and-values).
+
+### Explain the interval assumption
+
+A higher rate can capture more structure within appropriate frequency limits. Interpolation needs assumptions about what happened between samples. [Linear interpolation](numerics-linearly-interpolating-two-values) illustrates one explicitly chosen model.
+
+## signal-aliasing-with-two-sampled-frequencies|Aliasing of Two Sampled Frequencies
+Different continuous frequencies can produce the same discrete samples under a fixed sampling rate.
+
+### Work a cosine example
+
+At rate eight, sample times are \(t=n/8\). Cosines at one and seven cycles per second agree there since \(7n/8=n-n/8\) and cosine is even and periodic. See [indistinguishable sampled signals](signal-two-patterns-with-the-same-samples).
+
+### Choose a sampling plan
+
+Filtering before sampling can limit frequencies that map into the observed range. [Image downsampling](image-downsampling-and-alias-patterns) shows the corresponding spatial problem.
+
+## signal-amplitude-period-and-phase|Amplitude, Period, and Phase of a Sinusoid
+Amplitude describes scale, period describes the repeat interval, and phase shifts where a repeating pattern begins.
+
+### Trace one timing example
+
+A cosine repeating every two seconds has frequency one half cycle per second. Shifting the starting phase can change the value at time zero without changing that frequency. See [period and frequency](clock-period-and-frequency).
+
+### Check units in an equation
+
+A phase parameter in radians requires consistent argument units when combined with time and angular frequency. [Value units](values-with-units) prevent mixing cycles and radians directly.
+
+## signal-normalized-frequency-as-cycles-per-sample|Frequency in Cycles Per Sample
+A sampled signal can describe frequency relative to the sample rate so each successive index advances by a known phase.
+
+### Trace a sampling ratio
+
+A 10-hertz waveform at 40 samples per second advances by one quarter cycle per sample. Four samples correspond to one period on a repeating grid. See [sampling rate](signal-sampling-rate-means-samples-per-second).
+
+### Distinguish representations
+
+Radians per sample gives \(\pi/2\) for the same step. Frequencies differing by an integer number of cycles per sample can agree on the grid. [Aliasing](signal-aliasing-with-two-sampled-frequencies) gives a specific example.
+
+## signal-delaying-a-discrete-sequence|Delaying a Discrete Sequence
+A delay shifts a sequence's dependence to an earlier index, with a separate rule for positions before the source begins.
+
+### Trace a sample list
+
+A one-step delay of 2, 4, and 6 gives 0, 2, and 4 at output positions zero through two if missing earlier input is treated as zero. See [zero-based positions](zero-based-indexing).
+
+### Check how the end is handled
+
+An output of the original length omits the final delayed six. A full extended output can retain it. [Half-open sequence boundaries](sequence-slice-boundaries) describe the kept index range.
+
+## signal-discrete-impulse-by-example|A Discrete Impulse Sequence
+A discrete unit impulse has value one at one index and zero elsewhere. It can isolate how a system responds to one concentrated input.
+
+### Trace one position
+
+The finite list 0, 1, 0 has its unit impulse at index one. A linear shift-invariant system can relate shifted impulses to shifted responses. See [discrete delay](signal-delaying-a-discrete-sequence).
+
+### Separate scale from location
+
+Multiplying an impulse by three changes its value to three and preserves its location. [Image grid indexing](image-pixel-grid-and-array-shape) supplies a spatial example of choosing one sample.
+
+## signal-linear-system-superposition-by-example|Superposition in a Linear System
+A linear system responds to a weighted sum of inputs by the same weighted sum of their separate responses.
+
+### Trace a scalar operator
+
+A rule multiplying each sample by two sends input sequences A and B to \(2A\) and \(2B\). Applying it to \(A+B\) yields \(2A+2B\). See [mapping points](map-transform-loop) for per-sample application.
+
+### Use a counterexample for another rule
+
+An offset adding one to every input maps zero to one, which cannot occur in a linear operator. [Affine coordinate transforms](graphics-using-homogeneous-coordinates) also include translations as a separate kind of operation.
+
+## signal-convolution-of-two-short-sequences|Convolving Two Short Sequences
+Discrete linear convolution combines input and kernel values whose indices add to the current output index.
+
+### Trace two two-element inputs
+
+For inputs \((1,2)\) and \((3,4)\), the output is \((3,10,8)\). The middle value combines \(1\cdot4+2\cdot3\). [Indexed traversal](enumerating-values-with-indices) locates the pairs contributing to each term.
+
+### Keep boundary rules explicit
+
+Finite sequences can be extended by zeros for this full-result convention. Circular convolution combines different index pairs. See [FFT and linear convolution](fast-fourier-transform) for that distinction.
+
+## signal-moving-average-step-response|A Moving Average on a Step Change
+A moving average spreads an abrupt change across the samples included in its window.
+
+### Trace two window outputs
+
+For values zero, zero, four, four, a full-width-two average gives 0, 2, and 4. The middle window includes both sides of the change. See [sliding windows](sliding-window-fixed-length).
+
+### Name the timestamp of each average
+
+A trailing window can assign that middle result to its later sample. A centered convention can report another time. [Time stamps and gaps](data-irregular-time-gaps-on-an-axis) make the relation visible.
+
+## signal-energy-of-a-finite-sequence|Energy of a Finite Discrete Signal
+A common discrete energy measure sums squared magnitudes over the samples in the stated interval.
+
+### Trace a signed signal
+
+Values 1, minus 2, and 2 have energy \(1+4+4=9\). The two larger magnitudes contribute equally regardless of sign. See [Euclidean norms](numerics-overflow-while-computing-a-norm).
+
+### Check duration effects
+
+Repeating a finite segment twice doubles this total without changing its mean squared magnitude per sample. [Rates and denominators](data-counts-versus-per-unit-time) give a related distinction between a total and normalization.
+
+## signal-mean-removal-from-a-sequence|Removing the Mean of a Discrete Signal
+Subtracting the sample mean removes the constant component under that finite observation's averaging convention.
+
+### Trace three readings
+
+Values 2, 4, and 6 have mean four and yield minus two, zero, and two after centering. Their sum is zero. See [running averages](loop-running-average).
+
+### Choose the same reference where needed
+
+Centering each window independently can erase changes in baseline between windows. If baseline differences matter, use a defined reference. [Feature centering](learning-standardizing-with-a-training-mean) illustrates reusing a fitted center.
+
+## signal-windowing-and-which-samples-count|Choosing a Finite Observation Window
+A measured signal segment selects a start, end, and possible weights. These choices determine which part of the source supports an estimate.
+
+### Trace one range
+
+Samples indexed 3 through before 7 give four observations, 3, 4, 5, and 6. A sudden change at 7 lies outside the range. See [half-open bounds](sequence-slice-boundaries).
+
+### Document any weights
+
+A taper gives different influence to points near the endpoints. Its numerical result should be compared under the same window definition. [Weighted means](data-unweighted-means-and-weighted-means) give one weighting interpretation.
+
+## signal-saturation-of-an-amplitude|Saturation Changes a Signal's Shape
+When a measurement or output is limited to a range, values outside it can be clamped to the nearest permitted endpoint.
+
+### Trace one clipped sequence
+
+Values minus three, minus one, and two with limits minus two and two become minus two, minus one, and two. See [saturating arithmetic](saturating-integer-arithmetic).
+
+### Distinguish repeated clipped values
+
+Seeing the upper cap does not establish the original value equaled that limit. Keep a clipping flag where that evidence matters. [Data quality and outliers](data-outlier-and-data-error) describe another reason to preserve such distinctions.
+
+## signal-event-timing-relative-to-clock|Locating an Event Between Sampling Times
+A discrete trace can bracket when a change occurred without revealing its exact time inside the interval.
+
+### Trace two threshold observations
+
+If a reading is below a threshold at time zero and above it at 0.1 seconds, the crossing may be bracketed under an appropriate continuity assumption. See [a sign change and a bracketed root](numerics-sign-change-to-root-interval).
+
+### Check the stronger claim
+
+A single crossing time inferred by interpolation depends on the assumed shape between points. [Linear interpolation](numerics-linearly-interpolating-two-values) describes one estimate rather than a direct observation.
+
+## signal-parity-bit-with-a-four-bit-word|An Even Parity Bit by Example
+An even parity bit is chosen so the total number of set bits in a codeword with its parity field is even.
+
+### Trace a word
+
+Data 1011 has three set bits. A parity bit of one makes the combined count four. See [population count](population-count-by-hand).
+
+### Understand the detection condition
+
+Flipping one bit changes parity, including when the parity bit itself changes. Flipping two bits preserves it. [Checking parity after noise](signal-parity-detects-odd-flips) explains the general pattern.
+
+## signal-parity-detects-odd-flips|Which Changes a Parity Check Detects
+A parity check detects an odd number of bit flips in its protected word. Even numbers of flips can preserve the original parity.
+
+### Trace two changes
+
+Starting from 0000 with even parity, changing one position produces odd parity. Changing two distinct positions produces two ones and even parity again. [An even parity word](signal-parity-bit-with-a-four-bit-word) supplies a stored example.
+
+### Distinguish detection and location
+
+A parity discrepancy says some protected bit changed under the model. It does not name which one. [Hamming distance](signal-hamming-distance-between-words) counts all differing positions when both words are available.
+
+## signal-hamming-distance-between-words|Hamming Distance Between Bit Strings
+Hamming distance counts how many corresponding positions differ between words of equal length.
+
+### Trace two words
+
+Words 1011 and 1000 differ in their last two positions, giving distance two. XOR produces a one at each difference. See [bitwise XOR](bitwise-xor-to-toggle).
+
+### Check the input contract
+
+Comparing words of different lengths requires a rule outside ordinary Hamming distance. For insertions and deletions, [edit distance](search-edit-distance-one-step) models a different set of changes.
+
+## signal-minimum-distance-and-error-detection|Minimum Code Distance and Error Detection
+A code with distinct words separated by at least distance \(d\) detects up to \(d-1\) bit errors under its model.
+
+### Trace a repetition code
+
+With only words 000 and 111, minimum distance is three. A received word differing from its transmitted word in one or two positions cannot equal the other valid word. See [Hamming distance](signal-hamming-distance-between-words).
+
+### Check more errors
+
+With three flips, each word becomes the other. Clean validity checks alone cannot detect that change. [Parity checks](signal-parity-detects-odd-flips) give a smaller example of limited detection.
+
+## signal-repetition-code-one-error-correction|Correcting One Flip with Three Repeated Bits
+A three-bit repetition code can decode by majority, giving the original bit when no more than one of the three positions flips.
+
+### Trace a received word
+
+If encoded one is 111 and received bits are 101, two positions still hold one. Majority recovers one. See [classification by votes](learning-k-neighbor-majority-and-ties).
+
+### Check a stronger disturbance
+
+If two bits change, majority can choose the wrong source bit. State the promised error model and compare with [code distance](signal-minimum-distance-and-error-detection).
+
+## signal-error-versus-known-erasure|A Known Erasure and an Unknown Error
+An erasure identifies a missing or invalid position. An error may alter a value without revealing which position changed.
+
+### Trace a repetition record
+
+For a three-bit repetition word, seeing 1, missing, 1 is different from seeing 1, 0, 1. In the first case the damaged location is known. See [missing value sentinels](missing-values-and-sentinels).
+
+### Use the extra information
+
+A code can often recover more known erasures than unknown bit errors because erasure locations are supplied. [Erasure coding](erasure-coding) gives an applied storage example.
+
+## signal-checksum-over-a-narrow-word|A Simple Modular Checksum
+A simple checksum can sum fields and retain a remainder. It detects some changes while different input tuples may share one result.
+
+### Trace a toy eight-value checksum
+
+Fields 3 and 6 yield sum nine and remainder one modulo eight. Fields 4 and 5 have the same checksum. See [quotient and remainder](quotient-and-remainder).
+
+### Check which claim is supported
+
+A matching checksum does not prove all fields are identical, and exact detection depends on the rule. [Checking external bytes with a reference](build-checksum-for-artifact-identity) provides a separate integrity workflow.
+
+## signal-parity-across-two-positions-in-a-packet|Parity Across Field Positions
+Applying parity across a chosen collection of positions can check any odd number of changes within that collection, regardless of their individual field roles.
+
+### Trace a grouped example
+
+Two protected fields contain 01 and 10. They have two ones altogether, giving even parity. Changing one field's first bit changes the combined parity. See [population count](population-count-by-hand).
+
+### Remember the covered range
+
+A change in an unprotected header cannot be detected by this field check. [Header and payload sizes](network-packet-size-and-overhead) illustrate why coverage needs a clear boundary.
+
+## signal-checking-a-frame-with-an-incomplete-payload|Detecting an Incomplete Encoded Frame
+Before interpreting a payload, a reader can check whether its expected length and any required trailer are present.
+
+### Trace a short received record
+
+A header announces four payload bytes but only three follow before the stream ends. No complete frame is available under that format. See [length-prefixed records](length-prefixed-records-by-example).
+
+### Check a distinct integrity failure
+
+A complete record can still fail its error check. Report the two cases separately if they have different recovery options. [End of file states](detecting-end-of-file) supply the incomplete-input distinction.
+
+## signal-detecting-errors-versus-asking-for-a-retry|Error Detection and Retransmission
+A check can report an unusable message. A separate protocol can request another copy if the caller still needs the data and time remains.
+
+### Trace a sample exchange
+
+A receiver rejects a record with an inconsistent check value. It may wait for a retry under the transport's guarantees. See [TCP retransmission timing](retransmission-timeouts).
+
+### Bound the extra work
+
+Repeated failure needs a return or error under the operation's time and attempt limits. [Bounded retries](loop-retry-budget) describe those two decisions.
+
+## signal-testing-a-decoder-with-a-single-flip|Checking a Code's Promised Response to One Flipped Bit
+A small code fixture can verify its documented single-error behavior by changing one position at a time in a known encoded word.
+
+### Trace a repetition example
+
+Starting from 000, change each of the three positions independently and verify the original zero is recovered by majority. See [three-bit repetition](signal-repetition-code-one-error-correction).
+
+### Check multi-error guarantees independently
+
+A useful test also records which inputs fall outside the correction promise. Use [minimum distance](signal-minimum-distance-and-error-detection) to find a concrete separating case.
+
+## signal-errors-and-loss-of-symbol-boundaries|When a Missing Bit Changes Later Boundaries
+An insertion or deletion can shift remaining positions. A check designed for substitutions may need additional framing support.
+
+### Trace a fixed width example
+
+Suppose symbols each use three bits. Losing one bit within a record can make later groups start one position early relative to the original message. See [fixed-length codes](coding-fixed-length-code-for-small-alphabet).
+
+### Define resynchronization
+
+A format can use explicit frame lengths or reliable separate boundaries under its protocol. [Framing conventions](delimiter-versus-length-framing) explain why validated boundaries matter.
+
+## signal-reporting-samples-and-noise-separately|Reporting Signal Values and Measurement Noise
+A signal report can distinguish measured values, a fitted trend, and a stated noise or residual measure.
+
+### Trace repeated inputs
+
+Readings 9, 10, and 11 about a ten-unit reference have residuals minus one, zero, and one. Their mean residual is zero while their spread is nonzero. See [variance](variance-by-two-point-example).
+
+### Keep the source visible
+
+Document the sampling window, units, and whether data was filtered before reporting. [Chart scope and units](data-chart-axis-unit-and-scope) provide a model for those descriptions.
+
+## signal-sampling-end-to-end-test|Checking a Sampling Pipeline with a Known Signal
+A signal test can use a known simple source to verify sampling times, value scale, and downstream processing.
+
+### Trace one constant source
+
+A constant six sampled at several times should keep that value before a declared transform. A moving average over fully covered windows can preserve six afterward. See [moving-average rules](signal-moving-average-step-response).
+
+### Add a varying source
+
+A constant fixture cannot show a shifted index or wrong interval. Include a step or isolated impulse with an expected location. [Discrete impulses](signal-discrete-impulse-by-example) provide a simple witness.

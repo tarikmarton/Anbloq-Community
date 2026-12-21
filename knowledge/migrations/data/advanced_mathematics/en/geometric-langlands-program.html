@@ -1,0 +1,89 @@
+<h2>From Hecke eigenvalues to eigenobjects</h2>
+<p>Over a function field, automorphic functions organize data from the closed points of a curve.
+For \(\mathrm{GL}_n\), the adelic double quotient with maximal compact subgroups corresponds
+to isomorphism classes of vector bundles on that curve. A bundle trivializes at the generic
+point and then specifies a lattice at each place. A change of generic trivialization acts
+on the left, while changes of local lattice bases act on the right. A Hecke operator varies the
+lattice at one point. Geometrization replaces functions with sheaves on a moduli stack of bundles
+and replaces operators with functors. Over a finite field, the trace of Frobenius on the stalks
+of a suitable sheaf recovers a function. In this way a numerical eigenvalue records part of a
+geometric operation.</p>
+
+<h2>Moduli stacks and dual groups</h2>
+<p>Let \(X\) be a smooth, projective, connected curve over \(\mathbb C\) and let \(G\) be a
+connected complex reductive group. The stack \(\operatorname{Bun}_G(X)\) parametrizes
+principal \(G\)-bundles and retains their automorphism groups. A line bundle, for instance,
+has scalar automorphisms. The spectral side involves
+\(\operatorname{LocSys}_{\check G}^{\mathrm{dR}}(X)\), the derived moduli stack of \(\check G\)-bundles
+with flat connection. The dual group \(\check G\) interchanges the character and cocharacter
+lattices and the roots and coroots. For example, \(\mathrm{PGL}_2\) is dual to \(\mathrm{SL}_2\).
+A coweight measures a local modification on the bundle side. The same lattice labels highest
+weights of representations on the dual side.</p>
+
+<h2>The geometric Satake equivalence</h2>
+<p>In a local coordinate \(t\) at \(x\in X\), the affine Grassmannian is
+\[
+ \operatorname{Gr}_G=G(\mathbb C((t)))/G(\mathbb C[[t]]).
+\]
+For \(\mathrm{GL}_n\) it classifies lattices in \(\mathbb C((t))^n\). For general \(G\) it
+describes \(G\)-bundles on the formal disc with a trivialization on the punctured disc.
+The \(G(\mathbb C[[t]])\)-orbits are indexed by dominant coweights \(\lambda\).
+Each orbit closure determines an intersection cohomology complex \(\mathrm{IC}_\lambda\).
+Convolution \(\star\) combines two successive modifications.</p>
+<p>Geometric Satake identifies equivariant perverse sheaves with convolution with
+representations of the dual group equipped with tensor product.
+\[
+ \bigl(\operatorname{Perv}_{G(\mathbb C[[t]])}(\operatorname{Gr}_G),\star\bigr)
+ \simeq \bigl(\operatorname{Rep}(\check G),\otimes\bigr).
+\]
+Here the sheaves have complex coefficients. The complex \(\mathrm{IC}_\lambda\) corresponds
+to the irreducible representation of highest weight \(\lambda\). Take \(G=\mathrm{PGL}_2\)
+and let \(V\) denote the standard two-dimensional representation of \(\mathrm{SL}_2\).
+Then \(V\otimes V=\operatorname{Sym}^2V\oplus\bigwedge^2V\). The exterior square is trivial
+because the determinant is one. Accordingly, two elementary modifications have a
+component of higher weight and a weight-zero component.
+<cite data-source-url="https://annals.math.princeton.edu/2007/166-1/p03" data-source-title="Ivan Mirković and Kari Vilonen, Geometric Langlands duality and representations of algebraic groups over commutative rings (2007)"></cite></p>
+
+<h2>Hecke eigensheaves and line bundles</h2>
+<p>A Hecke correspondence records a point, two bundles, and an isomorphism between
+the bundles away from that point. Pullback and pushforward along the projections act
+on sheaves. The Satake complex for \(V\in\operatorname{Rep}(\check G)\) supplies the kernel
+of the Hecke functor \(\mathsf H_V\). A flat \(\check G\)-bundle \(\mathcal E\) determines a local
+system \(V_{\mathcal E}\) on \(X\). A Hecke eigensheaf \(\mathcal F\) with eigenvalue \(\mathcal E\)
+has compatible isomorphisms
+\[
+ \mathsf H_V(\mathcal F)\simeq V_{\mathcal E}\boxtimes\mathcal F
+\]
+on \(X\times\operatorname{Bun}_G(X)\) for all \(V\). At a fixed point \(x\) the functor
+tensors with the fiber of \(V_{\mathcal E}\) there. The eigenisomorphisms must be compatible with
+composition, permutation, and collision of modification points. The tensor structure of Satake
+provides the compatibility for representations.</p>
+<p>For \(G=\mathbb G_m\), the stack of bundles is the Picard stack. With the elementary modification
+\(m(x,L)=L(x)\) and the pullback convention, the eigencondition is
+\[
+ m^*\mathcal F\simeq\mathcal E\boxtimes\mathcal F.
+\]
+Modifying first at \(x\) and then at \(y\) produces \(L(x+y)\) and the factor
+\(\mathcal E_x\otimes\mathcal E_y\). Reversing their order yields the same divisor
+and exchanges the factors by the symmetry of tensor product. This calculation shows
+why the Abel map \(X\to\operatorname{Pic}^1(X)\), \(x\mapsto\mathcal O_X(x)\), enters
+geometric class field theory.</p>
+
+<h2>The global equivalence of categories</h2>
+<p>The unramified de Rham statement in characteristic zero compares half-twisted \(D\)-modules on the
+bundle stack with ind-coherent sheaves with nilpotent singular support on the stack of local systems.
+\[
+ \operatorname{DMod}_{1/2}(\operatorname{Bun}_G(X))
+ \simeq
+ \operatorname{IndCoh}_{\mathrm{Nilp}}
+ \bigl(\operatorname{LocSys}_{\check G}^{\mathrm{dR}}(X)\bigr).
+\]
+Singular support restricts the derived singular directions of the moduli problem. At a local system these
+directions can be described by horizontal sections of the dual adjoint bundle. The condition picks out the
+nilpotent cone in the fibers. The spectral category thereby retains information about the singularities of
+the moduli stack.
+The series by Gaitsgory, Raskin, and their collaborators proves the stated global unramified result.
+Constructing the functor and proving multiplicity one are distinct steps. Ramified versions
+and versions for \(\ell\)-adic sheaves in positive characteristic require their own statements.
+<cite data-source-url="https://arxiv.org/abs/2405.03599" data-source-title="Dennis Gaitsgory and Sam Raskin, Proof of the geometric Langlands conjecture I: construction of the functor (2024)"></cite>
+<cite data-source-url="https://arxiv.org/abs/2409.09856" data-source-title="Dennis Gaitsgory and Sam Raskin, Proof of the geometric Langlands conjecture V: the multiplicity one theorem (2024)"></cite></p>

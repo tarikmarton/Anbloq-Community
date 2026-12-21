@@ -1,0 +1,194 @@
+# Moderne algebraische Geometrie|extreme|dag
+
+
+## abgeleitete-algebraische-geometrie|Abgeleitete algebraische Geometrie|dag,higheralgebra
+Abgeleitete Schnitte behalten die Tor-Gruppen eines nichttransversalen Schnitts. Der Kotangentialkomplex erfasst die Gleichungen für infinitesimale Deformationen.
+
+### Was beim Tensorieren erhalten bleibt
+
+Beim gewöhnlichen affinen Basiswechsel verwendet man \(B\otimes_A C\). Treffen die beiden Abbildungen nicht transversal aufeinander, können dabei höhere Homologiegruppen einer Auflösung verlorengehen. Die abgeleitete Geometrie nimmt das abgeleitete Tensorprodukt und behandelt den resultierenden Komplex oder abgeleiteten Ring als Teil der Geometrie. Für diskrete Ringe und kohomologische Graduierung gilt
+
+\[H^{-i}(B\otimes_A^{\mathbf L} C)=\operatorname{Tor}_i^A(B,C).\]
+
+Das gewöhnliche [Faserprodukt](fiber-products) erhält man durch Abschneiden auf Grad null. Bei regulären transversalen Schnitten verschwinden die positiven Tor-Gruppen.
+
+### Der abgeleitete Selbstschnitt eines Punkts
+
+Setze \(A=k[x]\) und \(B=C=A/(x)\). Eine Auflösung von \(B\) ist \(A\xrightarrow{x}A\) in den Graden \(-1,0\). Tensorieren mit \(C\) ergibt \(k\xrightarrow{0}k\). Der klassische Schnitt ist ein Punkt. Im abgeleiteten Schnitt kommt eine Kopie von \(k\) im kohomologischen Grad \(-1\) hinzu. Im Koszul-Modell ist der zusätzliche Erzeuger ein äußerer Erzeuger im Grad \(-1\) und hält fest, dass dieselbe Gleichung zweimal auftritt. Die Rechnung zeigt, wie [Tor](tor) einen nichttransversalen Schnitt erkennt.
+
+### Infinitesimale Hebungen und abgeleitete Modulräume
+
+Der Kotangentialkomplex \(L_{X/S}\) repräsentiert Derivationen mit Werten in quadratnullen Erweiterungen. Für einen lokalen vollständigen Schnitt in einem glatten Umgebungsschema hat er eine Darstellung mit zwei Termen. Der konormale Term \(I/I^2\) bildet sich durch Ableiten der definierenden Gleichungen in die eingeschränkten Differentiale der Umgebung ab. Der duale Komplex gewinnt den [Zariski-Tangentialraum](zariski-tangent) zurück und liefert Gruppen für Hebungshindernisse. Abgeleitete Stacks speichern Homotopien von Abbildungen und Abstiegsdaten. So können sie Hindernisse in Familien erfassen, selbst wenn der klassische Modulraum regulär erscheint. [Höhere Kategorien](adv-higher-category-theory) organisieren die Kohärenz. [Virtuelle Fundamentalklassen](adv-enumerative-algebraic-geometry) nutzen die zusätzlichen Deformationsdaten für Schnittzahlen.
+
+## kategorientheorie-hoeherer-ordnung|Kategorientheorie höherer Ordnung|htt,higheralgebra
+Höhere Kategorien verwenden Abbildungsräume. Komposition und Adjunktion werden in ihnen bis zu kohärenten Homotopien formuliert.
+
+### Komposition mit einem Raum von Möglichkeiten
+
+Im Modell der Quasikategorien ist eine \(\infty\)-Kategorie eine simpliziale Menge, in der jedes innere Horn einen Füller besitzt. Ein \(2\)-Simplex füllt das Horn zweier aufeinanderfolgender Pfeile und stellt eine Komposition dar. Füller höherer Dimension setzen die möglichen Kompositionen zueinander in Beziehung. Der Abbildungsraum \(\operatorname{Map}_{\mathcal C}(x,y)\) bewahrt Homotopien zwischen Pfeilen und zwischen diesen Homotopien. Nimmt man seine Zusammenhangskomponenten, erhält man die Morphismen der Homotopiekategorie \(h\mathcal C\).
+
+\[\operatorname{Hom}_{h\mathcal C}(x,y)=\pi_0\operatorname{Map}_{\mathcal C}(x,y).\]
+
+### Ein Faserprodukt mit Schleifen
+
+In der \(\infty\)-Kategorie der Räume ist das Faserprodukt zweier Basispunktabbildungen nach \(S^1\) der basierte Schleifenraum \(\Omega S^1\). Ein Modell erfasst Wege zwischen den beiden Bildern der Basispunkte. Die Komponenten sind durch \(\mathbb Z\) indiziert. Jede ist kontrahierbar, wie man durch Heben der Schleifen auf die reelle Gerade sieht. Das strikte Faserprodukt derselben Abbildungen besteht aus einem einzelnen Punkt. Die Formulierung der universellen Eigenschaft mit Abbildungsräumen bewahrt den Weg, der die Übereinstimmung der Kompositionen bezeugt. Die Grundbegriffe liefern [Limites](limits-colimits) und [Wegehebung](path-lifting).
+
+### Adjunktionen zwischen Abbildungsräumen
+
+Eine Adjunktion \(F\dashv G\) liefert eine natürliche Äquivalenz zwischen \(\operatorname{Map}_{\mathcal D}(F x,y)\) und \(\operatorname{Map}_{\mathcal C}(x,G y)\). Der Übergang zu \(\pi_0\) ergibt eine [gewöhnliche Adjunktion](adjunctions). Die höheren Kohärenzen gehören zu den Abbildungsräumen. In der Kategorie punktierter Räume sind Suspension und Schleifenraum adjungiert. Beim Stabilisieren zu Spektren wird die Suspension invertierbar. Das ist eine der charakteristischen Eigenschaften [stabiler Kategorien](adv-stable-infinity-categories). Kohärenter Abstieg führt entsprechend zu [höheren Topoi](adv-infinity-topos-theory).
+
+## modulraeume-und-algebraische-stacks|Modulräume und algebraische Stacks|stacks,keelmori
+Algebraische Stacks beschreiben Familien mitsamt ihren Automorphismen und ihrem Verhalten beim Basiswechsel. Grobe Modulräume erfassen die geometrischen Isomorphieklassen.
+
+### Familien und ihre Isomorphismen verkleben
+
+Ein Modulproblem ordnet jedem Basisschema ein Gruppoid von Familien zu. Zu den Abstiegsdaten gehört auf jeder Überlappung ein Isomorphismus. Auf dreifachen Überlappungen müssen diese Isomorphismen miteinander verträglich sein. Ein algebraischer Stack besitzt eine darstellbare Diagonale und eine glatte surjektive Abbildung von einem Schema. Ein Deligne–Mumford-Stack besitzt unter den üblichen Voraussetzungen einen étalen Atlas und eine unverzweigte Diagonale. Die Faser der Diagonale über zwei Kopien desselben geometrischen Objekts ist dessen Automorphismengruppenschema.
+
+### Ein Geradenbündel mit Schnitt
+
+Der Quotientenstack \([\mathbb A^1/\mathbb G_m]\) für die Skalarmultiplikation parametrisiert [Geradenbündel](line-bundles-divisors) mit Schnitt. In einer Trivialisierung wird der Schnitt durch eine Funktion beschrieben und beim Wechsel der Trivialisierung skaliert. Über einem Körper hat ein von null verschiedener Schnitt nur die Identität als Stabilisator. Beim Nullschnitt stabilisiert jeder invertierbare Skalar das Objekt.
+
+\[\operatorname{Aut}(L,s)=
+ \begin{cases}
+ 1,&s\ne0,\\
+ \mathbb G_m,&s=0
+ \end{cases}
+ \qquad\text{über einem Körper}.\]
+
+Der Quotient ist ein Artin-Stack. Der positivdimensionale Stabilisator am Nullschnitt verhindert eine unverzweigte Diagonale, wie sie ein Deligne–Mumford-Stack voraussetzt.
+
+### Die universelle Eigenschaft eines groben Modulraums
+
+Unter Endlichkeitsvoraussetzungen wie endlicher Trägheit ist der grobe Modulraum im Satz von Keel und Mori universell für Abbildungen in algebraische Räume. Über algebraisch abgeschlossenen Körpern entsprechen seine Punkte den geometrischen Isomorphieklassen. Die [Darstellung eines Modulfunktors](moduli-functors) verlangt darüber hinaus eine universelle Familie und Natürlichkeit auf allen Basisschemata. Bei den Modulräumen von Kurven, [Modulkurven](modular-curves) und den Bündelstacks des [geometrischen Langlands-Programms](adv-geometric-langlands) entscheidet diese Unterscheidung darüber, wo sich universelle Familien und Automorphismen erfassen lassen. Eine [abgeleitete Verfeinerung](adv-derived-algebraic-geometry) kann zusätzlich Obstruktionsräume beschreiben.
+
+## birationale-geometrie|Birationale Geometrie|bchm,stacks
+Birationale Geometrie vergleicht Modelle desselben Funktionenkörpers. Der kanonische Divisor steuert dabei Kontraktionen und Flips.
+
+### Ein Funktionenkörper mit mehreren Modellen
+
+Zwei integre Varietäten heißen birational, wenn sie isomorphe dichte offene Teilmengen besitzen. Äquivalent dazu sind ihre Funktionenkörper über dem Grundkörper isomorph. Auf kleineren abgeschlossenen Teilmengen können sich die Modelle unterscheiden. Die Aufblasung eines Punkts einer glatten Fläche \(S\) ergibt \(f:\widetilde S\to S\) mit Ausnahmegerade \(E\simeq\mathbb P^1\). In einer affinen Karte lautet die Abbildung \((u,v)\mapsto(x,y)=(u,uv)\). Der Jacobi-Faktor in \(dx\wedge dy=u\,du\wedge dv\) verschwindet auf \(E\) von erster Ordnung.
+
+\[K_{\widetilde S}=f^*K_S+E,\qquad E^2=-1,\qquad K_{\widetilde S}\cdot E=-1.\]
+
+Die letzte Gleichung folgt daraus, dass ein von \(S\) zurückgezogenes Geradenbündel auf der kontrahierten Kurve Grad null besitzt. Der negative Schnitt mit dem kanonischen Divisor zeigt die Richtung der Kontraktion an.
+
+### Das Programm der Minimalmodelle
+
+Für ein geeignetes Paar \((X,\Delta)\) in Charakteristik null untersucht das Programm Extremalstrahlen mit negativem Schnitt mit \(K_X+\Delta\). Eine divisoriale Kontraktion zieht einen Divisor zusammen. Eine kleine Kontraktion besitzt keine Ausnahmedivisoren. In diesem Fall ersetzt ein Flip das Modell über derselben Basis so, dass der Log-kanonische Divisor auf den neuen kontrahierten Kurven positiv ist. Die Modelle stimmen in Kodimension eins überein. Auf den Ausnahmekurven ändern sich die Schnittzahlen.
+
+### Mögliche Endpunkte
+
+Auf einem Minimalmodell ist der Log-kanonische Divisor nef. Er hat also nichtnegativen Grad auf jeder vollständigen Kurve. In der anderen Situation des Programms beschreibt eine Mori-Faserung die Kontraktion auf eine Basis kleinerer Dimension. Existenz und Terminierung hängen von den Voraussetzungen an das Paar ab. Für Varietäten von logarithmisch allgemeinem Typ liefern Birkar, Cascini, Hacon und McKernan die entsprechenden Existenz- und Endlichkeitssätze in Charakteristik null. Die [algebraische Singularitätentheorie](adv-algebraic-singularity-theory) liefert die Diskrepanzbedingungen für die einzelnen Schritte. Für lokale Rechnungen braucht man [Divisoren](divisors-curves), [Normalisierung](normalization) und Kriterien für [Glattheit](jacobian-criterion).
+
+## algebraische-singularitaetentheorie|Algebraische Singularitätentheorie|multiplier,bchm
+Auf einer Auflösung wird eine singuläre Gleichung durch Multiplizitäten und Diskrepanzen messbar. Beide bestimmen Multiplikatorideale und log-kanonische Schwellen.
+
+### Zwei Zahlen pro Divisor auf der Auflösung
+
+Über einem Körper der Charakteristik null löse den Divisor \(D\) auf einer glatten Varietät \(X\) durch \(f:Y\to X\) so auf, dass sein Totaltransformiertes einfache normale Kreuzungen hat. Die Urbildmultiplizitäten seien \(m_i\) und die Koeffizienten des relativen kanonischen Divisors \(a_i\). Auf den strikten Transformierten gilt \(a_i=0\). Der Ausdruck \(a_i-cm_i\) zum Koeffizienten \(c\) von \(D\) misst die Diskrepanz des Paars \((X,cD)\). Die log-kanonische Schwelle an einem Punkt ist das Minimum von \((a_i+1)/m_i\) über alle Divisoren mit \(m_i>0\), deren Zentrum den Punkt enthält.
+
+\[\mathcal J(X,cD)=f_*\mathcal O_Y\!\left(K_{Y/X}-\lfloor cf^*D\rfloor\right).\]
+
+Dieselben Koeffizienten bestimmen das Multiplikatorideal. Dabei rundet man die Koeffizienten des Divisors einzeln nach unten ab.
+
+### Auflösung einer ebenen Spitze
+
+Für \(y^2=x^3\) ergibt die erste Aufblasung in der Karte \(x=u,y=uv\) die Gleichung \(u^2(v^2-u)\). Die erste Ausnahmekomponente hat also Multiplizität und Diskrepanz \(2,1\). Die strikte Transformierte ist glatt und tangential zu \(u=0\). Die Aufblasung im Berührpunkt ergibt in der Karte \(u=vw\) den Ausdruck \(v^3w^2(v-w)\). Für den zweiten Ausnahmedivisor gilt \(m=3,a=2\). Im verbleibenden Dreifachpunkt liefert die dritte Aufblasung die Multiplizität \(3+2+1=6\) und die Diskrepanz \(2+1+1=4\). Danach haben die getrennten Komponenten normale Kreuzungen.
+
+\[\operatorname{lct}_0(y^2-x^3)=\min(1,2/2,3/3,5/6)=5/6.\]
+
+### Welche Information die Schwelle misst
+
+Das [Jacobi-Kriterium](jacobian-criterion) erkennt die singuläre Stelle. Die [Normalisierung](normalization) parametrisiert die Spitze mit einer Koordinate. Die Schwelle beschreibt mithilfe der Ausnahmedivisoren, wie die Kurve in ihrer glatten Umgebung liegt. Diskrepanzbedingungen kontrollieren in der [birationalen Geometrie](adv-birational-geometry), welche Singularitäten auf neuen Modellen auftreten können.
+
+## tropische-geometrie|Tropische Geometrie|tropical,berkovich
+Eine Bewertung übersetzt mögliche Auslöschung in einem Polynom in polyedrische Bedingungen. Initialideale bestimmen, welche Gewichtsvektoren zur Tropikalisierung gehören.
+
+### Eine Auslöschungsbedingung für Gewichte
+
+Sei \(K\) ein algebraisch abgeschlossener bewerteter Körper. Die Bewertung einer Summe ist nach unserer Konvention mindestens das Minimum der Bewertungen ihrer Summanden. Wertet man ein Laurentpolynom \(f=\sum c_u X^u\) an einem Toruspunkt mit Bewertungsvektor \(w\) aus, so haben seine Terme die Bewertungen \(v(c_u)+\langle u,w\rangle\). Gibt es genau einen kleinsten Wert, kann sich der entsprechende Term nach der [Bewertungsungleichung](valuations) in der Summe nicht aufheben. Die tropische Hyperfläche erfasst daher genau die folgende Bedingung.
+
+\[\min_u\{v(c_u)+\langle u,w\rangle\}\quad\text{wird von mindestens zwei Termen angenommen}.\]
+
+### Die drei Strahlen einer tropischen Geraden
+
+Für \(1+x+y\) mit Einheitskoeffizienten lauten die drei Bereiche, in denen sich das Minimum wiederholt, \(w_x=0\le w_y\), \(w_y=0\le w_x\) und \(w_x=w_y\le0\). Liegt ein Punkt des letzten Strahls mit \(w_x=w_y<0\) in der Wertegruppe, wähle \(x\) mit diesem Wert und setze \(y=-1-x\). Wegen des streng kleineren Werts von \(x\) hat \(y\) nach der ultrametrischen Ungleichung dieselbe Bewertung. Die beiden Terme minimaler Bewertung heben sich in der Gleichung auf. Für die übrigen Strahlen löst man analog nach einer Koordinate auf.
+
+### Das Initialideal einer Untervarietät
+
+Für eine Untervarietät eines Torus nimmt man den Abschluss ihrer Bewertungsvektoren. Der Fundamentalsatz charakterisiert diese Menge dadurch, dass das Initialideal im zugehörigen Laurentpolynomring kein Monom enthält. Der Schnitt der tropischen Hyperflächen einer beliebigen Erzeugermenge kann zusätzliche Punkte enthalten. Eine tropische Basis schließt diese aus. Dabei hängen [Initialideale](grobner-bases) von der gewählten Ordnung oder den Gewichten ab. Bei Kurven mit geeignetem semistabilem Modell tragen [Berkovich-Skelette](adv-non-archimedean-analytic-geometry) die Struktur eines metrischen Graphen. Die Tropikalisierung bildet den Graphen in einen reellen Raum ab und kann je nach Einbettung Teile davon kontrahieren.
+
+## nichtarchimedische-analytische-geometrie|Nichtarchimedische analytische Geometrie|conradadic,berkovich
+Rigid-analytische, Berkovich- und adische Räume erweitern die Analysis über vollständigen bewerteten Körpern. Auf einer Berkovich-Scheibe bilden die Radien einen zusammenhängenden Weg.
+
+### Analytische Funktionen auf einer abgeschlossenen Scheibe
+
+Über einem vollständigen nichtarchimedischen Körper \(K\) besteht die Tate-Algebra \(K\langle T\rangle\) aus Reihen \(\sum a_nT^n\) mit \(a_n\to0\). Diese Bedingung garantiert die Konvergenz der Polynomabschnitte in der Gaußnorm. Formale Potenzreihen erlauben beliebige Koeffizienten. Die Gaußnorm ist multiplikativ. Man teilt eine von null verschiedene Reihe durch einen Koeffizienten maximalen Betrags. Die normierte Reihe reduziert zu einem von null verschiedenen Polynom im Restklassenkörper. Das Produkt zweier solcher Polynome bleibt von null verschieden.
+
+\[\left\|\sum_n a_n T^n\right\|_{\mathrm{Gauss}}=\max_n|a_n|.\]
+
+### Zulässige Überdeckungen und zusätzliche Punkte
+
+Rigid-analytische Räume verwenden zulässige Überdeckungen einer Grothendieck-Topologie, um Funktionen zu verkleben. Die Scheibe kann analytisch zusammenhängend sein, obwohl ihre rationalen Punkte total unzusammenhängend sind. Ein Berkovich-Affinoid hat beschränkte multiplikative Halbnormen als Punkte, darunter die Gaußnorm selbst. In adischen Räumen können stetige Bewertungen Werte in anderen geordneten Gruppen als den reellen Zahlen annehmen. Ein Unterring ganzer Elemente legt fest, welche Bewertungen zulässig sind. Rationale Gebiete aus Bewertungsungleichungen bilden dort eine Basis der offenen Mengen.
+
+### Ein Weg im Raum der Halbnormen
+
+Auf \(K[T]\) definiert \(\sum a_n T^n\mapsto\max |a_n|r^n\) für \(0\le r\le1\) eine Familie von Berkovich-Punkten. Für \(r=0\) erhält man die Auswertung am Ursprung, für \(r=1\) den Gaußpunkt. Für jedes Polynom hängt sein Halbnormwert stetig von \(r\) ab. Damit liefert die Familie einen Weg, der über gewöhnliche \(K\)-wertige Auswertungen hinausgeht. Semistabile analytische Kurven enthalten verwandte Gerüste in Form metrischer Graphen. Diese sind mit der [tropischen Geometrie](adv-tropical-geometry) verbunden. Adische Räume bilden außerdem den Rahmen für [perfektoide Räume](adv-perfectoid-geometry). Die Reihe auf der Scheibe nutzt das [nichtarchimedische Konvergenzkriterium](p-adic-power-series).
+
+## hodge-theorie|Hodge-Theorie|delignehodge,voisin
+Hodge-Theorie zerlegt Kohomologie nach den Typen von Differentialformen. Filtrationen, Gewichte und Perioden erfassen, wie sich diese Daten in Familien ändern.
+
+### Reine Strukturen auf kompakten Kähler-Mannigfaltigkeiten
+
+Auf einer kompakten [Kähler-Mannigfaltigkeit](adv-kahler-geometry) besitzt jede de-Rham-Klasse einen harmonischen Vertreter. Nach den Kähler-Identitäten zerfallen harmonische Formen in Bigrade. Im Kohomologiegrad \(n\) vertauscht die komplexe Konjugation die Summanden \(H^{p,q}\) und \(H^{q,p}\). Die Stufen der Hodge-Filtration sind direkte Summen der Komponenten, deren erster Index mindestens der Filtrationsindex ist.
+
+\[H^n(X,\mathbb C)=\bigoplus_{p+q=n}H^{p,q}(X),\qquad
+ F^aH^n=\bigoplus_{p\ge a}H^{p,n-p}(X).\]
+
+### Eine veränderliche Gerade im festen Gitter
+
+Für \(E_\tau=\mathbb C/(\mathbb Z+\tau\mathbb Z)\) mit \(\operatorname{Im}\tau>0\) besitzt \(dz\) entlang der beiden gewählten Zykel die Perioden \(1,\tau\). In der dualen Basis wird \(F^1H^1\) von \((1,\tau)\) aufgespannt. Auf markierten Tori lässt sich das ganzzahlige Gitter fest identifizieren, während sich diese Gerade ändert. Ein Markierungswechsel wirkt durch eine Modultransformation. Höherdimensionale Periodenabbildungen folgen demselben Prinzip. Für den Gauß–Manin-Zusammenhang besagt die Griffiths-Transversalität, dass die Ableitung eines Schnitts in die vorhergehende Filtrationsstufe mit Werten in Einsformen fällt.
+
+### Gewichte nach Entfernen von Randpunkten
+
+Für offene oder singuläre komplexe algebraische Varietäten verbindet Delignes gemischte Hodge-Struktur eine steigende Gewichtsfiltration mit einer fallenden Hodge-Filtration. Jedes graduierte Stück der Gewichtsfiltration ist rein im zugehörigen Gewicht. Für \(\mathbb C^\times\) hat \(H^1\) Gewicht zwei und wird von der Klasse von \(dz/z\) erzeugt. Die Residuen auf der Kompaktifizierung erfassen die entfernten Punkte. Bei einer glatten projektiven Kurve hat \(H^1\) Gewicht eins. Differentialformen in der [de-Rham-Kohomologie](de-rham-cohomology) liefern eine Realisierung. Die [Theorie der Motive](adv-theory-of-motives) sucht algebraische Gründe für Zerlegungen, die mehrere Realisierungen gemeinsam haben.
+
+## spiegelsymmetrie|Spiegelsymmetrie|hms,auroux
+Spiegelsymmetrie verbindet symplektische Kurvenzählungen auf einer Calabi–Yau-Mannigfaltigkeit mit Perioden und Kategorien eines komplex-geometrischen Spiegels.
+
+### Was A- und B-Seite messen
+
+Die A-Seite hängt von der symplektischen Geometrie ab. Dazu gehören Flächeninhalte von Kurven und Anzahlen pseudoholomorpher Abbildungen. Die B-Seite hängt von der komplexen Struktur und den Perioden holomorpher Formen ab. Ein Spiegelpaar verbindet Koordinaten auf den beiden Modulräumen. Die Spiegelabbildung ist entscheidend, wenn man Koeffizienten einer Periodenrechnung als Kurveninvarianten der anderen Mannigfaltigkeit liest.
+
+### Der Austausch der Hodge-Zahlen an einer Quintik
+
+Eine glatte dreidimensionale Quintik \(X\) in \(\mathbb P^4\) hat nach dem Hyperflächensatz \(h^{1,1}=1\). Die Zahl der homogenen Monome fünften Grades in fünf Variablen ist \(\binom94=126\). Zieht man eine Dimension für die Skalierung der Gleichung und die \(24\) Dimensionen der projektiven Koordinatengruppe ab, bleiben \(101\) Dimensionen komplexer Deformationen. Das stimmt mit \(h^{2,1}=101\) überein. Beim Spiegel tauschen sich die Hodge-Zahlen und damit die Rollen von Kähler- und komplexen Strukturparametern.
+
+\[h^{1,1}(X)=h^{2,1}(X^\vee),\qquad
+ h^{2,1}(X)=h^{1,1}(X^\vee).\]
+
+Perioden der Spiegelfamilie liefern darüber hinaus Invarianten vom Geschlecht null auf \(X\). Ein Kontrollwert sind die \(2\,875\) Geraden auf einer allgemeinen Quintik. Für höhere Grade muss man Beiträge mehrfacher Überdeckungen berücksichtigen, bevor man die Koeffizienten als Anzahlen eingebetteter Kurven interpretieren kann.
+
+### Die kategoriale Form der Spiegelsymmetrie
+
+Die homologische Spiegelsymmetrie formuliert eine Äquivalenz zwischen geeigneten Versionen der [Fukaya-Kategorie](adv-fukaya-categories) auf der A-Seite und der [abgeleiteten Kategorie](derived-categories) kohärenter Garben auf der B-Seite. Die Morphismenkomplexe der A-Seite stammen aus der [Floer-Theorie](adv-floer-homology). Höhere Kompositionen zählen holomorphe Polygone. Auf der B-Seite erfassen abgeleitete Morphismen Erweiterungsgruppen. Die konkrete Äquivalenz hängt von den Mannigfaltigkeiten und den gewählten kategorialen Verfeinerungen ab. Die [enumerative Geometrie](adv-enumerative-algebraic-geometry) erklärt, wie virtuelle Zählungen auch bei nicht regulär ausgeschnittenen Modulräumen definiert werden.
+
+## enumerative-algebraische-geometrie|Enumerative algebraische Geometrie|behrendfantechi,mnop
+Virtuelle Fundamentalklassen übersetzen Deformations- und Obstruktionsdaten in Schnittzahlen. Geraden durch zwei Punkte zeigen, wie die virtuelle Dimension in einer Zählung funktioniert.
+
+### Die erwartete Dimension
+
+Sei \(X\) eine glatte projektive Zielvarietät. Stabile Abbildungen vom Geschlecht \(g\), in Klasse \(\beta\) und mit \(n\) Markierungen bilden einen Modulstack. Stabilität garantiert endliche Automorphismengruppen. Riemann–Roch für das zurückgezogene Tangentialbündel und die Deformationsdimension der Quellkurve ergeben
+
+\[\operatorname{vdim}_{\mathbb C}\overline{\mathcal M}_{g,n}(X,\beta)
+=(1-g)(\dim X-3)+\int_\beta c_1(T_X)+n.\]
+
+Die tatsächliche Dimension kann springen. Eine perfekte Obstruktionstheorie verwendet den intrinsischen Normalkegel, um auch bei zusätzlichen Deformationen einen Zykel erwarteter Dimension zu definieren. Dahinter steht eine zweigliedrige Verfeinerung des [Kotangentialkomplexes](adv-derived-algebraic-geometry).
+
+### Eine Rechnung für Grad eins in der Ebene
+
+Für \(\mathbb P^2\), Grad eins, Geschlecht null und zwei markierte Punkte ergibt sich \(-1+3+2=4\). Verlangt man, dass jede Markierung auf einen vorgegebenen allgemeinen Punkt abgebildet wird, kostet das pro Markierung zwei komplexe Dimensionen. Durch die beiden Punkte verläuft genau eine Gerade. Bis auf Isomorphie der Quellkurve gibt es genau eine Abbildung vom Grad eins mit den vorgeschriebenen Bildern der Markierungen. Die Auswertungsbedingungen schneiden sich in der erwarteten Dimension null und liefern die gewöhnliche Anzahl \(1\).
+
+### Kompaktifizierungen durch Abbildungen und durch Garben
+
+Die Gromov–Witten-Theorie integriert Klassen auf Modulräumen stabiler Abbildungen. Darin werden auch Degenerationen der Quellkurven erfasst. Die Donaldson–Thomas-Theorie auf einer Dreifaltigkeit arbeitet zum Beispiel mit Idealgarben eindimensionaler Unterschemata mitsamt eingebetteten und nulldimensionalen Komponenten. Die GW/DT-Korrespondenz verbindet erzeugende Funktionen aus beiden Modulproblemen. Für torische Dreifaltigkeiten gehören ein Variablenwechsel und eine Normierung zur genauen Aussage. Beim Vergleich der Koeffizienten ist die jeweilige Konstruktion der Invariante entscheidend. Verwandte Grundlagen behandeln [algebraische Stacks](adv-moduli-spaces-and-algebraic-stacks), [Riemann–Roch](riemann-roch) und [Spiegelsymmetrie](adv-mirror-symmetry).

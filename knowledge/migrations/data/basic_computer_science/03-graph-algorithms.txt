@@ -1,0 +1,231 @@
+# Graph Algorithms and Combinatorial Optimization|graduate|erickson,mit6046
+
+## breadth-first-search|Breadth-First Search and Distance Layers
+Prove the queue invariant behind unweighted shortest paths and reconstruct a path without storing every candidate.
+
+### Discover vertices in order of path length
+
+Assign a source distance zero and enqueue it. When removing a vertex of distance \(d\), each undiscovered neighbor gets distance \(d+1\). A FIFO queue places all pending vertices of distance \(d\) before the new entries. If a discovered vertex had a shorter path, its predecessor on that shorter path would have been processed earlier and would already have discovered it. Mark vertices when enqueuing to avoid several copies of the same work. On an adjacency list the total work is \(O(|V|+|E|)\).
+
+### One predecessor is enough for a witness
+
+In a diamond with two equal routes from \(s\) to \(t\), either route can first discover \(t\). Store that predecessor and follow the predecessors back while distance decreases. Multiple sources can all start at distance zero to find distance to the nearest one. [Dijkstra’s algorithm](dijkstra-invariants) adapts the pending order to nonnegative edge costs. [Distributed graph processing](adv-distributed-graph-queries) uses distance layers to organize communication rounds.
+
+## depth-first-search|Depth-First Search and Edge Classification
+Use entry and exit times to distinguish ancestry, recognize back edges and reason about directed cycles.
+
+### The recursion stack is the active path
+
+On visiting a vertex, note its entry time, explore its undiscovered outgoing neighbors, and note its exit. An ancestor and descendant have nested time intervals. Vertices in separate completed branches have disjoint intervals. In a directed graph, an edge to an active ancestor closes a cycle with the stack path. An edge to an already finished vertex does not give that conclusion. Its target can be a descendant or in a separate branch.
+
+### Find a cycle or certify an order
+
+If a directed search finishes without a back edge, every edge goes from a later exit to an earlier exit. If an unvisited vertex is reached, it must finish before its caller. If the target had finished earlier, the claim already holds. Sorting by decreasing exit therefore yields a [topological order](topological-order). For large input graphs an explicit stack must remember the next adjacency edge to inspect, not just vertices. [Strongly connected components](strongly-connected-components) also interpret exit order, there on the graph of components.
+
+## topological-order|Topological Ordering and Dependency Scheduling
+Construct an order by repeatedly taking zero-indegree vertices and use unfinished work to detect a dependency cycle.
+
+### The indegree tracks unresolved prerequisites
+
+Represent a prerequisite by an edge from the completed task to its dependent. Initially queue vertices with no incoming edge. When taking a vertex, remove its outgoing edges conceptually by decrementing their targets’ remaining indegrees. A target becomes available when that count reaches zero. The invariant is that the queue contains exactly the remaining vertices with no unresolved prerequisite, apart from dequeue bookkeeping. Multiple available vertices can be chosen in any order. A heap can supply deterministic lexical ordering at additional cost.
+
+### A stalled remainder contains a cycle
+
+If vertices remain and all have an incoming edge from within the remainder, repeatedly follow a predecessor. Finiteness forces a repeat, producing a directed cycle. Conversely, no member of a directed cycle can be the first member removed. The same ordering is obtained by reverse exits in [depth-first search](depth-first-search). [DAG shortest paths](dag-shortest-paths) and dependency-aware [dynamic programming](dynamic-programming-states) use the order to make every input value available before it is needed.
+
+## strongly-connected-components|Strongly Connected Components and Condensation
+Contract mutually reachable vertices into a DAG and explain why a second graph traversal isolates each component.
+
+### Mutual reachability partitions the vertices
+
+Vertices lie in the same strongly connected component if each reaches the other. Transitivity follows by concatenating paths. Contract each component to a single vertex and discard internal edges. The result is acyclic, since a directed cycle among distinct contracted vertices would make them mutually reachable. For two linked directed cycles with an edge only from the first to the second, the condensation has exactly two vertices and a single arrow.
+
+### Finish order finds a safe starting component
+
+In a [depth-first search](depth-first-search) of the original graph, if one component has an edge to another, its maximum finish time is greater. If it is discovered first, the second is fully explored and finished before the first search root exits. If the second is discovered first, it cannot reach the first. Now process vertices in decreasing finish time on the transposed graph, skipping visited vertices. The selected unvisited component has no outgoing edge in the reversed graph to another unvisited component, so each traversal recovers exactly one class. [Topological order](topological-order) gives the resulting component dependency structure.
+
+## cut-vertices-and-bridges|Bridges, Articulation Points, and Low-Link Values
+Recognize where a DFS subtree can reconnect to its ancestors and derive the correct threshold for edges and vertices.
+
+### Summarize the earliest reachable ancestor
+
+In an undirected depth-first search, let \(d[u]\) be the discovery time of \(u\). The low value of \(u\) is the earliest discovery time reachable by descending within its subtree and optionally using one non-tree edge back to an ancestor. Compute it by combining the node’s own discovery time, back-edge targets and children’s low values. In a multigraph, distinguish the exact parent edge so an additional parallel edge can count as an alternative route.
+
+### Removing an edge and removing a vertex differ
+
+For tree edge \(u\!-\!v\) with child \(v\), the edge is a bridge if \(\operatorname{low}[v]>d[u]\). If equality holds, the subtree can return to \(u\) through another edge. For a non-root vertex \(u\), a child with \(\operatorname{low}[v]\ge d[u]\) suffices for \(u\) to be an articulation point, because returning to \(u\) itself cannot help after its removal. The root instead needs at least two DFS children. [Depth-first search](depth-first-search) explains the ancestry invariant, and [the graph cycle space](graph-cycle-space) characterizes why a bridge belongs to no cycle.
+
+## dijkstra-invariants|Dijkstra’s Algorithm and Its Settling Invariant
+Use a cut between settled and unsettled vertices to prove when a tentative nonnegative distance becomes final.
+
+### Tentative labels are lengths of known walks
+
+Start at the source with distance zero, infinity elsewhere. When a vertex is settled, relax each outgoing edge by comparing a known route through that vertex to the target’s current label. Use an [indexed priority queue](indexed-priority-queues) or heap entries with stale-value checks to choose the smallest unsettled finite label.
+
+### Nonnegative edges justify settling the minimum
+
+Suppose the chosen vertex has a strictly shorter path. Look at the first unsettled vertex \(y\) on that path. Its preceding edge was relaxed, so its tentative label is at most the prefix cost to \(y\). Because all later edges are nonnegative, that prefix would be below the chosen label, a contradiction. Terminating when a target is settled is therefore correct. With edges \(s\to a\) of weight \(2\), \(s\to b\) of weight \(5\), and \(b\to a\) of weight \(-4\), this argument fails. [Bellman–Ford](bellman-ford) can handle negative edges, and [Johnson reweighting](johnson-reweighting) gives conditions for recovering nonnegative edge costs.
+
+## bellman-ford|Bellman–Ford by Bounded Edge Counts
+Interpret relaxation rounds as dynamic programming over path length and use one further round to detect a reachable negative cycle.
+
+### One more edge defines the next state
+
+Let \(D_k(v)\) be the minimum cost of a walk from \(s\) to \(v\) with at most \(k\) edges. Set \(D_0(s)=0\) and other values to infinity. Then
+
+\[
+D_{k+1}(v)=\min\bigl(D_k(v),\min_{(u,v)}[D_k(u)+w(u,v)]\bigr).
+\]
+
+This version reads the previous layer, so it has the exact bounded-edge interpretation. An in-place relaxation order can propagate improvements across more edges in one round.
+
+### A further strict improvement has a structural cause
+
+When no reachable negative cycle exists, delete any repeated-vertex cycles from an optimal walk without increasing its cost. A simple path uses at most \(|V|-1\) edges. A further improvement after that many full rounds implies a reachable negative cycle. Vertices reachable from such a cycle have no finite shortest-walk cost. [DAG shortest paths](dag-shortest-paths) eliminate repeated scanning by exploiting acyclicity. [Johnson reweighting](johnson-reweighting) can use Bellman–Ford once to find feasible potentials.
+
+## dag-shortest-paths|Shortest and Longest Paths in a DAG
+Solve shortest and longest paths with negative edge weights by evaluating one dependency order.
+
+### Predecessors are final before their successor is processed
+
+Given a [topological order](topological-order), set the source label to zero and other distances to infinity. Relax outgoing edges as vertices occur in order. Every path to a vertex ends with an edge from an earlier vertex, so all predecessor labels are final when needed. Negative weight is harmless because no edge can return to an earlier state. The entire pass takes \(O(|V|+|E|)\) including the order construction.
+
+### Change the objective without changing the dependency graph
+
+For longest paths, start unreachable labels at negative infinity and use maximum. For edges \(s\to a\) of length \(2\), \(a\to t\) of length \(3\), and \(s\to t\) of length \(4\), the longest length is \(5\). In a dependency scheduler this is a critical path under an unlimited-worker model. Resource constraints can still lengthen execution. [Dynamic programming states](dynamic-programming-states) explain the last-edge recurrence. [Bellman–Ford](bellman-ford) uses repeated rounds where cyclic dependencies prevent a topological order.
+
+## johnson-reweighting|Graph Reweighting with Vertex Potentials
+Show why adding a vertex-potential difference preserves path comparisons and how feasible potentials support repeated shortest-path searches.
+
+### Path costs telescope
+
+Choose a potential \(h(v)\) at each vertex and set \(w'(u,v)=w(u,v)+h(u)-h(v)\). For a path from \(s\) to \(t\), all intermediate terms cancel. The resulting cost is the old cost plus \(h(s)-h(t)\). Comparing paths between fixed endpoints therefore gives the same decisions, even though different individual edges have changed.
+
+### Shortest distances can supply feasible potentials
+
+Attach a fresh source with a zero edge to every vertex. Run [Bellman–Ford](bellman-ford) to find its distances \(h\), assuming no negative cycle. The inequalities \(h(v)\le h(u)+w(u,v)\) imply all \(w'\ge0\). For edge weight \(-3\), potentials \(h(u)=0,h(v)=-3\) give new weight zero. Now [Dijkstra’s algorithm](dijkstra-invariants) can run from chosen sources. Convert distances back by removing the endpoint offset. [Minimum-cost flow](min-cost-flow-potentials) uses the same transformation on residual edges, where every round can change which edges are available.
+
+## a-star-search|A* Search, Admissibility, and Consistency|astar-original
+Explain the lower-bound priority in A* and why consistent heuristics permit a graph-search implementation without reopening settled states.
+
+### A heuristic changes the pending order
+
+With nonnegative edge costs, assign each state priority \(g(v)+h(v)\). Here \(g\) is a known source-to-state cost and \(h\) estimates remaining cost to the goal. An admissible heuristic never exceeds the true remaining cost and is zero at the goal. Along some optimal path, a frontier state with optimal \(g\) then has priority at most the optimal total. An implementation must preserve such frontier states or allow better paths to reopen them.
+
+### Consistency becomes nonnegative reweighting
+
+If \(h(u)\le w(u,v)+h(v)\) for every edge, the adjusted edge cost \(w(u,v)+h(v)-h(u)\) is nonnegative. The corresponding source-to-state distance differs from \(g+h\) by a fixed source term. Thus A* with a consistent heuristic behaves like [Dijkstra’s algorithm](dijkstra-invariants) on adjusted edges. Unit-cost grid movement along four directions admits Manhattan distance even with walls, since each move changes it by at most one. [Graph reweighting](johnson-reweighting) uses the same telescoping identity in a different sign convention.
+
+## minimum-spanning-tree-cuts|The Cut Property for Minimum Spanning Trees
+Use a cut and an exchange to prove that a light edge can extend an acyclic set of selected edges.
+
+### A cut identifies a necessary connection
+
+Let selected edges \(F\) be contained in some minimum spanning tree. Choose a cut that no edge of \(F\) crosses, and take a minimum-weight crossing edge \(e\). If the existing optimum does not contain \(e\), adding it creates a cycle. That cycle must cross the cut a second time along an edge \(f\) outside \(F\). Replacing \(f\) by \(e\) preserves a tree and does not increase its weight. Thus some optimum contains \(F\) together with \(e\). Equal weights can give several valid choices.
+
+### Kruskal discovers a cut implicitly
+
+Process edges in nondecreasing weight. For the next edge joining different components, take one endpoint’s current component as a cut. A lighter crossing edge would already have joined its endpoints, so the current edge is light. [Disjoint-set union](disjoint-set-union) tracks those components. The argument is a [greedy exchange](greedy-exchange), whereas [maximum-flow cuts](max-flow-min-cut) quantify aggregate capacity across a partition.
+
+## max-flow-min-cut|Maximum Flow and Minimum Cut Certificates
+Derive a dual bound from conservation and reconstruct a cut certified by the final residual graph.
+
+### Conservation turns crossing capacity into a bound
+
+For any set \(S\) containing the source but excluding the sink, summing net outflow over vertices in \(S\) cancels internal edges. The flow value is outgoing flow across the cut less incoming flow. It is at most the total outgoing capacity. This holds for every feasible flow and every source–sink cut.
+
+### The final reachable set attains the bound
+
+At termination with no augmenting path, let \(S\) contain all vertices reachable from the source using positive [residual capacity](residual-flow-networks). Every original edge out of \(S\) is saturated, because positive unused capacity would reach another vertex. Every original edge into \(S\) carries zero flow, because otherwise its cancellation edge would leave \(S\). The flow value equals cut capacity, certifying optimality of both. In a network with two disjoint source–sink branches of capacities \(2\) and \(3\), saturating both attains \(5\). [Bipartite matching](bipartite-matching) exploits integral flows in a unit-capacity construction.
+
+## residual-flow-networks|Residual Networks and Reversible Flow Decisions
+Treat each residual edge as an allowed change to a feasible flow and see why cancellation can be necessary for an optimum.
+
+### Keep information about unused and reversible capacity
+
+An original arc of capacity \(c\) carrying \(f\) permits \(c-f\) additional units forward and \(f\) units backward. The backward move reduces existing flow. A residual source–sink path can augment by the minimum positive residual capacity on the path. Updating the paired edges preserves capacity and conservation. Distinct original arcs with the same endpoints still need distinct bookkeeping or a carefully aggregated representation.
+
+### Rerouting is part of augmentation
+
+In a bipartite matching, initially match \(a\) with \(x\). Suppose \(a\) can also use \(y\), while \(b\) can only use \(x\). The residual path from \(b\) through \(x\) back to \(a\) and onward to \(y\) cancels the old match and establishes \(b\!-\!x,a\!-\!y\). [Alternating paths](bipartite-matching) describe the same change without capacities. When residual reachability no longer connects source and sink, [the minimum-cut certificate](max-flow-min-cut) accounts for the remaining limit.
+
+## bipartite-matching|Bipartite Matching and Alternating Paths
+Explain why a path alternating matched and unmatched edges can increase matching size, and prove the converse through symmetric difference.
+
+### An augmenting path changes one more edge in than out
+
+In a bipartite graph with a current matching, start from an unmatched left vertex. Move from left to right along edges outside the matching and from right to left along matched edges. A path reaching an unmatched right vertex begins and ends with unmatched edges. Flipping membership along that path leaves every internal vertex matched once and matches both endpoints. The matching gains one edge.
+
+### A larger matching would reveal such a path
+
+Take the symmetric difference of the current matching and a larger one. Every vertex has degree at most two there. Components are alternating paths or cycles, and cycles contain equal numbers from both matchings. Some path must contain one more edge from the larger matching, making it augmenting for the current one. Searching several shortest augmenting paths at once improves running time in Hopcroft–Karp. [Residual networks](residual-flow-networks) express the same operation as unit augmentation. [Stable matching](stable-matching) adds preferences and uses a different optimality condition.
+
+## min-cost-flow-potentials|Minimum-Cost Flow and Reduced Costs
+Use residual cycles to characterize optimality and maintain nonnegative reduced costs during shortest-path augmentation.
+
+### A negative residual cycle allows an improvement
+
+Fix the value of a feasible flow. Sending additional flow around a residual cycle preserves the value and conservation. Its cost is the sum of the arc costs, where a reverse action has the negative cost of its original arc. If a cycle has negative cost and positive residual capacity throughout, augmenting on it improves the objective. Conversely, the difference from a cheaper flow of the same value can be decomposed into residual cycles, including a negative one.
+
+### Potentials let a shortest-path search use nonnegative costs
+
+Write the reduced cost as \(c'(u,v)=c(u,v)+p(u)-p(v)\), as in [graph reweighting](johnson-reweighting). A feasible potential makes every residual reduced cost nonnegative. After a shortest-path search on reachable vertices, adding distances to their potentials preserves nonnegativity on reachable edges and makes the selected path’s tight edges zero. Their newly available reverse arcs then also have zero reduced cost. This explains how successive augmentation extends [capacity feasibility](residual-flow-networks) with cost optimality.
+
+## weighted-interval-scheduling|Weighted Interval Scheduling by Prefix DP
+Find the compatible predecessor of each interval and derive a recurrence that compares taking and skipping it.
+
+### Sort by the boundary future decisions need
+
+Sort half-open intervals by finish time. Let \(p(j)\) be the last earlier interval ending no later than interval \(j\) starts, or zero if there is none. Every schedule choosing \(j\) uses only earlier intervals in the prefix through \(p(j)\). A schedule excluding it uses at most the first \(j-1\) intervals. With interval value \(w_j\), initialize \(D_0=0\) and compute
+
+\[
+D_j=\max(D_{j-1},w_j+D_{p(j)}).
+\]
+
+### Recover a schedule as well as its value
+
+Taking \(j\) moves reconstruction to \(p(j)\). Skipping moves to \(j-1\). For values \(1,1,5\) on \([0,1),[1,2),[0,2)\), the comparison chooses the long interval even though two short intervals fit. This is where the unweighted [exchange proof](greedy-exchange) loses its premise. A boundary search for \(p(j)\) uses the [binary-search invariant](loop-invariants). With presorted predecessors, evaluating the recurrence itself is linear.
+
+## tree-decomposition-basics|Tree Decompositions and Separator Dynamic Programming|mit6046
+Check the running-intersection property and explain why small bags make some graph problems tractable.
+
+### Bags have to agree where vertices reappear
+
+Assign a vertex subset called a bag to each node of a tree. Each graph vertex appears in at least one bag, every edge has both endpoints in some bag, and the bags containing a fixed vertex form a connected subtree. The width is the largest bag size minus one. A path graph has width at most one: use its adjacent vertex pairs as bags arranged in order. The running-intersection property ensures that forgetting a vertex separates future reasoning about it from the parts in which it occurred.
+
+### Boundary assignments replace full histories
+
+For vertex cover, condition a subtree computation on which bag vertices are selected. Internal edges must already be covered and any copied boundary assignments must agree between child and parent. A bag of size \(k+1\) has \(2^{k+1}\) Boolean assignments, even when the graph is much larger. This is an example of [sufficient dynamic programming states](dynamic-programming-states). [Parameterized complexity](adv-parameterized-complexity) studies how such bounds depend on width and other secondary parameters.
+
+## graph-cycle-space|The Binary Cycle Space of a Graph|mcs
+Use a spanning forest to construct an independent set of cycles and derive the dimension of all even-degree edge sets.
+
+### Addition is symmetric difference
+
+Represent an undirected edge set by its incidence vector over \(\mathbb F_2\). The sets in which every vertex has even degree form a vector space because vertex degree parity adds modulo two. Adding two cycles deletes their common edges. Two triangles sharing one edge, for example, add to the four-edge perimeter.
+
+### Every non-tree edge supplies one independent choice
+
+Fix a spanning forest. Each non-tree edge closes a unique cycle with its endpoints’ forest path. That cycle contains no other non-tree edge, proving independence of these cycles. To span an arbitrary even-degree set, cancel its non-tree edges with the corresponding cycles. The remainder is an even-degree subgraph of a forest, which must be empty because any nonempty forest of edges has a leaf. With \(n\) vertices, \(m\) edges and \(c\) components, the dimension is \(m-n+c\). [Bridges](cut-vertices-and-bridges) belong to no cycle. [Persistent homology](adv-topological-data-analysis) adds faces and tracks when cycles become boundaries.
+
+## majority-tournaments|Majority Tournaments and the Top Cycle|tournament-choices
+Use strongly connected components to analyze pairwise majority rankings even when individual preferences are transitive.
+
+### A tournament orients every pair
+
+With an odd number of voters ranking every pair strictly, place an arrow from each pairwise majority winner to its opponent. The result is a directed graph with exactly one orientation for each pair. Majority comparisons can be cyclic. If \(A\) beats \(B\), \(B\) beats \(C\), and \(C\) beats \(A\), those three vertices are mutually reachable regardless of their individual vote margins.
+
+### The highest component defeats everything below it
+
+Contract the [strongly connected components](strongly-connected-components). Between two distinct components, all cross edges must point one way. An edge each way would permit mutual reachability using paths inside the components. The contraction is an acyclic tournament and thus has a first component that beats every lower component. In the three-cycle example, adding a candidate who loses to all three leaves the cycle as the first component. A Condorcet winner makes it a singleton. [Computational social choice](adv-computational-social-choice) studies what different voting rules and incentives do with these comparisons.
+
+## stable-matching|Deferred Acceptance and Stable Matching|matching-stability
+Prove stability by tracking rejections and distinguish a feasible pairing from a pairing without mutually preferred alternatives.
+
+### A provisional acceptance can improve
+
+In a one-to-one market with strict complete preferences and equal group sizes, a free proposer applies to the highest-ranked receiver not yet tried. A receiver holds its preferred application so far and rejects any other. Held applications may improve in the receiver’s preference order. Each pair is tried at most once, so the process terminates. If a proposer were left free after exhausting all choices, every receiver would hold another proposer, contradicting equality of the two group sizes.
+
+### A rejected pair cannot block the outcome
+
+If a proposer prefers a receiver to its final assignment, it proposed there earlier and was rejected. From then on the receiver held someone preferred to that proposer, and holdings only improve. The two cannot form a blocking pair. Ordinary [bipartite matching](bipartite-matching) optimizes cardinality without this condition. [Mechanism design](adv-algorithmic-mechanism-design) examines incentive guarantees, which depend on who proposes and which rules or transfers the model allows.

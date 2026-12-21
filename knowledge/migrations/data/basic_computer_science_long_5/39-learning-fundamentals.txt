@@ -1,0 +1,494 @@
+## learning-examples-features-and-targets
+
+### Write one prediction row at the decision time
+
+Suppose a service predicts whether a package will arrive the next day. Distance and dispatch hour may be features available when dispatched. Actual arrival is a later observation from which the target is constructed. Accidentally feeding arrival time into the predictor defeats the intended task. See [feature availability](eval-when-a-feature-was-available).
+
+```text
+Example ID: shipment 7
+Features at dispatch: distance, hour
+Target after observation: arrived next day, yes or no
+Explicitly record prediction time
+```
+
+### Choose the observation unit before building data
+
+One row per package differs from one row per scan. Repeated scans of the same package can span training and validation if split carelessly. Group examples by identity where necessary.
+
+## learning-classification-and-regression
+
+### Identify what distribution or quantity a model predicts
+
+An arrival model can predict a number of minutes, or classify deliveries as early, on time or late under thresholds. Predicting minutes supports numerical error metrics. Classifying delivery states supports per-class counts and decision metrics. See [worked prediction losses](learning-mae-and-mse-by-hand).
+
+```text
+Numerical target: 37 minutes
+Categorical target from rule: late when time > 30 minutes
+A prediction of 31 differs from 37 by six minutes but gives the same class
+```
+
+### Test whether the chosen target matches the action
+
+Thresholds can discard variation needed by planning, while a decision may only need one category. Evaluate the output in the form consumers use.
+
+## learning-baseline-with-majority-class
+
+### Calculate accuracy that ignores the features
+
+If test data contain ninety-one ordinary and nine flagged examples out of one hundred, always predicting ordinary scores 91 percent on this set. It detects none of the flagged examples. A baseline should derive its chosen majority from training, then be evaluated on the held-out set. See [class-based accuracy](eval-accuracy-from-class-counts).
+
+```text
+Held-out example distribution: 91 ordinary, 9 flagged
+Predict ordinary for every example → 91 correct
+Recall for flagged: 0 of 9
+```
+
+### Compare an intended improvement using the right metric
+
+If rare cases drive operational decisions, report recall and precision in addition to accuracy. Document what the baseline knows and keep the comparison set unchanged.
+
+## learning-constant-mean-for-square-error
+
+### Derive the best constant for a small sample
+
+For targets two, four and nine, their arithmetic mean is five. Predicting five gives squared residuals nine, one and sixteen, totaling twenty-six. The objective \(\sum_i(y_i-c)^2\) is minimized at the mean because its derivative in \(c\) vanishes there with positive curvature. See [MAE and MSE](learning-mae-and-mse-by-hand).
+
+```text
+Constant 4 → squared errors 4,0,25 → total 29
+Constant 5 → 9,1,16 → total 26
+Constant 6 → 16,4,9 → total 29
+```
+
+### Check sensitivity to outliers
+
+Replacing nine by ninety moves the best squared-error constant substantially. A different loss can produce a different baseline. Fit the constant using training targets only.
+
+## learning-median-as-absolute-loss-baseline
+
+### Move the prediction and count competing slopes
+
+With targets one, four and twelve, constant four yields absolute error \(3+0+8=11\). Between four and twelve, two distances increase as the prediction increases and one decreases, so the total rises. Moving below four initially reverses that balance. See [the mean for squared loss](learning-constant-mean-for-square-error).
+
+```text
+c=3 → 2+1+9=12
+c=4 → 3+0+8=11
+c=5 → 4+1+7=12
+```
+
+### Recognize a whole interval of optimal constants
+
+For two distinct values, every point between them gives the same total absolute error. With even sample size, all constants between the middle pair minimize this objective.
+
+## learning-mae-and-mse-by-hand
+
+### Square each residual before averaging for MSE
+
+Suppose three errors are minus two, one and four. Absolute errors are two, one and four, giving MAE \(7/3\). Squared errors are four, one and sixteen, giving MSE seven. See [RMSE and MAE](eval-mean-and-root-mean-square-error).
+
+```text
+Residuals: -2,1,4
+Magnitudes: 2,1,4, MAE=7/3
+Squares: 4,1,16, MSE=21/3=7
+Mean signed error: 1
+```
+
+### Pay attention to units and weighting
+
+MSE has squared target units. Its square root restores the original scale but still emphasizes large deviations more than MAE. Test a single large error and several small ones.
+
+## learning-residual-plot-and-systematic-errors
+
+### Inspect signed errors before aggregating
+
+A predictor estimates times six, eleven and sixteen at distances one, two and three, while actual times are eight, thirteen and eighteen. All observed-minus-predicted errors equal two. An MAE reports magnitude two but the residual pattern also shows consistent underprediction. See [residuals for fitted lines](learning-residuals-for-a-fitted-line).
+
+```text
+Distance    1   2   3
+Actual      8  13  18
+Predicted   6  11  16
+Residual    2   2   2
+```
+
+### Check slope and groups as well as average bias
+
+Residuals that rise with feature value indicate a different error from a constant offset. Evaluate patterns on held-out data and split meaningful groups if potential effects differ.
+
+## learning-feature-scale-and-distance
+
+### Show how units can change the nearest neighbor
+
+Query \((0,0)\) has points A \((3,1)\) and B \((1,4)\). In raw Euclidean coordinates, A is closer since squared distances are ten and seventeen. Multiplying only the first coordinate by ten gives squared distances 901 and 116, making B closer. See [distance metrics](numerics-max-and-euclidean-distance).
+
+```text
+Raw A=10, B=17 in squared distance
+Rescaled x: A=901, B=116
+Nearest neighbor changes from A to B
+```
+
+### Choose scaling from the model's purpose
+
+Standardization can make scales comparable under one convention, while a domain may want a stronger weight for one feature. Fit transformations on training data and test effect on a few known neighbor relationships.
+
+## learning-standardizing-with-a-training-mean
+
+### Reuse the exact fitted transformation on later examples
+
+Suppose a feature's training mean is ten with standard deviation two. A new value fourteen becomes \((14-10)/2=2\). Centering a new batch at its own mean would map the same input differently and change model behavior. See [testing preprocessing at serving time](eval-checking-the-same-preprocessing-at-serving-time).
+
+```text
+Train mean 10, standard deviation 2
+Transform 14 → 2
+Transform 10 → 0
+Saved transform is reused for both
+```
+
+### Define a policy for constant and missing features
+
+A zero standard deviation cannot be used as a divisor. Choose behavior appropriate to the model and document missing inputs. Save the feature order and transformation parameters with the fitted model.
+
+## learning-one-hot-for-unordered-labels
+
+### Encode categories without implying ordinal distance
+
+Suppose modes are air, rail and road. In that fixed order, rail can use vector \((0,1,0)\). Encoding them as one, two and three would make rail numerically between the others, whether or not that relation exists. See [one-hot state patterns](one-hot-state-encoding).
+
+```text
+Air → 1,0,0
+Rail → 0,1,0
+Road → 0,0,1
+A fixed vocabulary ties each column to its meaning
+```
+
+### Specify new and absent labels
+
+An unknown mode at serving time requires a documented outcome, such as a reserved unknown value. Test an unseen label and a reordered input schema. Do not infer vocabulary from the evaluation set.
+
+## learning-nearest-neighbor-one-dimensional
+
+### Compare distances on both sides of a query
+
+Training points are at one, five and eight. At query six, the distances are five, one and two, so point five supplies the prediction under one-neighbor lookup. At 6.5, points five and eight tie. See [k-neighbor votes and ties](learning-k-neighbor-majority-and-ties).
+
+```text
+Query 6: |6−1|=5, |6−5|=1, |6−8|=2
+Query 6.5: distance to 5 and 8 both 1.5
+Choose an explicit tie rule
+```
+
+### Check boundary and duplicate examples
+
+Beyond the stored range, the nearest point is normally an endpoint. Two training examples at the same position can give contradictory labels. Test both and document how identity or order breaks ties.
+
+## learning-k-neighbor-majority-and-ties
+
+### Separate distance cutoff ties from equal label votes
+
+With the three nearest neighbors labeled A, B and B, majority vote predicts B. With four neighbors labeled A, B, B and A, the label votes tie. Ties also occur if several points are equally distant at the cutoff for choosing the \(k\) neighbors. See [one-dimensional nearest neighbors](learning-nearest-neighbor-one-dimensional).
+
+```text
+k=3: A,B,B → B
+k=4: A,B,B,A → tie
+A stable neighbor selection and label rule give repeatable behavior
+```
+
+### Specify what an odd neighbor count guarantees
+
+An odd count prevents equal top totals for two labels under a simple unweighted binary vote. Several labels can still tie, and weighted votes behave differently. Test these conditions explicitly.
+
+## learning-decision-tree-threshold-hand
+
+### Follow one branch at each tested split
+
+A tree branches left when size is at most six. That child predicts repair when age exceeds three, otherwise inspect. For size six and age four, the first boundary sends the input left and the next sends it to repair. See [inclusive and exclusive tests](inclusive-and-exclusive-tests).
+
+```text
+Size 6 ≤ 6 → left
+Age 4 > 3 → repair leaf
+Size 7 → other subtree regardless of this left child's age test
+```
+
+### Check missing values against the trained rule
+
+Some models reject missing inputs while others learn or specify a branch. A hand trace should use only the splits on the chosen path. Test exact threshold and an unknown feature.
+
+## learning-impurity-of-a-mixed-node
+
+### Calculate class proportions before impurity
+
+A node holds three class A and one class B samples. Its Gini impurity is \(1-(3/4)^2-(1/4)^2=3/8\). A pure node gives zero. During a split criterion, child impurity contributions are generally weighted by child size. See [weighted group rates](group-rates-and-overall-rates).
+
+```text
+Parent counts 3 A, 1 B: impurity .375
+Split into (2 A) and (1 A,1 B)
+Children impurity 0 and .5, weighted average .25
+Decrease .125
+```
+
+### Test when a small pure child offers little improvement
+
+A split creating one tiny pure leaf can leave a large mixed child. Weighting reflects how many examples go to each. Evaluate justifiable constraints on small leaves.
+
+## learning-linear-prediction-from-weights
+
+### Compute intercept plus contributions in feature order
+
+Use intercept two and weights three and minus one for two features. On input \((4,5)\), the prediction is \(2+3\cdot4-5=9\). Swapping features gives \(2+3\cdot5-4=13\), showing why the interface must preserve order and units. See [matrix–vector products](numerics-matrix-vector-product-by-rows).
+
+```text
+Intercept: 2
+First contribution: 3×4 = 12
+Second contribution: −1×5 = −5
+Prediction: 9
+```
+
+### Interpret a coefficient under the preprocessing actually used
+
+A standardized feature changes the units associated with one coefficient. Correlated features complicate causal interpretation. Test a fixture with unequal inputs and known projected contributions.
+
+## learning-residuals-for-a-fitted-line
+
+### Calculate signed residuals from one clear convention
+
+A fitted line predicts \(2+x\). For inputs one, two and four with observed targets two, five and six, its predictions are three, four and six. Residuals defined as observed minus predicted are minus one, one and zero. See [systematic residual patterns](learning-residual-plot-and-systematic-errors).
+
+```text
+x        1  2  4
+Actual   2  5  6
+Fitted   3  4  6
+Residual -1 1  0
+```
+
+### Keep cancellation out of error magnitude summaries
+
+The signed residuals sum to zero here despite two inaccurate predictions. Mean absolute and squared error remain positive. Report the sign convention before interpreting bias.
+
+## learning-constant-and-slope-in-regression
+
+### Read the baseline and response per unit
+
+The model \(y=7+2x\) predicts seven at zero and increases by two for every unit increase in \(x\). Between x three and five, predicted output rises from thirteen to seventeen. Each coefficient has units determined by the feature and target. See [reading linear weights](learning-linear-prediction-from-weights).
+
+```text
+x=0 → y=7
+x=3 → y=13
+x=5 → y=17
+Change in y ÷ change in x = 4÷2 = 2
+```
+
+### Ask whether the intercept describes an observed case
+
+If all measurements occur far from zero, the intercept can be outside observed support. Centering at a meaningful value changes interpretation without changing fitted predictions under the corresponding parameterization.
+
+## learning-loss-on-worked-training-data
+
+### Compare loss on used and unseen examples
+
+A model predicts three and seven on two training labels four and six. Training mean squared error is one. On two separate examples with observed labels five and nine and predictions four and six, errors have magnitudes one and three, giving mean squared error five. See [prediction losses](learning-mae-and-mse-by-hand).
+
+```text
+Training residuals 1,-1 → MSE 1
+Held-out residuals 1,3 → MSE 5
+The training example and evaluation example have distinct roles
+```
+
+### Attribute a gap only with enough evidence
+
+Distribution shift, small evaluation size and fit to noise can all alter the gap. Check consistent preprocessing and multiple independent examples before diagnosing cause.
+
+## learning-underfitting-by-example
+
+### Find a pattern a simple model cannot express
+
+Data pairs have target two for input minus one and one, and target zero at zero. A constant predictor gives the three examples one shared estimate even though the relationship changes. A straight line also cannot hit the dip while matching both equal endpoint values. See [training and held-out losses](learning-loss-on-worked-training-data).
+
+```text
+Data: (-1,2), (0,0), (1,2)
+Best constant under squared error: 4/3
+The curve 2x² matches the three idealized observations
+```
+
+### Confirm the pattern beyond the illustrative data
+
+More flexible models can fit noise as well as structure. Use a validation design appropriate to the task. Large error on both training and validation may arise from input quality, optimization or limited model capacity.
+
+## learning-overfitting-by-example
+
+### Build a case where memorization fails on a repeat measurement
+
+A table lookup predicts exactly the observed target at every training position. At an unobserved point it uses an arbitrary fallback. Even if the underlying signal varies smoothly, training loss is zero. Hold out positions or repeat measurements to assess performance on the intended prediction task. See [choosing with limited examples](learning-choosing-a-model-from-limited-examples).
+
+```text
+Training points 0→1, 1→3, 2→5
+Memorizer exactly returns trained values
+At new point 1.5 it uses default 0
+A smooth line predicts 4 if the underlying simple pattern holds
+```
+
+### Compare complexity under a fixed evaluation policy
+
+A flexible model can be appropriate with enough relevant evidence. Inspect validation performance and uncertainty as capacity changes. Keep final test data out of tuning decisions.
+
+## learning-regularization-as-a-tradeoff
+
+### Compare the penalty with the improvement in fit
+
+Two fitted variants have losses four and five. Their squared coefficient norms are nine and one. With penalty weight 0.5, objectives are 8.5 and 5.5, so the second has lower penalized objective despite higher fit loss. See [model settings and fitted coefficients](learning-hyperparameters-and-fitted-coefficients).
+
+```text
+A: loss 4 + .5×9 = 8.5
+B: loss 5 + .5×1 = 5.5
+Selecting B under this training objective does not by itself establish held-out performance
+```
+
+### State how feature scale and intercept enter
+
+The same signal expressed in another unit can change numerical coefficients and penalty size. Use training-fitted scaling where appropriate. Compare regularization strengths on separate validation data.
+
+## learning-hyperparameters-and-fitted-coefficients
+
+### Separate choices defining the fit from results of fitting
+
+A ridge regression can select penalty weight before training. Given that choice and a training set, fitting returns coefficients. Changing the penalty can produce different coefficients on the same data. Record both when reporting or deploying the result. See [regularization tradeoffs](learning-regularization-as-a-tradeoff).
+
+```text
+Choose candidate penalty values
+Fit one model per candidate using training data
+Compare candidates on validation data
+Record selected setting and learned coefficients
+```
+
+### Label how each setting was selected
+
+Some model settings can be tuned, and others follow an application constraint. Repeatedly using final test results for those choices undermines its independence. Keep the selection procedure reproducible.
+
+## learning-from-unlabeled-points
+
+### Explain what the grouping objective used
+
+On a line, positions one, two, eight and nine can form adjacent groups {1,2} and {8,9} under a simple compactness objective. No example provides a desired class label. Another metric or scale could yield a different grouping in higher dimensions. See [feature scale and distance](learning-feature-scale-and-distance).
+
+```text
+Candidate groups center at 1.5 and 8.5
+Each shown point lies 0.5 from its group center
+Group labels are arbitrary names for the discovered clusters
+```
+
+### Evaluate stability and utility separately
+
+Repeat on resampled data or different initial conditions. Inspect whether groups support an actual downstream task. A compact cluster alone does not identify a causal category.
+
+## learning-cluster-center-by-averaging
+
+### Calculate each coordinate using assigned members only
+
+For cluster members \((1,4),(3,0),(5,2)\), their center is \((3,2)\). Under squared Euclidean distances, this center minimizes the sum of squared differences for that fixed assignment. Other clusters do not enter the calculation. See [the mean as a squared-error predictor](learning-constant-mean-for-square-error).
+
+```text
+Mean x: (1+3+5)/3=3
+Mean y: (4+0+2)/3=2
+Center (3,2)
+Next assignment can move members between clusters
+```
+
+### Define what happens when a cluster has no points
+
+An empty cluster has no mean. Use the adopted algorithm's documented reinitialization or other policy. Check equal nearest-center distances and a cluster with one outlier.
+
+## learning-projection-to-one-direction
+
+### Compute the signed coordinate and the projected vector
+
+For vector \((3,4)\) and unit direction \((1,0)\), their dot product is three and the projected vector is \((3,0)\). The discarded component is \((0,4)\), orthogonal to the direction. See [dot products and angles](numerics-dot-product-sign-and-angle).
+
+```text
+Projection coefficient 3
+Projected point (3,0)
+Residual (0,4)
+Residual dot direction equals zero
+```
+
+### Normalize the direction or account for its norm
+
+If direction is \((2,0)\), the scalar coefficient relative to that vector is \(6/4=1.5\), which still gives the projection \((3,0)\). Check that multiplying the direction by a positive scalar does not change the projected point.
+
+## learning-class-probability-and-decision
+
+### Apply two thresholds to the same estimate
+
+A model estimates the event probability at 0.6. A policy flagging at or above 0.5 acts on it, while a stricter policy with threshold 0.8 does not. Changing the action rule leaves that model estimate fixed. See [classification thresholds](eval-changing-a-classification-threshold).
+
+```text
+Predicted probability .60
+Threshold .50 → flag
+Threshold .80 → do not flag
+Compare outcomes against chosen operational tradeoff
+```
+
+### Validate the probability and policy separately
+
+A high score might not be calibrated. Check reliability on held-out observations and decide which error costs the threshold should reflect. Test exactly equal probability and threshold.
+
+## learning-logistic-score-at-zero
+
+### Calculate the probabilities on opposite sides of zero
+
+For logistic function \(\sigma(z)=1/(1+e^{-z})\), score zero gives probability one half. At \(z=\log 3\), it gives three quarters. At the negative score it gives one quarter because \(\sigma(-z)=1-\sigma(z)\). See [scores and calibration](eval-score-is-not-a-calibrated-probability).
+
+```text
+z = -ln 3 → .25
+z = 0 → .5
+z = ln 3 → .75
+```
+
+### Keep mathematical transformation and empirical reliability distinct
+
+A value in zero through one can serve as a probability estimate. Calibration still needs evidence against real observed frequencies. At extreme scores use a numerically appropriate implementation. Testing equal and opposite moderate scores checks both the sign convention and the symmetry.
+
+## learning-ensemble-averaging-small-predictions
+
+### Average predictions with a stated common scale
+
+Three regressors predict four, eight and nine minutes. Equal averaging gives seven minutes. If the first should receive half the weight and the others one quarter each, the result is 6.25 minutes. See [weighted expectations](expectation-as-weighted-average).
+
+```text
+Equal weights: (4+8+9)/3=7
+Weights .5,.25,.25 → 2+2+2.25=6.25
+Inputs should describe the same target and units
+```
+
+### Check when combining is likely to help
+
+Models sharing the same systematic error can preserve it under averaging. Compare each and the combination on common held-out cases. For classified outputs, distinguish averaging probabilities from voting on labels.
+
+## learning-choosing-a-model-from-limited-examples
+
+### Make the selection procedure consume less evaluation evidence
+
+Suppose there are twenty related examples and four candidate models. Choosing the winner by many repeated checks against the same tiny holdout can favor chance. Use an evaluation design reflecting groups and realistic deployment context. See [rotating validation folds](eval-cross-validation-roles-on-small-samples).
+
+```text
+Hold out entities that must be unseen
+Use training-side validation to choose capacity
+Keep a final check distinct where possible
+Report count and uncertainty
+```
+
+### Prefer evidence tied to the application
+
+Limited data may justify a simpler baseline with a transparent error range. A small numerical improvement may be inconclusive. Document ties and the selection rule.
+
+## learning-recording-a-prediction-interface
+
+### Turn model inputs and outputs into a fixed fixture
+
+A delay predictor can accept distance in metres and dispatch hour encoded under one time-zone rule, then return expected minutes. A schema should name feature units, order, missing policy and the meaning of the output. See [preprocessing at serving time](eval-checking-the-same-preprocessing-at-serving-time).
+
+```text
+Input example: distance_m=8000, dispatch_hour=10
+Feature pipeline produces model values in an agreed order
+Output: expected delay 12 minutes under this interface
+```
+
+### Test the exported artifact as a consumer will call it
+
+A service sending kilometres into a metres field can get plausible but invalid results. Compare one known inference end to end, including missing inputs and model version.

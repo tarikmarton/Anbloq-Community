@@ -1,0 +1,331 @@
+# Digital Images and 2D Geometry|undergrad|scikit-array,scikit-dtypes
+
+## image-pixel-grid-and-array-shape|A Pixel Grid and Its Array Shape
+A raster image stores samples at discrete grid positions. Its array shape can include height, width, and channel dimensions.
+
+### Trace a small image
+
+An image three pixels wide and two high can use shape \((2,3)\) for grayscale in a row-first layout. With three channels following each sample the shape can be \((2,3,3)\). See [tensor axis roles](neural-tensor-axis-and-shape).
+
+### Use unequal dimensions in tests
+
+A square image hides a swapped height and width. Test transformations on a rectangle with identifiable corners. [Row and column positions](grouped-row-and-column-indices) explain which offset comes first.
+
+## image-row-column-versus-xy|Image Rows and Columns Versus Geometric Coordinates
+An array often uses row then column. Geometric positions often name the horizontal coordinate first. Agree on the conversion and the vertical direction.
+
+### Trace one corner
+
+Pixel at row 2, column 5 has horizontal position five and vertical position two under a top-left origin with y increasing downward. [Array rows and columns](grouped-row-and-column-indices) supply those source indices.
+
+### Check map conventions
+
+A mathematical graph may have y increasing upward. A coordinate representation can account for both changes explicitly. Use an [adapter](adapter-for-a-text-format) when joining components with distinct conventions.
+
+## image-channel-order-and-meaning|Image Channels and Their Order
+A multi-channel image stores several values per sample, with meanings assigned by the pixel format and component order.
+
+### Trace a colored pixel
+
+A sample written (255,0,0) describes full red under ordinary eight-bit RGB ordering, and full blue if interpreted under BGR ordering. [Reading a structured field](record-fixed-fields) explains why a position has meaning beyond its value.
+
+### Use a distinguishing fixture
+
+Neutral samples with equal channels do not reveal a swap. Choose a pixel with distinct components and verify its displayed interpretation. [Tests with separating values](tests-that-separate-bad-outputs) guide that choice.
+
+## image-normalizing-byte-intensity|Converting Byte Intensities to a Unit Range
+An unsigned eight-bit image sample can be mapped from 0 through 255 to a normalized 0 through 1 range by dividing by 255.
+
+### Trace one value
+
+Value 128 maps to roughly 0.502. Zero and 255 become the two endpoints. [Unsigned field width](unsigned-range-for-width) explains the source range.
+
+### Check the direction and quantization
+
+Converting a normalized value back needs a rounding and range rule. A floating value of one half lies between two of the original codes. See [rounding choices](truncation-floor-and-rounding).
+
+## image-cropping-half-open-rectangles|Cropping with Half-Open Bounds
+A rectangular crop selects a range of rows and a range of columns under a coordinate convention.
+
+### Trace a three-by-two crop
+
+Rows from 1 through before 3 and columns from 2 through before 5 give two rows and three columns. [Half-open slices](sequence-slice-boundaries) give the size from endpoint differences.
+
+### Translate positions into the crop
+
+The global pixel at row 1 and column 2 becomes row zero and column zero in the crop. An operation preserving original positions must keep both starting offsets. See [image coordinate roles](image-row-column-versus-xy).
+
+## image-transposition-and-rotation|Transposing and Rotating an Image
+A transpose exchanges row and column positions. A right-angle rotation can combine an exchange with a reversal under typical array coordinates.
+
+### Trace a nonsquare grid
+
+A two-row, three-column image becomes three rows by two columns after transpose. Original row zero, column one becomes row one, column zero. [Row-major offsets](flattening-row-major-grid) can identify the source sample.
+
+### Check the rotation sign
+
+A clockwise rotation of that source maps original row zero, column zero to new row zero, column one. Use lettered corners in a [test fixture](readable-test-case-inputs) to distinguish transpose from rotation.
+
+## image-reflecting-across-a-grid-axis|Reflecting an Image Across an Axis
+A reflection reverses one coordinate across a declared axis while preserving the other. The index mapping depends on width or height.
+
+### Trace a horizontal reversal
+
+In a width-five image with zero-based columns, column one maps to \(5-1-1=3\). The center column two stays fixed. See [zero-based indexing](zero-based-indexing).
+
+### Check an even size
+
+At width four the midline lies between columns one and two. Each maps to the other. Use [adjacent positions](adjacent-pair-iteration) to see why even width has no fixed center column.
+
+## image-nearest-neighbor-resampling|Nearest-Neighbor Image Resampling
+Nearest-neighbor resampling chooses one source sample for each output location using a coordinate mapping and rounding rule.
+
+### Trace a simple location
+
+If an output position maps to source coordinate 2.1 on a row, the nearest integer position is two. A coordinate of 2.5 requires a tie rule. See [rounding conventions](truncation-floor-and-rounding).
+
+### Check which locations the map uses
+
+A mapping between pixel centers can differ from one treating endpoints as fixed. Keep edge and center behavior explicit in [grid coordinate tests](image-row-column-versus-xy).
+
+## image-bilinear-interpolation-by-example|Bilinear Interpolation Between Four Samples
+Bilinear interpolation mixes along one axis on each of two rows, then mixes those intermediate values along the other axis.
+
+### Trace one midpoint
+
+With corner values \(0,4\) on the first row and \(8,12\) on the second, the central position averages all four to six. Along the first edge midpoint it gives two. [Linear interpolation](numerics-linearly-interpolating-two-values) supplies each step.
+
+### Choose boundary behavior
+
+Outside the known rectangle, the same formula can extrapolate. A resampler may clamp, pad, or reject according to its contract. See [crop intervals](image-cropping-half-open-rectangles).
+
+## image-downsampling-and-alias-patterns|Downsampling and Aliasing in an Image
+Keeping fewer samples can turn a fine repeating pattern into a misleading lower-frequency one. Filtering before taking samples can reduce that effect.
+
+### Trace an alternating row
+
+Keeping every other point of a row alternating zero and one yields a constant row, depending on which positions are retained. Averaging adjacent pairs gives one half across the row. See [steps in a slice](sequence-stride).
+
+### Tie the filter to the task
+
+Ordinary photographic downsampling and categorical label maps may need different rules. A label map may preserve one selected category. [Nearest-neighbor resampling](image-nearest-neighbor-resampling) gives that option.
+
+## image-threshold-to-a-binary-mask|Creating a Binary Mask with an Intensity Threshold
+A threshold turns each numeric sample into one of two states. State how to handle a value exactly at the cutoff.
+
+### Trace three samples
+
+With threshold 100 and a rule accepting at least 100, values 99, 100, and 101 become false, true, and true. [Inclusive comparison boundaries](inclusive-and-exclusive-tests) determine the middle case.
+
+### Keep original measurements available
+
+A mask preserves selected membership and discards how far a sample lies from the threshold. Store intensities separately if later steps need them. [Bitsets](bitset-union-and-intersection) illustrate one way to represent boolean selections.
+
+## image-combining-two-binary-masks|Combining Aligned Image Masks
+Two masks on the same grid can be combined by applying logical operations to corresponding positions.
+
+### Trace selection overlap
+
+If mask A marks pixels 0 and 2 and mask B marks 1 and 2, intersection marks only 2. Union marks all three. This applies [set operations](set-union-intersection-difference) to grid positions.
+
+### Check alignment before combining
+
+Equal array shape does not establish that both grids refer to the same crop or origin. Verify their coordinate mapping. [Crop boundaries](image-cropping-half-open-rectangles) explain how origins can shift.
+
+## image-intensity-histogram-for-a-small-grid|A Histogram of Pixel Intensities
+An intensity histogram counts how many pixels occupy each value or bin. It does not encode where those pixels occur.
+
+### Trace a tiny grid
+
+Four samples containing 0, 0, 128, and 255 give count two at 0 and one at each of the other values. See [category counts](histograms-from-category-counts) for the equivalent accumulation.
+
+### Check the loss of arrangement
+
+A checker pattern and a grouped block can give the same frequencies. Use a spatial measure if location matters. [Image positions](image-pixel-grid-and-array-shape) retain that spatial part.
+
+## image-stretching-intensity-range|Rescaling an Intensity Range
+A linear rescale can map a chosen input minimum and maximum to a new interval, with documented rules for values outside it.
+
+### Trace a small mapping
+
+Mapping input 20 to zero and 100 to one gives 0.5 for input 60. [Linear interpolation](numerics-linearly-interpolating-two-values) supplies the proportional distance.
+
+### Check constant input
+
+When maximum equals minimum, ordinary division by the range fails. Decide whether to keep a constant or report the range is undefined for the operation. [Guard clauses](guard-clauses) express that boundary.
+
+## image-addition-and-clamping|Clamping a Computed Image Value
+Image formats often restrict allowable values. A processing pipeline can compute in a larger range and clamp only when required by the output contract.
+
+### Trace one addition
+
+A brightening rule adding 20 to value 245 produces 265 before restriction. Clamping to an eight-bit maximum gives 255. See [saturating integer arithmetic](saturating-integer-arithmetic).
+
+### Choose when to clamp
+
+Several processing steps applied in sequence may lose intended detail if each clamps unnecessarily. Test a high value followed by a later correction. [Rounding intermediate and final results](numerics-error-after-rounding-intermediate-values) gives the related timing issue.
+
+## image-averaging-a-local-neighborhood|A Local Averaging Filter
+An averaging filter replaces a selected sample with the arithmetic mean of nearby samples under a defined window and boundary rule.
+
+### Trace an isolated bright point
+
+For a one-dimensional window containing 0, 9, and 0, the central mean is three. Neighboring output windows can also include that bright sample. See [sliding window totals](sliding-window-fixed-length).
+
+### Retain numerical scale
+
+Averaging can produce fractional results even if inputs are integer codes. Choose output precision deliberately. [Normalized image range](image-normalizing-byte-intensity) explains a common working representation.
+
+## image-padding-at-a-filter-boundary|Padding at the Edge of an Image Filter
+A filter window near an edge may reference positions outside the image. Padding supplies values under an explicit extension rule.
+
+### Trace the first sample
+
+For samples 3 and 6, a centered width-three mean on the first position gives three under left zero padding. Repeating the first sample instead gives four. [Local averaging](image-averaging-a-local-neighborhood) supplies that calculation.
+
+### Check constant regions
+
+A constant image can develop dark edges under zero padding even when interior averages equal the constant. Test borders separately from interiors. See [boundary test cases](boundary-test-cases).
+
+## image-detecting-a-change-with-finite-differences|Local Image Differences and Edges
+Taking numerical differences across nearby samples can identify where intensity changes under the chosen sampling and sign conventions.
+
+### Trace a horizontal row
+
+Values 2, 2, and 8 give forward differences zero and six. The second difference spans positions one and two, so it identifies a change between those neighbors. See [neighbor comparisons](adjacent-pair-iteration).
+
+### Check direction and scale
+
+Reversing input order changes the sign of the corresponding difference. Coordinate spacing changes derivative units. [Finite differences](numerics-forward-difference-derivative) give the continuous approximation interpretation.
+
+## image-median-filter-for-an-isolated-value|A Median Filter in a Small Neighborhood
+A median filter replaces a position with the median of its neighborhood. One extreme value can have limited influence on that statistic.
+
+### Trace three values
+
+For values 4, 100, and 5, the median is five. The mean is \(109/3\), much larger. [Sample median](data-median-from-ordered-observations) gives the ordering rule.
+
+### Check boundaries and repeated fine features
+
+An actual small bright feature can also disappear when it is locally outnumbered. Compare against a known pattern and disclose the neighborhood choice. See [local averaging](image-averaging-a-local-neighborhood) for another filter.
+
+## image-neighborhoods-four-or-eight|Four-Neighbor and Eight-Neighbor Grids
+Different adjacency rules define which neighboring pixels can connect. Some include diagonals, and others use only horizontal and vertical steps.
+
+### Trace two selected cells
+
+Pixels at row zero column zero and row one column one touch diagonally. They are connected directly under eight-neighbor adjacency and separate under four-neighbor adjacency if no other cells are selected. See [grids as graphs](grid-as-a-graph-example).
+
+### State the convention with results
+
+Component counts depend on this choice. Test a diagonal pair so the code's selected rule is visible. [Connected components](connected-components-by-hand) supply the graph interpretation.
+
+## image-labeling-a-connected-region|Labeling Connected Regions in a Binary Image
+Connected-component labeling assigns a shared label to every selected cell reachable under the chosen neighborhood rule.
+
+### Trace two regions
+
+A row of selected cells at columns zero and one can share a label. A cell at column three stays separate when column two is unselected and there is no alternate path. [Neighborhood choice](image-neighborhoods-four-or-eight) determines those connections.
+
+### Verify assigned identities
+
+Exact label numbers can depend on scan order. Check which cells share a label and how many components exist. See [set partitions](set-partitions-and-buckets).
+
+## image-bounding-box-around-selected-pixels|A Bounding Box Around Selected Pixels
+A bounding box stores row and column extremes covering all selected pixels. Its endpoint convention determines how to crop it.
+
+### Trace two selected points
+
+Points at \((1,2)\) and \((3,5)\) give row bounds 1 through 3 and column bounds 2 through 5 inclusive. A half-open crop uses ends four and six. See [cropping bounds](image-cropping-half-open-rectangles).
+
+### Handle the empty mask
+
+With no selected pixel, there are no extrema for this operation. Return a documented absent box. [Running minima](running-minimum) illustrate why manufacturing an initial extreme is unreliable.
+
+## image-centroid-of-labeled-pixels|The Centroid of Selected Pixel Positions
+An unweighted centroid averages row and column coordinates of selected samples. It can lie between pixels or outside a nonconvex shape.
+
+### Trace two positions
+
+For positions \((1,1)\) and \((1,4)\), the centroid is \((1,2.5)\). It records mean location rather than one chosen selected pixel. See [weighted and unweighted averages](data-unweighted-means-and-weighted-means).
+
+### Choose the weights if applicable
+
+An intensity-weighted centroid moves toward higher-valued positions. A bounding box center answers a different geometric question. See [box extrema](image-bounding-box-around-selected-pixels).
+
+## image-area-by-pixel-count-and-scale|Area from a Pixel Count and Cell Size
+When each grid cell represents a fixed physical area, counting selected cells can provide a discrete area estimate.
+
+### Trace a scale conversion
+
+Twelve cells each half a millimeter wide and half a millimeter tall cover three square millimeters. [Unit-aware values](values-with-units) preserve the distinction between length and area.
+
+### State what was approximated
+
+Boundary cells may be only partly covered in the underlying continuous scene. Resolution and segmentation affect the count. [Binary masks](image-threshold-to-a-binary-mask) define which cells contribute.
+
+## image-adding-a-displacement-to-a-point|Translating a Point by a Displacement
+A translation adds the same displacement vector to each point. Differences between positions stay unchanged.
+
+### Trace two points
+
+Adding vector \((3,-2)\) to \((1,4)\) gives \((4,2)\). Adding it to \((2,7)\) gives \((5,5)\). The difference between the two remains \((1,3)\). See [coordinate differences](numerics-max-and-euclidean-distance).
+
+### Check which coordinates the vector uses
+
+A displacement in x and y may need conversion to array row and column shifts. [Image coordinate conventions](image-row-column-versus-xy) provide that rule.
+
+## image-scaling-points-about-a-center|Scaling Positions About a Chosen Center
+Scaling around a center subtracts that center, scales the relative coordinates, and adds the center back.
+
+### Trace a one-axis example
+
+With center x=4 and scale two, point x=6 moves to \(4+2(6-4)=8\). The center remains four. [Translation of positions](image-adding-a-displacement-to-a-point) supplies the two shifts.
+
+### Check axes and signs
+
+Different x and y scales can stretch a geometry nonuniformly. Negative scale can include reflection about the center. See [image reflections](image-reflecting-across-a-grid-axis) for a discrete example.
+
+## image-using-an-inverse-map-for-resampling|Resampling by Mapping Output Points Back to Input
+An inverse map can choose the appropriate source coordinate for each output position, reducing holes caused by rounding forward-mapped samples independently.
+
+### Trace a translation
+
+If a displayed image translates two units right, output x=5 comes from original x=3. Values outside the source follow a boundary rule. [Translating points](image-adding-a-displacement-to-a-point) gives the forward coordinate relation.
+
+### Choose how fractional positions are sampled
+
+A scale or rotation can map to noninteger positions. Use a documented interpolation strategy. [Bilinear interpolation](image-bilinear-interpolation-by-example) supplies one option for numeric samples.
+
+## image-checking-coordinate-transform-by-corners|Checking Image Coordinate Transforms with Distinct Corners
+Distinct corner values in a small rectangular fixture can reveal swapped axes, reversed directions, and unexpected crop origins.
+
+### Trace an example
+
+Place A, B, C, and D in the four corners. A transpose moves the upper-right B to the lower-left of the transformed rectangle. See [transpose and rotation](image-transposition-and-rotation).
+
+### Test interior positions when necessary
+
+Some different nonlinear maps agree on corners and vary in the middle. Include an interior landmark to catch that disagreement. [Test inputs that separate outputs](tests-that-separate-bad-outputs) motivate this case.
+
+## image-preserving-labels-during-resize|Resizing a Categorical Image
+A label image uses pixel values as category codes. Its resampling should preserve permitted labels under the chosen interpretation.
+
+### Trace two regions
+
+If adjacent samples carry label 1 and label 3, linear averaging could produce 2, which may describe another unrelated category. [Bilinear interpolation](image-bilinear-interpolation-by-example) works with numeric values whose mixtures have meaning.
+
+### Choose based on the target
+
+Nearest-neighbor sampling chooses an existing category, while a downsample can use a majority or coverage rule if appropriate. See [nearest-neighbor location](image-nearest-neighbor-resampling).
+
+## image-validating-a-pixel-array-contract|Validating a Pixel Array Before Processing
+An image operation can require dimensions, channel order, numeric range, and a specific coordinate convention. Shape alone leaves several assumptions open.
+
+### Trace a color conversion
+
+A sample with three channels may use RGB or BGR. A normalized float may be valid even though another routine expects bytes. See [channel order](image-channel-order-and-meaning).
+
+### Check a concrete out-of-range case
+
+Test one representative colored sample and invalid scale input. Verify helpful differentiation between malformed shape and invalid value domain. [Structural and domain validation](structural-versus-domain-validation) supply those stages.

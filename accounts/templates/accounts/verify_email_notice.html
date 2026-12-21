@@ -1,0 +1,24 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "Email confirmation" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="empty-state">
+    {% if email_verified %}
+      <h1>{% trans "Email address confirmed" %}</h1>
+      <p>{% trans "You can now publish blogs, stories, and comments." %}</p>
+    {% else %}
+      <h1>{% trans "Confirm your email address" %}</h1>
+      <p>{% blocktrans with email=user.email %}We sent a confirmation link to {{ email }}. Until it is confirmed, you can read, vote, save, and follow, but not publish blogs, stories, comments, or reviews.{% endblocktrans %}</p>
+      <form method="post">
+        {% csrf_token %}
+        <button class="button button--primary" type="submit">{% icon "mail" %}<span>{% trans "Send link again" %}</span></button>
+      </form>
+      <p><small><a href="{% url 'settings' %}">{% trans "Wrong address? Change it in your settings." %}</a></small></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

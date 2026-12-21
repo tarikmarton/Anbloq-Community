@@ -1,0 +1,499 @@
+## networking-client-and-server
+
+### Identify roles within one exchange
+
+A catalogue service can receive an item request from a browser and make its own request to a price service. In the first exchange it acts as server, and in the second it acts as client. Those roles are properties of connections or messages within the design. See [a request and reply](network-request-reply-and-round-trip).
+
+```text
+Browser → catalogue: catalogue is server
+Catalogue → price service: catalogue is client
+Price response can be used to build the browser's response
+```
+
+### Distinguish upstream and downstream latency
+
+A slow browser response may include time the catalogue spent waiting for prices. Record which endpoint received each request and which reply was awaited. Include one case where the catalogue can answer without its downstream dependency.
+
+## network-byte-streams-and-packets
+
+### Trace application bytes through arbitrary read boundaries
+
+An application sends the records A and BC over a byte stream. The receiving code might read ABC in one call or get A, then B, then C. A TCP stream's reliability and ordering do not preserve the sender's call boundaries. The application needs framing to recover records. See [delimiter and length framing](delimiter-versus-length-framing).
+
+```text
+Logical records: A and BC
+Stream bytes: ABC
+Possible reads: AB, C
+Without framing, ABC also fits the split AB and C
+```
+
+### Name the unit at each network layer
+
+Packets and application messages can differ in size and count. Choose a stream protocol's framing separately from transport details. Test coalesced records and one record split across reads.
+
+## network-local-vs-remote-host
+
+### Read local and peer endpoints from one process's perspective
+
+In a client request to a catalogue, the catalog server sees the client as peer and its own socket as local. The client sees the reverse names. Where a relay terminates a connection, the service behind it sees the relay as its direct peer in this example. See [addresses and ports](network-port-and-service-role).
+
+```text
+Client perspective: local client, peer catalogue
+Proxy-to-backend connection: local proxy, peer backend
+Backend's direct peer is the proxy in this example
+```
+
+### Verify which machine resolves a local name
+
+A loopback address refers to a local host or network namespace for that process. A browser, host service and container may interpret their own loopback differently. Test from the particular process that initiates the request.
+
+## network-ip-address-and-hostname
+
+### Distinguish a name lookup from a service choice
+
+One example hostname can resolve to several addresses, and one address may accept requests for several names. The hostname can remain relevant to the application and certificate verification after choosing an address. See [URL host, path and query](network-url-host-path-and-query).
+
+```text
+Name: catalog.example
+Resolution could return several configured addresses
+Connection uses one address
+Application requests still identify the intended service name
+```
+
+### Check stages separately when names change
+
+A resolver might return a cached answer from an earlier configuration. A connection can also succeed to a listener while the application selects a different virtual host. Verify the expected name and response with a known service.
+
+## network-port-and-service-role
+
+### Use both address and port to describe a listener
+
+On a toy host, a catalogue can listen on TCP port 8000 while a preview service listens on 8001. Requests to the same IP address can reach distinct listeners because the transport port differs. Whether the protocol's content matches expectations requires a separate check. See [client and server roles](networking-client-and-server).
+
+```text
+Destination address: 192.0.2.10 in this example
+TCP destination port 8000 → catalogue listener
+TCP destination port 8001 → preview listener
+Address alone does not select between them
+```
+
+### Include protocol and binding scope in the description
+
+A listener can bind only to loopback or to a particular interface. TCP and UDP ports are associated with different transports. Test from the client location allowed by the service contract.
+
+## network-cidr-prefix-example
+
+### Compute the boundary of a small address block
+
+The prefix `192.0.2.64/26` fixes the top twenty-six IPv4 bits. Six remaining bits permit sixty-four addresses, so the block spans `192.0.2.64` through `192.0.2.127`. This is a count of addresses in the mathematical block. See [masking with bitwise AND](bitwise-and-for-a-mask).
+
+```text
+Last octet mask: 11000000 = 192
+64 in binary: 01000000
+127 in binary: 01111111, same top two bits
+128 in binary: 10000000, outside
+```
+
+### Separate membership from host assignment conventions
+
+Some addresses have special roles under particular network rules. A prefix calculation alone does not establish whether a given host uses an address. Test the first address, last address and next block boundary.
+
+## network-local-link-and-next-hop
+
+### Trace the destination address across a routed example
+
+A host can send data to a remote IP network by delivering a link-layer frame to its configured next hop. The packet's IP destination can still name the remote host while the local frame is addressed to the gateway. See [local and remote hosts](network-local-vs-remote-host).
+
+```text
+Destination IP belongs to a remote prefix
+Route selects local gateway
+Local frame reaches gateway
+Gateway then chooses an onward transmission
+```
+
+### Distinguish route selection from endpoint response
+
+Finding a next hop proves only that the local routing decision has an output. It does not establish that the service is available. Verify reachability and service behavior using approved checks for the actual destination.
+
+## network-name-resolution-cache-first-look
+
+### Follow a cached answer through its lifetime
+
+Suppose a resolver stores one answer for sixty seconds. If the authoritative configuration changes after thirty seconds, a client using that cached answer may still choose the old address within its lifetime. Other clients can refresh at different times. See [invalidation of cached results](using-a-map-for-caching).
+
+```text
+t=0: cached address A with lifetime 60 s
+t=30: authoritative answer changes to B
+t=45: cached A may still be returned
+After expiry, lookup can obtain B under normal refresh rules
+```
+
+### Identify every layer that may retain an answer
+
+A browser, system or recursive resolver can retain state under its own rules. A reused network connection also outlives some lookups. Inspect which answer and connection the application actually used.
+
+## network-latency-and-transfer-rate
+
+### Estimate one round trip and the subsequent transfer
+
+In a simplified model with forty milliseconds of request latency and sustained delivery of five megabytes per second, four megabytes takes about 0.8 seconds of transfer. Adding the fixed delay gives 0.84 seconds before considering processing or extra exchanges. See [goodput](network-measuring-goodput).
+
+```text
+Fixed exchange latency: 0.04 s
+Payload transfer: 4 MB ÷ 5 MB/s = 0.8 s
+Simplified total: 0.84 s
+```
+
+### Check which term dominates the actual payload sizes
+
+Small responses can be dominated by round-trip or setup time. Larger ones can depend on sustained useful throughput. Measure both with an explicit definition of byte units and include relevant queuing.
+
+## network-lost-response-vs-undelivered-request
+
+### Draw timelines that the client cannot distinguish
+
+An export request times out before a reply arrives. One possibility is that the server never receives it. Another is that the server saves the export and its reply is lost. Both produce the same client observation. See [safe function retries](retrying-a-function-safely).
+
+```text
+Timeline A: request fails before delivery → no saved job
+Timeline B: server saves job → response lost
+Client observes timeout in both cases
+```
+
+### Use a stable request identity where the operation permits it
+
+The application can expose a way to look up the result or repeat the request without duplicating the intended effect. Test lost response after a successful save as a separate case from pre-delivery failure.
+
+## network-udp-or-tcp-by-example
+
+### Choose whether the application expects datagrams or an ordered stream
+
+A sensor can send one observation per UDP datagram and tolerate missing samples. A file transfer can use TCP's ordered stream and application-level framing. A UDP receiver can observe message boundaries, but delivery, order and duplicate behavior need an application policy. See [streams and packets](network-byte-streams-and-packets).
+
+```text
+Datagram design: one reading per received datagram
+Stream design: header denotes length, payload can span reads
+Both designs still need to define record interpretation
+```
+
+### Test the behavior the chosen transport leaves to the application
+
+Datagram loss and reordering can make adjacent readings discontinuous. A stream can close after partial data and prevent completion of a record. Check what the caller sees in both forms.
+
+## network-packet-size-and-overhead
+
+### Calculate useful fraction under a stated toy framing model
+
+If a packet contains one thousand payload bytes and forty header bytes at the stated layer, useful content accounts for \(1000/1040\approx96.2\%\). With one hundred payload bytes and the same headers, that fraction falls to roughly 71.4 percent. See [measuring useful throughput](network-measuring-goodput).
+
+```text
+Payload 1000: total 1040, useful 96.2%
+Payload 100: total 140, useful 71.4%
+Other layers or retransmissions can add more bytes
+```
+
+### State which bytes your measurement counts
+
+Packet captures at different layers can include different headers. Application goodput uses accepted payload in the numerator. When comparing settings, keep accounting boundaries and observation duration fixed.
+
+## network-byte-order-and-wire-format
+
+### Decode an asymmetric field according to its wire rule
+
+A toy protocol assigns big-endian encoding to a sixteen-bit count. Wire bytes `01 2C` then mean \(1\cdot256+44=300\). A host using little-endian arithmetic can still decode that count correctly by following the protocol. See [multi-byte values and byte order](reading-byte-order).
+
+```text
+Wire bytes 01 2C → 300 in big endian
+Reading as little endian gives 11265
+Bytes are unchanged in both interpretations
+```
+
+### Verify serialization across host representations
+
+Round-tripping only on one host can hide a shared ordering mistake in writer and reader. Use fixed expected bytes from the specification, and test both a small count and a value with nonzero high byte.
+
+## network-partial-receives-by-example
+
+### Preserve both incomplete data and extra data already received
+
+A stream parser expects a two-byte length and then that many bytes. If one read returns the first header byte only, hold it. A later read can complete the header and include bytes from the next record as well. See [reading fixed-size blocks](reading-a-fixed-size-block).
+
+```text
+Stream frame example: header 00 03, payload A B C
+Read one: 00
+Read two: 03 A B
+Read three: C followed by another header
+Emit first record and retain the next header
+```
+
+### Treat connection close according to framing state
+
+End of stream between frames can be a clean stop. Close in the middle of a declared payload means truncation. Test both and bound the announced length before allocating storage.
+
+## network-reading-http-request
+
+### Identify request target and fields in an HTTP/1.1 example
+
+A simple fetch can carry method GET and target `/catalog?limit=2`. HTTP/1.1 host information identifies the intended authority. The path locates a resource under that authority, and the application interprets the query's limit. See [URL components](network-url-host-path-and-query).
+
+```text
+GET /catalog?limit=2 HTTP/1.1
+Host: catalog.example
+Accept: application/json
+Empty line ends the HTTP/1.1 field section in this example
+```
+
+### Keep protocol version separate from request semantics
+
+HTTP/2 and HTTP/3 encode messages differently from a textual HTTP/1.1 display. The meaning of method, target and headers can still be related. Test documented fields and body expectations with a real protocol-aware client.
+
+## network-reading-http-response
+
+### Link a status line to the headers and body it describes
+
+An HTTP/1.1 response can report status 200 and declare JSON content. The result is useful only if the actual body parses for the consumer and satisfies the expected fields. A successful status does not validate a domain schema. See [structural and domain validation](structural-versus-domain-validation).
+
+```text
+Status line: HTTP/1.1 200 OK
+Content-Type: application/json
+Body example: {"count":2}
+Validate the JSON type and field after reading response framing
+```
+
+### Test a response that intentionally has no message content
+
+Certain statuses and request methods define special content rules. Test ordinary success, a no-content case and a structured application error. Keep version-specific framing in the HTTP client library.
+
+## network-http-method-intent
+
+### Separate method intent from the resource's response format
+
+A catalogue read can use GET, while submitting a request to create an export can use POST. Both can return JSON. A method's safety and idempotence refer to its defined semantics and intended effects, not the response's syntax. See [repeatable state transitions](idempotent-state-transitions).
+
+```text
+GET catalogue item → observation
+POST export request → may create a job
+Both can respond with structured data
+Repeating an operation needs its own declared behavior
+```
+
+### Verify effects by looking at application state
+
+A repeated retrieval can record access logs while still being a safe method under HTTP semantics. A creation endpoint can design request deduplication. Test the documented method and verify resulting state separately.
+
+## network-http-content-type
+
+### Interpret declared media type before parsing bytes
+
+A response whose fields declare `application/json` should carry a JSON representation when it has content under that contract. An HTML error page can begin with different bytes even if a frontend expected JSON. Inspect status and declared type before interpreting the response. See [HTTP response anatomy](network-reading-http-response).
+
+```text
+Expected header: Content-Type: application/json
+Example body: {"ready":true}
+If body is a markup error page instead, JSON decoding fails
+```
+
+### Distinguish response type from requested preferences
+
+Accept expresses media preferences, whereas Content-Type describes the representation carried. Test a supported preference and an actual error response. Keep decoding and schema validation as separate checks.
+
+## network-headers-as-request-metadata
+
+### Locate which field carries each part of the exchange
+
+A client can ask for JSON using Accept and send a conditional request using a saved entity tag. The server can reply that the stored representation still matches, letting the client use its cached body. These fields provide constraints separate from the request path. See [response caching](network-caching-a-response).
+
+```text
+Client saved entity tag "v2"
+Request includes If-None-Match: "v2"
+Matched conditional retrieval can return 304
+Client retains its corresponding stored representation
+```
+
+### Check the scope of stored metadata
+
+A cached tag belongs to a particular representation and variant. Forwarding one field without considering the context can misinterpret what was checked. Test a changed representation and a matching stored one.
+
+## network-http-status-families
+
+### Pair example codes with the next action a caller can take
+
+A successful retrieval can return 200. A created resource can use 201. A missing resource can use 404. An unavailable service can return 503. The first digit gives a broad family, while the specific code and documented headers can matter for the caller. See [reading an HTTP response](network-reading-http-response).
+
+```text
+200 → read successful representation under the contract
+201 → creation success, inspect resource reference if supplied
+404 → requested resource unavailable by that response
+503 → service temporarily unavailable under ordinary semantics
+```
+
+### Check the body contract independently
+
+A response can carry structured details explaining failure. A success with an unexpected body still fails the business operation. Test a representative status from each family the endpoint advertises.
+
+## network-url-host-path-and-query
+
+### Trace which component changes the selected resource or view
+
+For `https://catalog.example/items/7?view=brief#details`, the hostname is catalog.example, the path is /items/7, and the query supplies a brief view parameter. The fragment is interpreted by the client and is not part of the HTTP request target. See [a request's parts](network-reading-http-request).
+
+```text
+Scheme: https
+Host: catalog.example
+Path: /items/7
+Query: view=brief
+Client-side fragment: details
+```
+
+### Keep escaping and URL structure separate
+
+A delimiter encoded inside a parameter value need not start another URL component. Build and parse URLs with a library that knows the format. Test repeated query names and values containing characters with special meaning.
+
+## network-request-reply-and-round-trip
+
+### Identify setup, transport and work inside a measurement
+
+A client sends a request after a connection exists. It waits while bytes travel to the service, the service processes them and reply bytes come back. Observed elapsed time includes that work, so an application response time is not a pure network round-trip measurement. See [latency and transfer rates](network-latency-and-transfer-rate).
+
+```text
+Use a notional 20 ms each way + 15 ms service time
+First small reply then arrives after about 55 ms
+New connection setup can add separate delays
+```
+
+### Measure one phase explicitly when diagnosing slowness
+
+Record the time basis, payload size and whether the connection was reused. A busy server can queue requests even on a low-latency network. Compare a minimal health response and one doing representative work.
+
+## network-reusing-an-http-connection
+
+### Compare a sequence with and without repeated setup
+
+A client makes two requests to the same origin over a compatible persistent connection. The second can avoid some connection setup because it uses the existing transport. HTTP versions differ in how several exchanges can share a connection and overlap. See [request and reply timing](network-request-reply-and-round-trip).
+
+```text
+Case A: connect → first request → second request on same connection
+Case B: connect for each request
+Track setup, response and possible idle closure separately
+```
+
+### Handle connection closure according to the request's semantics
+
+A server or intermediary can close an idle connection. A new request may need another connection, and repeating an in-flight request can have application implications. Verify reuse and safe failure behavior with the supported client.
+
+## network-connection-timeout-versus-response-timeout
+
+### Place deadlines around separate observations
+
+A client may spend time establishing a connection, then receive no response even though connection succeeded. A connection timeout covers a designated setup phase. A response deadline or inactivity limit covers later progress according to the specific client library. See [command process timeouts](command-process-timeout).
+
+```text
+Attempt A: connection never established → connect failure or timeout
+Attempt B: established quickly, no reply → later deadline expires
+Attempt C: reply starts, then stalls → check the progress policy
+```
+
+### Measure an overall deadline if the caller has one
+
+Multiple per-phase timers and retries can exceed a product-level budget. Use an explicit overall limit when required and record the phase of failure. Test each phase using a service fixture.
+
+## network-caching-a-response
+
+### Compare freshness and validation in one timeline
+
+A shared or private cache can reuse a fresh stored representation according to its directives and key. Once stale, it may validate with the origin before reusing it. A valid response to one variant can be wrong for a different request. See [HTTP request metadata](network-headers-as-request-metadata).
+
+```text
+t=0: public resource fetched with a freshness lifetime of 60 s
+t=30: eligible fresh response can be reused
+t=70: validation may be required before reuse
+A 304 can update metadata for the matched representation
+```
+
+### Keep personalization and variants within the documented scope
+
+A cache must honor directives about storing and reusing responses. A representation selected by request headers can require variant-aware keys. Test two variants and a stale stored response.
+
+## network-every-byte-and-payload-owner
+
+### Distinguish accepted bytes from recorded business effects
+
+A client sends a complete report over a streaming connection. Receiving all bytes delivers the message to some receiving component. It does not prove the application saved the report or made it available to its consumer. A defined acknowledgement can identify a committed outcome. See [lost replies](network-lost-response-vs-undelivered-request).
+
+```text
+Transport delivers report bytes
+Application parses and validates the report
+Application commits it or rejects it
+Reply identifies the completed outcome under the contract
+```
+
+### Define what can be repeated after interrupted delivery
+
+Losing a reply can leave the caller uncertain after a commit. An operation identifier or later status request can help reconcile that. Test a complete received message with processing failure and a complete commit whose reply never arrives.
+
+## network-service-endpoint-documentation
+
+### Make one request and result sufficient to verify the contract
+
+A catalogue endpoint can specify method GET, resource path `/items/{id}`, accepted ID format, returned media type and the meaning of a missing item. An example should show a valid record and a documented failure. See [HTTP status families](network-http-status-families).
+
+```text
+GET /items/7 → 200 with a JSON item under the example contract
+GET /items/99 → 404 with a documented error shape
+A malformed ID may have its own defined outcome
+```
+
+### Include context that affects correct use
+
+State versioning, pagination or access requirements when relevant to the operation. Use a synthetic ID and known fixture in an integration test. Verify documented behavior as well as server status.
+
+## network-checking-the-right-endpoint
+
+### Match the response with the intended environment and route
+
+A development catalogue and its public deployment can both respond to a health request. A successful generic health response cannot identify a specific release. Check the approved hostname, path and a trusted release marker or changed behavior. See [connecting a deployment to a commit](git-identifying-the-deployed-version).
+
+```text
+Intended service name and route recorded
+Response status observed
+Release marker or representative record verifies the expected environment
+Compare with deployment metadata when available
+```
+
+### Inspect redirects and caches before drawing a conclusion
+
+A request can follow a redirect or receive a fresh cached representation. Check the final URL and relevant response headers when they affect verification. Use only the designated service and a safe read.
+
+## network-transport-versus-meaning
+
+### Trace four kinds of success across an upload
+
+A connection can open successfully, transport bytes correctly, and still deliver a report that fails schema validation. A valid report can also fail at a later persistence step. A caller cares about the completed operation defined by the application. See [typed errors and results](error-results-and-exceptions).
+
+```text
+Connect → ready
+Transfer → bytes received
+Validate → one required field missing
+Persist → skipped under the stated rule
+```
+
+### Give each phase an informative outward outcome
+
+Separate transport interruption from content rejection and service error. Test a committed result through its reader, and a failed request with an otherwise healthy connection. Avoid inferring application success from socket completion alone.
+
+## network-measuring-goodput
+
+### Compute useful rate from distinct accepted payload bytes
+
+Suppose a sender transmits 1.2 megabytes during a two-second interval, including headers and redundant transfers. The receiver accepts one megabyte of unique useful payload. Goodput over that interval is 0.5 megabytes per second. See [packet overhead](network-packet-size-and-overhead).
+
+```text
+Sent bytes: 1.2 MB
+Accepted useful payload: 1.0 MB
+Time: 2 s
+Useful rate: 0.5 MB/s
+```
+
+### State which interval and completion are included
+
+Counting from first data byte excludes earlier connection setup. Counting from request start includes setup and waiting. Keep accounting consistent across runs and state how duplicate deliveries are recognized.

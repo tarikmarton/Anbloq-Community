@@ -1,0 +1,19 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+{% block title %}{% trans "Manage post" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <header class="section-header">
+    <a href="{% url 'manage_posts' %}">← {% trans "Post management" %}</a>
+    <p class="eyebrow">{% trans "Moderation" %} · @{{ post.author.username }}</p>
+    <h1>{% trans "Manage post" %}</h1>
+    <p>{% trans "The original author stays assigned. Your changes are recorded in the moderation history." %}</p>
+  </header>
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" %}
+    <button class="button button--primary" type="submit">{% icon "check" %}<span>{% trans "Save changes" %}</span></button>
+  </form>
+</div>
+{% endblock %}

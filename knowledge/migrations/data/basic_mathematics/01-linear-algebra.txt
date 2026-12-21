@@ -1,0 +1,276 @@
+# Linear Algebra|undergrad|linear
+
+## vector-spaces|Vector Spaces and Linear Maps
+Vector spaces isolate the rules of linear combination. A linear map preserves these rules and can be studied through its kernel and image.
+
+Polynomials of degree at most two over a field \(F\) form a three-dimensional vector space. Addition and scalar multiplication keep the degree bounded. Evaluating at a fixed \(c\in F\) preserves both operations, so \(T(p)=p(c)\) is linear.
+
+### Fibers of a linear map
+
+\[T^{-1}(b)=p_0+\ker T \quad\text{if }T(p_0)=b.\]
+
+Subtracting two solutions gives an element of the kernel. Conversely, adding a kernel vector leaves the output unchanged. For evaluation, the constant polynomial \(b\) gives a particular solution, and the kernel consists of multiples of \(X-c\) of degree at most two. This distinction between fibers and subspaces drives the [first isomorphism theorem](quotient-spaces) and makes [rank–nullity](rank-nullity) an existence tool.
+
+## bases|Bases and Change of Coordinates
+A basis identifies vectors with coordinate lists. Changing bases changes the lists and the matrix of a map while preserving the underlying vectors.
+
+Let \(B=(b_1,\ldots,b_n)\) and \(C=(c_1,\ldots,c_n)\) be ordered bases of the same vector space. The columns of \(P\) are the \(B\)-coordinates of the vectors \(c_j\). Thus \(P[v]_C=[v]_B\). For a linear endomorphism, the matrix in basis \(C\) is obtained by changing coordinates both before and after applying it.
+
+\[A_C=P^{-1}A_B P.\]
+
+### A change you can check
+
+With \(B=(e_1,e_2)\) and \(C=(e_1+e_2,e_2)\), the vector \(e_1\) has \(C\)-coordinates \((1,-1)\). Applying \(P\) returns \((1,0)\). The same rule explains why [trace](trace) and the [characteristic polynomial](characteristic-polynomial) are intrinsic even though individual matrix entries can change.
+
+## rank-nullity|The Rank–Nullity Theorem
+Rank and nullity add to the dimension of the domain. The proof constructs a basis of the image from vectors outside the kernel.
+
+Let \(T:V\to W\) be linear with \(V\) finite-dimensional. Extend a [basis](bases) of \(\ker T\) by vectors \(v_1,\dots,v_r\) to obtain a basis of \(V\). Their images span \(\operatorname{im}T\). Any linear dependence between those images would put a linear combination of the added vectors in the kernel, contradicting independence of the extended basis.
+
+\[\dim V=\dim\ker T+\dim\operatorname{im}T.\]
+
+### Two evaluation constraints
+
+For polynomials of degree at most three, evaluating at two distinct scalars gives a surjection onto \(F^2\) by linear interpolation. Its kernel has dimension two. More concretely, its elements are multiples of the product of the two linear factors, with a remaining factor of degree at most one. The [quotient space](quotient-spaces) packages this reduction to two coordinates.
+
+## quotient-spaces|Quotient Vector Spaces
+A quotient vector space identifies vectors whose difference lies in a specified subspace. It is the natural domain of a map that kills that subspace.
+
+For \(U\subseteq V\), a coset \(v+U\) remembers exactly the information in \(v\) that survives after differences in \(U\) are ignored. If a [linear map](vector-spaces) \(T:V\to W\) kills \(U\), then \(v+U\mapsto T(v)\) is well defined because representatives differ by a vector sent to zero.
+
+\[V/\ker T\ \simeq\ \operatorname{im}T,\qquad v+\ker T\longmapsto T(v).\]
+
+### A quotient without a preferred splitting
+
+In \(\mathbb R^2/\mathbb R(1,1)\), the coset of \((x,y)\) is determined by \(x-y\). One can represent it on either coordinate axis or on the orthogonal complement of the diagonal. The quotient exists independently of the chosen representative. A [dual covector](dual-spaces) vanishing on the diagonal describes the same lost direction.
+
+## dual-spaces|Dual Spaces and Annihilators
+A dual space consists of linear functionals. Annihilators express vanishing conditions and turn quotients into subspaces of the dual.
+
+Write \(V^*=\operatorname{Hom}_F(V,F)\). If \(e_i\) form a finite [basis](bases) of \(V\), the dual basis \(\epsilon_i\) evaluates the \(i\)-th coordinate. For \(U\subset V\), the annihilator \(U^\circ\) consists of functionals that vanish on \(U\). Pullback along the quotient map gives a canonical isomorphism.
+
+\[(V/U)^*\simeq U^\circ,\qquad \dim U^\circ=\dim V-\dim U.\]
+
+### Taking a transpose intrinsically
+
+Given \(T:V\to W\), its dual sends \(\lambda\in W^*\) to \(\lambda\circ T\). In dual bases the matrix is \(A^{\mathsf T}\). There is no inner product in this construction. The conjugation in a Hermitian adjoint comes from an extra choice of geometry in [inner product spaces](inner-product-spaces).
+
+## determinants|Determinants and Alternating Volume
+A determinant captures the scaling of top-dimensional alternating volume. Multiplicativity follows from composing linear maps.
+
+In \(F^n\), the determinant is the alternating multilinear function of \(n\) columns normalized to give value one on the coordinate basis. Elementary addition of a multiple of one column to another leaves it fixed. Exchanging two columns multiplies it by \(-1\), and scaling a column scales the value.
+
+\[\det(AB)=\det A\,\det B.\]
+
+### The volume calculation
+
+The columns \((2,1)\) and \((1,3)\) give determinant \(5\). Over the reals the parallelogram has area \(5\), and swapping the columns reverses the orientation. Over an arbitrary field the alternating identity survives without a notion of area. The [exterior power](exterior-powers) \(\bigwedge^n V\) makes this interpretation intrinsic, while the [characteristic polynomial](characteristic-polynomial) applies the determinant to a family \(tI-A\).
+
+## trace|Trace, Commutators, and Similarity
+Trace is a linear invariant under similarity. The cyclic identity follows by changing the order of a finite sum.
+
+For square matrices over a field, \(\operatorname{tr}(A)=\sum_i a_{ii}\). The diagonal of \(AB\) leads to the double sum \(\sum_{i,j} a_{ij}b_{ji}\). Since the coefficients commute, its value is \(\operatorname{tr}(BA)\). This proves invariance under a [change of basis](bases).
+
+\[\operatorname{tr}(P^{-1}AP)=\operatorname{tr}(A).\]
+
+### What a commutator records
+
+With \(E_{ij}\) the elementary matrix, \(E_{12}E_{21}-E_{21}E_{12}=E_{11}-E_{22}\). The commutator is nonzero and its trace vanishes. In particular, over characteristic zero no commutator can equal the identity on a nonzero finite-dimensional space. Trace also turns a matrix representation into a [character](characters) and defines a pairing in certain [field extensions](field-trace-norm).
+
+## eigenvalues|Eigenspaces and Eigenvalues
+An eigenspace records the vectors scaled by one eigenvalue. Its dimension measures geometric multiplicity.
+
+Given an endomorphism \(T\) and \(\lambda\in F\), the eigenspace is \(\ker(T-\lambda I)\). The scalar is an eigenvalue when this kernel is nonzero. Over \(F\), eigenvalues are precisely the roots in \(F\) of the [characteristic polynomial](characteristic-polynomial).
+
+\[E_\lambda=\{v:T(v)=\lambda v\}.\]
+
+### Multiplicity and available directions
+
+The matrix \(\begin{pmatrix}3&1\\0&3\end{pmatrix}\) has characteristic polynomial \((t-3)^2\) but its eigenspace at \(3\) is the line spanned by \((1,0)\). Its [Jordan chain](jordan-form) adds \((0,1)\), whose image under \(T-3I\) lies in that line. Over \(\mathbb R\), a quarter-turn has no real eigenvalue at all. Passing to \(\mathbb C\) gives eigenvalues \(i\) and \(-i\).
+
+## characteristic-polynomial|The Characteristic Polynomial
+The characteristic polynomial stores eigenvalues with multiplicities, the trace, and the determinant in one similarity invariant.
+
+For \(A\in M_n(F)\), define \(\chi_A(t)=\det(t I-A)\). The term of degree \(n-1\) comes from selecting one entry of \(-A\) and \(n-1\) diagonal entries of \(tI\), so its coefficient is \(-\operatorname{tr}(A)\). Evaluating at zero gives \((-1)^n\det A\).
+
+\[\chi_A(t)=t^n-\operatorname{tr}(A)t^{n-1}+\cdots+(-1)^n\det A.\]
+
+### Reconstructing the polynomial in dimension two
+
+For \(A=\begin{pmatrix}1&2\\3&4\end{pmatrix}\), the trace is \(5\) and the determinant is \(-2\), yielding \(t^2-5t-2\). By [Cayley–Hamilton](cayley-hamilton), squaring \(A\) gives \(5A+2I\). Even when two matrices share all these coefficients, they can have different [minimal polynomials](minimal-polynomial).
+
+## minimal-polynomial|The Minimal Polynomial
+The minimal polynomial is the least-degree monic polynomial that kills an operator. It detects repeated factors even when the eigenvalue list is fixed.
+
+The polynomials \(p\in F[t]\) with \(p(T)=0\) form an ideal. Since \(F[t]\) is a [principal ideal domain](principal-ideal-domains), there is a unique monic generator \(m_T\) in finite dimension. Every annihilating polynomial is a multiple of \(m_T\).
+
+\[F[T]\simeq F[t]/(m_T).\]
+
+### Two matrices with one characteristic polynomial
+
+The identity on \(F^2\) is killed by \(t-1\). The matrix \(I+E_{12}\) is killed by \((t-1)^2\) and survives the first power. Both have characteristic polynomial \((t-1)^2\). When \(m_T\) splits into distinct linear factors, the Bézout projectors from [primary decomposition](primary-decomposition) split the space into eigenspaces.
+
+## cayley-hamilton|The Cayley–Hamilton Theorem
+Every square matrix satisfies its characteristic polynomial. This gives a recurrence for powers and a formula for inverses.
+
+The identity \((tI-A)\operatorname{adj}(tI-A)=\chi_A(t)I\) holds in the polynomial ring of matrices. To evaluate safely, write the adjugate as a sum \(t^kB_k\). Replacing each \(t^kB_k\) by \(A^kB_k\) kills the left side term by term. The right side becomes \(\chi_A(A)\).
+
+\[\chi_A(A)=0.\]
+
+### Recovering an inverse
+
+For a \(2\times2\) matrix with nonzero [determinant](determinants), this gives \(A^{-1}=(\operatorname{tr}(A)I-A)/\det A\) after multiplication by \(A^{-1}\) and rearrangement. More generally, any nonsingular matrix has its inverse in \(F[A]\). Its [minimal polynomial](minimal-polynomial) gives the shortest monic relation that can be used in this way.
+
+## primary-decomposition|Primary Decomposition of an Operator
+Coprime factors of an annihilating polynomial divide a vector space into invariant pieces without requiring roots in the ground field.
+
+Suppose \(f(T)g(T)=0\) and \(\gcd(f,g)=1\). Pick \(a,b\) with \(af+bg=1\) by the [Euclidean algorithm](euclidean-algorithm). For a vector \(v\), the summand \(b(T)g(T)v\) lies in \(\ker f(T)\), while \(a(T)f(T)v\) lies in \(\ker g(T)\). A vector in both is zero by the same identity.
+
+\[V=\ker f(T)\oplus\ker g(T).\]
+
+### Over a field where a factor does not split
+
+If the minimal polynomial over \(\mathbb R\) is \((t-2)(t^2+1)\), one summand consists of \(2\)-eigenvectors and the other has an operator squaring to \(-I\). That second real piece can be retained as a whole. [Rational canonical form](rational-canonical-form) organizes these pieces over the original field.
+
+## jordan-form|Jordan Form and Generalized Eigenvectors
+Jordan blocks describe successive lifts through the kernel filtration. Their sizes can be read from dimensions without constructing a Jordan basis.
+
+Over a field where the [characteristic polynomial](characteristic-polynomial) splits, the operator decomposes into generalized eigenspaces. On the \(\lambda\)-summand, \(N=T-\lambda I\) is nilpotent. In a single block of length \(s\), the kernel of \(N^j\) has dimension \(\min(j,s)\).
+
+\[\dim\ker N^j-\dim\ker N^{j-1}=\#\{\text{blocks of size at least }j\}.\]
+
+### Reading the blocks
+
+If the successive kernel dimensions are \(0,2,3,4,4\), the increments are \(2,1,1,0\). There are two blocks, one of size three and one of size one. The largest size gives the exponent of \(t-\lambda\) in the [minimal polynomial](minimal-polynomial). This calculation distinguishes operators that have the same eigenvalues and even the same total number of eigenvectors.
+
+## rational-canonical-form|Rational Canonical Form
+Rational canonical form classifies linear operators over the ground field by invariant factors and their companion matrices.
+
+Make \(V\) a module over \(F[t]\) by letting \(t\) act as \(T\). The [structure theorem for modules over a PID](pid-modules) expresses this finite torsion module as a direct sum of cyclic modules with monic invariant factors \(f_i\).
+
+\[V\simeq \bigoplus_i F[t]/(f_i),\qquad f_1\mid f_2\mid\cdots\mid f_r.\]
+
+### A rotation over the reals
+
+In \(\mathbb R[t]/(t^2+1)\), multiplication by \(t\) sends \(1\) to \(t\) and \(t\) to \(-1\). In the basis \(1,t\) this is a quarter-turn. The factor \(t^2+1\) stays irreducible over \(\mathbb R\), so the real classification works without complex eigenvectors. The product of the invariant factors gives the [characteristic polynomial](characteristic-polynomial), and the largest is the minimal polynomial.
+
+## inner-product-spaces|Inner Products and Orthogonality
+An inner product supplies lengths and angles for a vector space. Over the complex numbers, conjugation is needed for positivity.
+
+Use the convention that \(\langle x,y\rangle\) is conjugate-linear in \(x\) and linear in \(y\). Positivity gives \(\|x\|=\sqrt{\langle x,x\rangle}\). Expanding the squared norm of \(y-cx\) and minimizing over \(c\) proves Cauchy–Schwarz, with equality precisely for linearly dependent \(x,y\).
+
+\[|\langle x,y\rangle|^2\le \langle x,x\rangle\langle y,y\rangle.\]
+
+### Which scalar gives the projection?
+
+With \(x=(1,i)\) and \(y=(1,0)\) in the standard Hermitian product, the coefficient of the projection onto \(\mathbb Cx\) is \(\langle x,y\rangle/\|x\|^2=1/2\). The residual \((1/2,-i/2)\) is orthogonal to \(x\). Compare [orthogonal projection](orthogonal-projections) and the completion of an inner product space to a [Hilbert space](hilbert-spaces).
+
+## gram-schmidt|Gram–Schmidt and QR Factorization
+Gram–Schmidt constructs orthonormal coordinates by subtracting components in the span already built. For independent columns it yields a QR factorization.
+
+Start with independent vectors \(v_1,\ldots,v_n\) in an [inner product space](inner-product-spaces). At step \(j\), subtract the components along the earlier unit vectors. The remainder is orthogonal to their span and is nonzero by independence.
+
+\[u_j=v_j-\sum_{i<j}q_i\langle q_i,v_j\rangle,\qquad q_j=u_j/\|u_j\|.\]
+
+### A two-column calculation
+
+For \(v_1=(2,0)\) and \(v_2=(3,4)\), one gets \(q_1=(1,0)\), then \(u_2=(0,4)\) and \(q_2=(0,1)\). The triangular matrix \(R\) stores the coefficients \(r_{11}=2\), \(r_{12}=3\), \(r_{22}=4\). With the positive diagonal convention this factorization is unique for independent columns. QR reduces [least squares](least-squares) to triangular substitution.
+
+## orthogonal-projections|Orthogonal Projections
+An orthogonal projection splits a vector into its component in a subspace and its perpendicular residual. It minimizes distance to that subspace.
+
+Let \(U\) be a subspace of a finite-dimensional inner product space, with orthonormal basis \(q_1,\ldots,q_r\). The formula for \(P_U\) gives a residual \(x-P_Ux\) orthogonal to \(U\).
+
+\[P_Ux=\sum_{i=1}^r q_i\langle q_i,x\rangle,\qquad P_U^2=P_U=P_U^*.\]
+
+### Why the residual is shortest
+
+For \(v\in U\), write \(x-v=(x-P_Ux)+(P_Ux-v)\). Pythagoras gives the unique minimum at \(v=P_Ux\). For \(x=(1,2)\) projected onto the diagonal of \(\mathbb R^2\), the result is \((3/2,3/2)\). An idempotent matrix can also project along a slanted complement. Self-adjointness identifies the orthogonal case. The same minimization extends to [closed Hilbert subspaces](hilbert-projection).
+
+## least-squares|Least Squares and Normal Equations
+Least squares projects the data onto attainable outputs. The normal equations express orthogonality of the residual.
+
+For a matrix \(A\) and data \(b\), minimizing \(\|Ax-b\|^2\) is equivalent to projecting \(b\) onto the column space of \(A\) by [orthogonal projection](orthogonal-projections).
+
+\[A^*Ax=A^*b.\]
+
+### Fitting a constant to data
+
+For \(A=(1,1,1)^{\mathsf T}\) and \(b=(1,2,6)^{\mathsf T}\), the equation becomes \(3x=9\). The fitted value is \(3\), and the residual entries sum to zero. When columns are dependent the fitted vector \(Ax\) is still unique, but the coefficient vector can move by any element of \(\ker A\). Solving using [QR](gram-schmidt) avoids squaring the spectral condition number for full column rank. A [pseudoinverse](pseudoinverse) selects minimum-norm coefficients.
+
+## spectral-theorem|The Spectral Theorem for Normal Matrices
+A complex matrix has an orthonormal eigenbasis exactly when it is normal. Self-adjointness further makes the eigenvalues real.
+
+An operator on a finite-dimensional complex [inner product space](inner-product-spaces) is normal if \(A^*A=AA^*\). By unitary triangularization, represent it by an upper triangular matrix \(T\). Normality forces the squared norm of the first row to equal that of the first column, so the off-diagonal entries in that row vanish. Induction then makes \(T\) diagonal.
+
+\[A=U\,\operatorname{diag}(\lambda_1,\dots,\lambda_n)U^*,\qquad U^*U=I.\]
+
+### Geometric consequences
+
+A real symmetric matrix acts by stretching along mutually perpendicular real axes. A nontrivial [Jordan block](jordan-form) is excluded even when its only eigenvalue is real. Applying the theorem to \(A^*A\) instead of \(A\) gives the right singular vectors of an arbitrary rectangular matrix and leads to the [singular value decomposition](singular-values).
+
+## singular-values|Singular Value Decomposition
+Singular values measure how a rectangular map stretches orthogonal directions. They give its rank, operator norm, and best low-rank approximations.
+
+The spectral theorem diagonalizes \(A^*A\) with eigenvectors \(v_i\) and nonnegative eigenvalues \(\sigma_i^2\). For each \(\sigma_i>0\), let \(u_i=Av_i/\sigma_i\). The vectors \(u_i\) are orthonormal since \(A^*A v_i=\sigma_i^2v_i\).
+
+\[A=\sum_{\sigma_i>0}\sigma_i u_i v_i^*.\]
+
+### A map with one surviving direction
+
+For \(A(x,y)=(3x,4x,0)\), the only nonzero singular value is \(5\), with right vector \((1,0)\) and left vector \((3/5,4/5,0)\). The domain unit disk maps to a segment of length \(10\). Unlike [eigenvalues](eigenvalues), singular values compare two inner product spaces of possibly different dimensions. They also provide the coefficients of the [pseudoinverse](pseudoinverse).
+
+## pseudoinverse|The Moore–Penrose Pseudoinverse
+The pseudoinverse inverts the nonzero singular directions and selects the minimum-norm least-squares solution.
+
+If \(A=\sum_i\sigma_i u_i v_i^*\) sums over positive [singular values](singular-values), reversing the right and left vectors and reciprocating \(\sigma_i\) gives \(A^+\). The products \(AA^+\) and \(A^+A\) project orthogonally onto the image and the orthogonal complement of the kernel, respectively.
+
+\[A^+=\sum_i \sigma_i^{-1} v_i u_i^*.\]
+
+### Why the preferred solution has smallest norm
+
+For \(A(x,y)=x+y\) and target \(4\), solutions lie on \(x+y=4\). The minimum-norm solution is \((2,2)\), perpendicular to the kernel direction \((1,-1)\). In general all [least-squares](least-squares) solutions are \(A^+b+z\) with \(z\in\ker A\), so Pythagoras proves the claim. The reciprocal factors explain instability when small positive singular values are inverted.
+
+## bilinear-forms|Bilinear Forms and Congruence
+Bilinear forms pair two vectors to a scalar. Their matrices change by congruence because both inputs use the new coordinates.
+
+Let \(B:V\times V\to F\) be linear in each entry, with matrix \(M\). If \(v=Px\) and \(w=Py\), then \(v^{\mathsf T}Mw=x^{\mathsf T}P^{\mathsf T}MPy\). A form is nondegenerate when its induced linear map to the [dual space](dual-spaces) is an isomorphism in finite dimension.
+
+\[M_{\mathrm{new}}=P^{\mathsf T}MP.\]
+
+### Isotropic vectors without degeneracy
+
+On \(F^2\) take \(B(v,w)=v_1w_2+v_2w_1\). Its matrix is invertible, yet \(e_1\) pairs with itself to give zero. Nondegeneracy asks whether one vector pairs to zero with every other vector. Over characteristic different from two, a symmetric bilinear form can be recovered from its [quadratic form](quadratic-forms) by polarization.
+
+## quadratic-forms|Quadratic Forms and Signature
+A real quadratic form is classified up to invertible linear change of variables by its positive, negative, and zero indices.
+
+For a symmetric real matrix \(M\), let \(Q(x)=x^{\mathsf T}Mx\). Orthogonal diagonalization and rescaling nonzero coordinates yield a diagonal matrix with entries \(+1,-1,0\). The positive index is the largest dimension of a subspace on which \(Q\) is positive definite. This characterization makes the index independent of the chosen coordinates.
+
+\[B(x,y)=\tfrac12\bigl(Q(x+y)-Q(x)-Q(y)\bigr).\]
+
+### Rotating a product into a difference
+
+Set \(u=x+y\), \(v=x-y\). Then \(4xy=u^2-v^2\), so the form \(4xy\) has one positive and one negative direction. The zero locus contains two lines although the underlying [bilinear form](bilinear-forms) has trivial kernel. This difference is important in the study of [conics](projective-conics) and makes signature distinct from counting zeros.
+
+## tensor-products|Tensor Products of Vector Spaces
+The tensor product represents bilinear maps as linear maps. Its basis explains why tensors involve more than individual pairs of vectors.
+
+Given two vector spaces, \(V\otimes W\) is generated by symbols \(v\otimes w\) subject to the relations expressing linearity in each variable. Any bilinear map into \(Z\) factors through a unique linear map from the tensor product.
+
+\[\operatorname{Hom}(V\otimes W,Z)\simeq \operatorname{Bil}(V,W;Z).\]
+
+### A tensor with no single-pair representation
+
+For \(V=W=F^2\), the tensor \(e_1\otimes e_1+e_2\otimes e_2\) corresponds to the identity coefficient matrix in the product basis. A pure tensor corresponds to a matrix of rank at most one. The identity has rank two, so the tensor is a sum of pure tensors requiring at least two terms. Adding alternating relations leads to [exterior powers](exterior-powers).
+
+## exterior-powers|Exterior Powers and the Determinant Line
+Exterior powers encode alternating multilinear maps. The highest exterior power converts an endomorphism into a scalar determinant.
+
+The exterior power \(\bigwedge^k V\) represents alternating \(k\)-linear maps. In a basis \(e_1,\ldots,e_n\), the products with strictly increasing indices form a basis. In particular, if \(k=n\), the space is a line and the induced endomorphism \(\bigwedge^n T\) multiplies it by \(\det T\).
+
+\[\dim\bigwedge\nolimits^k V=\binom nk.\]
+
+### The wedge records a plane
+
+In dimension three, \((e_1+e_3)\wedge e_2=e_1\wedge e_2-e_2\wedge e_3\). It is nonzero since the two displayed basis elements are independent. Two vectors have zero wedge precisely when they are dependent. This alternating construction extends to [differential forms](differential-forms) and provides the intrinsic language of [determinants](determinants).

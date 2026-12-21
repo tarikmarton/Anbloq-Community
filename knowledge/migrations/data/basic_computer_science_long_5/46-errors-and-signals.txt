@@ -1,0 +1,496 @@
+## signal-sampling-times-and-values
+
+### Attach every sample to its collection time
+
+For continuous ramp \(x(t)=2t+1\) sampled at times zero, 0.25 and 0.5 seconds, the values are one, 1.5 and two. The stored sequence alone gives observed order but not the spacing without timing metadata. See [sequences of events](sequences-of-events).
+
+```text
+Time s      0   .25  .50
+Value       1   1.5  2
+Sample number starts at zero in this example
+```
+
+### Check whether a missing sample preserves its position
+
+Dropping one measurement can make later values appear closer in time if the time coordinate is reconstructed from position alone. Preserve timestamps or validity markers when gaps matter.
+
+## signal-sampling-rate-means-samples-per-second
+
+### Convert between time per sample and count per second
+
+A regular sampler reading every two milliseconds has sampling interval 0.002 seconds and rate \(1/0.002=500\) samples per second. One hundred twenty-five intervals at this rate span a quarter second. See [clock period and frequency](clock-period-and-frequency).
+
+```text
+Interval 2 ms = .002 s
+Rate 500 samples/s
+Samples with indices 0 through 125 span 125 intervals = .25 s
+```
+
+### Separate sample count from elapsed intervals
+
+There are 126 sample instants from index zero through index 125 inclusive. A missing interval or variable clock can make observed rate differ from the nominal setting. Keep the time basis explicit.
+
+## signal-two-patterns-with-the-same-samples
+
+### Add a continuous component that vanishes at sample times
+
+With samples taken at integer seconds, \(x(t)=1\) and \(y(t)=1+\sin(2\pi t)\) agree at every recorded instant. Between them, at a quarter second, the second signal is two while the first remains one. The samples alone cannot distinguish these cases. See [two frequencies that alias](signal-aliasing-with-two-sampled-frequencies).
+
+```text
+t=0,1,2 → both signals give 1
+t=.25 → x=1, y=2
+Additional assumptions or observations would be needed to tell them apart
+```
+
+### State reconstruction assumptions with the result
+
+A band limit or known signal family can exclude the added oscillation. A different sampling interval may also expose it. Test at a time not shared by the two constructions.
+
+## signal-aliasing-with-two-sampled-frequencies
+
+### Show the same discrete phase progression from two continuous frequencies
+
+At sampling rate eight hertz, complex oscillations at one hertz and nine hertz differ by one whole cycle at every sample step. Their discrete-time values match. Ordinary cosine signals also agree for this pair at the same initial phase. See [normalized frequency](signal-normalized-frequency-as-cycles-per-sample).
+
+```text
+Sample time is n/8 seconds
+Frequency difference is 8 Hz
+Phase difference is n whole cycles
+Both sampled sequences are identical for equal starting phase
+```
+
+### Check what filtering or changed sampling can distinguish
+
+An anti-aliasing filter can restrict the frequencies reaching the sampler. Already captured ambiguous samples cannot alone identify the original frequency. Specify the signal class and acquisition settings.
+
+## signal-amplitude-period-and-phase
+
+### Read each parameter from a defined waveform
+
+For \(x(t)=3\cos(2\pi t+\pi/2)\), amplitude is three, period is one second when \(t\) is in seconds, and phase is \(\pi/2\) radians. At time zero, the waveform is zero and initially decreases. See [sampling times and values](signal-sampling-times-and-values).
+
+```text
+t=0 → 0
+t=.25 → -3
+t=.50 → 0
+t=.75 → 3
+Repeat after 1 second
+```
+
+### Check whether an offset changes the baseline
+
+Adding a constant does not change oscillation amplitude about the new mean. A change in time origin changes the phase description. State radians or cycles when giving phase.
+
+## signal-normalized-frequency-as-cycles-per-sample
+
+### Divide physical frequency by sample rate
+
+A 100-hertz tone sampled 800 times per second advances \(100/800=1/8\) cycle at each sample. Its digital angular frequency is \(\pi/4\) radians per sample. The same physical signal advances differently at another sampling rate. See [sampling rate and interval](signal-sampling-rate-means-samples-per-second).
+
+```text
+Physical frequency 100 cycles/s
+Sampling rate 800 samples/s
+Normalized frequency .125 cycles/sample
+Digital angular frequency 2π×.125 = π/4
+```
+
+### Use units to catch missing factors
+
+A number like 0.125 can denote cycles per sample or a fraction of another normalization limit. State the convention. Test one complete cycle in sample indices.
+
+## signal-delaying-a-discrete-sequence
+
+### Move the support to later indices
+
+If \(x[0]=2\) and \(x[1]=5\) with zeros elsewhere, the sequence \(y[n]=x[n-2]\) has values two and five at indices two and three. Subtracting two inside the access causes a delay because evaluation waits until \(n-2\) reaches a nonzero original index. See [sequence index boundaries](sequence-slice-boundaries).
+
+```text
+Original nonzero positions: 0→2, 1→5
+Delayed positions: 2→2, 3→5
+Outside them: zero under the stated padding
+```
+
+### Distinguish delay from rotation on a finite buffer
+
+A circular shift wraps later values to the beginning. A delay with zero extension has different boundaries. Test an impulse near the end to reveal the difference.
+
+## signal-discrete-impulse-by-example
+
+### Represent a signal as scaled and shifted impulses
+
+The unit discrete impulse \(\delta[n]\) is one at zero and zero elsewhere. The sequence \(2\delta[n]+5\delta[n-2]\) therefore has value two at zero and five at two. This representation identifies each active index by its shift. See [delaying a sequence](signal-delaying-a-discrete-sequence).
+
+```text
+n       -1  0  1  2  3
+δ[n]     0  1  0  0  0
+δ[n-2]   0  0  0  1  0
+Combined 0  2  0  5  0
+```
+
+### Use an impulse to test shift and amplitude behavior
+
+Passing a known impulse through a discrete linear time-invariant system reveals its impulse response. Check output position and sign. A shifted impulse can test time invariance.
+
+## signal-linear-system-superposition-by-example
+
+### Apply one operator to a combination and compare
+
+Define \(T(x)[n]=x[n]+2x[n-1]\). For two inputs, expanding \(T(a x+b y)\) separates the two weighted delayed sequences, giving \(aT(x)+bT(y)\). An added constant bias would fail linearity at the zero input. See [the discrete impulse](signal-discrete-impulse-by-example).
+
+```text
+Input impulse at 0 → output 1 at 0, 2 at 1
+Input two times the impulse → output 2 at 0, 4 at 1
+The operator gives zero for zero input
+```
+
+### Test shift behavior separately from linearity
+
+A time-varying coefficient can preserve linearity while treating different indices differently. Verify both properties when relying on convolution. Compare an input impulse at the first index with another impulse shifted by one position. Their outputs should differ by that same shift for this operator.
+
+## signal-convolution-of-two-short-sequences
+
+### Sum only the overlapping products at each index
+
+Let first sequence be \([2,1]\) and second \([3,4]\), both starting at zero with zero extension. Discrete convolution at index zero gives six. At one the overlapping products are eight and three. At two only one times four remains. See [short sequences and boundary indices](zero-based-indexing).
+
+```text
+Output n=0: 2×3 = 6
+n=1: 2×4 + 1×3 = 11
+n=2: 1×4 = 4
+Full result: [6,11,4]
+```
+
+### Define output mode before checking length
+
+The full result of nonempty finite sequences of lengths \(m,n\) has length \(m+n-1\) under ordinary indexing conventions. Cropping or cyclic convolution changes which positions are returned. Test an impulse and asymmetric data.
+
+## signal-moving-average-step-response
+
+### Track the window as new values enter
+
+Apply a trailing width-three mean to a sequence stepping from zero to six at index zero. The first output after the step is two when previous values stay zero. After the second sample it is four, and the third reaches six. See [fixed sliding windows](sliding-window-fixed-length).
+
+```text
+n=0: [0,0,6] → 2
+n=1: [0,6,6] → 4
+n=2: [6,6,6] → 6
+Later samples remain 6 for a persistent step
+```
+
+### Specify how the beginning is initialized
+
+Zero padding, delaying output until a full window, and averaging just available values give different early results. Test the documented startup and a brief impulse as well as a sustained change.
+
+## signal-energy-of-a-finite-sequence
+
+### Accumulate squared magnitudes before taking summaries
+
+For finite real sequence \([2,-1,3]\), the sum of squared amplitudes is \(4+1+9=14\). The sign of the middle value does not reduce energy. If values are complex, use their magnitudes before squaring. See [Euclidean norms](numerics-max-and-euclidean-distance).
+
+```text
+Samples: 2,-1,3
+Squared magnitudes: 4,1,9
+Energy sum: 14
+Mean squared amplitude for these 3 samples: 14/3
+```
+
+### Identify whether physical units need a sampling factor
+
+A discrete energy sum and an approximation to a continuous integral can use different scaling. If estimating the latter from uniform samples, the sample interval can be part of the approximation.
+
+## signal-mean-removal-from-a-sequence
+
+### Verify the centered samples sum to zero
+
+For samples four, five and nine, their mean is six. Subtracting six gives minus two, minus one and three, totaling zero. Centering preserves differences between pairs of samples. See [running averages](loop-running-average).
+
+```text
+Input: 4,5,9
+Mean: 6
+Centered: -2,-1,3
+Pairwise difference 9−4 equals 3−(−2)
+```
+
+### Check the scope of the fitted mean
+
+Centering each short window removes a different local baseline. A global mean uses the full chosen interval. For online comparisons, define whether future samples can affect the baseline.
+
+## signal-windowing-and-which-samples-count
+
+### Calculate a statistic on two explicitly indexed windows
+
+From \([0,1,6,7,0]\), window \([0,3)\) contains zero, one and six, with mean \(7/3\). Window \([2,5)\) contains six, seven and zero, with mean \(13/3\). End position five excludes anything beyond the recorded data. See [half-open slice boundaries](sequence-slice-boundaries).
+
+```text
+First window indexes 0,1,2 → sum 7
+Later window indexes 2,3,4 → sum 13
+Both windows are length 3
+```
+
+### Write the filter and timestamp convention
+
+Window results can be attached to the start, end or center. In a real-time system, a centered window may need future samples. Test a change falling on each boundary.
+
+## signal-saturation-of-an-amplitude
+
+### Observe a peak after applying a symmetric clip
+
+Clip samples \([-5,-2,0,3,6]\) into range \([-3,3]\). Output becomes \([-3,-2,0,3,3]\). A value exactly at the upper limit stays three, while excess input values collapse to that same output. See [saturating integer arithmetic](saturating-integer-arithmetic).
+
+```text
+Inputs -5,-2,0,3,6
+Outputs -3,-2,0,3,3
+Values outside the limits lose magnitude information
+```
+
+### Test a policy for recording clipped readings
+
+A consumer may need an overload flag if a peak at the limit could also be a genuine measured value. Test lower and upper clipping with the exact boundary.
+
+## signal-event-timing-relative-to-clock
+
+### Bound the event by two observed samples
+
+Suppose a detector samples every five milliseconds, reading low at ten and high at fifteen. If one lasting transition occurred between them, it is bounded by the two sample times. The first high observation is not enough to determine its exact occurrence. See [sampling intervals](signal-sampling-rate-means-samples-per-second).
+
+```text
+At 10 ms read low
+At 15 ms read high
+Event under the step assumption happened after 10 and no later than 15 ms
+```
+
+### Make the unknown interval part of the result
+
+A short pulse entirely between captures can be missed. A noisy input can switch repeatedly. State which signal assumptions justify the bound and test events close to sample edges.
+
+## signal-parity-bit-with-a-four-bit-word
+
+### Choose a bit that makes the total count even
+
+Data bits `1011` contain three ones. Appending parity bit one makes the complete word `10111` with four ones. On reading, the receiver uses the agreed parity and bit layout to check the count. See [population count](population-count-by-hand).
+
+```text
+Data 1011 → three ones
+Append even-parity bit 1 → 10111
+Total four ones → check passes
+Data 1001 would take parity bit zero
+```
+
+### Test parity placement separately from its value
+
+The check may use the same parity result regardless of position, but the decoder needs to extract the data bits correctly. Test data with even and odd original counts.
+
+## signal-parity-detects-odd-flips
+
+### Trace one changed bit and two changed bits
+
+Even-parity codeword `1100` contains two ones. Flipping the first bit gives `0100` and changes the parity. Flipping both first bits gives `0000`, whose even count passes despite a changed word. See [an even parity bit](signal-parity-bit-with-a-four-bit-word).
+
+```text
+Original 1100 → even
+One flip 0100 → odd, detected
+Two flips 0000 → even, undetected
+```
+
+### Distinguish detection from locating an error
+
+Every single flip changes the parity, but the result alone cannot identify its position. An even number of flips preserves parity. Test one corruption in the parity bit as well as one within data.
+
+## signal-hamming-distance-between-words
+
+### Mark each mismatched position before counting
+
+Compare `101101` and `100001` at equal width six. They differ in the third and fourth positions from the left, so Hamming distance is two. Bitwise XOR forms `001100`, whose population count is two. See [XOR and differences](exclusive-or-gate-and-inequality).
+
+```text
+First       101101
+Second      100001
+XOR         001100
+Hamming distance 2
+```
+
+### Maintain a common alignment and width
+
+Hamming distance compares equal-length sequences at the same positions. Inserting a bit can shift many comparisons and is better modeled by an edit or framing problem when positions are lost.
+
+## signal-minimum-distance-and-error-detection
+
+### Look for the closest pair of valid codewords
+
+The code containing only `0000` and `1111` has minimum distance four. Flipping one, two or three bits of either codeword cannot produce the other, so all patterns of up to three flips are detectable by membership. Four flips can change it into the other codeword. See [Hamming distance](signal-hamming-distance-between-words).
+
+```text
+Valid words: 0000 and 1111
+Distances from 0000 to corrupted examples: 1,2,3 → invalid
+Flip all 4 → 1111, valid other word
+```
+
+### Check correction radius separately
+
+At distance two from either codeword, a received word with two ones ties between them. For guaranteed unique correction from a code of distance \(d\), require fewer than \(d/2\) flips.
+
+## signal-repetition-code-one-error-correction
+
+### Use majority to recover a single transmitted bit
+
+A repetition code sends zero as `000` and one as `111`. Suppose one was sent and the receiver sees `101`. Two positions still contain one, so majority returns one and recovers the transmitted bit under the one-flip assumption. See [minimum distance](signal-minimum-distance-and-error-detection).
+
+```text
+Sent 111
+Receive 101 after one flip → majority 1
+Receive 100 after two flips → majority 0, a wrong correction
+```
+
+### Keep limits and costs visible
+
+This scheme uses three transmitted bits per source bit. Closely correlated errors can violate its assumption. Verify all three single-flip positions for each possible input.
+
+## signal-error-versus-known-erasure
+
+### Use the known missing position as information
+
+If a repetition decoder receives `1?1` and the question mark marks an erasure, the two known positions agree on one. With unmarked word `101`, all bits are present and the decoder must infer whether one is wrong. See [one-flip correction](signal-repetition-code-one-error-correction).
+
+```text
+1?1 → agreement on 1 under the stated erasure model
+101 → majority suggests 1 if at most one flip
+1?0 → known values disagree, needs policy
+```
+
+### State which faults the model allows simultaneously
+
+Known erasures and unknown errors can coexist. Error guarantees depend on the code and how many of each are allowed. Test a known missing position and a conflicting observation separately.
+
+## signal-checksum-over-a-narrow-word
+
+### Compute a modular sum and exhibit a collision
+
+A toy checksum adds data bytes modulo 256. Values 10 and 20 give 30. Values 11 and 19 also give 30, so opposite changes can go undetected. The checksum has a defined detection ability under some error patterns. See [wraparound counters](wrapping-integer-counters).
+
+```text
+Original 10+20=30
+Change one byte to 11 → 31
+Change both to 11 and 19 → 30 again
+Swapping the two bytes also preserves the sum
+```
+
+### Use the actual guaranteed properties in validation
+
+A modular sum can catch some accidental changes. It supplies no origin authentication. Compare errors affecting one byte with ones preserving the sum.
+
+## signal-parity-across-two-positions-in-a-packet
+
+### Use separate check groups to locate the failing field class
+
+Imagine two groups each protected by even parity. A flip in the first group alone causes its check to fail while the second still passes. One bit in each group can fail both. This is distinct from one parity over their concatenation, which would miss two flips. See [which changes parity detects](signal-parity-detects-odd-flips).
+
+```text
+Group A and B start valid
+Flip one in A → fail A, pass B
+Flip one in A and one in B → fail both
+Flip two in A → may pass both
+```
+
+### Keep the assignment of positions to groups explicit
+
+Framing must be correct before applying the checks. A shifted boundary can mix groups. Test representative positions in both groups and confirm the detected status.
+
+## signal-checking-a-frame-with-an-incomplete-payload
+
+### Verify framing before interpreting integrity data
+
+A toy frame announces five payload bytes and a trailing check byte. A source closing after only three payload bytes leaves the frame incomplete. Applying a check to those three bytes cannot establish validity of the missing frame. See [partial receives](network-partial-receives-by-example).
+
+```text
+Header declares length 5
+Only payload bytes A,B,C received
+Expected two more payload bytes and one check byte
+End here → incomplete frame
+```
+
+### Separate temporary fragmentation from terminal truncation
+
+A read can return only part of a frame while more bytes are pending. Wait according to the API until completion or a defined stop. Verify length bounds before accumulating the declared payload.
+
+## signal-detecting-errors-versus-asking-for-a-retry
+
+### Trace where the system can recover the original message
+
+If a received frame fails its parity check and no correction is available, the receiver can discard it or request another transmission under a protocol. Retransmission depends on the sender retaining data or recreating it reliably. See [bounded retries](services-bounded-retry-on-slow-dependency).
+
+```text
+Receive frame 8 → check fails
+Request frame 8 again if supported
+Verify the newly received frame
+Record final success or exhausted budget
+```
+
+### Handle duplicates and late responses deliberately
+
+A late original response or repeated retransmission can deliver the same record more than once. Track frame identity where necessary. Test a recovered delivery and a repeated failure.
+
+## signal-testing-a-decoder-with-a-single-flip
+
+### Enumerate all one-position changes on a known codeword
+
+For the three-bit repetition word `111`, the single-flip neighbors are `011`, `101` and `110`. All should decode to one under majority correction. A test that flips only the middle bit cannot find a defect specific to the first or last position. See [repetition codes](signal-repetition-code-one-error-correction).
+
+```text
+One flip at positions 0,1,2 gives 011,101,110
+Expected recovered data: 1 for every variant
+Test the unmodified word too
+```
+
+### Match tests to detection and correction promises
+
+A detection-only design should report an invalid codeword. For errors beyond the guaranteed radius, document which outputs may be ambiguous. Test both source words.
+
+## signal-errors-and-loss-of-symbol-boundaries
+
+### See how a deletion differs from a flipped bit
+
+With four-bit grouping, a bit flip can change one symbol while leaving later positions aligned. Deleting one bit can shift grouping for every later word until a resynchronization point. A code designed only for substitutions need not handle that case. See [fixed-length encoding](coding-fixed-length-code-for-small-alphabet).
+
+```text
+Original groups 1010 0011 1100
+Delete first bit → 0100 0111 plus 100
+Boundaries have shifted, and the last group is incomplete
+```
+
+### Test recovery against the actual framing protocol
+
+A length or marker can help detect loss of alignment if the format makes it unambiguous. Verify reconstruction or rejection for deletion separately from a single bit substitution.
+
+## signal-reporting-samples-and-noise-separately
+
+### Compare observations with a defined reference
+
+Suppose a stable calibration source gives expected level ten and recorded samples are nine, ten and twelve. Their residuals are minus one, zero and two. Calling those residuals noise assumes the reference and observation model justify that interpretation. See [systematic residual patterns](learning-residual-plot-and-systematic-errors).
+
+```text
+Reference 10
+Observations 9,10,12
+Residuals -1,0,2
+Mean residual 1/3 across these three values
+```
+
+### Keep sampling and measurement assumptions visible
+
+Time variation, sensor bias and random noise can produce different residual patterns. Record sampling conditions and check repeated observations before attributing variation to a particular source.
+
+## signal-sampling-end-to-end-test
+
+### Predict an entire sampled sequence before measuring it
+
+Drive a synthetic pipeline with \(x(t)=4t+2\) and sample every quarter second beginning at zero. The first four expected values are two, three, four and five. Compare both recorded timestamps and values to detect an offset in either. See [sampling times and values](signal-sampling-times-and-values).
+
+```text
+t=0, .25, .50, .75
+Expected x=2,3,4,5
+A missed first sample would shift the value sequence
+Check recorded sample count
+```
+
+### Include one case exposing a confused unit
+
+A constant signal can hide wrong timing. Use a ramp and a simple periodic signal to test distinct timing and amplitude behavior. Define numerical tolerance from the acquisition resolution.

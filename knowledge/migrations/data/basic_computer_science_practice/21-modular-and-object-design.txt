@@ -1,0 +1,331 @@
+# Modular and Object-Oriented Design|undergrad|py-classes
+
+## class-instance-and-attribute|Classes, Instances, and Attributes
+A class describes how its instances are constructed and what operations they support. Each instance can hold its own state.
+
+### Construct two counters
+
+Creating counters with values three and seven gives two objects with the same interface. Incrementing the first changes its value to four while the second stays seven when each owns its own state. [Identity and value equality](object-identity-versus-equality) distinguish those objects.
+
+### Name the responsibility of shared definitions
+
+A method can describe how any instance increments. A mutable collection stored on the class can instead be shared across instances unless another binding overrides access. Review [name binding](names-and-values) when tracing the two kinds of attribute.
+
+## methods-and-self|Methods and the Object They Operate On
+An instance method receives the instance as part of a normal bound call. Its body can read or modify state belonging to that instance.
+
+### Trace two calls
+
+If `a` holds count 2 and `b` holds count 8, calling `a.increment()` can add one only to a's count. The method's first parameter traditionally called self in Python refers to a. [Parameters and arguments](parameters-and-arguments) explains how an invocation acquires its bindings.
+
+### Test object separation
+
+Construct a second instance before changing the first. Verify both counts afterward. That test catches a shared attribute where the contract promises independent [instance state](class-instance-and-attribute).
+
+## class-attributes-when-shared|Instance Attributes and Shared Class Attributes
+An instance attribute supplies one object's value. Access may fall back to a class attribute when the particular attribute lookup rules allow it.
+
+### Trace a shared list
+
+Give a class a list called labels, and create two instances with no instance-level labels attribute. Appending through the first instance can change the list seen by the second. [Mutable values](mutable-values) explain why both observations use the same list.
+
+### Decide what you intended to share
+
+A constant category name may suit a class-wide attribute. Per-instance notes should usually be initialized for each object. A [fresh fixture](independent-tests-and-fixtures) with two live instances makes mistaken sharing visible.
+
+## constructor-and-valid-state|Constructing an Object in a Valid State
+A constructor can establish the properties other methods assume, so callers receive an object ready to use under its contract.
+
+### Define an interval record
+
+A duration range can require that its end be at least its start. Constructing it with start 7 and end 4 should be handled explicitly. Otherwise another method may compute a negative duration. See [interval representation](intervals-as-pairs).
+
+### Check all creation paths
+
+A factory, parser, or copy method should preserve the same assumption when returning an object of that type. Use [preconditions](preconditions-in-functions) to distinguish caller duties from checks the constructor itself promises.
+
+## representation-invariant-for-an-object|An Object's Representation Invariant
+A representation invariant is an internal property that the object's creation and supported operations keep true.
+
+### Choose a two-field example
+
+A queue might store a list and a count. Its invariant says count equals the number of retained jobs. Inserting one must update both. [Loop invariants](tracking-loop-invariants-by-example) use the same reasoning principle across steps.
+
+### Reduce opportunities for disagreement
+
+If length can be obtained cheaply from the chosen structure, derive it instead of storing a separate mutable count. Test the empty result after removing the last item. [Boundary cases](boundary-test-cases) reveal where update logic often differs.
+
+## encapsulation-through-operations|Encapsulation Through Operations
+Encapsulation gives callers operations with a declared meaning while allowing the object's representation to evolve.
+
+### Model a reservation
+
+A booking object can expose reserve and release methods that preserve nonnegative available seats. Setting its counter directly from several callers can distribute the invariant. The [representation invariant](representation-invariant-for-an-object) identifies the properties each supported update must maintain.
+
+### Provide observations without writable access
+
+Return a count or a stable snapshot when a caller needs to display seats. Returning the mutable internal list can let that caller invalidate the object's assumptions. See [ownership of inputs](input-ownership-in-functions).
+
+## composing-objects-by-role|Composing Objects with Separate Roles
+Object composition supplies one object with collaborators handling responsibilities that can be described independently.
+
+### Trace a report service
+
+A report service can receive a reader for source rows and a formatter for the output representation. Runtime selection can choose a CSV or JSON formatter without changing the report's calculation. [Dependency arguments](dependency-arguments) are the corresponding function-level technique.
+
+### Check the boundary between roles
+
+If the formatter needs decoded values and receives raw bytes, each collaborator can individually work and the composition still fail. A [boundary integration test](unit-test-versus-integration) should use an actual result from the reader.
+
+## inheritance-and-behavioral-contracts|Inheritance and Behavioral Contracts
+A subtype used through a common interface should satisfy the behavior that interface promises for supported calls.
+
+### Check an accepted operation
+
+Suppose a queue interface promises insertion for any valid job until capacity is reached. A subtype silently discarding jobs from one ordinary category changes that promise. [Function contracts](function-contracts) apply even when the method dispatch is dynamic.
+
+### Test via the common interface
+
+Run a shared contract test for each supported implementation. Add a subtype-specific check only for behavior exposed through its own interface. [Postconditions](postconditions-in-functions) help state stable results and effects.
+
+## method-overrides-and-dispatch|Method Overrides and Dynamic Dispatch
+A call through an object may select an overriding implementation according to the object's runtime type and language rules.
+
+### Trace the selected method
+
+Suppose a report class formats a heading in plain text and a specialized class provides another heading method. Calling through a specialized instance can choose that override even when code refers to the general report interface. See [methods and instances](methods-and-self).
+
+### Preserve surrounding guarantees
+
+If the rest of the report expects the returned heading to be text, an override returning a list breaks callers. Test the common [behavioral contract](inheritance-and-behavioral-contracts) across supported implementations.
+
+## structural-interface-by-example|An Interface Defined by Supported Operations
+Some interfaces describe the operations an object supports without requiring a shared named base class.
+
+### Supply the operation you need
+
+A reporting function may require an object with a write operation accepting text. An in-memory writer and a file handle can both provide that capability. A [reader test double](test-double-for-a-reader) applies the same substitution at an input interface.
+
+### Document behavior beyond the name
+
+A write method accepting bytes or returning before completing a different operation may have an incompatible contract. Include types, expected effects, and error behavior in the [function contract](function-contracts) the consumer relies on.
+
+## class-methods-as-named-constructors|A Named Constructor as a Class Method
+A class method can provide a meaningful alternate way to build an object while receiving the class used in the call.
+
+### Name the conversion
+
+A duration class can provide a construction operation named from milliseconds that converts 1500 to 1.5 seconds internally. The name communicates a [unit boundary](values-with-units) before an ordinary instance has been created.
+
+### Keep validation consistent
+
+A parsed negative duration may still violate a rule forbidding negative time spans. Route it through the same valid-state rule as direct construction. See [constructor invariants](constructor-and-valid-state).
+
+## object-equality-by-value-fields|Choosing Fields for Object Equality
+A value object can define equality using the fields representing its meaning. Identity remains relevant when it represents a particular persistent entity.
+
+### Compare coordinates and accounts
+
+Two separately constructed points at (2, 7) can compare equal by coordinate. Two accounts with the same display label can still represent different entities. [Record equality](records-and-value-equality) explains this domain choice.
+
+### Keep keys stable
+
+If objects participate in hash lookups, changes to equality-relevant fields can make lookups unreliable. Preserve the required [hash and equality relationship](hashable-value-basics) for the lifetime of a stored key.
+
+## value-object-for-durations|A Value Object for Durations
+A value object can pair a representation with construction and arithmetic rules that preserve the meaning of a duration.
+
+### Choose a canonical scale
+
+Represent 1500 milliseconds and 1.5 seconds through one internal unit when they should compare equal. Make conversion explicit at construction. [Unit-aware values](values-with-units) explain what callers need to know.
+
+### Test arithmetic across the boundary
+
+Adding 250 milliseconds and 0.75 seconds yields one second. Clipping the values first to full seconds changes that result. [Floating-point tolerances](float-tolerance-tests) or exact integer units can support an appropriate equality and test policy.
+
+## entity-identity-across-edits|Entity Identity Across Object Edits
+An entity can retain its identity when mutable fields change. The chosen key and the latest snapshot describe different facts about it.
+
+### Follow a course rename
+
+Course 31 can change from introductory programming to programming fundamentals while keeping ID 31. A record equality test over all fields changes. A routing link based on its stable ID can still resolve it. See [stable identifiers](stable-identifiers-for-collections).
+
+### Choose duplicate detection separately
+
+Two course records with identical names and different IDs may both be valid. Index by the permanent key before comparing fields for user-facing publication. [Composite keys](composite-dictionary-keys) can encode a scoped identity if IDs are only locally unique.
+
+## module-import-surface|A Module's Public Import Surface
+A module's public surface consists of names and behavior other modules are expected to import and rely on.
+
+### Choose a stable import path
+
+Expose a report-writing function at a predictable path. Its implementation can move to another internal module while that path continues to export it. [Public and private helpers](public-and-private-helpers) describes a function-level version of this boundary.
+
+### Avoid import-time work surprises
+
+A consumer importing the public function may want to unit test it without generating a report. Keep execution behind a documented [entry point](script-entry-points) when import should only make definitions available.
+
+## separating-module-state-from-settings|Module State and Passed Configuration
+A module can hold shared values. Passing configuration explicitly provides a separate way to control which values a call observes.
+
+### Trace a captured setting
+
+One caller imports a numeric limit directly and another looks it up on the module. Later reassignment may affect only the qualified reader. [Import bindings](import-time-bindings) describe the exact difference.
+
+### Use a consistent snapshot
+
+Read external configuration at the entry boundary and pass its relevant fields into each job. Testing two jobs with different limits then needs no global resets. See [dependency arguments](dependency-arguments) for choosing a narrow interface.
+
+## module-cycles-and-boundaries|Module Dependencies and Import Cycles
+A module dependency graph shows which definitions are needed by others. Cyclic initialization can leave some definitions unavailable when they are first requested.
+
+### Trace two imports
+
+If reporting imports formatting and formatting imports a top-level name from reporting, the latter may be requested before its definition is ready. [A cycle in prerequisites](dependency-graph-cycle-example) describes the analogous ordering obstacle.
+
+### Look for a shared lower-level concept
+
+Both modules might use a record type that can be defined independently in a focused module. Confirm tests import each entry directly. [Import behavior](script-entry-points) identifies initialization beyond definitions.
+
+## adapter-for-a-text-format|Adapting an Existing Object to Another Interface
+An adapter translates how a component is called or what it returns, while preserving the meaning the receiving interface requires.
+
+### Trace a record converter
+
+A legacy reader might return coordinate pairs in row-column order. A graph tool expects named coordinates x and y. An adapter can construct the expected record with x from column and y from row. [Row and column indices](grouped-row-and-column-indices) clarify the transformation.
+
+### Test a sequence whose coordinates differ
+
+Using row equal to column hides a swap. Supply (2, 7) and verify both resulting fields and units. [Inputs that distinguish results](tests-that-separate-bad-outputs) identify this kind of verification.
+
+## composition-of-validators|Composing Small Validators
+Validators can check different conditions on one input and combine results under a rule for error collection or early exit.
+
+### Trace two failures
+
+A field may be both empty and outside a set of allowed labels. The UI can prefer the missing-field reason or collect all relevant reasons. [Structured decisions](result-records-for-decisions) make the difference observable.
+
+### Respect prerequisite checks
+
+A numeric-range validator should receive a parsed numeric value. If parsing failed, later comparison may be meaningless. [Structural and domain validation](structural-versus-domain-validation) define useful stages for composition.
+
+## strategy-function-or-class|Selecting a Replaceable Algorithm
+A replaceable strategy gives several implementations the same role under one documented interface.
+
+### Choose a small example
+
+A report can sort records by date or by title according to a caller setting. Supplying a [key function](sorting-using-key-functions) may cover both strategies with the same sort implementation.
+
+### Use an object if the role carries verified state
+
+A converter may keep a fixed translation table and several operations over it. A callable or an object can expose that behavior depending on what consumers actually need. Test the shared [interface contract](structural-interface-by-example).
+
+## separating-reading-from-parsing|Separating Input Acquisition and Parsing
+A parser uses supplied bytes or text to recover values. A separate reader can decide where the input comes from and when resources close.
+
+### Trace a configuration load
+
+A file layer reads text with an explicit encoding and supplies the resulting characters to a parser. Malformed syntax can be tested without opening a file. See [explicit decoding](reading-a-text-file-explicitly).
+
+### Check a real input path too
+
+Test loading a valid fixture from disk, with its encoding and path behavior. [Integration tests](unit-test-versus-integration) verify the link between the otherwise independent stages.
+
+## mutable-collection-defensive-copy|Returning an Independent Collection from an Object
+An object can protect writable internal state by returning a separate collection or an immutable view with a specified lifetime.
+
+### Trace an accidental edit
+
+A caller receives the collection of scheduled jobs and removes the first to create a preview. If it was the object's own mutable list, that edit changes the actual schedule. [Encapsulation](encapsulation-through-operations) helps define which methods may perform that edit.
+
+### Check depth
+
+A separate outer list still shares its job records. If the caller may edit them independently, return a snapshot of their relevant fields too. See [immutable record snapshots](immutable-record-snapshots).
+
+## domain-errors-and-infrastructure-errors|Domain Errors and Infrastructure Errors
+A domain error explains why an operation is invalid under its rules. An infrastructure failure explains why the operation could not be completed or confirmed.
+
+### Trace two outcomes
+
+A reservation may reject a fully booked session even with working storage. A temporary database timeout may prevent learning whether seats exist. [Error results](error-results-and-exceptions) preserve different reasons for a caller.
+
+### Translate at the appropriate boundary
+
+A user interface can present different guidance for a permanent rule and temporary unavailability. A retry should follow the operation's [repeat contract](retrying-a-function-safely), especially when a failed acknowledgement leaves the final write uncertain.
+
+## delegation-from-one-object-to-another|Delegating Part of an Object's Work
+Delegation lets an object use a collaborator to perform a defined operation while keeping responsibility for the surrounding behavior.
+
+### Trace an audit call
+
+A booking service can reserve a seat and ask an event recorder to record it. The recorder's interface can allow tests to verify the data passed. [Object composition](composing-objects-by-role) describes how the collaborator is supplied.
+
+### Decide what failure means
+
+If recording is required for a successful reservation, the service needs a contract for partial failure. Returning success before the audit completes can violate the advertised rule. See [observable effects and values](observing-side-effects).
+
+## configurable-objects-and-defaults|Configurable Objects with Explicit Defaults
+A configurable object can construct valid settings by applying documented defaults only when the caller leaves those settings unspecified.
+
+### Trace zero and omission
+
+For a retry controller, a retry count of zero can deliberately disable retries. An omitted value may request the policy default of two. [Unset and zero values](unset-empty-zero) explain why generic truth testing would lose that choice.
+
+### Check the assembled state
+
+If an interval and timeout must agree, validate their relation after applying defaults and overrides. [Valid construction](constructor-and-valid-state) ensures later methods rely on usable values.
+
+## protocol-sequence-for-a-resource|The Expected Call Sequence of an Interface
+An interface can specify which operations are allowed in each state, such as open before read and close after use.
+
+### Draw three states
+
+A reader could start uninitialized, become open after receiving a source, and become closed when done. Reusing read after close can raise an explicit error. Use a [state transition table](state-transition-table) to document outcomes.
+
+### Make cleanup reliable
+
+An ordinary error during reading should still let the caller release the resource. A [context-managed file lifetime](with-block-file-lifetime) implements a structured version of that pattern.
+
+## separating-computation-and-presentation|Separating a Computation from Presentation
+A computation can expose results as stable values so presentation can format those values for different readers.
+
+### Trace two outputs
+
+A measurement result in seconds can be displayed as 1.5 s on a dashboard and exported as a numeric 1.5 plus a unit field. They share one result. [Representing units](values-with-units) keeps the common value interpretable.
+
+### Test both promises separately
+
+Verify the computation with an independent expected value, then test the selected spelling or formatting at the display boundary. [Returning versus printing](return-versus-print) illustrates why shared computation can stay reusable.
+
+## small-module-using-explicit-dependencies|Explicit Dependencies for a Small Module
+A module becomes easier to test when operations that read outside state are selected at its entry boundary and passed where needed.
+
+### Trace a clock choice
+
+A local scheduler can calculate deadlines from one supplied instant. The command handling live work reads the actual clock. Tests pass a fixed value using a [test clock](test-double-for-a-clock) or an explicit date.
+
+### Keep dependency direction readable
+
+Low-level time arithmetic need not import the scheduling command that calls it. Moving stable records and rules into a shared module can eliminate an [import cycle](module-cycles-and-boundaries).
+
+## public-data-exchange-facade|A Focused Interface for Data Exchange
+A small public interface can define what import or export means while several private steps handle formats, conversions, and storage.
+
+### Trace a file import
+
+An import command can accept one stream and return typed rows with diagnostics. Internal methods can decode text and check fields without exposing parsing stages to every caller. [Typed reader results](typed-file-record-results) show the information that can be carried.
+
+### Keep at least one external example
+
+An independent fixture verifies the overall interface while internal changes are made. The example and [function contract](function-contracts) should both state character encoding and error handling.
+
+## replacing-an-implementation-under-contract|Replacing an Implementation Behind an Interface
+An implementation can change independently when the stable inputs, outputs, failure outcomes, and observable effects of its interface survive.
+
+### Trace a lookup change
+
+A scan and an index can both return the first record for an ID. A newly built index that keeps the last duplicate changes the result. See [two-pass indexing](two-pass-index-building) for where duplicate policy enters.
+
+### Check older uses directly
+
+Keep tests for a unique match, a duplicate, and an absent key if all can occur. [Function postconditions](postconditions-in-functions) help specify what the new version has to preserve.

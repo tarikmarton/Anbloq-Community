@@ -1,0 +1,227 @@
+# Computer Architecture and Memory Systems|graduate|riscv-spec,mit-computation-structures
+
+## instruction-set-contract|Instruction Set Architecture and Implementation
+Separate an instruction’s architectural effects from the pipeline and execution hardware used to implement them.
+
+### The instruction describes visible state changes
+
+An instruction set specifies how encoded operations affect registers, memory, control and defined exceptional conditions. Two processors can implement the same addition with different physical datapaths and take different numbers of cycles. Their architecturally visible results must agree for permitted inputs. Register width and signed comparison rules belong to that contract. Cache sizes and branch predictor entries usually describe implementation choices.
+
+### A program can depend on some ordering guarantees
+
+A load instruction’s value depends on the memory model in addition to its address and width. The model tells compilers and programmers which cross-thread observations are allowed. Performance can vary even when those observations obey the same rules. [Pipeline throughput](pipeline-throughput) measures one implementation property. [Precise retirement](precise-exceptions) explains how an implementation hides incomplete internal work when reporting architectural state.
+
+## twos-complement-overflow|Two’s Complement, Carry, and Signed Overflow
+Interpret a fixed-width sum in signed and unsigned models and identify why carry and signed overflow report different conditions.
+
+### The bit pattern permits two interpretations
+
+For width \(w\), an unsigned pattern has value \(u\) between zero and \(2^w-1\). In two’s complement, the same pattern denotes \(u\) below \(2^{w-1}\) and \(u-2^w\) otherwise. Addition of the bit patterns computes the same residue modulo \(2^w\). The program’s signed interpretation determines whether the mathematical result fits the signed range.
+
+### The flags answer different questions
+
+For four bits, \(0111+0001=1000\). Unsigned, the result is eight with no carry out. Signed, seven plus one exceeds the maximum of seven and the pattern denotes negative eight. Conversely \(1111+0001=0000\) with a carry is signed negative one plus one, which fits. [Instruction set semantics](instruction-set-contract) say which results or flags a machine provides. [Compiler arithmetic](strength-reduction) must preserve the source rules for overflow and defined behavior.
+
+## pipeline-throughput|Pipeline Latency and Steady-State Throughput
+Calculate the completion time of a simple pipeline and see how one slow stage limits continued issue.
+
+### Overlap work across several instructions
+
+In an ideal \(k\)-stage pipeline with equal stage duration and no stalls, the first result completes after \(k\) cycles. Once full, one further result completes per cycle. Thus \(n\) independent instructions complete after \(k+n-1\) cycles. With five stages and eight instructions, this is twelve cycles. Individual instruction latency remains five cycles while the completed instructions can be spaced one cycle apart.
+
+### The clock period follows the slowest stage
+
+Splitting one slow combinational stage can shorten cycle time if registers and other stages permit it. Stall cycles, uneven stage work and fill and drain costs limit real speedups. [Data hazards](data-hazards-forwarding) explain why dependencies may hold instructions back even with free stages. [Issue and resource bounds](superscalar-resource-bounds) use both latency and throughput when several instructions can begin in one cycle.
+
+## data-hazards-forwarding|Pipeline Data Hazards and Forwarding
+Determine when a dependent instruction can use a value and decide whether bypassing or a stall is necessary.
+
+### The consumer needs the producer’s new value
+
+In a simple pipeline, an addition may produce its result at execution before it commits the value to the register file. A following subtraction reading that register needs the addition’s new result. Forwarding sends it directly from the stage where it became available to the dependent stage, avoiding waits for the ordinary register read and write path. Select the youngest preceding producer if several affect the same register.
+
+### A bypass cannot deliver data before it exists
+
+A load may obtain its contents later than an arithmetic instruction, so an immediate dependent operation can require a stall even with forwarding. Independent work can be scheduled between them. Name reuse produces other kinds of dependence, addressed by [register renaming](register-renaming-and-reordering). [Pipeline throughput](pipeline-throughput) assumes independent operations and therefore describes a limit rather than every dependency chain.
+
+## branch-prediction-basics|Branch Prediction and Pipeline Recovery
+Explain why a processor predicts control flow and estimate a workload’s average cycle cost from misprediction rate and recovery cost.
+
+### Predict to keep the front of the pipeline busy
+
+Before a conditional branch resolves, fetching can continue on a predicted next path. If the prediction is right, that work can remain useful. If it is wrong, the processor discards work from the wrong path and restarts from the correct location according to its architecture. A simple predictor can remember recent outcomes, or maintain a small saturating tendency to avoid changing direction on every isolated anomaly.
+
+### Model the penalty per committed instruction
+
+If 20 percent of committed instructions are branches, five percent of those are mispredicted, and each misprediction costs ten cycles, the independent additive estimate is \(0.2\cdot0.05\cdot10=0.1\) extra cycles per instruction. Actual costs can overlap other stalls. [Pipeline throughput](pipeline-throughput) supplies the unperturbed baseline. [Speculation security](adv-speculative-execution-security) describes defensive guarantees that must consider effects beyond the retired architectural instructions.
+
+## register-renaming-and-reordering|Register Renaming and Out-of-Order Execution
+Distinguish true data dependencies from name reuse and trace how physical registers hold values that are still in flight.
+
+### A reused architectural name need not mean reused storage
+
+Suppose an older instruction reads architectural register \(r\) and a later independent instruction writes \(r\). They use the same name but the write need not overwrite the physical storage still needed by the read. On issue, a renaming map can allocate a new physical register for the later definition and give later consumers its new mapping. The older consumer retains its earlier physical source.
+
+### A true producer–consumer edge still constrains order
+
+If a consumer needs a particular producer’s result, renaming identifies that result but cannot make it ready before production. A scheduler can choose other ready instructions in the meantime. Physical register capacity and other machine queues bound how much work remains active. [Data hazards](data-hazards-forwarding) explain when a produced value becomes usable. [Precise exceptions](precise-exceptions) describe which completed values may become architecturally committed.
+
+## precise-exceptions|In-Order Retirement and Precise Exceptions
+Separate finishing an instruction internally from committing it and show how exceptions can identify one clean architectural boundary.
+
+### Completion may occur in a different order from retirement
+
+An independent younger arithmetic operation can finish while an older load is still pending. An out-of-order core tracks completed work, but it can retire instructions in program order so architecturally committed state corresponds to a prefix. Stores and exceptional outcomes are coordinated with the architecture’s rules before becoming visible in the required sense.
+
+### A faulty instruction defines the boundary of recovery
+
+For a precise exception, older instructions have the stated committed effects, the faulty instruction is reported at its defined boundary, and younger work has not committed architectural effects. That lets the operating system attribute a recoverable fault to a known instruction and state. The processor may need to recover a previous rename map. [Register renaming](register-renaming-and-reordering) explains why there can be several physical versions of a register. [Demand paging](demand-paging) illustrates a fault that can be resolved and retried.
+
+## superscalar-resource-bounds|Superscalar Issue and Dependency Bounds
+Estimate achievable throughput by combining the capacity of execution resources with the latency of necessary dependency chains.
+
+### Independent operations can compete for the same unit
+
+A core may be able to issue several operations per cycle, but a particular execution port can accept only one operation of a certain class each cycle. Ten mutually independent operations all requiring that port take at least ten cycles to begin. An issue-width bound alone would underestimate their time. Instruction splitting, decoding and operand readiness are additional constraints.
+
+### A chain’s latency remains even with spare issue slots
+
+A running sum of values has an addition depending on its previous result. If dependent addition latency is several cycles, issuing other unrelated instructions cannot shorten that chain. Several independent partial sums can expose more parallelism when reassociation is permitted. [Floating-point rounding](floating-point-rounding) limits when that replacement preserves exact results. [SIMD vectorization](simd-vectorization) and [Roofline bounds](roofline-model) give different throughput constraints.
+
+## cache-miss-analysis|Cache Lines, Locality, and Reuse
+Count cache-line transfers for sequential and strided accesses and distinguish compulsory work from repeated misses.
+
+### A miss normally brings a group of neighboring bytes
+
+Assume aligned 64-byte lines and four-byte elements. Reading 256 consecutive elements uses 16 lines in this simple model. Reading one element from every one of 256 disjoint lines uses 256 line fills without reuse. Both cases execute the same number of logical reads. The difference arises because sequential data reuse the remainder of each fetched line.
+
+### Whether a line stays depends on intervening work
+
+A second scan can reuse the first scan’s lines if they fit and do not conflict with other accesses. A footprint too large for the relevant cache, or unfortunate mapping into the same sets, can destroy that benefit. Measurements should say which hierarchy level and event count are being considered. [Cache associativity](cache-associativity) formalizes conflicts. [The external-memory model](external-memory-model) emphasizes block transfers independently of a particular machine.
+
+## cache-associativity|Set-Associative Caches and Conflict Misses
+Map line addresses to cache sets and show how a stride can evict lines even when nominal capacity is large enough.
+
+### Each line has a limited set of places it can occupy
+
+For a simple cache with four sets and two ways, map a line number to its residue modulo four. Lines \(0,4,8\) all compete for the two places in set zero. Repeatedly cycling through them under least-recently-used replacement can miss on every access, though the cache holds eight lines in total. Changing the layout can distribute those lines across more sets.
+
+### Capacity and mapping bounds diagnose different patterns
+
+A fully associative cache of the same total size could retain all three lines. Accessing nine distinct lines repeatedly instead exceeds even the total capacity of this example. Hashing or other index choices can change actual hardware mapping, so verify the model before applying a simple modulo argument. [Cache miss analysis](cache-miss-analysis) tracks line reuse. [Matrix tiling](matrix-tiling) reorganizes access to make several useful lines coexist.
+
+## cache-write-policies|Write-Through, Write-Back, and Write Allocation
+Follow stores through a cache and separate when lower levels are updated from what happens on an initial write miss.
+
+### A dirty line represents deferred propagation
+
+A write-through cache forwards each store toward the next level, often through a buffer that can combine writes. A write-back cache can retain new values in the cached line and mark it dirty. Before that line is discarded, modified contents must be supplied to the next level or other designated recipient. Repeated updates to one line can then require only one eventual transfer.
+
+### A write miss has its own allocation choice
+
+With write allocation, a store can obtain a whole line and then update part of it. With a suitable no-allocation policy, data can be written onward without installing that line at this level. A write-only streaming workload and a repeatedly updated table can favor different choices. [Cache-line locality](cache-miss-analysis) makes the extra transfers visible. [Cache coherence](cache-coherence-basics) adds cooperation among caches that can hold related copies.
+
+## cache-coherence-basics|Cache Coherence and Single-Writer Ownership|coherence-primer
+Trace a shared line from several readers to one writer and distinguish cache ownership from ordering between different locations.
+
+### Writable ownership must exclude conflicting copies
+
+Suppose two cores hold readable copies of one line. To modify it in a typical invalidation protocol, one obtains writable authority and the other’s conflicting copy is invalidated. A later read by the other core requests a current value under the protocol. Many readers can coexist when no core has exclusive write authority. A dirty owner may need to supply bytes that have not yet reached a shared backing level.
+
+### Coherence constrains one location or coherence unit
+
+This mechanism helps ensure processors agree on the order of writes to a location. It does not settle what ordering a program can observe across independent locations. Consult the [synchronization and memory model](happens-before) for that. Coherence typically operates on entire lines, which creates [false sharing](false-sharing) when unrelated variables lie together. [Advanced cache coherence](adv-cache-coherence) develops protocols and their state invariants.
+
+## false-sharing|False Sharing and Cache-Line Ownership Traffic|coherence-primer
+Diagnose why independent counters can slow each other down when their storage occupies the same coherence unit.
+
+### Two addresses can have one ownership state
+
+If two cores repeatedly write distinct four-byte counters in the same 64-byte line, the variables have no logical data dependency. Nevertheless each core needs suitable authority for the line. The ownership can move between them because a write to either counter modifies the coherence unit. The cost can appear even if each processor otherwise uses only its own logical object.
+
+### Alter layout or update frequency
+
+A per-worker counter can be separated by layout, or updates can be accumulated locally and merged less often. Padding increases working-set size, so compare it against locality and storage cost. Test with a controlled workload and documented line size rather than assuming every alignment helps. [Coherence](cache-coherence-basics) gives the ownership mechanism. [Cache miss analysis](cache-miss-analysis) distinguishes such transfers from ordinary capacity pressure.
+
+## simd-vectorization|SIMD Lanes, Masks, and Remainders
+Group independent operations into lanes and explain how dependencies, masks, and floating-point semantics constrain a vector loop.
+
+### One instruction applies to several lanes
+
+To add two arrays into a separate result, a four-lane operation can process four independent element pairs. For ten elements, use two full groups and handle the final two with a scalar cleanup or lanes masked according to the target’s supported semantics. Memory access alignment and aliasing can constrain safe use of a vector load or store. A mask for arithmetic alone does not excuse an invalid memory access before it.
+
+### Reductions need an ordering argument
+
+Summing elements can create four independent partial sums and combine them at the end. This changes the association of additions and can produce a different floating-point result. A vectorization rule needs permission for that change or an implementation with the expected ordering. [Floating-point rounding](floating-point-rounding) explains the difference. [Matrix tiling](matrix-tiling) connects vector work to reuse of the data feeding it.
+
+## matrix-tiling|Matrix Tiling and Arithmetic Intensity
+Reuse blocks of matrices within faster memory and compare operation count with the traffic of one tile update.
+
+### A tile repeats work on the same inputs
+
+For \(C\gets C+AB\), a square tile product of side \(b\) executes roughly \(2b^3\) floating-point operations if a multiply and add count separately. Each of the two input tiles contains \(b^2\) elements. If the output tile is kept resident across many products, those inputs may be reused \(b\) times each before transfer. Keeping an input tile in memory across updates depends on traversal order and capacity.
+
+### Tiling changes movement while preserving the mathematical result
+
+A block update must accumulate every inner-dimension tile into the correct output tile. Edge tiles with smaller dimensions need boundary handling. Reordering accumulation can affect floating-point reproducibility even when real-arithmetic formulas agree. Tile size must also account for cache sets and the needed live tiles. [Cache capacity and reuse](cache-miss-analysis) explain the working set. [The Roofline model](roofline-model) uses arithmetic intensity at a chosen boundary to predict a throughput ceiling.
+
+## roofline-model|The Roofline Performance Bound|roofline
+Calculate whether peak arithmetic or byte movement bounds an operation under a specified bandwidth and intensity model.
+
+### Count operations per byte crossing a selected boundary
+
+If an implementation performs \(W\) operations and transfers \(Q\) bytes across an interface, its arithmetic intensity is \(I=W/Q\). Bandwidth \(B\) gives an upper rate \(BI\), while arithmetic units give a peak \(P\). The combined bound is
+
+\[
+\mathrm{rate}\le\min(P,BI).
+\]
+
+At \(P=1000\) GFLOP/s, \(B=100\) GB/s and \(I=4\) FLOP/byte, the bandwidth ceiling is 400 GFLOP/s. The balancing intensity is 10 FLOP/byte.
+
+### A bound can diagnose which improvement can matter
+
+Removing arithmetic instructions may not help until movement is reduced. [Matrix tiling](matrix-tiling) can increase the intensity by reusing data. Measuring a different hierarchy interface changes both \(Q\) and effective \(B\). Dependency delays, instruction mix and insufficient parallel requests can keep actual speed below the bound. [Issue bounds](superscalar-resource-bounds) capture some of those other constraints.
+
+## numa-memory-placement|NUMA Placement and Remote Memory Cost|linux-numa,coherence-primer
+Compare local and remote memory placement for a repeated access pattern and account for the cost of moving data between nodes.
+
+### Physical location influences access time
+
+On a nonuniform memory access system, a processor can often use memory attached to another socket, but the path can have different latency and bandwidth. Allocation policy may choose pages near the thread that initializes them. A program initializing all arrays from one worker and later distributing computation can then concentrate memory in one node unintentionally.
+
+### Migration needs enough future reuse to pay for itself
+
+Suppose moving a region saves \(\Delta\) time per later access and costs \(C\) under a simplified nonoverlapping model. More than \(C/\Delta\) accesses are needed to offset movement when \(\Delta>0\). Real throughput also depends on contention and whether traffic overlaps computation. [Cache locality](cache-miss-analysis) can reduce how many accesses reach memory at all. [Heterogeneous memory](adv-heterogeneous-memory) extends the model to several tiers and interconnects.
+
+## dma-and-memory-coherence|DMA Buffers, Ownership, and Coherence|linux-dma-api,coherence-primer
+Track a buffer across a CPU and a device and separate address mapping, ownership transfer, and completion visibility.
+
+### The device has its own addressing contract
+
+DMA allows a device to read or write a buffer without the CPU moving each byte. The driver arranges a mapping usable by the device. A CPU virtual address is not a general substitute for that mapping. Keep the buffer alive and use the documented ownership and synchronization operations for its mapping type.
+
+### Coherent bytes still need an ordering protocol
+
+A driver can prepare descriptors, initialize a buffer, and then publish ownership to the device. Required ordering primitives ensure the device does not see approval before descriptor contents. With a noncoherent mapping, cache synchronization may also be needed at the stated boundary. After completion, follow the device and platform contract before reading or reusing the buffer. [Asynchronous I/O](asynchronous-io) describes resource lifetime through completion. [Device queue state](device-descriptor-queues) makes the descriptor ownership boundary explicit.
+
+## device-descriptor-queues|Descriptor Rings and Device Completion
+Reason about a circular submission queue whose entries are reused only after the consumer returns ownership.
+
+### Sequence positions distinguish full and empty
+
+A producer places descriptors into a fixed ring and advances a submission position. A consumer reads published descriptors and eventually posts completions. Indices modulo capacity select physical slots, but identical physical indices can describe empty or full states. A protocol can avoid ambiguity with extra counters, generation bits or a reserved slot. The ordering rules must ensure contents are valid before a position publishes them.
+
+### A slot has a lifetime beyond submission
+
+Until completion, the producer cannot assume a descriptor and associated buffer are reusable. Batching submissions can lower notification overhead and increase queue dwell time. A bounded queue needs a full condition and backpressure rather than overwriting outstanding work. [DMA ownership](dma-and-memory-coherence) covers memory visibility across the device boundary. [Kernel-bypass I/O](adv-kernel-bypass-networking) considers latency and batching at higher throughput.
+
+## reliable-memory-ecc|Memory ECC and Error Syndromes
+Use a parity-check syndrome to identify a single flipped bit and explain why extra parity improves double-error detection.
+
+### The check matrix labels single-bit errors
+
+For a binary linear code with check matrix \(H\), valid stored words satisfy \(Hc=0\). If position \(j\) flips, the syndrome equals the \(j\)-th column of \(H\). Distinct nonzero columns make every single-bit position identifiable. With no flip the syndrome is zero. This reasoning assumes the particular model of at most one error.
+
+### An additional check can distinguish another error class
+
+An extended Hamming code includes overall parity. A double flip preserves that parity but produces a nonzero syndrome since the two column labels differ. This supports single-error correction and double-error detection under the stated patterns. More extensive errors can require stronger coding and failure reporting. [Error syndromes](linear-code-syndromes) develop the general linear-code view. [Memory system design](cache-write-policies) determines where encoded data and corrected results are stored.

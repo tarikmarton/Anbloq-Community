@@ -1,0 +1,279 @@
+# Algebraic Geometry of Varieties and Curves|graduate|algebraicgeometry
+
+## affine-varieties|Affine Algebraic Sets
+An affine algebraic set is cut out by polynomial equations. The common zero set only depends on the radical of their ideal.
+
+For \(I\subset k[x_1,\ldots,x_n]\), let \(V(I)\) be the points annihilated by all its polynomials. If \(f^m\in I\), then at any point of \(V(I)\), \(f\) vanishes because the coefficients take values in a field. Hence \(V(I)=V(\sqrt I)\).
+
+\[V(I)=\{a\in k^n:f(a)=0\text{ for every }f\in I\}.\]
+
+### Why the field matters
+
+The real zero set of \(x^2+1\) is empty, while its complex zero set has two points. For algebraically closed \(k\), the [Nullstellensatz](nullstellensatz) recovers the radical ideal from the points. Schemes preserve more information about the original ideal.
+
+## nullstellensatz|Hilbert’s Nullstellensatz
+Over an algebraically closed field, maximal polynomial ideals are points, and the ideal of a zero set is the radical of its defining ideal.
+
+The weak theorem follows from Zariski’s lemma, which says a field that is finitely generated as a \(k\)-algebra is a finite algebraic extension. Over algebraically closed \(k\) it is \(k\). Apply this to quotients by maximal ideals to identify all closed points.
+
+\[I(V(I))=\sqrt I\quad(k\text{ algebraically closed}).\]
+
+### Turning vanishing into an ideal identity
+
+If \(f\) vanishes on \(V(I)\), the ideal \((I,1-tf)\) in one extra variable has no zero, so it is the whole ring by the weak theorem. Substitute \(t=1/f\) in a relation expressing one and clear denominators. The result is \(f^m\in I\). This proves the [radical](radicals-of-ideals) statement.
+
+## coordinate-rings|Coordinate Rings of Affine Varieties
+A coordinate ring records regular polynomial functions on an affine algebraic set. Isomorphic varieties can have equations of very different form.
+
+For an affine algebraic set \(X\subset k^n\), the coordinate ring is \(k[X]=k[x_1,\ldots,x_n]/I(X)\). Two polynomials give the same function precisely when their difference lies in \(I(X)\). A polynomial map acts contravariantly by substituting coordinate functions.
+
+\[k[V(y-x^2)]\simeq k[x,y]/(y-x^2)\simeq k[x].\]
+
+### Recovering the isomorphism of spaces
+
+The isomorphism of rings comes from reducing every polynomial by \(y=x^2\). On spaces, the maps are \(t\mapsto(t,t^2)\) and projection onto the first coordinate. This illustrates how [affine morphisms](affine-morphisms) can be computed from generator images.
+
+## prime-spectrum|Prime Spectra and Generic Points
+The spectrum of a ring has all prime ideals as points. Nonmaximal ideals encode generic points of closed subsets.
+
+For a commutative ring \(A\), closed sets are \(V(I)=\{\mathfrak p:I\subseteq\mathfrak p\}\). The closure of one point \(\mathfrak p\) is \(V(\mathfrak p)\). Thus specialization corresponds to containment of primes.
+
+\[\overline{\{\mathfrak p\}}=\{\mathfrak q:\mathfrak p\subseteq\mathfrak q\}.\]
+
+### One point dense in a line
+
+In \(k[t]\), the zero ideal is prime and its closure is the entire spectrum. Each maximal ideal is closed. The generic point allows the [stalk](sheaf-stalks) at that point to capture the fraction field, distinct from the residue at a closed point.
+
+## distinguished-opens|Distinguished Opens and Inverting Functions
+The open set where a function does not vanish has a coordinate ring obtained by inverting that function.
+
+For \(f\in A\), put \(D(f)=\{\mathfrak p:f\notin\mathfrak p\}\). These sets form a basis, because the complement of \(V(I)\) is the union of \(D(f)\) over \(f\in I\). Intersections satisfy the multiplication rule as a consequence of primality.
+
+\[D(f)\cap D(g)=D(fg),\qquad \mathcal O(D(f))=A[f^{-1}].\]
+
+### Inverting the coordinate on a punctured line
+
+For \(A=k[t]\), the open \(D(t)\) has Laurent polynomial ring \(k[t,t^{-1}]\). A function such as \(1/t\) is regular there and has a pole at the excluded point. [Localization](localization) is the algebraic mechanism behind this geometric restriction.
+
+## schemes|Schemes and Their Local Affine Models
+A scheme is a locally ringed space covered by affine spectra. The sheaf keeps track of functions, including nilpotent information invisible in the point set.
+
+On \(\operatorname{Spec} A\), specify regular functions on basic opens \(D(f)\) by \(A_f\), with restrictions given by localization. The stalk at \(\mathfrak p\) is \(A_{\mathfrak p}\), a local ring. Schemes glue such affine pieces along isomorphic open subschemes.
+
+\[X=\bigcup_i U_i,\qquad U_i\simeq\operatorname{Spec}A_i.\]
+
+### A point with a direction
+
+Both \(\operatorname{Spec} k\) and \(\operatorname{Spec} k[\varepsilon]/(\varepsilon^2)\) have one topological point. The latter has a nonzero nilpotent function \(\varepsilon\). Maps from this thicker point encode first-order [tangent vectors](zariski-tangent).
+
+## affine-morphisms|Morphisms of Affine Schemes
+A ring map in one direction defines a morphism of affine schemes in the other. Pullback is substitution for coordinate functions.
+
+If \(\phi:A\to B\), inverse images of primes define \(\operatorname{Spec} B\to\operatorname{Spec} A\). The inverse image of \(D(a)\) is \(D(\phi(a))\), and localizations define the sheaf pullback. Conversely a morphism induces a ring map on global sections, recovering the correspondence.
+
+\[\operatorname{Hom}(\operatorname{Spec}B,\operatorname{Spec}A)
+ \simeq \operatorname{Hom}_{\mathrm{rings}}(A,B).\]
+
+### A ramified polynomial map
+
+The map \(k[t]\to k[x]\) sending \(t\mapsto x^2\) induces \(x\mapsto x^2\) on points. Points above \(t=a\) are described by the quotient \(k[x]/(x^2-a)\). At \(a=0\) the fiber has a nonzero nilpotent, an example of a [scheme-theoretic fiber](fiber-products).
+
+## zariski-topology|The Zariski Topology on Affine Space
+Zariski closed sets are common zeros of polynomials. Over an infinite field, this topology is much coarser than an analytic one.
+
+An arbitrary intersection of algebraic sets corresponds to the sum of their ideals. The union of two corresponds to their product. At a point avoiding each zero locus, one finds a polynomial from each ideal that is nonzero, whose product is then nonzero.
+
+\[V(I)\cup V(J)=V(IJ),\qquad V(I)\cap V(J)=V(I+J).\]
+
+### A line where every infinite subset is dense
+
+Over an infinite field, a nonzero one-variable polynomial has finitely many roots. Thus the proper Zariski closed subsets of the affine line are finite, and every infinite subset is dense. This makes algebraic irreducibility different from connectedness in the ordinary [topology](connectedness).
+
+## projective-space|Projective Space and Homogeneous Coordinates
+Projective space parametrizes lines through the origin. Affine charts choose one nonzero homogeneous coordinate and scale it to one.
+
+A point \([x_0:\cdots:x_n]\) is a nonzero tuple modulo simultaneous scalar multiplication. The chart \(x_i\ne0\) uses the coordinates \(x_j/x_i\) for \(j\ne i\). Transition functions divide by a coordinate that is nonzero on the overlap.
+
+\[\mathbb P^n(k)=(k^{n+1}\setminus\{0\})/k^\times.\]
+
+### What infinity means here
+
+For \(\mathbb P^1\) the chart \(x_1\ne0\) is the affine line in coordinate \(x_0/x_1\). The only missing point is \([1:0]\), with a chart using its reciprocal coordinate. This model makes [fractional linear transformations](mobius-transformations) globally defined.
+
+## homogeneous-ideals|Homogeneous Equations and Projective Closure
+A homogeneous polynomial has a zero condition unchanged by scaling its coordinates. Homogenization adds possible limiting points at infinity.
+
+If \(f\) has degree \(d\), its homogenization is \(F(X_0,\ldots,X_n)=X_0^d f(X_1/X_0,\ldots,X_n/X_0)\). The equation \(F=0\) is well defined on projective points because scaling multiplies \(F\) by the scalar to power \(d\).
+
+\[F(\lambda X)=\lambda^d F(X).\]
+
+### A parabola gains one point
+
+The curve \(y=x^2\) homogenizes to \(X_0X_2=X_1^2\), meeting \(X_0=0\) only at \([0:0:1]\). When closing a variety defined by several equations, one uses the homogenized ideal, or saturates the ideal of homogenized generators, to remove extra components supported at infinity. Compare [affine ideals](ideals).
+
+## projective-conics|Projective Conics and Rational Parametrization
+A smooth plane conic with one rational point is isomorphic to a projective line over its field of definition.
+
+Choose such a point \(P\). A line through \(P\) cuts the quadratic in \(P\) and a second point, counting the tangent line with multiplicity. Substituting the line into the quadratic leaves a linear factor after removing the known root, making the second point rational in the slope.
+
+\[x=\frac{1-t^2}{1+t^2},\qquad y=\frac{2t}{1+t^2}
+ \quad\text{on }x^2+y^2=1.\]
+
+### Why a point is a necessary hypothesis
+
+For the unit circle this formula comes from slopes of lines through \((-1,0)\), with the exceptional slope represented projectively. Over \(\mathbb Q\), the smooth conic \(X^2+Y^2+Z^2=0\) has no rational point, so no rational parametrization over \(\mathbb Q\) can exist. See [local–global quadratic tests](local-global-principles).
+
+## algebraic-local-rings|Local Rings of Algebraic Varieties
+The local ring at a point consists of regular functions defined near that point, considered up to agreement on a smaller neighborhood.
+
+In an affine scheme \(\operatorname{Spec} A\), a germ at \(\mathfrak p\) is represented by a fraction whose denominator is outside \(\mathfrak p\). Localizing makes such denominators invertible. The unique maximal ideal is \(\mathfrak pA_{\mathfrak p}\).
+
+\[\mathcal O_{X,\mathfrak p}=A_{\mathfrak p},\qquad
+ \kappa(\mathfrak p)=A_{\mathfrak p}/\mathfrak pA_{\mathfrak p}.\]
+
+### Evaluating a germ at a point
+
+At \(t=0\) on the affine line, \(1/(1+t)\) is a regular germ with residue one, while \(1/t\) is not regular. The maximal ideal records germs vanishing there. Its first-order quotient gives the [Zariski cotangent space](zariski-tangent).
+
+## zariski-tangent|The Zariski Tangent Space
+The Zariski tangent space is the dual of the maximal ideal modulo its square. It extracts the linear parts of algebraic equations at a rational point.
+
+For a \(k\)-rational point with local ring \(R\) and maximal ideal \(\mathfrak m\), a derivation \(R\to k\) kills \(\mathfrak m^2\) by the product rule. Conversely any linear functional on \(\mathfrak m/\mathfrak m^2\) yields such a derivation, or a map to the dual numbers over \(k\).
+
+\[T_pX=\operatorname{Hom}_k(\mathfrak m/\mathfrak m^2,k).\]
+
+### A cusp has too many tangent directions
+
+For \(y^2=x^3\) at the origin, the defining equation has no linear term, so the tangent space is the full two-dimensional plane. The curve itself has dimension one. This discrepancy detects failure of [smoothness](jacobian-criterion).
+
+## jacobian-criterion|The Jacobian Criterion for Smooth Points
+For a variety over a perfect field, the rank of the linearized equations tests smoothness when compared with the local dimension.
+
+At a rational point of an affine algebraic set \(V(I)\), choose generators \(f_1,\ldots,f_m\) of its ideal. A tangent vector annihilates the linear part of each generator. Thus the tangent space is the kernel of the matrix of their partial derivatives evaluated at that point.
+
+\[\dim T_pX=n-\operatorname{rank}\big(\partial f_i/\partial x_j(p)\big).\]
+
+### A nonsingular point on a cusp
+
+On \(y^2=x^3\) over characteristic zero, the gradient is \((-3x^2,2y)\). At \((1,1)\) it has rank one, so tangent dimension one matches local curve dimension. At the origin the rank is zero. This parallels the differential [regular value theorem](regular-value).
+
+## transcendence-dimension|Dimension from Transcendence Degree
+For an irreducible affine variety, dimension is the transcendence degree of its function field over the base.
+
+An affine domain \(A\) finitely generated over \(k\) is finite over a polynomial subring \(k[t_1,\dots,t_d]\) by Noether normalization. The fraction fields then form a finite extension, so they have the same transcendence degree. Integral extension also preserves dimension by lying over, going up, and incomparability of primes over one prime.
+
+\[\dim A=\operatorname{trdeg}_k\operatorname{Frac}(A).\]
+
+### A parameter counts dimension without a smooth chart
+
+For \(A=k[t^2,t^3]\), the fraction field is \(k(t)\) since \(t=t^3/t^2\), and its transcendence degree is one. This gives dimension one even at the singular origin, where the [tangent space](zariski-tangent) has dimension two.
+
+## elimination|Elimination Ideals and Projected Algebraic Sets
+Elimination retains polynomial equations in selected variables. Its zero set describes the Zariski closure of a projection over an algebraically closed field.
+
+If \(I\subset k[x,y]\), the equations in \(x\) alone form \(I\cap k[x]\). Every projected point satisfies them. Over an algebraically closed field, the equality of vanishing ideals of the closure follows from the [Nullstellensatz](nullstellensatz) and the fact that an \(x\)-polynomial vanishes after projection exactly when it vanishes on the original set.
+
+\[\overline{\pi(V(I))}^{\,\mathrm{Zar}}=V(I\cap k[x]).\]
+
+### Projection can miss a point
+
+For \(xy=1\), the image on the \(x\)-axis is \(k^\times\). Its closure is all of \(k\), and the elimination ideal is zero. This example shows why closed equations alone may describe the closure rather than the image. Lexicographic [Gröbner bases](grobner-bases) compute elimination ideals.
+
+## normalization|Normalization and Integral Closure
+Normalization replaces an integral affine ring by its integral closure in its fraction field. It keeps the rational function field and can repair singularities.
+
+For a domain \(A\), take all elements of \(\operatorname{Frac}(A)\) satisfying a monic relation over \(A\). They form an integrally closed domain \(\widetilde A\), and the inclusion defines a map \(\operatorname{Spec}\widetilde A\to\operatorname{Spec}A\).
+
+\[k[t^2,t^3]\subset k[t],\qquad t=t^3/t^2,\quad t^2\in k[t^2,t^3].\]
+
+### Normalizing a cusp
+
+The displayed \(t\) is integral and generates \(k[t]\) over the smaller ring. Since the larger ring is integrally closed in the common fraction field, it is exactly the integral closure. In coordinates the map is \(t\mapsto(t^2,t^3)\). This uses [integrally closed domains](integrally-closed) and need not preserve tangent dimensions.
+
+## divisors-curves|Divisors and Orders on Smooth Curves
+A divisor on a smooth curve is a finite formal sum of closed points. A rational function defines one by its orders of zeros and poles.
+
+At a point \(P\) on a smooth curve, the local ring is a discrete valuation ring. A local parameter \(t_P\) lets one write a nonzero function as \(t_P^m u\) with \(u\) a unit, defining \(\operatorname{ord}_P f=m\). Multiplication adds these orders.
+
+\[\operatorname{div}(f)=\sum_P\operatorname{ord}_P(f)[P].\]
+
+### A rational function must also be checked at infinity
+
+On \(\mathbb P^1\), \(f=t-a\) has a simple zero at \(a\) and a simple pole at infinity, because \(t-a=w^{-1}(1-aw)\) in reciprocal coordinate \(w\). Its divisor has degree zero, as principal divisors on a projective smooth curve do. See [line bundles from divisors](line-bundles-divisors).
+
+## line-bundles-divisors|Line Bundles Associated to Divisors
+A divisor can be encoded by a line bundle whose local sections are rational functions with prescribed pole limits.
+
+For a divisor \(D\) on a smooth integral curve, define \(\mathcal O(D)\) by requiring \(\operatorname{div}(f)+D\ge0\) locally. At \(P\) with coefficient \(m\), a uniformizer to power \(-m\) generates the local module, showing it is free of rank one.
+
+\[\mathcal O(D_1+D_2)\simeq\mathcal O(D_1)\otimes\mathcal O(D_2).\]
+
+### Counting allowed poles at infinity
+
+For \(D=n[\infty]\) on \(\mathbb P^1\), the global sections are polynomials of degree at most \(n\) when \(n\ge0\). This follows because they have no finite poles and the pole order at infinity is their degree. [Riemann–Roch](riemann-roch) generalizes the dimension calculation.
+
+## riemann-roch|Riemann–Roch for Smooth Projective Curves
+Riemann–Roch computes the dimension of rational functions with bounded poles, corrected by a dual space determined by the canonical divisor.
+
+For a smooth projective geometrically connected curve of genus \(g\), let \(\ell(D)=\dim H^0(X,\mathcal O(D))\), and let \(K\) be a canonical divisor from a nonzero rational differential. The theorem relates the two divisors \(D\) and \(K-D\).
+
+\[\ell(D)-\ell(K-D)=\deg D+1-g.\]
+
+### Large degree removes the correction
+
+If \(\deg D>2g-2\), then \(\deg(K-D)<0\), so no nonzero section can yield an effective divisor in that class. Thus \(\ell(D)=\deg D+1-g\). On the projective line this recovers dimension \(n+1\) for degree \(n\ge0\). See [divisors](divisors-curves).
+
+## riemann-hurwitz|Riemann–Hurwitz and Branching of Curves
+For a finite holomorphic map between compact connected Riemann surfaces, ramification corrects the genus formula for an unbranched covering.
+
+Let \(f:X\to Y\) have degree \(d\). A triangulation of \(Y\) containing branch values as vertices lifts with \(d\) copies of every edge and face. At a branch vertex, each point of local degree \(e_P\) accounts for \(e_P\) sheets but one lifted vertex. The lost vertex count is \(\sum(e_P-1)\).
+
+\[2g_X-2=d(2g_Y-2)+\sum_{P\in X}(e_P-1).\]
+
+### A two-branch calculation
+
+For \(z\mapsto z^d\) between projective lines, zero and infinity each contribute \(d-1\). The right side is \(-2d+2(d-1)=-2\), as required. For algebraic curves in positive characteristic, wild ramification requires the appropriate [different exponents](different-discriminant).
+
+## etale-morphisms|Étale Morphisms and Local Invertibility
+An étale morphism is flat and unramified with local finite presentation. It is the algebraic analogue of a local isomorphism on a covering sheet.
+
+A concrete model is an algebra obtained by adjoining a root of a monic polynomial and restricting to where the derivative at that root is invertible. For a first-order nilpotent increment, the derivative equation uniquely corrects the proposed lift of a root.
+
+\[B=(A[t]/(f))_{f'(t)},\qquad f'(t)\in B^\times.\]
+
+### The same map at two loci
+
+Over characteristic different from two, \(t\mapsto t^2\) is étale on the punctured affine line, where \(2t\) is invertible. The origin is removed because the derivative vanishes and the fiber there has a repeated root. This local principle connects [simple-root lifting](hensel-lemma) with the geometry of covers.
+
+## moduli-functors|Moduli Functors and Families of Objects
+A moduli functor assigns objects parametrized by every base, with pullback along base maps. A representing space would encode families through its morphisms.
+
+If \(F\) is represented by \(M\), then \(F(T)\simeq\operatorname{Hom}(T,M)\) naturally in \(T\). The identity of \(M\) corresponds to a universal object. Pulling it back along a map \(T\to M\) recovers the corresponding family.
+
+\[F(T)\simeq\operatorname{Hom}(T,M).\]
+
+### Automorphisms are real data
+
+For bundles, an object may have nontrivial automorphisms. A set of isomorphism classes loses those automorphisms even when it records which bundles occur. A moduli stack keeps the groupoid of families and isomorphisms. This is why the bundle parameter space in [geometric Langlands](adv-geometric-langlands) is formulated as a stack.
+
+## bundles-curves|Algebraic Vector Bundles on Curves
+An algebraic vector bundle is a locally free sheaf of finite rank. Its transition matrices are invertible matrices of regular functions on overlaps.
+
+Trivialize the bundle to \(\mathcal O_X^r\) on each open piece. Identifying sections on overlaps by matrices \(g_{ij}\) gives a global sheaf when the matrices satisfy the cocycle equation. Taking determinants produces a line bundle.
+
+\[\det E=\bigwedge\nolimits^r E,\qquad \deg E=\deg(\det E).\]
+
+### Why a global frame can fail
+
+On \(\mathbb P^1\), the line bundle \(\mathcal O(1)\) has degree one, while the trivial line bundle has degree zero. A global nowhere-zero section would induce an isomorphism with the trivial bundle, so no such section exists. See [divisor line bundles](line-bundles-divisors) and bundle modifications in [geometric Langlands](adv-geometric-langlands).
+
+## picard-group|The Picard Group and Linear Equivalence
+The Picard group consists of line bundles up to isomorphism, with tensor product as its operation.
+
+On a smooth integral curve, a nonzero rational section of a line bundle gives a divisor by its local vanishing orders. Replacing the section by a rational multiple changes that divisor by a principal divisor. Conversely \(\mathcal O(D)\) recovers the bundle, giving the class description.
+
+\[\operatorname{Pic}(X)\simeq\operatorname{Div}(X)/\operatorname{Prin}(X).\]
+
+### Degree is not always the whole story
+
+For \(\mathbb P^1\) over an algebraically closed field, each finite point is linearly equivalent to infinity using \(t-a\). Hence degree gives \(\operatorname{Pic}(\mathbb P^1)\simeq\mathbb Z\). On a positive-genus curve the degree-zero subgroup can be nontrivial. The analogous idea for a number field is the [ideal class group](ideal-class-groups).

@@ -1,0 +1,14 @@
+{% extends "discussions/base.html" %}
+{% load static i18n %}
+{% block title %}{% trans "Review article" %} · {{ revision.title }} · Anbloq{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="narrow-layout article-dashboard">
+  <a class="eyebrow" href="{% url 'review_articles' %}">← {% trans "Article review" %}</a>
+  <header><p class="eyebrow">{{ revision.get_status_display }} · {% trans "Revision" %} {{ revision.number }} · @{{ revision.author.username }}</p><h1>{{ revision.title }}</h1><p>{{ revision.summary }}</p>{% if revision.edit_summary %}<p><strong>{% trans "Change summary" %}:</strong> {{ revision.edit_summary }}</p>{% endif %}</header>
+  {% if revision.page.published %}<p><a class="button button--ghost" href="{{ revision.page.get_absolute_url }}">{% trans "Published version" %}</a></p>{% endif %}
+  {% if changes %}<details class="form-card"><summary>{% trans "Compare with published version" %}</summary><pre class="article-diff">{{ changes }}</pre></details>{% endif %}
+  <article class="wiki-page">{% include "knowledge/_article_body.html" %}</article>
+  {% if can_decide %}<form method="post" class="form-card article-review-form">{% csrf_token %}<h2>{% trans "Review decision" %}</h2>{{ form.non_field_errors }}<div class="form-field"><label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}{{ form.note.errors }}<small>{% trans "A note is required when requesting changes. The author can read your note." %}</small></div><div class="article-inline-actions"><button class="button button--secondary" name="decision" value="return" type="submit">{% trans "Request changes" %}</button><button class="button button--primary" name="decision" value="approve" type="submit">{% trans "Approve article" %}</button></div></form>{% else %}<aside class="article-notice"><p>{% if revision.author_id == user.pk %}{% trans "Another moderator must review your own article." %}{% else %}{% trans "This revision has already been reviewed or withdrawn." %}{% endif %}</p>{% if revision.review_note %}<p>{{ revision.review_note|linebreaksbr }}</p>{% endif %}</aside>{% endif %}
+</div>
+{% endblock %}

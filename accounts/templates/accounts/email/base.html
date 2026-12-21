@@ -1,0 +1,20 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+{% get_current_language_bidi as LANGUAGE_BIDI %}<html lang="{{ LANGUAGE_CODE }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block email_title %}Anbloq{% endblock %}</title>
+</head>
+<body style="margin:0;padding:24px;background:#f4f4f2;color:#161616;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #d8d8d4;border-radius:6px;">
+    <tr>
+      <td style="padding:24px 28px;border-bottom:1px solid #d8d8d4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;">Anbloq</td>
+    </tr>
+    <tr>
+      <td style="padding:28px;">
+        {% block email_content %}{% endblock %}
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

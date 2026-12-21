@@ -1,0 +1,35 @@
+{% load i18n responsive_images %}
+<header class="comment-card__header">
+  <div class="comment-card__identity">
+    <span class="member-identity"><a class="comment-card__author" href="{% url 'profile' comment.author.username %}">
+      {% if comment.author.profile.profile_image_src %}
+        <img
+          class="avatar"
+          src="{{ comment.author.profile.profile_image_src|image_width:32 }}" srcset="{{ comment.author.profile.profile_image_src|image_width:32 }} 1x, {{ comment.author.profile.profile_image_src|image_width:64 }} 2x"
+          alt=""
+          width="36"
+          height="36"
+          loading="lazy"
+          decoding="async"
+        >
+      {% else %}
+        <span class="avatar avatar--initials" aria-hidden="true">{{ comment.author.username|slice:":1"|upper }}</span>
+      {% endif %}
+      <span class="comment-card__author-name">{% include "discussions/components/member_name.html" with member=comment.author hide_badges=True %}</span>
+    </a>{% include "discussions/components/member_badges.html" with member=comment.author %}</span>
+
+    <div class="comment-card__meta">
+      <time datetime="{{ comment.created_at|date:'c' }}"><span>{{ comment.created_at|date:"DATE_FORMAT" }}</span></time>
+      {% if comment.edited %}
+        <span>{% trans "Edited" %}</span>
+      {% endif %}
+      {% if comment.deleted %}
+        <span>{% trans "Removed" %}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not comment.deleted %}
+    <a class="comment-card__report" href="{% url 'report_comment' comment.pk %}">{% trans "Report" %}</a>
+  {% endif %}
+</header>

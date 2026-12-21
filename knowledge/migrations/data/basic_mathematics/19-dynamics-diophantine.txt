@@ -1,0 +1,288 @@
+# Arithmetic Dynamics and Diophantine Methods|graduate|dynamics
+
+## rational-maps|Rational Maps of the Projective Line
+A rational function extends to a map of the projective line by using a pair of homogeneous polynomials of the same degree.
+
+Write \(f(T)=P(T)/Q(T)\) with coprime polynomials. Homogenize both to degree \(d=\max(\deg P,\deg Q)\). The resulting polynomials \(F,G\) have no common zero in \(\mathbb P^1\), since coprimality handles finite points and at least one leading coefficient is nonzero at infinity.
+
+\[\phi([X:Y])=[F(X,Y):G(X,Y)].\]
+
+### A pole is a regular projective output
+
+The map \(T\mapsto1/T^2\) is \([X:Y]\mapsto[Y^2:X^2]\). It sends zero to infinity and infinity to zero. Its degree is two, counting a generic fiber with multiplicity. Degrees multiply under [iteration](dynamical-iteration), a structural fact used in [arithmetic dynamics](adv-arithmetic-dynamics).
+
+## dynamical-iteration|Iteration and Degree Growth
+Iteration repeatedly composes the same map. For nonconstant maps of the projective line, the degree sequence is exactly geometric.
+
+Define \(\phi^0\) to be the identity and \(\phi^{n+1}=\phi\circ\phi^n\). On homogeneous coordinates, substitute the degree-\(e\) pair for the inputs of the degree-\(d\) pair to get two degree-\(de\) forms. A common zero would give a common zero of the outer pair, since the inner pair never vanishes simultaneously.
+
+\[\deg(\phi^n)=(\deg\phi)^n.\]
+
+### Composition can simplify coefficients without reducing degree
+
+For \(f(x)=x^2-1\), the second iterate is \(x^4-2x^2\). The constants cancel while the degree remains four. Iteration of field-valued points stays in the same field when the map is defined there. Whether each orbit stays finite is the question of [preperiodicity](preperiodic-points).
+
+## multipliers|Multipliers of Periodic Points
+The multiplier is the derivative of the first-return map in a local coordinate. It is unchanged by moving the point to a different coordinate chart.
+
+If \(p\) has exact period \(n\), let \(\lambda=(\phi^n)'(p)\) in any coordinate near \(p\). Under conjugation by a locally invertible change of coordinate, the outer and inner derivative factors cancel. The chain rule also computes the multiplier as a product along the cycle.
+
+\[\lambda=\prod_{j=0}^{n-1}\phi'(\phi^j(p))\]
+
+when all points in the product lie in a common finite coordinate.
+
+### A cycle with multiplier zero
+
+For \(x^2-1\), \(0\mapsto-1\mapsto0\). The derivative at zero vanishes, so the product is zero. Over \(\mathbb C\) this makes the cycle superattracting. Such cycles interact with [critical orbits](critical-orbits).
+
+## preperiodic-points|Periodic and Preperiodic Points
+A point is preperiodic when its forward orbit is finite. Its orbit then has a possibly empty initial path followed by a cycle.
+
+If two iterates agree, say \(\phi^i(P)=\phi^j(P)\) with \(i<j\), applying further iterates preserves equality from then on. Conversely an infinite sequence in a finite set repeats. The least entry time and the exact cycle period are determined by the first repetition of an orbit value.
+
+\[\phi^{m+n}(P)=\phi^m(P),\qquad m\ge0,\ n\ge1.\]
+
+### A point with a nonempty tail
+
+For \(x^2-1\), \(1\mapsto0\mapsto-1\mapsto0\). The point \(1\) is preperiodic with entry time one and period two. Over a number field, [canonical height](dynamical-canonical-height) detects this property when the map has degree at least two.
+
+## absolute-heights|Absolute Logarithmic Heights on Projective Space
+The projective height measures coordinate size while accounting for all places. The product formula makes it independent of homogeneous scaling.
+
+Over \(\mathbb Q\), represent a projective point by coprime integer coordinates. Its logarithmic height is the logarithm of their maximum absolute value. Over a number field \(K\), take local absolute values extending the usual normalized values of \(\mathbb Q\) and weight each by its local degree \(n_v=[K_v:\mathbb Q_v]\).
+
+\[h([x_0:\cdots:x_n])=\frac1{[K:\mathbb Q]}
+ \sum_v n_v\log\max_i |x_i|_v.\]
+
+### Why both normalization choices matter
+
+Multiplying all coordinates by \(a\in K^\times\) adds zero by the weighted [product formula](global-product-formula). The degree weights likewise make the value unchanged when extending \(K\). For \([6:9]\) one first reduces to \([2:3]\), giving \(\log3\), not the size of the initial tuple.
+
+## height-estimates|Height Growth Under a Rational Map
+A projective-line morphism multiplies logarithmic height by its degree up to a bounded error depending on the map.
+
+The upper bound follows at each place by bounding the homogeneous coordinate polynomials by a constant times the maximum input norm to power \(d\). For the lower bound, use Bézout identities for the two homogeneous forms to express powers of \(X,Y\) in their ideal. Taking norms then prevents both outputs from being simultaneously too small.
+
+\[|h(\phi(P))-d\,h(P)|\le C_\phi.\]
+
+### An exact case
+
+For \(x\mapsto x^d\) over \(\mathbb Q\), reduced coordinates \([a:b]\) go to \([a^d:b^d]\) and remain coprime. The estimate is then exact with \(C_\phi=0\). In general the bounded error can be normalized away by accumulating it in a convergent series, leading to [canonical height](dynamical-canonical-height).
+
+## northcott-theorem|Northcott Finiteness
+There are finitely many algebraic points of bounded degree and bounded absolute height. Bounding height alone does not suffice.
+
+For a number \(\alpha\) of degree \(d\), write its primitive integer minimal polynomial as \(a_d\prod_i(X-\alpha_i)\) with \(a_d>0\). Its multiplicative size \(a_d\prod_i\max(1,|\alpha_i|)\) equals \(\exp(d h(\alpha))\). Each polynomial coefficient is bounded by a binomial factor times that size.
+
+\[|a_j|\le\binom dj\exp(d\,h(\alpha)).\]
+
+### Turning a size bound into a finite count
+
+Bound \(d\) and \(h(\alpha)\), and only finitely many integer coefficient lists remain. Each gives finitely many roots. Projective space reduces to finitely many charts with bounded coordinate heights. Roots of unity have height zero and unbounded degrees, illustrating why the degree hypothesis matters in [height arguments](absolute-heights).
+
+## dynamical-canonical-height|Canonical Heights for Iterated Rational Maps
+A canonical height renormalizes projective height along an orbit. It grows exactly by the degree at each step.
+
+Let \(d=\deg\phi>1\). By the [height estimate](height-estimates), successive terms \(d^{-n}h(\phi^n(P))\) differ by at most \(C_\phi/d^{n+1}\). The summable bound proves convergence and shows the limit differs from \(h(P)\) by a uniformly bounded amount.
+
+\[\widehat h_\phi(P)=\lim_{n\to\infty}d^{-n}h(\phi^n(P)),\qquad
+  \widehat h_\phi(\phi(P))=d\widehat h_\phi(P).\]
+
+### Zero height over a number field
+
+If \(P\) is preperiodic, the sequence of heights is bounded, so the canonical height vanishes. Conversely a zero canonical height bounds ordinary heights all along the orbit. The field of definition does not grow, and [Northcott finiteness](northcott-theorem) forces a repeated point.
+
+## dynamical-good-reduction|Good Reduction of a Rational Map
+A rational map has good reduction at a place when it admits integral homogeneous coordinates whose reduction keeps the same degree and has no common zero.
+
+Over a discretely valued field, scale a degree-\(d\) defining pair \(F,G\) to integral coefficients with at least one unit. The resultant detects whether the reductions have a common projective root. A unit resultant preserves the degree.
+
+\[\overline{\phi(P)}=\bar\phi(\bar P)\qquad\text{at a place of good reduction}.\]
+
+### Why checking only the largest term can mislead
+
+The map \(x\mapsto px^2+x\) has degree two over \(\mathbb Q_p\) and degree one after reduction of its natural normalized pair. This pair does not give good reduction. The map \(x\mapsto x^2+x\) retains degree two with denominator pair \(Y^2\) and has no common zero, so it has good reduction. See [resultants](resultants).
+
+## residue-orbit-periods|Periodic Orbits After Reduction
+At a good prime, the reduced period of a periodic point divides its original period. Reduction can merge several points of the cycle.
+
+If \(\phi^n(P)=P\), compatibility at good reduction gives \(\bar\phi^n(\bar P)=\bar P\). If the reduced point has exact period \(m\), divide \(n\) by \(m\). The remainder would also return the point. Minimality forces the remainder to be zero.
+
+\[m\mid n.\]
+
+### A period can drop even at good reduction
+
+For \(x\mapsto x^2-1\), the two-cycle \(0,-1\) stays distinct modulo every prime. For \(x\mapsto x^2-2\), the period-two points solving \(x^2+x-1=0\) merge modulo the prime over \(5\) in \(\mathbb Q(\sqrt5)\) and reduce to a fixed point. The map still has [good reduction](dynamical-good-reduction) and the points coalesce under reduction.
+
+## dynamical-conjugacy|Conjugating a Rational Map by a Coordinate Change
+Conjugacy applies the same coordinate change to every point of an orbit. It preserves periods and multipliers.
+
+For \(M\in\mathrm{PGL}_2(K)\), set \(\psi=M^{-1}\phi M\). Adjacent factors \(MM^{-1}\) cancel under composition, so \(\psi^n=M^{-1}\phi^nM\) for every \(n\). Hence \(M\) is a bijection of the two orbit structures over \(K\).
+
+\[\psi^n(P)=M^{-1}\phi^n(MP).\]
+
+### Centering a quadratic polynomial
+
+For \(f(x)=x^2+bx+c\) in characteristic different from two, let \(M(x)=x-b/2\). Then \(M^{-1}fM(x)=x^2+c+b/2-b^2/4\), eliminating the linear term. This normalization leaves the [multipliers](multipliers) unchanged. Reduction can behave differently if the coordinate change itself is not invertible over the valuation ring.
+
+## critical-orbits|Critical Orbits of Rational Maps
+Critical points are those where local degree exceeds one. Their forward orbits record where branching reappears under iteration.
+
+For a nonconstant complex rational map of degree \(d\), [Riemann–Hurwitz](riemann-hurwitz) gives total ramification \(2d-2\) counted by \(e_P-1\). The local degrees of composable maps multiply, so a point can be critical for an iterate because it eventually visits a critical point of the original map.
+
+\[\sum_P(e_P-1)=2d-2,\qquad
+   e_P(\phi^n)=\prod_{j=0}^{n-1}e_{\phi^j(P)}(\phi).\]
+
+### A postcritically finite polynomial
+
+For \(x^2-1\), the finite critical point \(0\) lies in the two-cycle \(0,-1\). Infinity is also critical and fixed. Both critical forward orbits are finite, so the map is postcritically finite. This condition concerns critical points only, regardless of the many other [orbits](preperiodic-points).
+
+## julia-sets|Julia and Fatou Sets in Complex Dynamics
+The Fatou set is where iterates form a normal family locally. Its complement, the Julia set, records failure of that local regularity.
+
+For a rational map of degree at least two on the Riemann sphere, normality may be taken in the spherical metric with meromorphic limits or the constant infinity. On an attracting basin, iterates along each cycle residue approach its attracting point locally uniformly, so these points lie in the Fatou set.
+
+\[J(\phi)=\mathbb P^1(\mathbb C)\setminus F(\phi).\]
+
+### The unit circle for a power map
+
+Under \(z\mapsto z^d\) for \(d\ge2\), points inside the circle approach zero, and points outside approach infinity. A connected neighborhood of a circle point meets both basins. No subsequence converges there locally uniformly, since its hypothetical continuous spherical limit would be zero on one side and infinity on the other. Thus the circle is the Julia set. See [normal families](montel-theorem).
+
+## power-map-orbits|Preperiodic Points of Power Maps
+For a power map of degree at least two, finite nonzero points have finite forward orbits exactly when they are roots of unity.
+
+If two iterates agree at a nonzero point \(x\), then \(x^{d^i(d^{j-i}-1)}=1\). Conversely a root of unity stays in the finite group it generates. Zero and infinity are fixed separately on the projective line.
+
+\[f^n(x)=x^{d^n},\qquad
+ f^n(x)=x\text{ for }x\ne0\ \Longleftrightarrow\ x^{d^n-1}=1.\]
+
+### Tail length from prime divisibility
+
+If \(x\) has order \(m\), its order after \(i\) steps is \(m/\gcd(m,d^i)\). This removes the prime factors shared with \(d\). The prime-to-\(d\) part then controls the cycle through [multiplicative order](multiplicative-orders-orbits).
+
+## chebyshev-dynamics|Chebyshev Maps as Quotients of Power Maps
+A Chebyshev map folds a multiplicative coordinate by identifying a point with its reciprocal. This explains its composition law.
+
+Define \(C_n\) by \(C_n(z+z^{-1})=z^n+z^{-n}\). The recurrence \(C_{n+1}(x)=x C_n(x)-C_{n-1}(x)\) with \(C_0=2,C_1=x\) proves the right side is polynomial in \(x=z+z^{-1}\). For instance \(C_2(x)=x^2-2\).
+
+\[C_m(C_n(x))=C_{mn}(x).\]
+
+### Tracking points by a lift
+
+A lift \(z\) of \(x\) solves \(z^2-xz+1=0\). If \(x\) repeats under \(C_d\), two powers of \(z\) agree or are inverses, forcing \(z\) to be a root of unity. Conversely roots of unity yield finite orbits. This is the folded version of [power-map orbits](power-map-orbits).
+
+## dynatomic-polynomials|Dynatomic Polynomials and Formal Period
+Möbius inversion separates periodic point equations into factors indexed by candidate exact period. Multiplicities can make formal and actual period differ.
+
+For a polynomial \(f\) in characteristic zero, \(f^n(X)-X\) vanishes on points whose period divides \(n\). At parameters or maps where each relevant root is simple, the multiplicity of a point of period \(m\) in the divisor product below is \(\sum_{m\mid d\mid n}\mu(n/d)\), which is one if \(m=n\) and zero otherwise.
+
+\[\Phi_{f,n}(X)=\prod_{d\mid n}(f^d(X)-X)^{\mu(n/d)}.\]
+
+### A multiplier can create excess multiplicity
+
+For \(f(X)=X^2-3/4\), the fixed point \(X=-1/2\) has multiplier \(-1\). The factor \(\Phi_{f,2}(X)=X^2+X+1/4\) has it as a double root. Thus a root of the formal period-two equation may have a shorter actual period. The phenomenon is governed by [multipliers](multipliers).
+
+## dynamical-zeta|Dynamical Zeta Functions from Fixed-Point Counts
+A dynamical zeta function packages fixed-point counts of iterates. Each primitive orbit contributes a geometric factor indexed by its length.
+
+For a map with each \(\operatorname{Fix}(f^n)\) finite, a cycle of exact length \(m\) contributes \(m\) fixed points when \(m\mid n\) and zero otherwise. Dividing by \(n\) in the generating series gives \(\sum_{j\ge1}t^{mj}/j\) from that cycle.
+
+\[\exp\left(\sum_{n\ge1}\frac{|\operatorname{Fix}(f^n)|}{n}t^n\right)
+   =\prod_{\mathcal O}(1-t^{|\mathcal O|})^{-1}.\]
+
+### A check on a simple permutation
+
+A three-cycle plus one fixed point gives \((1-t)^{-1}(1-t^3)^{-1}\). Its third iterate has four fixed points while the first has one. This product resembles an [Euler product](euler-products), with primitive cycles serving as factors.
+
+## resultants|Resultants and Common Polynomial Roots
+A resultant tests whether two polynomials have a common root over an algebraic closure. It can be computed as a determinant of coefficient data.
+
+For nonzero \(P,Q\) of degrees \(m,n\), consider the map \((A,B)\mapsto AP+BQ\) with \(\deg A<n,\deg B<m\). Domain and target both have dimension \(m+n\). If \(P,Q\) are coprime, the kernel is trivial by divisibility and the degree bounds. A common factor gives a nonzero kernel vector.
+
+\[\operatorname{Res}(P,Q)=a_m^n\prod_{P(\alpha)=0}Q(\alpha),\]
+
+where roots are counted with multiplicity under the standard Sylvester determinant convention.
+
+### Specializing a possible intersection
+
+For \(P=X^2-a\), \(Q=X-b\), the resultant is \(b^2-a\). It vanishes precisely when \(b\) is a root of \(P\). Homogeneous resultants include roots at infinity and test [good reduction](dynamical-good-reduction) of coordinate pairs.
+
+## roth-theorem|Roth’s Theorem and the Exponent Two|roth
+Roth’s theorem bounds exceptionally good rational approximations to algebraic irrational numbers. Its exponent matches the general approximation scale up to any positive increment.
+
+For a real algebraic irrational \(\alpha\) and any \(\varepsilon>0\), there are only finitely many reduced \(p/q\) with the stated error. [Dirichlet’s theorem](dirichlet-approximation) supplies infinitely many approximations at exponent two, so the bound cannot generally be lowered below that threshold.
+
+\[\left|\alpha-\frac pq\right|<q^{-(2+\varepsilon)}
+ \quad\text{has finitely many solutions with }q>0.\]
+
+### What finiteness does not compute
+
+The theorem does not in general provide an effective upper bound for the last exceptional denominator. This contrasts with the effective elementary estimate in [Liouville’s inequality](liouville-inequality), which uses the degree in the exponent. Related effective arguments use [linear forms in logarithms](linear-forms-logarithms).
+
+## approximation-exponents|Irrationality Exponents|roth
+The irrationality exponent measures the strongest exponent attained infinitely often by reduced rational approximations.
+
+For irrational \(\alpha\), take the supremum of real \(\mu\) for which \(|\alpha-p/q|<q^{-\mu}\) has infinitely many reduced solutions. The exponent is at least two by [Dirichlet approximation](dirichlet-approximation). The definition uses a supremum, so the endpoint need not itself enjoy infinitely many solutions.
+
+\[\mu(\alpha)=\sup\{\nu:|\alpha-p/q|<q^{-\nu}
+ \text{ for infinitely many reduced }p/q\}.\]
+
+### Algebraic numbers and an infinite exponent
+
+For algebraic irrational \(\alpha\), [Roth’s theorem](roth-theorem) gives \(\mu(\alpha)=2\). For \(\sum 10^{-n!}\), truncation errors fall below every fixed inverse power of the denominator along a subsequence, so the exponent is infinite. Irrationality alone permits both behaviors.
+
+## logarithmic-unit-equations|Multiplicative Equations in Logarithmic Coordinates|baker
+A product of positive algebraic numbers near one gives a small real linear form in their logarithms. The logarithm changes multiplicative error to additive error.
+
+Write \(u=\prod_i \alpha_i^{b_i}\) with \(\alpha_i>0\) algebraic and integer \(b_i\). Then \(\log u=\sum_i b_i\log\alpha_i\). For \(|u-1|\le1/2\), the mean value theorem bounds \(|\log u|\) by \(2|u-1|\). Thus an effective lower bound for a nonzero log form produces a lower bound for how closely the product approaches one.
+
+\[\Lambda=\sum_i b_i\log\alpha_i,\qquad \Lambda=0\Longleftrightarrow u=1.\]
+
+### Exact equality needs a separate check
+
+With bases \(2,4\) and exponents \(2,-1\), the form is zero. A nonzero-bound theorem cannot be applied in that case. In contrast \(3/2\) gives \(\log3-\log2\ne0\). See [Baker-type bounds](linear-forms-logarithms).
+
+## linear-forms-logarithms|Lower Bounds for Linear Forms in Logarithms|baker
+For fixed positive algebraic bases, a nonzero real linear combination of their logarithms with integer coefficients has an effective lower bound in terms of coefficient size.
+
+Baker-type theorems imply that, for fixed positive algebraic \(\alpha_i\), there is an effectively computable constant \(C>0\) such that any nonzero \(\Lambda=\sum b_i\log\alpha_i\) with integer coefficients satisfies a power-law lower bound. The constant can depend strongly on the degrees and heights of the bases.
+
+\[|\Lambda|>B^{-C},\qquad B=\max(3,|b_1|,\ldots,|b_r|).\]
+
+### Combining opposite inequalities
+
+In a Diophantine equation, algebra can sometimes produce an upper bound for \(|\Lambda|\) exponentially small in \(B\). A polynomial lower bound cannot be smaller than that for all large \(B\), yielding an effective bound on the exponents. The conversion from a product close to one is explained in [logarithmic coordinates](logarithmic-unit-equations).
+
+## s-units|S-Units and Restricted Denominators|baker
+An S-unit can have nonzero valuation only at finitely many designated places. This turns valuation restrictions into multiplicative constraints.
+
+For a number field \(K\) and a finite set \(S\) containing the archimedean places, \(u\in K^\times\) is an \(S\)-unit if \(v_{\mathfrak p}(u)=0\) at every finite prime outside \(S\). Over \(\mathbb Q\), this means precisely a sign times a product of powers of the allowed primes.
+
+\[\mathcal O_{\mathbb Q,\{2,3,\infty\}}^\times
+  =\{\pm2^a3^b:a,b\in\mathbb Z\}.\]
+
+### An additive equation in a multiplicative group
+
+The relation \(u+v=1\) with \(S\)-units \(u,v\) has finitely many solutions for fixed \(K,S\). The pair \(1/4,3/4\) fits the example group. Bounding such pairs combines additive equations with valuation and [logarithmic](linear-forms-logarithms) estimates.
+
+## thue-equations|Thue Equations and Rational Approximation|roth
+A fixed nonzero value of an irreducible binary form of degree at least three can be attained by only finitely many integer pairs.
+
+Let \(F(X,Y)\) be homogeneous irreducible of degree \(d\ge3\) over \(\mathbb Q\) with integral coefficients. A solution of \(F(x,y)=m\ne0\) with large \(|y|\) gives \(|F(x/y,1)|=|m||y|^{-d}\). Thus \(x/y\) approaches a real root \(\alpha\) of \(F(T,1)\). That root is simple in characteristic zero, so local comparison gives an error bounded by a multiple of \(|y|^{-d}\).
+
+\[\left|\frac xy-\alpha\right|\ll |y|^{-d}.\]
+
+### Where degree three enters
+
+The gcd of \(x,y\) is bounded because its \(d\)-th power divides \(m\). After reducing the fraction the approximation remains of order \(q^{-d}\). Since \(d>2\), [Roth’s theorem](roth-theorem) proves finiteness. Thue’s original theorem predates Roth and uses a weaker bound already sufficient for this conclusion.
+
+## polynomial-heights|Coefficient Heights of Rational Polynomials
+The projective height of a rational polynomial is the log of the largest coefficient after clearing denominators and removing their gcd.
+
+Represent a nonzero polynomial with rational coefficients by its coefficient vector up to nonzero scalar. Multiply to get a primitive integer list, which is unique up to sign. This defines the projective coefficient height \(h(P)\). For two primitive integer polynomials \(P,Q\), their product is primitive by [Gauss’s lemma](gauss-lemma).
+
+\[h(PQ)\le h(P)+h(Q)+\log(\min(\deg P,\deg Q)+1).\]
+
+### Why the extra term appears
+
+Each product coefficient sums at most \(\min(\deg P,\deg Q)+1\) products. The triangle inequality gives the bound before taking a logarithm. For minimal polynomials, the related product over large conjugates gives the sharper quantity used in [Northcott finiteness](northcott-theorem).

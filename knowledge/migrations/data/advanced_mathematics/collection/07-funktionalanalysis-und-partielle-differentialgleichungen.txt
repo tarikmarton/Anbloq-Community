@@ -1,0 +1,203 @@
+# Funktionalanalysis und partielle Differentialgleichungen|extreme|evans
+
+
+## spektraltheorie|Spektraltheorie|teschl,melrose
+Selbstadjungierte Operatoren besitzen Spektralmaße und Resolventen. Beim freien Laplace-Operator lässt sich ein kontinuierliches Spektrum durch Fouriertransformation ausdrücklich beschreiben.
+
+### Ein Differentialausdruck braucht einen Definitionsbereich
+
+Zu einem Operator \(A\) auf einem Hilbertraum gehört ein dichter Definitionsbereich. Symmetrie bedeutet, dass man ihn für Vektoren dieses Bereichs im Skalarprodukt auf die jeweils andere Seite ziehen darf. Selbstadjungiertheit verlangt zusätzlich, dass sein Definitionsbereich mit dem des adjungierten Operators übereinstimmt. Bei einer Ableitung auf einem Intervall können unterschiedliche Randbedingungen verschiedene abgeschlossene Realisierungen desselben Differentialausdrucks ergeben. Die Randbedingungen gehen in das Spektrum ein.
+
+### Spektralmaß und Resolvente
+
+Ein selbstadjungierter Operator besitzt ein projektionswertiges Maß \(E\) auf \(\mathbb R\). Es definiert einen Funktionalkalkül. Der Operator selbst wirkt auf den Vektoren, für die das zweite Moment des zugehörigen skalaren Spektralmaßes endlich ist.
+
+\[A=\int_{\mathbb R}\lambda\,dE(\lambda),\qquad
+ (A-z)^{-1}=\int_{\mathbb R}\frac{1}{\lambda-z}\,dE(\lambda)\quad(z\notin\mathbb R).\]
+
+Insbesondere gilt \(\|(A-z)^{-1}\|\le|\operatorname{Im}z|^{-1}\). Ist die Projektion \(E(\{\lambda\})\) von null verschieden, so liegt ein Eigenwert vor. Das Spektralmaß kann auch auf Intervallen ohne Eigenwerte von null verschieden sein. Dieser Spektralanteil lässt sich durch die Projektionen auf Intervalle erfassen.
+
+### Ein Spektrum ohne Eigenwerte
+
+Betrachte auf \(L^2(\mathbb R^n)\) den freien Laplace-Operator \(-\Delta\) mit Definitionsbereich \(H^2\). Für die Konvention mit Kreisfrequenz macht ihn die [Fouriertransformation](fourier-transform) zur Multiplikation mit \(|\xi|^2\). Das Spektrum ist \([0,\infty)\), der wesentliche Wertebereich von \(|\xi|^2\). Die Fouriertransformierte eines Eigenvektors müsste auf einer einzelnen Sphäre getragen sein. Diese hat Lebesgue-Maß null, sodass der Vektor in \(L^2\) verschwände. Eine Spektralprojektion auf ein Intervall multipliziert im Fourierraum mit dem Indikator dafür, dass \(|\xi|^2\) darin liegt. Dieses Modell erweitert die [Resolvente beschränkter Operatoren](operator-spectrum) und erklärt, wie [dispersive Gleichungen](adv-dispersive-pdes) den Spektralkalkül bei einem kontinuierlichen Spektrum nutzen.
+
+## mikrolokale-analysis|Mikrolokale Analysis|duistermaathormander,melrose
+Wellenfrontmengen halten zu jeder Singularität auch ihre Richtungen fest. Bei der Wellengleichung bewegen sich die zugehörigen Kovektoren entlang der Hamiltonschen Dynamik.
+
+### Frequenzabfall nach Lokalisierung
+
+Für eine Distribution \(u\) liegt \((x_0,\xi_0)\) außerhalb der Wellenfrontmenge, wenn man \(u\) nahe \(x_0\) so abschneiden kann, dass ihre Fouriertransformierte in einem Kegel um \(\xi_0\) schneller als jede inverse Potenz abfällt. Eine Distribution kann an einem Punkt singulär sein und dort in bestimmten Richtungen raschen Abfall zeigen. Ihre Wellenfrontmenge liegt im Kotangentialbündel ohne Nullschnitt und ist kegelförmig in der Frequenzvariable.
+
+### Eine singuläre Gerade mit Normalrichtungen
+
+In Koordinaten \((t,x)\) ist \(u=\delta(t-x)\) auf der Geraden \(t=x\) getragen. Lokalisiere und verwende \(r=t-x,s=x\). Die abgeschnittene Distribution ist eine glatte kompakt getragene Funktion in \(s\) mal eine Delta-Distribution bei \(r=0\). Ihre Fouriertransformierte fällt in Richtungen mit von null verschiedener Tangentialfrequenz rasch ab. In der reinen Normalrichtung fehlt der Abfall. Also gilt
+
+\[\operatorname{WF}(\delta(t-x))=
+  \{(t,x;\lambda,-\lambda):t=x,\ \lambda\ne0\}.\]
+
+Für den Wellenoperator mit Hauptsymbol \(p=\tau^2-\xi^2\) liegen diese Kovektoren in \(p=0\). Das Hamiltonsche Vektorfeld \(2\tau\partial_t-2\xi\partial_x\) ist an ihnen tangential zu derselben Geraden.
+
+### Ausbreitung entlang der Bicharakteristiken
+
+Bei Operatoren vom reellen Haupttyp breitet sich die Wellenfrontmenge der Lösung innerhalb der charakteristischen Menge entlang der Bicharakteristiken des Hauptsymbols aus, solange die rechte Seite dort regulär ist. Außerhalb der charakteristischen Menge liefert elliptische Regularität lokale Glattheit, sofern die rechte Seite dort glatt ist. Fourier-Integraloperatoren transportieren solche Kovektoren durch Phasenfunktionen und kanonische Relationen. Grundlagen sind [Distributionen](distributions-analysis), [Hamiltonsche Flüsse](adv-symplectic-geometry) und [Pseudodifferentialoperatoren](adv-pseudodifferential-operators).
+
+## semiklassische-analysis|Semiklassische Analysis|zworski,teschl
+Ein kleiner Parameter verbindet oszillierende Funktionen mit klassischer Hamilton-Dynamik. Der WKB-Ansatz liefert dafür Gleichungen, und semiklassische Maße beschreiben die Konzentration im Phasenraum.
+
+### Phase und Amplitude trennen
+
+Setze für \(P_h=-h^2\Delta+V(x)\) bei Energie \(E\) den Ansatz \(u_h=e^{iS/h}a\) an. Wendet man \(P_h-E\) darauf an und klammert \(e^{iS/h}\) aus, erhält man Terme in drei Potenzen von \(h\).
+
+\[(|\nabla S|^2+V-E)a
+ -ih(2\nabla S\cdot\nabla a+(\Delta S)a)-h^2\Delta a.\]
+
+In führender Ordnung muss die Phase die Eikonalgleichung \(|\nabla S|^2+V=E\) erfüllen. Der Koeffizient von \(h\) ergibt eine Transportgleichung für die Amplitude. An Kaustiken können mehrere klassische Bahnäste auf denselben Ort projizieren. Eine einzige glatte Phase kann dann unzureichend sein.
+
+### Ein Zustand konzentriert sich im Ursprung
+
+Für \(P_h=-h^2d^2/dx^2+x^2\) erfüllt die normierte Gaußfunktion \(u_h=(\pi h)^{-1/4}e^{-x^2/(2h)}\) durch direktes Ableiten \(P_hu_h=h u_h\). Die Ortsvarianz ist \(h/2\). Unter der semiklassischen Fouriertransformation hat die Impulsverteilung dieselbe Varianz. Für \(h\to0\) konzentriert sich die Familie bei \((x,\xi)=(0,0)\). Testet man sie mit Quantisierungen glatter Symbole, erhält man als semiklassisches Maß die Punktmasse im Ursprung.
+
+### Invarianz und Quantenergodizität
+
+Für geeignet normierte Eigenfunktionen nahe einer festen regulären Energie sind semiklassische Maße auf der Energiefläche getragen. Kommutatorabschätzungen ergeben ihre Invarianz unter dem klassischen Hamiltonschen Fluss. Auf einer Energiefläche kann es mehrere invariante Maße geben. Sind die zusätzlichen Ergodizitätsannahmen der Quantenergodizität für ein kompaktes System erfüllt, verteilt sich eine Teilfolge der Dichte eins gemäß dem invarianten Liouville-Maß. Besondere Teilfolgen können andere Grenzmaße besitzen. Dazu gehören Werkzeuge aus der [Spektraltheorie](adv-spectral-theory), der [mikrolokalen Analysis](adv-microlocal-analysis) und der [Hamiltonschen Dynamik](adv-symplectic-geometry).
+
+## pseudodifferentialoperatoren|Pseudodifferentialoperatoren|melrose,duistermaathormander
+Symbole beschreiben Operatoren gleichzeitig in Ort und Frequenz. Ein elliptisches Symbol liefert eine Inverse bis auf glättende Fehler.
+
+### Ein Symbol quantisieren
+
+In euklidischen Koordinaten definiert eine übliche Konvention \(\operatorname{Op}(a)\) durch einen oszillierenden Kern mit Phase \((x-y)\cdot\xi\) und Amplitude \(a(x,\xi)\). Für ein Symbol der Klasse \(S^m_{1,0}\) gelten auf den jeweiligen kompakten Koordinatenmengen Abschätzungen
+
+\[\bigl|\partial_x^\alpha\partial_\xi^\beta a(x,\xi)\bigr|\le
+ C_{\alpha,\beta}(1+|\xi|)^{m-|\beta|}\]
+
+Ein Differentialoperator hängt polynomial von \(\xi\) ab. Pseudodifferentialoperatoren erlauben auch negative Ordnungen und allgemeinere asymptotische Entwicklungen. Bei der Komposition multiplizieren sich die Hauptsymbole. Terme niedrigerer Ordnung entstehen aus Frequenzableitungen des ersten und Ortsableitungen des zweiten Symbols.
+
+### Eine Inverse für hohe Frequenzen
+
+Betrachte \(-\Delta\) auf \(\mathbb R^n\) und eine glatte radiale Abschneidefunktion \(\chi\). Sie sei nahe \(\xi=0\) null und außerhalb einer größeren Kugel eins. Der Multiplikator \(q(\xi)=\chi(\xi)/|\xi|^2\) hat Ordnung \(-2\) und erfüllt \(\operatorname{Op}(q)(-\Delta)=\operatorname{Op}(\chi)\). Gegenüber der Identität entsteht ein Fehler mit glattem, kompakt getragenem Frequenzsymbol. Seine inverse Fouriertransformierte ist glatt und fällt rasch ab. Der Fehleroperator ist also glättend. Die Abschneidefunktion umgeht die Division durch \(|\xi|^2\) bei Frequenz null.
+
+### Regularität aus einer Parametrix
+
+Bei variablen Koeffizienten invertiert man das elliptische Hauptsymbol und löst Korrekturgleichungen auf sukzessive niedrigeren Ordnungen. Asymptotisches Summieren liefert eine Parametrix modulo glättenden Operatoren. Auf \(Pu=f\) angewandt überträgt sie Regularität von \(f\) auf \(u\) in lokalen Sobolev-Normen. Auf kompakten Mannigfaltigkeiten liefert sie unter den üblichen Voraussetzungen an den Definitionsbereich auch Fredholm-Eigenschaften. An Nullstellen des Hauptsymbols benötigt man die Theorie der [Ausbreitung von Singularitäten](adv-microlocal-analysis). Die Grundwerkzeuge sind [Sobolev-Räume](sobolev-spaces) und [Fouriertransformation](fourier-transform).
+
+## nichtlineare-partielle-differentialgleichungen|Nichtlineare partielle Differentialgleichungen|evans,taopde
+Schwache Formulierungen erfassen Sprünge, Entropiebedingungen wählen zulässige Lösungen. A-priori-Abschätzungen entscheiden mit darüber, ob eine nichtlineare Gleichung auf langen Zeitintervallen lösbar bleibt.
+
+### Ein Sprung in einer schwachen Lösung
+
+Für die skalare Erhaltungsgleichung \(u_t+(u^2/2)_x=0\) verschiebt partielle Integration die Ableitungen auf eine Testfunktion. Bei einem Sprung mit Geschwindigkeit \(s\) ergibt der distributionelle Sprungbeitrag die Rankine–Hugoniot-Bedingung.
+
+\[s(u_R-u_L)=\tfrac12u_R^2-\tfrac12u_L^2.\]
+
+Für den linken Zustand \(1\) und den rechten Zustand \(0\) bewegt sich der Sprung mit Geschwindigkeit \(1/2\). Die Charakteristiken laufen von beiden Seiten auf ihn zu. Das ist die zulässige Stoßrichtung für diesen konvexen Fluss. Vertauscht man die Zustände, erfüllt ein Sprung mit derselben Geschwindigkeit weiterhin die algebraische Bedingung. Seine Charakteristiken laufen jedoch auseinander. Dann wählt die Entropiebedingung eine Verdünnungswelle.
+
+### Unbeschränktheit in endlicher Zeit
+
+Betrachte auf einem Torus \(u_t-\Delta u=u^2\) mit positivem konstantem Anfangswert \(a\). Der Laplace-Operator verschwindet auf der konstanten Mode. Daher löst \(u(t,x)=a/(1-at)\) die Gleichung bis \(t=1/a\). Dort wird die Lösung unbeschränkt. Die Rechnung zeigt, wie eine Reaktion im räumlich konstanten Anteil trotz Diffusion die Lösung in endlicher Zeit unbeschränkt werden lässt. Andere Vorzeichen und Erhaltungsgrößen können das Ergebnis ändern.
+
+### Welche Abschätzung eine Fortsetzung erlaubt
+
+Lokale Existenz kann aus einem Fixpunktargument in einem Funktionenraum folgen, wenn lineare Abschätzungen und Nichtlinearität in derselben Norm kontrollierbar sind. Für die Fortsetzung muss eine Norm beschränkt bleiben, die einen Neustart der lokalen Theorie erlaubt. Nichtlineare Ausdrücke vertragen sich im Allgemeinen nur unter zusätzlichen Voraussetzungen mit schwachen Grenzwerten. Je nach Gleichung helfen Kompaktheit, Monotonie oder besondere Auslöschung. Standardwerkzeuge sind [Kontraktionen](banach-fixed-point), [schwache Ableitungen](distributions-analysis) und [Sobolev-Räume](sobolev-spaces). Bei [dispersiven Gleichungen](adv-dispersive-pdes) liefert Oszillation zusätzliche Abschätzungen.
+
+## dispersive-pde-theorie|Dispersive PDE-Theorie|keeltao,taopde
+Dispersive Gleichungen verteilen Wellen im Raum. Raum-Zeit-Abschätzungen nutzen diese Verteilung, um nichtlineare Beiträge und das Streuverhalten zu kontrollieren.
+
+### Der freie Schrödinger-Propagator
+
+Für \(i\partial_tu+\Delta u=0\) auf \(\mathbb R^n\) multipliziert die Fourierlösung in der Kreisfrequenzkonvention mit \(e^{-it|\xi|^2}\). Die inverse Fouriertransformation ergibt für von null verschiedene Zeiten den freien Kern. Weil der komplexe Gaußkern räumlich konstanten Betrag hat, folgt
+
+\[\left|e^{it\Delta}f(x)\right|\le
+ (4\pi|t|)^{-n/2}\|f\|_{L^1}.\]
+
+Dieselbe Entwicklung ist auf \(L^2\) unitär. Die \(L^2\)-Norm bleibt also erhalten, während die obere Schranke für die punktweise Amplitude mit der Zeit abfällt.
+
+### Von linearen zu nichtlinearen Abschätzungen
+
+Strichartz-Abschätzungen kontrollieren gemischte Normen \(L_t^qL_x^r\). Die Schrödinger-Skalierung verlangt \(2/q+n/r=n/2\), ergänzt um Zulässigkeitsbedingungen und Ausnahmen an Randpunkten. In zwei Raumdimensionen funktioniert beispielsweise \((q,r)=(4,4)\). Bei der kubischen Schrödinger-Gleichung in dieser Dimension erhält \(u_\lambda(t,x)=\lambda u(\lambda^2t,\lambda x)\) die \(L^2\)-Norm der Anfangsdaten. Ebenso bleibt die Raum-Zeit-Norm \(L^4_{t,x}\) unter der Skalierung erhalten. Deshalb passen diese Normen zum kubischen Duhamel-Term.
+
+### Streuung als Annäherung an eine lineare Entwicklung
+
+Ist die Nichtlinearität auf dem betrachteten zukünftigen Zeitintervall in einem geeigneten dualen Strichartz-Raum integrierbar, konvergiert die Duhamel-Korrektur des asymptotischen Zustands im jeweiligen Energie- oder Massenraum. Für Streuung soll \(u(t)-e^{it\Delta}u_+\) in diesem Raum gegen null gehen. Die Endlichkeit der kontrollierenden Norm kann zusätzliche globale Abschätzungen erfordern. Fokussierende Modelle können Solitärwellen besitzen oder Lösungen, die in endlicher Zeit unbeschränkt werden. Grundlagen liefern der [Satz von Plancherel](plancherel), die [Spektraltheorie](adv-spectral-theory) und die Theorie [nichtlinearer Gleichungen](adv-nonlinear-partial-differential-equations).
+
+## inverse-probleme|Inverse Probleme|uhlmann,evans
+Inverse Probleme rekonstruieren Koeffizienten oder Geometrie aus Messdaten. Eine Kugel mit konstanter Leitfähigkeit zeigt, wann schon eine Randmessung einen Koeffizienten bestimmt.
+
+### Die Abbildung von Dirichlet- zu Neumann-Daten
+
+Für die Leitfähigkeitsgleichung \(\nabla\cdot(\gamma\nabla u)=0\) in einem beschränkten Gebiet gebe am Rand \(u=f\) vor und messe die Normalkomponente des Stroms \(\gamma\partial_\nu u\). Das definiert die Dirichlet-zu-Neumann-Abbildung \(\Lambda_\gamma\). Partielle Integration setzt die Differenz zweier solcher Abbildungen zur Differenz der Koeffizienten in Beziehung.
+
+\[\langle(\Lambda_{\gamma_1}-\Lambda_{\gamma_2})f,g\rangle
+ =\int_\Omega(\gamma_1-\gamma_2)\nabla u_1\cdot\nabla u_2\,dx.\]
+
+Dabei lösen \(u_1,u_2\) die Gleichungen mit ihren jeweiligen Koeffizienten und Randwerten \(f,g\). Variation der Lösungen liefert Integralaussagen über den unbekannten Koeffizienten. Für die Rekonstruktion benötigt man genügend unabhängige Aussagen dieser Art.
+
+### Ein Modell auf der Einheitskugel
+
+Auf der Einheitskugel mit konstanter Leitfähigkeit \(c>0\) hat eine Kugelflächenfunktion vom Grad \(k\) die harmonische Fortsetzung \(r^kY_k\). Ihre Normalableitung auf der Sphäre ist \(kY_k\). Für den Randoperator gilt folglich \(\Lambda_cY_k=ckY_k\). Schon eine Eingabe vom Grad eins mit bekannter Normierung bestimmt \(c\). Allgemeine Leitfähigkeiten können Moden mischen. Die Diagonalisierung nutzt den konstanten Koeffizienten und die Rotationssymmetrie.
+
+### Randdaten, Linienintegrale und Spektren
+
+In der ebenen Tomographie integriert die Radon-Transformation eine Funktion entlang Geraden. Fouriertransformation nach dem Abstand der Geraden vom Ursprung liefert die Einschränkung der gesamten [Fouriertransformierten](fourier-transform) auf die Gerade in Normalenrichtung. Für alle Frequenzen benötigt man daher genügend Messrichtungen. Bei inversen Spektralproblemen enthalten Rand- oder Eigenfunktionsdaten oft zusätzliche Information zu den Eigenwerten. Eindeutigkeit verlangt konkrete Hypothesen. Auch bei Eindeutigkeit kann die Inversion kleine Messfehler stark verstärken. [Spektraltheorie](adv-spectral-theory) und [pseudodifferentielle Analysis](adv-pseudodifferential-operators) helfen, stabil messbare Merkmale zu bestimmen.
+
+## moderne-harmonische-analysis|Moderne harmonische Analysis|bourgain,taoharmonic
+Restriktion, Kakeya-Abschätzungen und Entkopplung verbinden Fourierdaten nahe einer gekrümmten Fläche mit der Überlagerung gerichteter Wellenpakete.
+
+### Restriktion auf eine Nullmenge
+
+Die Fouriertransformierte einer beliebigen \(L^2\)-Funktion ist nur fast überall definiert. Ihre Werte auf einer gekrümmten Hyperfläche hängen deshalb bei punktweiser Auswertung von der Wahl des Repräsentanten ab. Die Restriktionstheorie fragt, ob sich die Einschränkung glatter Daten stetig auf geeignete Funktionenräume fortsetzen lässt. Der adjungierte Fortsetzungsoperator integriert Daten auf der Fläche. Für die Parabel ist ein Modell
+
+\[Ef(x,t)=\int_{-1}^{1} e^{i(x\xi+t\xi^2)}f(\xi)\,d\xi.\]
+
+Die Krümmung bestimmt, wie oszillierende Beiträge aus getrennten Frequenzbereichen zusammenwirken.
+
+### Aus einem Frequenzintervall wird ein gerichtetes Paket
+
+Entwickle nahe \(\xi_0\) die Phase mit \(\xi^2=\xi_0^2+2\xi_0(\xi-\xi_0)+(\xi-\xi_0)^2\). Für ein Frequenzintervall der Breite \(\delta\) bleibt der lineare Term vor allem dort klein, wo \(x+2t\xi_0\) höchstens von der Größenordnung \(\delta^{-1}\) ist. Der quadratische Anteil bleibt für Zeiten bis zur Größenordnung \(\delta^{-2}\) beschränkt. Das bestimmt Richtung und Länge der zugehörigen Röhren. Kakeya-Abschätzungen untersuchen, wie sich Röhren in unterschiedlichen Richtungen überlagern.
+
+### Die Entkopplungsabschätzung für die Parabel
+
+Beim kritischen Exponenten \(6\) beschränkt der Entkopplungssatz von Bourgain und Demeter die lokale \(L^6\)-Norm einer Fortsetzung auf der Skala \(\delta^{-2}\). Auf der rechten Seite steht die Quadratwurzel der Summe der quadrierten gewichteten \(L^6\)-Normen der Anteile zu Intervallen der Breite \(\delta\). Hinzu kommt ein Verlust \(\delta^{-\varepsilon}\) für jedes \(\varepsilon>0\). Der Gewinn gegenüber der direkten Addition der Normen nutzt Frequenztrennung, Krümmung und Reskalierung. Das ist auch für Exponentialsummen der [analytischen Zahlentheorie](adv-analytic-number-theory) relevant. Benachbarte Werkzeuge sind [Fouriertransformation](fourier-transform), [Plancherel](plancherel) und [dispersive Gleichungen](adv-dispersive-pdes).
+
+## variationsrechnung-und-geometrische-pdes|Variationsrechnung und geometrische PDEs|gammaconvergence,evans
+Erste Variationen liefern Bewegungsgleichungen oder Bedingungen für stationäre Lösungen. Die Γ-Konvergenz beschreibt den Grenzübergang ganzer Variationsprobleme.
+
+### Eine Gleichung für stationäre Punkte
+
+Variiere \(u\) durch \(u+t\varphi\) mit kompakt getragenem \(\varphi\). Die erste Ableitung der Energie ergibt die Euler–Lagrange-Gleichung. Für eine Energie mit diffuser Grenzfläche der Form
+
+\[E_\varepsilon(u)=\int_\Omega
+ \left(\varepsilon|\nabla u|^2+\frac{W(u)}{\varepsilon}\right)\,dx,\]
+
+und differenzierbarem Doppelmuldenpotential \(W\) bedeutet Stationarität die schwache Gleichung \(-2\varepsilon\Delta u+\varepsilon^{-1}W'(u)=0\). Die erste Variation verschwindet dabei in jeder zulässigen Richtung. Für Minimalität braucht man zusätzliche Kontrolle der Energie benachbarter Funktionen.
+
+### Die Energie eines Übergangs berechnen
+
+In einer Raumdimension durchlaufe ein glattes wachsendes Profil die Werte \(-1\) bis \(1\). Es gelte \(W\ge0\), und an den Endpunkten habe das Potential den Minimalwert null. Aus der Ungleichung zwischen Summe zweier Quadrate und dem doppelten Produkt folgt
+
+\[\varepsilon |u'|^2+\varepsilon^{-1}W(u)\ge 2u'\sqrt{W(u)}.\]
+
+Integration liefert als untere Schranke \(2\int_{-1}^1\sqrt{W(s)}\,ds\). Ein Profil mit \(\varepsilon u'=\sqrt{W(u)}\) erreicht punktweise Gleichheit. Bei einem üblichen Doppelmuldenpotential nähert es sich den Minima asymptotisch. Die Rechnung ergibt die Energie pro Grenzflächeneinheit. In den konstanten Phasen verschwinden Gradiententerm und Potential.
+
+### Untere Schranke und Wiederherstellungsfolge
+
+Im üblichen Modell diffuser Grenzflächen bestimmt die Γ-Konvergenz in \(L^1\) eine Umfangsenergie für den Zweiphasengrenzwert. Die untere Abschätzung gilt für jede konvergente Folge. Eine Wiederherstellungsfolge erreicht die vorgeschlagene Grenzenergie. Für die Konvergenz minimierender Folgen benötigt man zusätzlich gleichmäßige Koerzivität. Die Regularität der Grenzflächen bleibt eine eigene Frage. Verwandte Kompaktheits- und Regularitätsprobleme behandeln [geometrische Maßtheorie](adv-geometric-measure-theory), [schwache Konvergenz](weak-convergence) und [geometrische Flüsse](adv-geometric-flows).
+
+## integrierbare-systeme|Integrierbare Systeme|lax,ggkm
+Ein Lax-Paar schreibt nichtlineare Entwicklung als isospektrale Entwicklung eines Operators. Bei KdV kodiert ein diskreter Eigenwert die Geschwindigkeit einer Solitärwelle.
+
+### Der Kommutator liefert die Gleichung
+
+Für die Konvention \(u_t-6uu_x+u_{xxx}=0\) sei \(D=\partial_x\). Setze \(L=-D^2+u\) und \(P=-4D^3+6uD+3u_x\). Mit \(Du=uD+u_x\) verschwinden im Kommutator alle Terme positiver Differentialordnung. Übrig bleibt der Multiplikationsoperator \(6uu_x-u_{xxx}\).
+
+\[L_t=[P,L],\qquad [P,L]=PL-LP.\]
+
+Damit ist die nichtlineare Gleichung eine Kompatibilitätsbedingung für zwei lineare Operationen. Wenn die Definitionsbereiche und die Entwicklung entsprechend kontrolliert sind, entwickelt der Kommutator \(L\) durch Konjugation und erhält Spektraldaten wie diskrete Eigenwerte.
+
+### Ein Eigenwert bestimmt eine laufende Welle
+
+Für ein hinreichend schnell abfallendes Potential lautet das Ein-Soliton-Profil in dieser Vorzeichenkonvention \(u=-2\kappa^2\operatorname{sech}^2(\kappa(x-4\kappa^2t-x_0))\). Es bewegt sich mit Geschwindigkeit \(4\kappa^2\). In der auf das Profil zentrierten Koordinate erfüllt die Funktion \(\operatorname{sech}(\kappa x)\) durch zweimaliges Ableiten \(L\psi=-\kappa^2\psi\). Ein einziger Eigenwert des zugehörigen [Schrödinger-Operators](adv-spectral-theory) gibt somit die räumliche Skala und die Geschwindigkeit an.
+
+### Vorwärtsstreuung und inverse Rekonstruktion
+
+Für geeignete Daten auf der Geraden berechnet man zuerst die Streudaten von \(L\), darunter Transmissions- und Reflexionsdaten sowie gebundene Zustände. Die Lax-Entwicklung bewirkt in dieser spektralen Beschreibung eine einfache Zeitabhängigkeit. Das inverse Problem rekonstruiert daraus das Potential zur neuen Zeit. Die Streutransformation ist nichtlinear und liefert Koordinaten mit einfacher Entwicklung. Der größere Zusammenhang sind [inverse Probleme](adv-inverse-problems) und [dispersive Gleichungen](adv-dispersive-pdes).

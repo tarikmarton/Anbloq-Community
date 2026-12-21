@@ -1,0 +1,494 @@
+## shell-command-and-program-arguments
+
+### Inspect the argument vector after the shell evaluates the line
+
+A toy converter receives a filename and a format option. Writing the filename in quotes lets one argument contain a space. The program sees the filename without the grouping quotes under ordinary shell parsing. See [a structured argument list](command-invocation-with-an-argument-list) for calling it through an API.
+
+```text
+Typed: convert "field notes.txt" --format csv
+Program arguments: ["field notes.txt", "--format", "csv"]
+Omitting the quotes can produce separate field and notes.txt arguments
+```
+
+### Make an argument echo fixture before testing special names
+
+A fixture program can print each received argument separately. Try an empty argument, a name containing a space, and one containing literal quote characters. This distinguishes shell interpretation from the converter's option handling.
+
+## shell-single-and-double-quoting
+
+### Compare expansion inside two quoted fields
+
+In a POSIX shell with `name=River`, printing the argument `'$name'` passes a literal dollar sign and letters. With `"$name"` the shell expands the variable and normally preserves the result as one field. A value containing spaces still forms one argument in the double-quoted case. See [program argument vectors](shell-command-and-program-arguments).
+
+```text
+input                       observed argument
+'$name'                     $name
+"$name" with name=River     River
+"$name" with name=Blue Bay  Blue Bay, one argument
+```
+
+### Check the grammar of the actual shell
+
+PowerShell and other shells have distinct quoting details. Test what the called program receives if reproducing between shells. If launching from code, a structured list often avoids having to reassemble shell quoting.
+
+## command-options-and-operands
+
+### Read one token according to the tool's argument grammar
+
+A tool may accept `--width 80 notes.txt` where width consumes the following token and the final token names a file. If it supports an end-of-options marker, a file with a leading dash can be handled as an operand after that marker. Consult the tool's grammar. See [reading command help](reading-a-command-help-example).
+
+```text
+Tool grammar: --width NUMBER followed by FILE
+In "--width 80 notes.txt", 80 is the option's value
+In "-- -notes.txt", the leading-dash name is an operand for tools implementing --
+```
+
+### Include one malformed option in your test
+
+An option missing its value should report the option itself, while a missing file can be diagnosed later. Test a file name that resembles an option and confirm the exact received arguments.
+
+## shell-working-directory-example
+
+### Resolve an unchanged argument in two process states
+
+A command accepting `inputs/jobs.txt` resolves that relative name from its working directory. Calling it from the parent directory and then from `tools` can refer to two different paths. Pass a known working directory or use a path relative to the intended resource base. See [absolute and relative paths](absolute-and-relative-file-paths).
+
+```text
+With working directory /work/project → /work/project/inputs/jobs.txt
+With /work/project/tools → /work/project/tools/inputs/jobs.txt
+```
+
+### Observe the current directory in the child when debugging
+
+A script path and the working directory are separate inputs. A wrapper changing directories can alter where output appears too. Test from a clean unrelated directory to confirm the intended behavior.
+
+## shell-environment-and-local-variables
+
+### Trace one setting from shell state to a launched program
+
+In a POSIX shell, a variable assigned locally might be visible to shell expansions while absent from a child program's environment. Exporting it or applying an invocation-scoped assignment can pass it to a child. See [environment variable layers in builds](build-env-variable-layers).
+
+```text
+Shell local variable available to shell expression
+Exported variable available to subsequently launched child
+Child changing its copy leaves the parent's environment in place
+```
+
+### Distinguish absence from an empty string
+
+A child reading a variable may use a default only when it is absent. Test with a value, an explicit empty string and an unset environment. Print effective non-sensitive settings when debugging.
+
+## connecting-commands-with-a-pipe
+
+### Follow bytes through the intended channels
+
+A producer writes lines to standard output. A pipe connects them to a consumer's standard input. The producer may still write status messages to standard error, which normally travels elsewhere. The consumer can stop reading before the producer reaches the end. See [standard output and error](standard-output-and-standard-error).
+
+```text
+Producer stdout → pipe → consumer stdin
+Producer stderr → independent destination
+Combining both channels changes the data the consumer receives
+```
+
+### Test consumer exits and relevant failure propagation
+
+A downstream program can close its end early, which can affect the writer. Determine which output and exit states are meaningful. Test a failing producer and an early-exit consumer separately before using the pipeline in automation.
+
+## redirecting-streams-to-files
+
+### Route result and diagnostic text to different destinations
+
+A conversion command can write result rows to a results file and diagnostics to a log. Redirection applied by the shell opens the destination before the command writes. Choosing the same input and output path can therefore empty a source before processing. See [file open modes](file-read-write-append-modes).
+
+```text
+Source: separate read-only fixture
+stdout → results.txt
+stderr → errors.txt
+Check both files and the exit status
+```
+
+### Inspect whether redirection succeeded at all
+
+Failure opening a destination can prevent the program from executing. The shell's exit status and diagnostic then come from that stage. Use distinct files in tests and include a missing writable destination.
+
+## append-and-overwrite-in-shell-output
+
+### Compare two runs with the same generated line
+
+A command always prints one record X. If output is opened with truncation on each run, the destination ends with one X. If both runs append, it contains two. Choose based on whether the destination is a replacement snapshot or a history stream. See [repeatable file exports](idempotent-file-exports).
+
+```text
+Initial file: A
+Truncating redirection then print X: X
+Appending redirection then print X: A followed by X
+Repeat append: a second X appears
+```
+
+### Decide what incomplete output means
+
+A failed truncating run can leave a partial replacement. A failed append can leave an incomplete record. Test recovery at the consumer boundary and stage generated snapshots before replacing them when required.
+
+## stdout-when-used-as-data
+
+### Run the command with a downstream parser as a test
+
+A command emitting one JSON object is used by a report importer. A greeting sent to standard output would precede the object and break a parser expecting exactly one value. Send progress and diagnostics through their documented channel. See [capturing command output](capturing-output-from-a-test).
+
+```text
+stdout expected: {"count":3} followed by an allowed newline
+stderr may show progress or diagnostics
+Consumer can parse stdout alone
+```
+
+### Define behavior on failure as part of the output contract
+
+Decide whether there is no data, a structured error, or partial results with a nonzero status. Test with stdout redirected through a validator and confirm exit status separately.
+
+## exit-status-through-a-pipeline
+
+### Trace separate statuses when a consumer accepts partial work
+
+A first step fails after writing two of three rows. A second step counts two and exits successfully. In shells or modes that use the last status for the pipeline, the aggregate result can be success despite incomplete input. See [build pipeline exit status](build-exit-status-in-pipelines).
+
+```text
+Producer: writes two rows, exits 1
+Counter: prints 2, exits 0
+Pipeline configured to report only last step: exit 0
+Validate exact shell behavior for your contract
+```
+
+### Check which failures the workflow must surface
+
+A consumer intentionally stopping early can close the pipe before upstream completion. That may be expected. Test this separately from unexpected malformed input or I/O failure.
+
+## waiting-for-a-child-process
+
+### Distinguish launch success from completed work
+
+A parent starts a child to rebuild an index. Receiving a process handle confirms the child was started under the API's rules. The index is ready only after the child finishes with the expected status and output. See [testing artifact completion](build-defining-done-at-the-output).
+
+```text
+Launch → handle exists
+While child runs → output may be partial
+Wait → final status
+Validate file or result before consumption
+```
+
+### Coordinate reading and waiting when capturing output
+
+If the child writes enough to fill a bounded pipe, waiting before draining it can stall both sides. Use the process library's supported way to do both. Test a child emitting more than a tiny diagnostic.
+
+## command-process-timeout
+
+### Apply a budget to the waiting operation and define cleanup
+
+A batch command may be expected to finish within five seconds. If the parent stops waiting after five, the child can still be running unless the API or caller also handles termination. Record what happens to child resources and partial output. See [waiting for a child](waiting-for-a-child-process).
+
+```text
+Start child
+Deadline reached with no completed result
+Apply documented termination and wait behavior
+Capture an explicit timeout result
+```
+
+### Test timeout and normal error separately
+
+A command exiting immediately with an error has a final status. A timeout describes a budget exceeded and possible remaining work. Test both with small controlled programs and ensure no unwanted background task persists.
+
+## foreground-and-background-work
+
+### Observe completion separately from starting the job
+
+A backgrounded exporter returns control to the shell while it runs. A foreground invocation normally keeps the caller waiting until completion under the shell's execution model. Backgrounding alone says nothing about restart, persistence or whether output is ready. See [process parent and exit](process-parent-child-exit).
+
+```text
+Start one foreground command → wait for completion
+Start job in background → prompt or caller continues
+Use the job/process handle to obtain a later result
+```
+
+### Decide how logs and status are collected
+
+Background tasks can still write to inherited streams. Redirect deliberately where required and use a managed service if lifecycle supervision is part of the task. Test stopping the parent under the actual process model.
+
+## signals-and-ordinary-process-shutdown
+
+### Give ordinary shutdown a clear observable sequence
+
+A long-running producer can handle a graceful shutdown request by stopping new work, finalizing an active record and releasing resources. An immediate forced stop may prevent these actions. Define a maximum wait and what partial output means. See [buffered versus durable writes](cached-writes-and-durable-writes).
+
+```text
+Request graceful stop
+Producer stops accepting new work
+Finish or cancel active work according to contract
+Exit and observe status
+```
+
+### Match the mechanism to the platform and supervisor
+
+Signal names and delivery behavior vary by operating system and runtime. Test an idle program and one with an active operation. Verify that cleanup actually completes in the produced state or logs.
+
+## command-invocation-with-an-argument-list
+
+### Pass a filename as one value through the process API
+
+A converter can be launched with separate entries for the executable, a file name containing a space, and an option. The process adapter can preserve these boundaries without a shell interpreting metacharacters. See [shell commands and arguments](shell-command-and-program-arguments).
+
+```text
+Entry 0: converter executable
+Entry 1: blue notes.txt
+Entry 2: --summary
+Expect the program to see two argument values after its invocation name under the model
+```
+
+### Keep shell expansion deliberate
+
+A structured invocation does not normally perform glob expansion or pipeline syntax. If the application needs multiple paths, enumerate them intentionally and pass their exact values. Test an empty argument and a name containing a space.
+
+## line-focused-command-pipelines
+
+### Use test records that reveal what a line means
+
+A pipeline reads event lines, keeps those beginning with `WARN` and counts them. For `WARN open`, `INFO WARN mentioned` and `WARN close` the correct prefix count is two. Searching for the token anywhere would count all three. See [prefix and suffix checks](prefix-and-suffix-matches).
+
+```text
+WARN open → keep
+INFO WARN mentioned → skip
+WARN close → keep
+Output count: 2
+```
+
+### Check whether the source is really one record per line
+
+Quoted rows can contain several physical lines. Use a parser for those formats before applying record-level operations. Test an unterminated last line and blank input separately.
+
+## shell-globs-versus-text-patterns
+
+### Observe glob expansion before the program starts
+
+Entering an unquoted filename glob can let a shell replace it with matching filenames before launching a program. A quoted pattern can instead be delivered to a utility that interprets its own grammar. The same characters can mean different things at those two stages. See [shell quoting](shell-single-and-double-quoting).
+
+```text
+Directory: east.txt, west.txt, east.csv
+Unquoted *.txt may become two filename arguments
+Quoted "*.txt" may reach the utility as one literal argument
+```
+
+### Test no matches and option-looking names
+
+Shells differ when a glob matches nothing. A matched path can also resemble an option. Inspect received arguments and use documented shell settings or explicit enumeration when behavior matters across environments.
+
+## shell-ordering-and-locale
+
+### Select the collation meant by your output contract
+
+A filename list can include upper- and lowercase names and accented characters. A byte-based ordering and a locale-aware collation may return different sequences. If reproducible output needs a particular order, state the comparator and test it with affected names. See [deterministic file ordering](processing-files-in-stable-order).
+
+```text
+Names: a.txt, B.txt, é.txt
+Compare under a specified byte order or specified collation
+Record which order the receiving program expects
+```
+
+### Keep human ordering and exact comparisons separate
+
+A user-facing display can need local sorting while a build digest needs consistent serialization. Test ties or equivalent normalized forms if collation merges distinctions. Carry a stable secondary key when reproducible total order is required.
+
+## discovering-a-command-with-path
+
+### Trace which executable is selected
+
+Suppose two tools named `format` exist in separate directories. Under an ordinary PATH search, the order of those directories determines which executable is found, subject to the shell's lookup rules. Inspect the resolved path and version before comparing two runs. See [selecting a script interpreter](selecting-a-script-interpreter).
+
+```text
+PATH searches ToolsA before ToolsB
+Both contain format
+A bare command can select ToolsA's binary
+An explicit path can select the intended binary
+```
+
+### Distinguish aliases and built-ins from executable files
+
+A shell's command resolution may consider functions or aliases before PATH lookup. Use the shell's supported inspection mechanism. Verify the version in the actual environment, including a noninteractive runner.
+
+## selecting-a-script-interpreter
+
+### Follow two launch forms to the program that runs
+
+Invoking a script explicitly with a chosen interpreter asks that interpreter to read it. Launching it directly on a supported POSIX system can use the script's interpreter line and executable permissions. A runtime selected via a search path can differ across environments. See [command discovery through PATH](discovering-a-command-with-path).
+
+```text
+Explicit runner → named interpreter reads file
+Direct execution → OS or launcher inspects file and its settings
+Interpreter selection can change available syntax and dependencies
+```
+
+### Test the supported invocation through normal entry points
+
+Windows and POSIX environments can differ in launch rules. Record interpreter and package versions where reproducibility matters. Test from a clean shell with explicit interpreter settings.
+
+## quiet-versus-verbose-command-modes
+
+### Preserve machine data when changing diagnostic verbosity
+
+A command reporting count three can print the same result under quiet and verbose options. A verbose run might additionally send progress to standard error. Reserved output channels allow a pipeline to keep working across these modes. See [data on standard output](stdout-when-used-as-data).
+
+```text
+Quiet stdout: {"count":3}
+Verbose stdout: {"count":3}
+Verbose stderr: input processed, time elapsed
+Compare observable data separately from diagnostic detail
+```
+
+### Set expectations for failures as well as progress
+
+Quiet mode can still need a clear failure indication and nonzero status. Verbose mode should avoid exposing inappropriate data. Test the same successful and invalid inputs under both options.
+
+## reading-a-command-help-example
+
+### Map each placeholder to a real argument
+
+A sample showing `convert --format FORMAT FILE` uses placeholders for a supported format token and a path. Replace them with values such as csv and `"field notes.txt"`. Keep the path quoted as required by the invoking shell. See [options and operands](command-options-and-operands).
+
+```text
+Help: convert --format FORMAT FILE
+Instance: convert --format csv "field notes.txt"
+Program receives one format option, one value and one path
+```
+
+### Check the installed command and actual desired effect
+
+Help can distinguish required operands, optional flags and defaults. Use a synthetic input to confirm a documented example works in your environment. Read where output is written before invoking a mode that changes files.
+
+## process-input-from-a-test-runner
+
+### Deliver identical input bytes and close the input stream
+
+A command summing one integer per line can receive `"5\n9\n"` through a captured child process. Closing its input lets a reader waiting for end-of-file finish. The test should observe output fourteen and final success under that contract. See [standard input](text-input-from-standard-stream).
+
+```text
+Pass encoded bytes 35 0A 39 0A
+Close input
+Wait while collecting output
+Check stdout represents 14 and exit status indicates success
+```
+
+### Exercise malformed input without assigning it to a shell string
+
+Use the process runner's input APIs so quoting does not modify fixture bytes. Apply a timeout and capture stderr independently. Include a blank line and an invalid number where they matter.
+
+## shell-reading-two-streams-without-stalling
+
+### Drain both outputs while the child runs
+
+If a child writes a large diagnostic to stderr and the parent waits for stdout to finish before reading stderr, the diagnostic pipe can fill. The child then blocks before it can close stdout. A supported process API can drain both streams concurrently or route one elsewhere. See [regular files and pipes](regular-files-and-pipe-streams).
+
+```text
+Parent reads stdout only
+Child blocks writing full stderr pipe
+Parent keeps waiting for stdout EOF
+Concurrent collection breaks that waiting cycle
+```
+
+### Bound capture and test the expected large-output behavior
+
+Collecting everything in memory can itself be unsuitable for large results. Stream into controlled destinations where required. Test a child that writes substantial output to both channels.
+
+## captured-output-versus-terminal
+
+### Compare visible behavior under the intended invocation
+
+A progress tool may overwrite one displayed terminal line using carriage returns. When output is captured to a file, those control characters can remain as bytes and make the log difficult to read. A documented plain mode may emit one stable line per event. See [standard output and standard error](standard-output-and-standard-error).
+
+```text
+Interactive: one progress line updated in place
+Captured plain mode: ordinary line records
+Exit status should still describe completion
+```
+
+### Test both buffering and formatting differences
+
+Programs can choose more buffered output when connected to a pipe. If live progress matters, verify when rows become visible. Use the documented flags governing color and formatting with captured output.
+
+## shell-current-process-versus-child
+
+### Follow a working-directory change across the process boundary
+
+A helper launched as a child can change its own working directory. The caller's directory does not change simply because that child exited. A shell operation evaluated in the current shell can instead modify the caller's state. See [the shell working directory](shell-working-directory-example).
+
+```text
+Parent working directory: /work
+Child changes to /work/tmp, uses child-local state
+Child exits
+Parent working directory remains /work
+```
+
+### Check which changes callers are supposed to observe
+
+A command can intentionally return data for a parent to use. Files can also persist across processes. Distinguish those effects from changes to process-local variables and directories. Test the state before and after invocation.
+
+## checking-a-command-with-synthetic-file-data
+
+### Create one input whose boundaries can be inspected
+
+A text converter can be tested using a temporary directory and two invented rows. Include a file name with a space and one record with a comma inside a quoted field. Observe the output through the expected parser. See [testing CSV with embedded commas](csv-records-and-embedded-commas).
+
+```text
+File: field notes.csv
+Data shape: header, quoted comma row, ordinary row
+Run with an explicit argument list
+Compare exit code, parsed records and diagnostics
+```
+
+### Use an isolated writable location for side effects
+
+Check that input bytes still match after the command. Verify created files and whether any partial output remains after failure. Keep examples with synthetic fields.
+
+## printing-a-command-line-for-reproduction
+
+### Store actual arguments before making them readable
+
+A process call can pass executable, filename and filter as three distinct values. Joining them with spaces can obscure the filename's embedded space. Record the structured arguments first and generate a display suited to the shell only where needed. See [argument-list invocation](command-invocation-with-an-argument-list).
+
+```text
+Executable: convert
+Argument 1: blue notes.txt
+Argument 2: --summary
+Record directory and non-sensitive settings as separate context
+```
+
+### Preserve reproducibility without exposing irrelevant values
+
+Use placeholders for secrets and maintain the number and roles of arguments when illustrating the call. Record the effective working directory and runtime version where they change behavior. Verify a synthetic replay.
+
+## naming-command-exit-outcomes
+
+### Document which outcomes are completed queries
+
+A search utility may reserve one status for a match, another for no matching item, and a distinct status for malformed input. A wrapper that treats every nonzero status as the same error can hide a valid empty result. Read the exact program contract. See [decision and witness results](search-witness-and-decision).
+
+```text
+Toy convention: 0=found, 1=missing, 2=invalid
+Automation reads the status together with documented output
+An absent result need not carry the same diagnostics as an invalid request
+```
+
+### Assert statuses through the actual process interface
+
+Different shells can represent signal-driven termination differently. Tests should include a bad argument, an ordinary absence and a successful invocation. Document whether a partial output accompanies any error outcome.
+
+## small-command-as-a-reusable-component
+
+### Build one stable transformation around stdin and stdout
+
+A utility consuming one text ID per line can emit normalized IDs in the same order. It can also expose a file option while sharing the same parser. Keeping progress separate lets the output be piped into another command. See [text input from the standard stream](text-input-from-standard-stream).
+
+```text
+Input IDs: "A7", "B2"
+Data output: "a7", "b2" if case folding is the stated policy
+Errors or progress follow a separate channel
+```
+
+### Decide how to handle one invalid item in a batch
+
+The command may fail immediately or continue with a reported rejection. That choice affects partial outputs and how callers use the status. Test an ordinary pipeline and an invalid item following valid output.

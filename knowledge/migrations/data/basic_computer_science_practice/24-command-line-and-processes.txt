@@ -1,0 +1,331 @@
+# Command-Line Tools and Processes|undergrad|posix-shell
+
+## shell-command-and-program-arguments|Shell Commands and Program Arguments
+A shell interprets a command line and starts a program with an argument list. The program receives the resulting values.
+
+### Trace a name with spaces
+
+A filename such as `weekly report.csv` must reach a reader as one argument. Quoting can tell the shell where that argument ends. See [command arguments as text](command-arguments-as-strings) for what the program receives.
+
+### Check where options are interpreted
+
+The shell organizes arguments and can perform expansions. The command itself interprets option names and values. [Program input boundaries](input-state-and-output) distinguish that application rule from the preceding invocation.
+
+## shell-single-and-double-quoting|Single and Double Quoting in a POSIX Shell
+Quoting controls how the shell interprets characters before constructing an argument. Different quoting forms permit different expansions.
+
+### Compare one variable reference
+
+If a variable name holds blue, quoting `"$name"` normally inserts that value as part of one argument. Single-quoted `'$name'` passes the literal dollar sign and name. [Shell argument structure](shell-command-and-program-arguments) describes where those values appear.
+
+### Check the language of invocation
+
+A terminal may run a different shell with different details. Preserve an exact example and expected argument list when [reproducing a run](reproducible-program-runs) rather than copying quoting rules across environments.
+
+## command-options-and-operands|Options and Operands in a Command
+Options commonly choose behavior or set values, while operands supply objects such as input paths. An interface must document the actual syntax it accepts.
+
+### Identify input roles
+
+A report command may accept a format option and one source filename. Sending two filenames can be invalid even if both exist. Its [input contract](function-contracts) governs accepted argument counts and roles.
+
+### Treat leading punctuation deliberately
+
+A command supporting a double-dash option delimiter can then receive names whose first character could otherwise mark an option. Test names with spaces and punctuation under [argument construction rules](shell-command-and-program-arguments).
+
+## shell-working-directory-example|The Working Directory of a Shell Command
+A relative path is generally resolved from the process's current working directory. Commands started by a shell normally inherit that directory unless their launcher changes it.
+
+### Trace a nested path
+
+A command run from a project root can open `data/report.csv`. Running it from the data directory would normally look for another nested data directory. See [relative path resolution](absolute-and-relative-file-paths).
+
+### Make one caller's assumption visible
+
+Provide an explicit working directory or build a known path when automation expects a particular base. An [auditable reproduction](reproducible-program-runs) records the base alongside the command.
+
+## shell-environment-and-local-variables|Shell Variables and the Process Environment
+A shell can hold local variables. An exported variable can be passed to commands the shell starts, as specified by the shell.
+
+### Trace a fresh child
+
+A report may use an exported locale or output directory setting. A variable used only inside the shell script need not appear in the report process. [Build environment layers](build-env-variable-layers) describe how such settings can affect later work.
+
+### Keep observation time clear
+
+A child typically receives an environment when launched. Changing a parent setting afterward does not update that running child's copy. A [process lifetime](source-program-and-process) identifies which instance receives which settings.
+
+## connecting-commands-with-a-pipe|Connecting Commands with a Pipe
+A pipe can connect one process's ordinary output to another process's input. Each end sees a stream under its own interface.
+
+### Trace a simple transformation
+
+One command writes three lines and another counts them. The count command can read the lines before all output is retained in a file. [Standard input](text-input-from-standard-stream) explains why the consumer need not choose the producer's origin.
+
+### Preserve error reporting
+
+A pipe does not automatically combine all error statuses into one useful result. Check the actual shell and pipeline conventions. [Exit status](exit-status-and-output) remains separate from arriving bytes.
+
+## redirecting-streams-to-files|Redirecting Command Streams to Files
+Redirection associates an input or output stream with a selected file or other endpoint. It can change what is visible to the terminal.
+
+### Trace a report run
+
+Redirecting standard output can write a report file while errors remain on the terminal. Redirecting standard error separately can preserve a diagnostic log. See [standard output and error](standard-output-and-standard-error).
+
+### Check how files are opened
+
+A redirection operator may truncate an existing file before the command runs. A failure afterward can leave a partial result or empty file. [Read, write, and append modes](file-read-write-append-modes) give the underlying state changes.
+
+## append-and-overwrite-in-shell-output|Appending to or Replacing Command Output
+A redirection can append output after existing bytes or open an ordinary file for replacement, depending on the specified operator and shell.
+
+### Trace two runs
+
+If each run emits one line, append mode can keep both lines. Replacement mode can leave only the second output. The [file open mode](file-read-write-append-modes) determines that retained state.
+
+### Choose the report's contract
+
+A current summary normally needs one completed generation. A log normally retains several events. To avoid seeing an incomplete replacement, compare [publishing after a complete write](atomic-file-replacement-example).
+
+## stdout-when-used-as-data|Keeping Command Output Machine-Readable
+A command used in a pipeline should keep its data stream in the declared format, with unrelated progress and diagnostics directed separately.
+
+### Trace a parser expectation
+
+A CSV consumer expects a header and rows. A progress line inserted before the header may be interpreted as malformed data. See [CSV field order](csv-header-and-field-order).
+
+### Check terminal and redirected runs
+
+Some commands change output when a terminal is present. Machine-readable behavior should be specifically requested or documented where it matters. [Capturing output](capturing-output-from-a-test) can verify both streams and exit status.
+
+## exit-status-through-a-pipeline|Reading Exit Status Across Several Commands
+A pipeline includes the outcomes of separate commands. The shell's reported pipeline status depends on its rules and settings.
+
+### Trace an incomplete report
+
+An exporter can fail halfway while a consumer still finishes parsing earlier valid rows. A downstream success status does not describe the earlier failure by itself. [Build exit status](build-exit-status-in-pipelines) gives a similar publication risk.
+
+### Test the actual shell mode
+
+Simulate the early failure with a controlled fixture. Verify that the enclosing script treats the pipeline as incomplete and does not publish partial output. See [file replacement after success](atomic-file-replacement-example).
+
+## waiting-for-a-child-process|Waiting for a Child Process to Finish
+A parent can wait for a child process to finish and collect a result describing how it exited.
+
+### Trace a second step
+
+A launcher starts a report writer, then needs its finished output for packaging. Collect the child's result before starting a dependent step. [Build step dependencies](build-step-dependencies) formalize this ordering.
+
+### Separate starting from success
+
+Successfully constructing the process does not prove it completed the requested operation. It may later reject input or fail reading a file. Its [exit status and outputs](exit-status-and-output) convey that later result.
+
+## command-process-timeout|Giving a Child Process a Time Budget
+A launcher can limit how long it waits for work. Its cancellation and cleanup behavior needs a separate contract.
+
+### Trace a useful timeout
+
+A report process expected to finish in five seconds may remain running after the caller stops waiting unless managed accordingly. [Cooperative cancellation](cancellation-as-a-cooperative-outcome) distinguishes requesting a stop from confirming it.
+
+### Check any partial results
+
+If the process wrote an intermediate output, a timeout cannot prove whether publication occurred. Verify the intended file state and exit observations. See [unknown outcomes](timeouts-when-outcome-is-unknown).
+
+## foreground-and-background-work|Foreground and Background Work in a Shell
+A foreground command normally occupies the shell's active job context until completion. Background work can run while the shell accepts more commands.
+
+### Trace an asynchronous report
+
+Starting a report in the background can return the prompt before any result has been written. Opening its result immediately may race with generation. [Waiting for a child](waiting-for-a-child-process) establishes when dependent work can use its output.
+
+### Keep terminal output understandable
+
+Jobs sharing terminal streams can interleave records during execution. Redirect outputs under a deliberate plan and record each [exit status](exit-status-and-output) separately.
+
+## signals-and-ordinary-process-shutdown|Signals and Process Shutdown
+A process can receive operating-system notifications used for control. Available signals and handling rules depend on the platform.
+
+### Trace a handled stop
+
+A process that receives a catchable stop request may finish a coherent unit of work and release resources before exiting. An abrupt termination may prevent ordinary cleanup. Compare [cooperative cancellation](cancellation-as-a-cooperative-outcome) and [finally cleanup](finally-and-resource-cleanup).
+
+### Verify externally visible state
+
+A launcher can collect the exit result and check whether complete output was committed. Record which expectations differ when the platform cannot run an application handler.
+
+## command-invocation-with-an-argument-list|Launching a Program with a Structured Argument List
+A process launcher can often receive an executable and separate argument values directly. This avoids depending on shell interpretation for ordinary paths and settings.
+
+### Trace a filename with spaces
+
+A caller supplies one argument holding `weekly report.csv`. The receiver should see that exact value as one argument according to the launcher API. See [shell argument formation](shell-command-and-program-arguments) for the separate command-line parsing step.
+
+### Test the actual receiver
+
+A benign test command can print argument counts and their reversible representations. Check spaces, empty strings, and punctuation according to the platform contract. [Text representations](values-printed-as-text) make an empty argument distinguishable from no argument.
+
+## line-focused-command-pipelines|Line-Oriented Command Pipelines
+A line-oriented pipeline can filter or summarize rows as long as its tools agree on what a line and record mean.
+
+### Trace a simple count
+
+Given three lines containing A, B, A and ordinary terminators, filtering for A yields two line records. A [prefix or exact match rule](prefix-and-suffix-matches) determines what qualifies.
+
+### Use a parser for multiline records
+
+A quoted CSV field may contain an embedded line break. A row filter applied before CSV parsing can break that record. [CSV line boundaries](csv-field-quotes-and-newlines) show when the raw line abstraction is insufficient.
+
+## shell-globs-versus-text-patterns|Filename Globs and Text Patterns
+A shell glob commonly expands to matching pathnames before a command runs. A text pattern supplied to a program may be interpreted by the program instead.
+
+### Trace a filename selection
+
+A shell can expand a pattern like `*.csv` to a list of existing matching paths. Quoting it may pass the literal characters to the program. [Quoting rules](shell-single-and-double-quoting) establish which interpretation occurs.
+
+### Check the no-match case
+
+Shells and options differ on what happens when no pathname matches. Test a directory with none as well as one with several. [Distinct boundary tests](boundary-test-cases) reveal that difference without assuming the happy path.
+
+## shell-ordering-and-locale|Locale and Ordering in Command-Line Workflows
+A locale can influence collation, message text, or textual representations. Record it when those properties affect a result.
+
+### Trace a sorted report
+
+Two systems may place accented words differently under their language-specific orders. Sorting codes by a documented consistent comparison can make a build repeatable. [Key-based sorting](sorting-using-key-functions) provides the same distinction in code.
+
+### Use a representative input
+
+ASCII-only examples may not expose a collation or decoding difference. Include accented values where appropriate and document the [inputs of a reproducible run](reproducible-program-runs).
+
+## discovering-a-command-with-path|Finding an Executable through the Search Path
+A shell can search an ordered list of directories to resolve an executable name. A different environment can select a different program with the same name.
+
+### Trace two installations
+
+If a project tool appears in two directories, the search order can pick a version available first. A [process environment](shell-environment-and-local-variables) can describe the path passed by the launcher.
+
+### Record the exact tool
+
+For a rebuild or investigation, record the selected executable and its version. A run from automation may inherit a different environment. See [toolchain settings](build-units-and-toolchain-settings).
+
+## selecting-a-script-interpreter|Selecting the Interpreter for a Script
+A script may be run by passing its path to an interpreter or by an operating-system mechanism that selects an interpreter on launch.
+
+### Trace two launches
+
+An interactive command can explicitly start Python with a script path. A Unix-style executable script can use a shebang understood by the system. Both routes can run the same [script entry point](script-entry-points).
+
+### Check installed versions
+
+A shebang using an environment lookup can resolve differently when the executable search path differs. Verify the interpreter version under actual automation if syntax or behavior depends on it. See [search path resolution](discovering-a-command-with-path).
+
+## quiet-versus-verbose-command-modes|Quiet and Verbose Command Output
+A command can provide different levels of diagnostic detail while preserving its documented data output and success signal.
+
+### Trace a status update
+
+A quiet mode may skip progress lines while still emitting an error when reading fails. A verbose mode may add steps and timings. Use [separate output streams](standard-output-and-standard-error) so data consumers receive the same shape.
+
+### Test the promised boundary
+
+Compare logical results and exit status under both modes for an ordinary input and a failed one. Avoid including private source data in extra output. [Diagnostic logging](logging-without-repeating-sensitive-inputs) explains what context suffices.
+
+## reading-a-command-help-example|Reading a Command's Help and Examples
+A help display can identify accepted argument forms, defaults, and platform options. Concrete tests reveal behavior at ambiguous boundaries.
+
+### Identify the ordinary invocation
+
+An example can show one input path and a selected output format. Help should indicate if the format has an argument and whether a path is required. [Options and operands](command-options-and-operands) explain the separate roles.
+
+### Try one deliberately omitted argument
+
+Observe whether the command uses a default, reads standard input, or reports that an input is missing. See [standard input](text-input-from-standard-stream) for one meaningful default.
+
+## process-input-from-a-test-runner|Supplying Command Input from a Test Runner
+A test can launch a real command with controlled input bytes, working directory, environment, and arguments.
+
+### Choose a format-sensitive fixture
+
+Send a short report containing an accented label and a final line without a terminator. Verify the output and error stream. [Encoding round trips](text-encoding-round-trip) and [end-of-file handling](detecting-end-of-file) describe the observed rules.
+
+### Keep the run independent
+
+Use a fresh temporary location rather than a file left by an earlier test. Track which environment settings are required for reproduction. [Independent fixtures](independent-tests-and-fixtures) define that starting state.
+
+## shell-reading-two-streams-without-stalling|Collecting Both Outputs from a Child Process
+When both output streams are piped, a parent must consume them in a way that allows the child to keep writing and finish.
+
+### Trace a stalled arrangement
+
+If a parent waits for exit while a child waits for space in a full diagnostic pipe, neither proceeds. [Pipes between commands](connecting-commands-with-a-pipe) describe why channels carry buffered streams.
+
+### Choose a suitable collection strategy
+
+A process API can collect both streams together for bounded output. Large streams may need incremental handling and limits. [Resource budgets](resource-limits-as-part-of-a-contract) help choose how much can be held safely.
+
+## captured-output-versus-terminal|Terminal and Captured Output Behavior
+A command may detect whether it writes to a terminal and choose progress formatting or buffering that would be awkward in a data file.
+
+### Trace one visible difference
+
+An interactive progress display can redraw a line repeatedly. Captured output may preserve those control characters or use plain text under another mode. [Buffered writes](buffering-and-flushing-output) can also affect when a reader sees each update.
+
+### Choose an explicit interface for consumers
+
+A fixture consuming structured output should request it if the command distinguishes modes. [Machine-readable streams](stdout-when-used-as-data) explain what should remain stable.
+
+## shell-current-process-versus-child|Changes in a Shell and in Its Child Processes
+A child normally receives an inherited environment and starting directory. Changing those settings in the child does not normally change the parent's environment.
+
+### Trace a subcommand
+
+A child helper can change to the data folder for its own work. Once it exits, the invoking shell still resolves relative paths from its earlier base. See [working directories](shell-working-directory-example).
+
+### Identify built-in operations
+
+A shell's own directory-changing command changes that shell's environment. Whether a command runs in the shell, a subshell, or a child depends on the invocation. [Working tree settings](reproducible-program-runs) are easier to reproduce when these scopes are clear.
+
+## checking-a-command-with-synthetic-file-data|Testing a Command with Synthetic Files
+Synthetic fixtures let a test exercise format boundaries and error reporting without using real personal or production data.
+
+### Trace the expected output
+
+Provide three invented rows, one containing a quoted comma. Check the result using a reader aware of that format. [CSV with embedded commas](csv-records-and-embedded-commas) gives a concrete field shape.
+
+### Exercise a normal failure too
+
+An intentionally missing fixture can verify error status and the absence of a completed output. See [test setup and assertion](test-setup-action-assertion) for separating the created files from the command action.
+
+## printing-a-command-line-for-reproduction|Recording the Arguments of a Reproducible Command
+A display of a command line should preserve argument boundaries or describe the original argument array directly.
+
+### Trace an ambiguous display
+
+Joining three argument strings with spaces can make `weekly report.csv` look like two separate values. A receiver can still have seen only one. [Direct process argument lists](command-invocation-with-an-argument-list) explain why this array is the useful evidence.
+
+### Redact private values
+
+If one argument contains a private token or path, record its role or an invented replacement. Preserve other details needed to reproduce the problem. [Synthetic data](test-data-and-privacy) provides that separation.
+
+## naming-command-exit-outcomes|Documenting What Command Exit Codes Mean
+An application can give meaning to success and failure statuses that callers use to control a workflow.
+
+### Trace two non-success outcomes
+
+A checking command may report that no records matched or that input could not be opened. Scripts should distinguish them if the command documents separate statuses. [File errors](file-errors-by-stage) explain an ordinary cause for the latter.
+
+### Verify output in each state
+
+Test a valid empty result and a failed read under the declared convention. Do not infer result solely from a blank output stream. [Exit status and output](exit-status-and-output) details those independent channels.
+
+## small-command-as-a-reusable-component|Designing a Command for Other Programs to Use
+A reusable command states how it reads data, what its success output contains, and how failures reach a caller.
+
+### Choose a small interface
+
+A quantity summary can accept a path or standard input with a declared encoding, emit one structured record, and report invalid fields separately. [Command streams](standard-output-and-standard-error) describe where outputs belong.
+
+### Test a composed use
+
+Feed one program's result into another that implements the promised consumer contract. Also exercise malformed data and a retryable I/O failure. [Integration tests](unit-test-versus-integration) verify behavior once both tools are connected.

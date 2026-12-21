@@ -1,0 +1,331 @@
+# Sets, Relations, and Discrete Functions|undergrad|mcs
+
+## sets-by-listing-and-rule|Describing a Set by Listing or by Rule
+A set records which objects belong to it. An explicit list or a predicate over a universe can describe the same set.
+
+### Choose a small universe
+
+Over the integers from zero through five, the even values form \(\{0,2,4\}\). Testing \(x\bmod2=0\) gives the same membership for that universe. See [set membership in code](set-membership-and-duplicates).
+
+### Keep the universe in the specification
+
+Applying the predicate to every integer admits infinitely many values and therefore describes another set. A selection feature can first specify allowed inputs and then select eligible items. [Domain validation](validating-parsed-values) formalizes that boundary.
+
+## sets-and-sequences-distinct|Sets and Sequences as Mathematical Models
+A sequence records positions and repeated elements. A set preserves membership while discarding both position and multiplicity.
+
+### Compare two records
+
+The sequences \((A,B,A)\) and \((B,A)\) give the same underlying set. Only the former records a second occurrence of A. A [frequency map](dictionary-count-frequencies) retains multiplicity while still losing which occurrence came first.
+
+### Pick the model from the query
+
+Asking which rooms are reserved can work with a set. Asking which room was reserved first needs ordering. See [ordered and unordered equality](ordered-and-unordered-collection-equality) for choosing an assertion that matches each interpretation.
+
+## set-complements-and-universe|Set Complements and the Universe
+The complement of a set contains all elements of a declared universe outside the set. Changing the universe changes the answer.
+
+### Trace eligibility
+
+If the only known zones are east, west, and north, and east is permitted, the complement is west and north. Adding south to the universe enlarges the complement. This is [set difference](set-union-intersection-difference) with the universe on the left.
+
+### Check future values
+
+A check saying “not east” in code may also accept a misspelling. First validate membership in the known zones or define intentional behavior for new ones. See [exhaustive decisions](exhaustive-conditions).
+
+## set-identity-by-membership|Proving Equality with Membership Tests
+Two sets are equal when every allowed element belongs to either both or neither. This can be proved with two subset directions.
+
+### Verify a distribution law
+
+A value in \(A\cap(B\cup C)\) lies in A and at least one of B or C. It therefore lies in \((A\cap B)\cup(A\cap C)\). Reversing those implications proves containment back. The [union and intersection rules](set-union-intersection-difference) justify each step.
+
+### Use a counterexample for failed claims
+
+To refute equality, exhibit one member appearing only on one side. A [symmetric difference](symmetric-difference-for-changes) identifies exactly this set of witnesses.
+
+## cartesian-products-as-pairs|Cartesian Products and Ordered Coordinates
+A Cartesian product contains ordered pairs with one coordinate from each specified set.
+
+### Enumerate a small product
+
+With two colors and three sizes, each color pairs with each size, giving six items. Pair order preserves which coordinate is color. [Nested pair iteration](nested-loop-pairs) visits all possibilities when the second traversal restarts for each first item.
+
+### Account for empty components
+
+If there are no sizes, the product is empty even with several available colors. Test this when producing configurations. A [function contract](function-contracts) should describe whether no combinations means an empty result or invalid configuration.
+
+## powerset-and-bit-patterns|Representing a Power Set with Bit Patterns
+The power set contains all subsets of a set. Indexing elements lets a Boolean choice describe each subset uniquely.
+
+### Read three bits
+
+For ordered labels A, B, C, a pattern of one, zero, one denotes A and C. All zeros denote the empty subset. With three independent choices there are eight patterns. See [recursive subset generation](generating-subsets-by-recursion) for another enumeration.
+
+### Preserve the indexing convention
+
+Reordering the labels changes how the pattern is interpreted unless positions are remapped. The [collection identifier](stable-identifiers-for-collections) associated with each position can be useful when saving such data across versions.
+
+## set-partitions-and-buckets|Partitions as Disjoint Nonempty Buckets
+A partition of a set assigns each item to exactly one nonempty subset and covers the full set.
+
+### Check the obligations separately
+
+For IDs 1, 2, 3, placing 1 and 3 together and 2 alone gives a partition. Adding 2 to both groups violates disjointness even though all IDs still appear. [Subset checks](checking-subset-constraints) can verify coverage of the declared universe.
+
+### Interpret empty labels
+
+A reporting system can show a group with no rows, but the corresponding mathematical partition omits that empty subset. See [partitioning records](partitioning-records-by-key) for verifying an implementation's output policy.
+
+## inclusion-exclusion-two-sets|Counting the Union of Two Sets
+The size of a union is the sum of member counts minus the overlap because shared members appeared twice in that sum.
+
+### Work a small overlap
+
+If 12 people attend a morning session and nine attend an afternoon session, with four in both, there are \(12+9-4=17\) distinct attendees. This depends on [set equality and membership](set-membership-and-duplicates) using stable identities.
+
+### Check a limiting case
+
+If every afternoon participant also attended in the morning, the overlap is nine and the distinct total stays twelve. This is a [subset constraint](checking-subset-constraints) supplying an immediate check on the count.
+
+## set-inclusion-exclusion-three|Inclusion–Exclusion for Three Sets
+For three sets, adding sizes and subtracting pair overlaps removes a triple member once too often. Add the triple overlap back.
+
+### Track one attendee
+
+A person in all three groups contributes \(3-3+1=1\). Someone in exactly two contributes \(2-1=1\). Someone in only one contributes one from the start. This extends [two-set inclusion–exclusion](inclusion-exclusion-two-sets).
+
+### Check with measured sizes
+
+If group sizes are 6, 5, 4, pair overlaps 2, 2, 1, and triple overlap one, the union is 11. Consistent [membership counts](dictionary-count-frequencies) can also classify each person once from the original observations.
+
+## functions-as-discrete-mappings|A Function as a Discrete Mapping
+A function assigns exactly one result to each member of its declared domain. A table or formula can specify the assignments.
+
+### Inspect a complete table
+
+A map assigning red to codes 1 and 3 and blue to code 2 is a function on those three codes. Sharing an image is allowed. Omitting code 3 makes the mapping partial on that domain. See [dictionary lookup](dictionary-lookups).
+
+### Choose the declared domain deliberately
+
+If all integers are possible inputs but most codes are unsupported, describe a valid subset or make failure an explicit outcome. [Function contracts in code](function-contracts) communicate which domain and result set callers should expect.
+
+## domain-codomain-and-image|Domain, Codomain, and Image
+A domain names allowed inputs, a codomain names the result set, and an image consists of results actually reached.
+
+### Read a finite example
+
+Map \(0,1,2\) to their squares with codomain all nonnegative integers. The image is \(\{0,1,4\}\). The value nine is permitted by the codomain but not reached by these inputs. [Discrete mappings](functions-as-discrete-mappings) describe the assignment rule.
+
+### Use the distinction in a program
+
+A report API can expose several statuses, while today's records use only two. Test every promised status using known inputs where possible. [Exhaustive case handling](exhaustive-conditions) describes the responsibility when reading those results.
+
+## injective-mappings|Injectivity and Losing Information
+A mapping is injective when different inputs always produce different outputs. A collision provides a direct counterexample.
+
+### Find a useful collision
+
+The square map on integers sends minus three and plus three to nine, so the sign is unrecoverable from its result. Restricting to nonnegative integers makes squaring injective. See [domains and images](domain-codomain-and-image).
+
+### Check encoding boundaries
+
+Joining two arbitrary fields without separators can map distinct pairs to the same string. An encoding with recoverable field boundaries avoids that collision. [Composite dictionary keys](composite-dictionary-keys) use structured boundaries for the same reason.
+
+## surjective-mappings|Surjectivity and the Choice of Codomain
+A mapping is surjective when every element of the chosen codomain is reached by at least one input.
+
+### Change one declaration
+
+Map \(\{1,2,3\}\) to their parities, with codomain odd and even. Both outcomes are reached. Including unknown as a third codomain value makes this map fail surjectivity without changing its rule. See [domain, codomain, and image](domain-codomain-and-image).
+
+### Prove coverage constructively
+
+For a small codomain, give one input per possible output. For larger sets, describe how to construct an input from a target. An [inverse mapping](inverse-of-a-bijection) needs the target to have a unique input as well.
+
+## inverse-of-a-bijection|Inverting a Bijection
+A bijection maps each output to exactly one input. Its inverse sends that output back to the unique originating input.
+
+### Reverse a small encoding
+
+If statuses draft, sent, and read map to 0, 1, and 2, then the inverse at 1 yields sent. Check both distinct outputs and complete coverage for the declared sets. This combines [injectivity](injective-mappings) with [surjectivity](surjective-mappings).
+
+### Test both directions
+
+Encoding and then decoding must recover each allowed status. Decoding and then encoding must recover every supported code too. [Round-trip tests](round-trip-tests) put those two equations into independently checkable examples.
+
+## function-composition-order|Order Matters in Function Composition
+Composing mappings passes one result into another mapping. Reversing their order can change the result or make the composition undefined.
+
+### Work two orders
+
+Let \(f(x)=x+2\) and \(g(x)=3x\). Applying f then g to four gives eighteen. Applying g then f gives fourteen. [Composing functions in code](composing-two-functions) uses the same direction of data flow.
+
+### Check the middle set
+
+A mapping delivering text is compatible with a second mapping requiring valid integer text only if all the relevant results meet that requirement. The [domain and image](domain-codomain-and-image) identify which values should be checked.
+
+## binary-relation-as-pairs|A Binary Relation as a Set of Pairs
+A binary relation records which ordered pairs satisfy a relationship. One item can relate to several others or to none.
+
+### Draw a simple table
+
+A course enrollment relation can contain (Ada, algebra), (Ada, systems), and (Bo, algebra). Using a function from person to one course would lose one enrollment. A [Cartesian product](cartesian-products-as-pairs) supplies the universe of possible pairs.
+
+### Choose the direction of a lookup
+
+Finding courses for Ada and finding attendees for algebra are queries on the same relation with different fixed coordinates. [A reverse index](invert-a-mapping) shows how software can store a second view.
+
+## reflexive-symmetric-transitive|Testing Reflexivity, Symmetry, and Transitivity
+These properties describe how a relation treats identical objects, reversing pairs, and composing consecutive pairs.
+
+### Test a small relation
+
+On people, “has the same home city as” relates each person to themselves, is symmetric, and is transitive. By contrast, directed registration from one person to the next can have (A,B) and (B,C) without (A,C). [Pairs in a relation](binary-relation-as-pairs) preserve this distinction.
+
+### Write a missing witness
+
+One absent pair (A,A) refutes reflexivity on a universe containing A. Missing (B,A) refutes symmetry only when (A,B) is present. A [test with distinguishable cases](testable-program-inputs) gives each property its own counterexample.
+
+## equivalence-classes-by-key|Equivalence Classes Formed by a Key
+An equivalence relation groups each element with all elements related to it. Equal values of a key define one such relation.
+
+### Group by a remainder
+
+Among 0 through 5, grouping by remainder modulo three gives \(\{0,3\},\{1,4\},\{2,5\}\). Every integer in that domain has one remainder. See [quotient and remainder](quotient-and-remainder) for the operation.
+
+### Connect membership and grouping
+
+Same remainder is reflexive, symmetric, and transitive because equality has those properties. Each resulting group appears in a [set partition](set-partitions-and-buckets), and referring to one group suffices when calculations depend only on the remainder.
+
+## partial-order-by-subset|Partial Order by Set Inclusion
+Inclusion orders sets by containment. Some pairs are incomparable, even if every pair would be comparable in another ordering.
+
+### Find an incomparable pair
+
+The sets \(\{a\}\) and \(\{b\}\) are incomparable under inclusion. Both lie below \(\{a,b\}\). A [subset test](checking-subset-constraints) explains which direction each relation uses.
+
+### Do not substitute a total order
+
+Sorting these sets by size makes the incomparable singleton sets tie and does not decide containment. When one configuration must supply all capabilities needed by another, compute inclusion directly or represent the [binary relation](binary-relation-as-pairs) using its actual pairs.
+
+## dependency-ordering|Dependencies as a Partial Order
+A finite acyclic dependency graph can define a partial order by reachability, including the zero-length path at each node.
+
+### Trace an indirect requirement
+
+If setup must precede build and build must precede publish, setup must precede publish even with no direct edge. Two independent jobs may be incomparable. [Relation transitivity](reflexive-symmetric-transitive) explains why the indirect requirement follows.
+
+### Check for a cycle before scheduling
+
+If publish must precede setup too, reachability relates distinct tasks in both directions. Those prerequisites cannot all hold in a sequential schedule. [Topological ordering](topological-order) constructs a valid execution order when the graph is acyclic.
+
+## inverting-a-relation|Reversing the Direction of a Relation
+The inverse of a relation reverses each ordered pair. It remains a relation even if one reversed entry has several results.
+
+### Trace an asymmetric example
+
+If team A uses tools X and Y, and team B uses X, reversing yields X used by A and B and Y used by A. A function to one team would lose a pair. See [relations as pairs](binary-relation-as-pairs).
+
+### Use the representation suited to the query
+
+A dictionary from tool to lists of teams supports repeated lookups by tool after building it once. The [reverse index](invert-a-mapping) must preserve all matches for repeated values.
+
+## universal-and-existential-tests|Universal and Existential Conditions in Programs
+A universal condition requires a predicate for every eligible element. An existential condition requires at least one witness.
+
+### Read empty input mathematically
+
+For an empty collection, “all exceed five” is true because no counterexample exists. “Some exceeds five” is false because there is no witness. This is the behavior of [any and all](folding-boolean-results) in Python.
+
+### Add a separate nonempty condition
+
+A report accepting only nonempty batches with positive counts must check both conditions. A universal check alone would accept the empty batch. [Guard clauses](guard-clauses) can state that prerequisite before scanning the input.
+
+## negating-quantified-conditions|Negating an All or Any Condition
+Negating “all satisfy the rule” yields “some violates the rule.” Negating “some satisfies it” yields “all violate it.”
+
+### Find the witness
+
+If not all invoices are paid, a concrete unpaid invoice can justify the result. In a list with paid, paid, unpaid, the final item is the witness. [Universal and existential conditions](universal-and-existential-tests) explain why an empty list cannot supply one.
+
+### Implement the complementary query
+
+A validation routine can return the first failing index and format that index for correction. An [early-exit scan](first-match-scan) stops as soon as the witness has been found.
+
+## implication-and-its-converse|Implication, Its Converse, and a Counterexample
+An implication says that whenever a premise holds its conclusion follows. Reversing the statement asks a separate question.
+
+### Check a divisibility example
+
+Every multiple of six is even. Eight is even and is not a multiple of six, so the converse fails. A premise and conclusion can be written as predicates and tested on deliberately chosen inputs. See [truth tables](boolean-truth-tables).
+
+### Check the logically equivalent form
+
+The contrapositive says that a value that is not even cannot be a multiple of six. That follows from the original statement. A [monotone predicate](monotone-predicates) is another setting where one direction of an implication matters for safely eliminating cases.
+
+## proof-by-counterexample-in-code|Using a Counterexample to Disprove an Algorithm Claim
+A counterexample shows a single allowed input violating a claimed universal result.
+
+### Choose a missing premise
+
+The claim “removing duplicates always preserves count” fails for A, A, B, which becomes A, B. If the premise guarantees all inputs distinct, that case is outside the domain. Identify [preconditions](preconditions-in-functions) before choosing the witness.
+
+### Retain the smallest clear witness
+
+Two equal values already suffice. Write down the promised output and observed one. A [minimal failing input](minimal-failing-input) can become a regression case after the algorithm or its contract is corrected.
+
+## proof-by-cases-for-a-function|Proving a Function by Cases
+A case proof covers the legal input domain with cases and shows that the contract holds for every case.
+
+### Check absolute value
+
+For an integer \(x\), when \(x\ge0\), output x. When \(x<0\), output \(-x\). Each output is nonnegative, and both together cover all ordinary mathematical integers. [Absolute value and signed calculations](negative-numbers-and-absolute-value) discuss representable limits.
+
+### Confirm each case matches execution
+
+A fixed-width implementation may need a separate rule for its minimum value because the positive counterpart does not fit. [Boundary tests](boundary-test-cases) help ensure the proof's mathematical cases correspond to the actual representation.
+
+## induction-on-a-counter|Induction Over Iteration Counts
+Induction can prove a state property for zero completed iterations and preserve it through an arbitrary next iteration.
+
+### Prove a triangular total
+
+Suppose a loop adds \(i\) at step \(i\) starting at one. At zero the sum is zero. If it equals \(k(k+1)/2\) after k steps, adding \(k+1\) gives \((k+1)(k+2)/2\). [Loop invariants](tracking-loop-invariants-by-example) connect this count to actual state.
+
+### Know which statements you proved
+
+The induction establishes the sum after any completed k. To know a program reaches the requested k, check its bounds and [progress conditions](loop-progress-conditions) separately.
+
+## pigeonhole-with-finite-labels|The Pigeonhole Principle for Finite Labels
+If more items than available categories are assigned to exactly one category each, at least one category receives multiple items.
+
+### Use a small storage example
+
+Seven keys placed into five hash buckets must share at least one bucket, regardless of the indexing function. It says nothing about which keys collide. See [hash bucket collisions](hash-bucket-collisions).
+
+### Infer a minimum maximum load
+
+With thirteen tasks spread across four groups, some group holds at least four, because capacity three per group covers only twelve. [Counting with partitions](set-partitions-and-buckets) keeps the assumptions about one assigned group explicit.
+
+## transformations-and-invariant-properties|An Invariant Under a Transformation
+An invariant is a property preserved when a specified transformation is applied. It can summarize what many distinct states have in common.
+
+### Check a swap
+
+Swapping two positions in a list preserves the sum and the multiset of values, but can change the order. A [sort postcondition](postconditions-in-functions) needs multiset equality precisely because many swaps may be made.
+
+### Use an invariant to reject a goal
+
+For operations that only swap positions, a target list with different frequencies cannot be reached. The [frequency map](dictionary-count-frequencies) supplies a direct certificate of that difference.
+
+## closure-of-a-set-under-an-operation|Closure of a Set Under an Operation
+A set is closed under an operation when applying it to allowed operands always returns an element of that set.
+
+### Check two operations
+
+Nonnegative integers are closed under addition. For subtraction, choosing two minus seven produces minus five outside the set. [A proof by cases](proof-by-cases-for-a-function) or a counterexample can justify the distinction.
+
+### Choose a valid retained domain
+
+A loop subtracting a requested amount from stock must ensure the amount is no greater than the current stock to preserve nonnegativity. Express that invariant in the [update contract](function-contracts) and test an amount exactly equal to stock.

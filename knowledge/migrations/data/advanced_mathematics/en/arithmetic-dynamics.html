@@ -1,0 +1,100 @@
+<h2>Rational maps and their orbits</h2>
+<p>Arithmetic dynamics studies iterations of a map on points with arithmetic coordinates.
+Let \(K\) be a number field and \(f\) a rational self-map of the projective line
+\(\mathbb P^1\) of degree \(d\ge2\). It can be represented by two homogeneous polynomials
+\(F,G\) of degree \(d\) with no common projective zero. The rule is
+\(f([a:b])=[F(a,b):G(a,b)]\), which includes poles and the point at infinity \([1:0]\).
+The \(n\)th iterate \(f^n\) has degree \(d^n\).</p>
+<p>A point \(P\) is periodic if \(f^m(P)=P\) for some \(m\ge1\).
+It is preperiodic if its forward orbit is finite, equivalently if
+\(f^n(P)=f^m(P)\) for \(0\le m&lt;n\). Once a point repeats, all later values repeat
+with the same interval. The map \(f(z)=z^2-1\) illustrates three behaviors.
+\[
+ \begin{array}{rcl}
+ 0 &amp;\to&amp; -1\to 0\to -1\to\cdots\\
+ 1 &amp;\to&amp; 0\to -1\to 0\to\cdots\\
+ 2 &amp;\to&amp; 3\to 8\to 63\to\cdots .
+ \end{array}
+\]
+The point \(0\) has period two. The starting value \(1\) reaches that cycle
+after one step. The orbit of \(2\) grows indefinitely since \(x^2-1&gt;x\)
+for all integers \(x\ge2\). The point at infinity is a fixed point of the polynomial map.</p>
+<figure>
+  <img src="/static/knowledge/figures/iteration-z2-minus-1.webp" width="896" height="688"
+       alt="Cobweb diagram for y = x² − 1 and y = x. Arrows lead from x = 1 to 0, then from 0 to −1 and back.">
+  <figcaption>Each vertical step hits the parabola at \(y=f(x)\). A horizontal step
+  moves to the diagonal, where this value becomes the next \(x\). Starting at \(1\)
+  enters the closed cycle between \(0\) and \(-1\).</figcaption>
+</figure>
+
+<h2>Logarithmic height and a uniform error</h2>
+<p>For coprime integer coordinates \([a:b]\in\mathbb P^1(\mathbb Q)\), define
+\(h([a:b])=\log\max(|a|,|b|)\). It measures the size of the numerator and denominator
+after reduction. Over a number field one uses all places:
+\[
+ h([a:b])=\frac{1}{[K:\mathbb Q]}\sum_v[K_v:\mathbb Q_v]\log\max(|a|_v,|b|_v).
+\]
+Here \(\mathbb Q_v\) denotes the completion at the place below \(v\), and
+the absolute values extend the usual archimedean and \(p\)-adic ones.
+The product formula makes height independent of a common scaling of \(a,b\).
+The local degrees give the same absolute height when the coordinates are
+viewed in a larger number field.</p>
+<p>The basic estimate is \(h(f(P))=d\,h(P)+O_f(1)\), uniformly in \(P\).
+Over \(\mathbb Q\), clear denominators in \(F,G\). Evaluating the monomials gives
+\(\max(|F(a,b)|,|G(a,b)|)\le C\max(|a|,|b|)^d\). On the compact real boundary
+\(\max(|a|,|b|)=1\), the maximum of the two polynomial values in absolute value
+has a positive minimum, because they never vanish together. Homogeneity gives
+the matching lower bound before cancellation. Bézout identities from the resultant
+express fixed multiples of powers of \(a\) and \(b\) as combinations of
+\(F(a,b),G(a,b)\). Coprimality of \(a,b\) then bounds the gcd of the image
+coordinates by a fixed integer, so cancellation changes the logarithm by a bounded amount.</p>
+
+<h2>Canonical heights by telescoping</h2>
+<p>Write \(h_j=h(f^j(P))\) and choose \(C_f\) with \(|h_{j+1}-dh_j|\le C_f\).
+Then
+\[
+ \left|\frac{h_{j+1}}{d^{j+1}}-\frac{h_j}{d^j}\right|
+ \le\frac{C_f}{d^{j+1}}.
+\]
+The geometric series converges. This gives the canonical height and its scaling law:
+\[
+ \widehat h_f(P)=\lim_{n\to\infty}d^{-n}h(f^n(P)),
+ \qquad \widehat h_f(f(P))=d\,\widehat h_f(P).
+\]
+Summing the error shows \(|\widehat h_f(P)-h(P)|\le C_f/(d-1)\).
+The bounded difference and the scaling law determine the canonical height uniquely.
+A difference between two such functions would grow by \(d^n\) along iteration and
+stay bounded at the same time, forcing it to vanish. For \(f(z)=z^d\) over
+\(\mathbb Q\), coprime coordinates remain coprime after taking powers.
+Thus \(h(f(P))=d\,h(P)\) exactly and the ordinary height is already canonical.
+<cite data-source-url="https://archive.numdam.org/item/CM_1993__89_2_163_0/" data-source-title="Gregory Call and Joseph Silverman, Canonical heights on varieties with morphisms (1993)"></cite></p>
+
+<h2>Why height zero gives a finite orbit</h2>
+<p>A finite orbit has bounded ordinary height, so its canonical height is zero.
+Conversely, if \(\widehat h_f(P)=0\), the scaling law keeps it zero along the orbit.
+The ordinary heights of all iterates are therefore at most \(C_f/(d-1)\).
+All iterates lie in the fixed number field \(K(P)\), because \(f\) is defined over \(K\).
+Northcott’s theorem gives finitely many points of bounded height over such a
+field. Over \(\mathbb Q\) this follows directly from the finite number of reduced
+integer pairs in a bounded range. The number-field statement generalizes this using
+height and algebraic degree. Some iterate must repeat, so over number fields
+\[
+ P\text{ is preperiodic}\quad\Longleftrightarrow\quad\widehat h_f(P)=0.
+\]
+For a fixed \(f\), the tail of the height limit after \(n\) iterates is bounded by
+\(C_f/(d^n(d-1))\). An approximation with a certified positive lower bound proves
+that the orbit is infinite.</p>
+
+<h2>Local conditions and uniform bounds</h2>
+<p>At a place of good reduction, the map keeps its degree and reduction commutes
+with iteration. The reduction of a point of exact period \(m\) has period dividing \(m\).
+This can rule out possible global periods. Finite residue fields can also turn infinite
+orbits into finite ones. For \(z^2-1\), the starting value \(2\) reduces modulo \(3\)
+to the cycle \(2\to0\to2\), despite having an unbounded orbit over \(\mathbb Q\).
+Combining such local data with global bounds is often essential.</p>
+<p>Northcott gives finiteness for each fixed map over each fixed number field.
+Morton and Silverman conjectured a uniform bound. On \(\mathbb P^1\) it should
+depend only on \(d\) and \([K:\mathbb Q]\), while \(f\) and \(K\) vary. The
+constant in the individual height estimate depends on the coefficients of \(f\).
+Proving uniformity therefore requires control over entire families of maps.
+<cite data-source-url="https://doi.org/10.1155/S1073792894000127" data-source-title="Patrick Morton and Joseph Silverman, Rational periodic points of rational functions (1994)"></cite></p>

@@ -1,0 +1,331 @@
+# Parallel Computing Foundations|undergrad|openmp-spec
+
+## parallel-concurrency-and-simultaneous-execution|Concurrency and Parallel Execution
+Concurrency organizes tasks whose execution can overlap in time. Parallel execution requires some work actually running at the same time.
+
+### Trace two timelines
+
+One core can alternate between a downloader and a reporting task as each waits. Two cores can compute different reports simultaneously. [Process execution states](process-ready-running-blocked) explain the first schedule.
+
+### Check the workload goal
+
+Overlapping waits can improve responsiveness even if CPU calculations execute on one core. A work-sharing design should identify which data tasks share. See [processes and threads](processes-and-threads-by-example).
+
+## parallel-data-splitting-into-chunks|Splitting Data into Independent Chunks
+Data parallel work can apply one operation to several disjoint parts of input, then combine compatible results.
+
+### Trace a count
+
+Split six records into two groups of three and count valid rows in each. If those counts are two and one, the total is three. [Associative combining](associativity-for-combining-summaries) explains why adding works.
+
+### Check hidden dependencies
+
+Each chunk may need information from its neighbors if the operation uses adjacent pairs. Retain a boundary reading or use a different partition. [Neighbor comparisons](adjacent-pair-iteration) give the relevant dependence.
+
+## parallel-task-graph-and-runnable-work|A Task Graph and Its Ready Work
+A task graph describes dependencies and independent work. A task is ready when all its required predecessors have completed.
+
+### Trace a fork and join
+
+One read action produces inputs for two calculations, both needed for a final report. Once reading ends, both calculations can run. [Topological ordering](topological-order-by-hand) gives a sequential view of these dependencies.
+
+### Use readiness to decide what to start
+
+Adding more workers cannot run the report early if its inputs are missing. [Service dependencies](services-latency-of-parallel-dependencies) give an example where waiting for the slow task determines elapsed time.
+
+## parallel-critical-path-work-span|Work and Critical Path Length
+Total work sums all task durations under a model. The critical path is the longest chain of dependent work and bounds an ideal schedule's completion time.
+
+### Trace a small graph
+
+A two-unit read precedes branches of durations three and five, followed by a one-unit result. Work is eleven. The longest chain has \(2+5+1=8\) units. [Task graph readiness](parallel-task-graph-and-runnable-work) identifies the legal overlap.
+
+### Compare limits
+
+Even with many workers the dependent chain remains. With fewer workers some independent work may also run sequentially. [Throughput under concurrency](perf-scaling-capacity-with-concurrency) covers measurement beyond this model.
+
+## parallel-serial-fraction-speedup|A Serial Fraction Limits Speedup
+When a fixed workload has a part that must run serially, speeding up only the remaining part leaves a lower bound on total time.
+
+### Work a simple scenario
+
+If half the work is serial and half can ideally run twice as fast, time becomes \(0.5+0.25=0.75\) of the original. Speedup is \(4/3\). [Estimating improvement in one part](perf-which-part-dominates-total-time) uses the same decomposition.
+
+### Check ideal assumptions
+
+Communication, overhead, and changed problem size can affect actual results. Compare measured worker counts with [representative workloads](perf-benchmarking-with-useful-workloads).
+
+## parallel-speedup-and-efficiency|Speedup and Efficiency for Parallel Work
+Speedup compares elapsed time on a baseline with another configuration. Efficiency divides that speedup by the number of workers relative to a one-worker baseline.
+
+### Compute a practical ratio
+
+If a job takes twelve seconds on one worker and four on four workers, speedup is three and efficiency is \(3/4\). [Worker count and throughput](perf-scaling-capacity-with-concurrency) describes what other measurements might matter.
+
+### Keep the numerator comparable
+
+Use the same output and work definition for both configurations. Sometimes the one-worker version uses a different algorithm, which should be stated. See [paired measurements](perf-paired-tests-under-similar-conditions).
+
+## parallel-static-and-dynamic-task-distribution|Static and Dynamic Work Distribution
+Static scheduling assigns parts in advance. Dynamic scheduling gives workers more work as they become available under a policy.
+
+### Trace unequal tasks
+
+Two workers assigned heavy-heavy and light-light chunks can finish at very different times. A shared ready queue can let the earlier worker take another pending piece. [Per-key work queues](per-key-work-queues) also have an ordering policy.
+
+### Account for assignment cost
+
+Very small dynamically chosen tasks can spend more time in coordination. Measure chunk sizes and completion counts rather than relying on worker utilization alone. See [batching overhead](perf-when-batching-saves-fixed-overhead).
+
+## parallel-load-balance-and-final-worker|When One Worker Finishes Last
+A phase needing all worker results cannot finish until its slowest required worker is done.
+
+### Trace chunk imbalance
+
+Three chunks take two, two, and eight seconds on separate workers. Their work sums to twelve seconds and phase completion takes at least eight. Dividing by three alone predicts an unrealizable four unless work is redistributed. See [critical path and work](parallel-critical-path-work-span).
+
+### Choose a better boundary
+
+Smaller independently scheduled chunks may balance remaining work, at coordination cost. [Static and dynamic distribution](parallel-static-and-dynamic-task-distribution) explains that tradeoff.
+
+## parallel-waiting-at-a-barrier|Waiting for a Parallel Phase at a Barrier
+A barrier lets participating workers continue only after the expected participants have reached the synchronization point.
+
+### Trace two phases
+
+Two workers prepare independent halves of an output. A later operation combining both needs a complete snapshot. Barrier participation can establish that both preparation steps finished. [Task graph dependencies](parallel-task-graph-and-runnable-work) identify the wait.
+
+### Check failure and participant count
+
+If one participant exits or never reaches the barrier, others may wait under the chosen API. Define failure behavior and use [bounded waits](retry-delay-and-total-deadline) where the contract allows.
+
+## parallel-shared-counter-interleaving|Interleavings of a Shared Counter
+A counter increment may consist of a read, computation, and write. Interleaving those steps risks losing an intended update under an uncoordinated model.
+
+### Trace a schematic schedule
+
+Both workers read ten before either writes. Both calculate eleven, then both store it. This illustrates the same lost-update pattern as [separate database reads and writes](sql-read-modify-write-lost-update).
+
+### Use the language's actual coordination model
+
+Unsynchronized access may have stronger consequences than that illustrative schedule in some languages. Choose an atomic or synchronized update allowed by the runtime. See [shared worker state](processes-and-threads-by-example).
+
+## parallel-local-counter-and-reduction|Local Counters and a Final Reduction
+Independent counters let workers accumulate part of a result without updating one shared cell on every item.
+
+### Trace three partitions
+
+Worker totals of 3, 8, and 2 combine to 13. The join needs one total from each worker. [Local map and reduce](map-reduce-local-example) explains when such contributions summarize the intended data.
+
+### Check empty work
+
+A worker with no items can supply zero for a count. Another operation may need an explicitly absent result. See [identity elements](identity-element-for-a-fold).
+
+## parallel-reduction-tree-by-example|Combining Worker Results in a Reduction Tree
+A reduction tree combines independent partial results in levels, potentially shortening the sequential chain of combination steps.
+
+### Trace four partial totals
+
+Combine 2 and 4 to get 6 and 5 and 7 to get 12. Then combine 6 and 12 to get 18. There are three additions across two levels. [Work and critical paths](parallel-critical-path-work-span) distinguish those counts.
+
+### Choose a lawful combine rule
+
+Changing grouping can change a nonassociative calculation. Keep the required order or choose suitable state. [Associative operations](associativity-for-combining-summaries) explain the property used.
+
+## parallel-float-reduction-and-repeatability|Repeatability in a Floating-Point Reduction
+Floating-point additions can round differently under different groupings. Worker scheduling or chunk boundaries can expose that difference.
+
+### Trace a cancellation case
+
+Adding \(10^{16}\), \(1\), and \(-10^{16}\) in ordinary binary64 can give zero when the first pair rounds to \(10^{16}\). Combining the large opposite terms first instead leaves one. See [binary rounding](binary-fraction-rounding).
+
+### State the required guarantee
+
+A reproducible result may need a fixed order or an algorithm with appropriate precision. [Numerical tolerances](float-tolerance-tests) express an allowed difference when exact reproducibility is unnecessary.
+
+## parallel-lock-for-a-shared-record|Protecting a Shared Record with a Lock
+A lock can restrict a critical section to one participating worker at a time. Every relevant access needs to follow the supported protocol.
+
+### Trace a two-field update
+
+A queue changes both an items list and a separate count. Another worker should not observe a new count with the old list if the interface promises consistency. [Representation invariants](representation-invariant-for-an-object) identify the shared property.
+
+### Keep locked work scoped
+
+Operations that wait on unrelated tasks can increase contention or introduce dependencies. Check the required observations before moving an action outside the section. [Lock ordering](sql-consistent-order-of-lock-acquisition) illustrates a related wait concern.
+
+## parallel-deadlock-with-two-locks|How Two Waiting Workers Can Deadlock
+A cycle of waiting can prevent participants from reaching the releases that would let others proceed.
+
+### Trace a benign example
+
+Worker one holds A and requests B. Worker two holds B and requests A. Neither reaches its normal release. A [prerequisite cycle](dependency-graph-cycle-example) gives a graph representation of the waits.
+
+### Check ordering in the design
+
+A consistent acquisition order avoids this two-lock pattern when every participating path respects it. Apply the rule at the resource interface. See [consistent lock acquisition](sql-consistent-order-of-lock-acquisition).
+
+## parallel-producer-and-consumer-through-a-buffer|A Producer and Consumer with a Shared Buffer
+A buffer can decouple production and consumption times while preserving a defined order or another delivery policy.
+
+### Trace a short burst
+
+A producer emits A and B before the consumer reads anything. The buffer retains both if capacity permits. The first consumed item depends on its [queue ordering](fifo-queue-example).
+
+### Plan constrained capacity
+
+When capacity is reached, a producer may wait, receive a failure, or follow a deliberate drop policy. [Backpressure](services-backpressure-on-an-input-queue) gives the feedback principle.
+
+## parallel-false-sharing-in-a-conceptual-cache|False Sharing on a Shared Cache Line
+Workers updating different memory locations can still contend if those locations occupy the same cache line under a coherence protocol.
+
+### Trace two counters
+
+Each of two threads can update its own counter without sharing the counter value. If the adjacent counters occupy one line, writes can still affect which core holds a usable copy. [Layout and addresses](addressing-a-byte-array) explain the possible adjacency.
+
+### Measure under comparable layout
+
+A changed layout can reduce contention but increase memory use. Check performance and correctness under the actual worker scenario. See [paired benchmarks](perf-paired-tests-under-similar-conditions).
+
+## parallel-sharing-read-only-data|Sharing Read-Only Data Between Workers
+Workers can use a common immutable input without coordinating write access to that input during their calculations.
+
+### Trace an independent lookup
+
+Two workers can read the same table of numeric rates while computing separate reports. If the table changes during one report, identical inputs can produce conflicting classifications. See [configuration snapshots](mapping-records-with-shared-dependencies).
+
+### Define publication of new data
+
+A new version can be prepared separately and handed to later jobs. Readers keep one chosen snapshot when required. [Immutable data updates](functional-immutable-update) describe that contract.
+
+## parallel-splitting-matrix-work-by-row|Parallel Work on Matrix Rows
+An operation can assign each output row to a worker when output writes are separate and any shared inputs remain suitably available.
+
+### Trace row sums
+
+For rows [2, 3] and [4, 6], separate workers can compute five and ten. The output positions preserve original row identity. [Row and column indices](grouped-row-and-column-indices) identify those positions.
+
+### Check when rows are dependent
+
+A running total over rows needs earlier results or an additional combine pass. [Prefix scans](prefix-total-scan) show the dependency introduced by that output.
+
+## parallel-vector-width-and-remainder|Vector Width and the Last Partial Block
+A vector operation can process several data elements per instruction under its representation. The final elements need a rule when length is not a multiple of that width.
+
+### Trace a width-four loop
+
+Ten elements contain two full groups of four and a tail of two. The last group can use supported masking or scalar work. [Fixed-size batches](fixed-size-batches) give the same quotient-and-tail structure.
+
+### Test small counts
+
+Check zero, three, four, and five items under the actual bounds. A code path exercised only at exact multiples could miss elements beyond its last vector. See [off-by-one errors](loop-off-by-one).
+
+## parallel-transfer-time-and-work-on-an-accelerator|Data Transfer and Work on an Accelerator
+Moving data to or from another execution device can contribute to total time even when the computation on that device is short.
+
+### Trace a simplified operation
+
+A calculation taking one millisecond on a device can require three milliseconds of total transfers. An end-to-end improvement depends on both. [Defining the timed operation](perf-define-the-operation-before-timing) provides the observation boundary.
+
+### Consider repeated work on resident data
+
+A batch can reuse data already transferred when its contract allows that. Include eventual output transfer if callers need it. See [fixed overhead and batching](perf-when-batching-saves-fixed-overhead).
+
+## parallel-data-layout-contiguous-access|Contiguous Access and Data Layout
+Reading neighboring elements in memory can use storage and cache behavior differently from visiting values separated by a large stride.
+
+### Trace a simple grid
+
+A row-major layout makes two neighboring columns consecutive. Stepping down rows in one column can jump by the row width. [Flattened row-major indexing](flattening-row-major-grid) supplies the precise offsets.
+
+### Compare like work
+
+Reordering traversal can also change computed groups or update order. Verify output equality under the declared [invariants](tests-for-function-invariants) before interpreting timing.
+
+## parallel-performing-tasks-in-different-order|Different Execution Orders and Deterministic Results
+Concurrent tasks may finish in another order than they were started. A deterministic result uses documented ordering or a combination rule that makes completion order irrelevant.
+
+### Trace a result list
+
+Jobs one, two, and three may finish as two, three, one. Storing results by original ID can still present them as one, two, three. [Stable identities](stable-identifiers-for-collections) support that selection.
+
+### Check where order changes meaning
+
+Concatenating results on arrival yields different text when completion order changes. [Order-sensitive reduction](reduction-under-order-sensitive-operations) explains which transformations preserve order.
+
+## parallel-testing-overlap-with-a-barrier|Testing Overlap at Known Synchronization Points
+A parallel test can coordinate workers so important operations definitely overlap or occur in a particular sequence.
+
+### Trace two concurrent reads
+
+Have both synthetic workers record a starting counter before letting either continue. Verify the expected result of both subsequent updates. See [shared counter interleavings](parallel-shared-counter-interleaving).
+
+### Keep tests bounded
+
+If a worker fails before reaching the synchronization point, the test should have a diagnostic or bounded wait. [Barrier behavior](parallel-waiting-at-a-barrier) explains why.
+
+## parallel-map-output-position-and-order|Keeping Output Positions in a Parallel Map
+A parallel map can compute individual outputs independently while preserving their original positions at assembly.
+
+### Trace three conversions
+
+Inputs at positions zero, one, and two finish in reverse order. Recording their indices allows assembling them in source order. [Enumerated iteration](enumerating-values-with-indices) provides those indices.
+
+### Decide the interface carefully
+
+A consumer needing results as soon as ready may accept completion order with identity attached. A batch result may require the original order. See [parallel scheduling and determinism](parallel-performing-tasks-in-different-order).
+
+## parallel-shared-state-versus-messages|Shared State and Messages in Parallel Programs
+Parallel work can coordinate through shared objects or by sending explicit messages. Each choice needs rules about ownership and when values are visible.
+
+### Trace a local calculation
+
+A worker may update a shared totals record under synchronization, or send a partial total to a combining worker. [Local counters and reduction](parallel-local-counter-and-reduction) illustrates the latter strategy.
+
+### Check result lifetimes
+
+When passing a message containing mutable data, define whether it is copied or transferred. [Input ownership](input-ownership-in-functions) provides the common contract.
+
+## parallel-finding-a-result-and-canceling-rest|Using One Parallel Result and Canceling the Rest
+A parallel search can accept one result and stop unnecessary remaining work when its specification allows any valid witness.
+
+### Trace competing matches
+
+Two workers can find different valid positions. Returning whichever finishes first does not guarantee the earliest position in the input. [First-match scanning](first-match-scan) defines that stronger rule.
+
+### Check effects of cancellation
+
+Outstanding work may already have produced state changes. Verify cleanup and report the chosen result deliberately. [Cooperative cancellation](cancellation-as-a-cooperative-outcome) describes stopping at valid boundaries.
+
+## parallel-limiting-open-resources-per-worker|Bounding Resources Across Parallel Workers
+A per-worker resource need multiplies with active workers. Choose limits based on the shared environment and actual workload.
+
+### Trace an open-handle count
+
+If every worker holds two open files, eight workers can hold sixteen concurrently. Additional application handles also count against a relevant limit. [Process resource limits](process-resource-limits) identify the shared budget.
+
+### Test the intended overhead
+
+Reducing workers may preserve usability while changing throughput at peak load. Compare with [complete work measurements](perf-measure-throughput-with-completed-work).
+
+## parallel-local-work-before-communication|Reducing Communication with Local Work
+A worker can combine data locally before sending partial results when the chosen summary preserves all needed information.
+
+### Trace two counts
+
+Sending one count from each partition uses fewer messages than sending each matching record. A consumer requesting the actual records has a different output requirement. See [output size bounds](work-needed-to-write-output).
+
+### Keep sufficient state
+
+To combine means correctly, send sums and counts. [Associative summary design](associativity-for-combining-summaries) explains why a local mean alone may be insufficient.
+
+## parallel-checking-total-work-and-final-result|Checking Work Conservation in a Parallel Job
+A data-parallel job should account for every intended input contribution even when tasks overlap or are retried.
+
+### Trace two adjacent chunks
+
+Ranges \([0,4)\) and \([4,8)\) cover eight positions. If the first included four as well, one item would be counted twice. [Half-open slices](sequence-slice-boundaries) give the indexing convention.
+
+### Check retries and missing outputs
+
+Stable chunk identities let a combining stage recognize overlapping deliveries of one result. Assert known counts and a small independently computed output. See [repeated events](handling-duplicate-events).

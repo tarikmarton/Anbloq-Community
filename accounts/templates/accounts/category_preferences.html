@@ -1,0 +1,16 @@
+{% extends "discussions/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Category filters" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <h1>{% trans "Category filters" %}</h1>
+    <p>{% trans "Checked categories are hidden for this browser session. Hiding a main forum also hides all its subcategories." %}</p>
+    <p>{% trans "Sexual and nudity-related +18 subcategories are hidden by default. You can enable them individually; NSFW content still requires the separate 18+ opt-in." %}</p>
+  </header>
+  <section class="settings-panel" id="categories">
+    {% include "accounts/components/category_preferences_form.html" %}
+  </section>
+</div>
+{% endblock %}

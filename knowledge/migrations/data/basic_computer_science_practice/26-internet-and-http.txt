@@ -1,0 +1,331 @@
+# Internet and HTTP Fundamentals|undergrad|networking-book,http-semantics
+
+## networking-client-and-server|Client and Server Roles in a Network Request
+A client initiates a request under a protocol. A server receives compatible requests and supplies responses or another documented outcome.
+
+### Trace one exchange
+
+An application asks a service for a document by its identifier. The service locates the document and returns its content or an absent result. [Function contracts](function-contracts) provide a local analogue for expected inputs and outputs.
+
+### Separate role from hardware
+
+A program can serve incoming requests while acting as a client of a storage service. Name the roles for each connection before interpreting timeouts. See [unknown outcomes after a timeout](timeouts-when-outcome-is-unknown).
+
+## network-byte-streams-and-packets|Messages, Streams, and Network Packets
+An application message has a meaning under its own format. A transport stream or a packet can represent only part of that exchange.
+
+### Trace divided input
+
+One application can send a five-byte record and a receiver can observe two bytes followed by three under a stream interface. The underlying packet layout need not match those reads. Review [fixed-size reads](reading-a-fixed-size-block).
+
+### Write an explicit framing rule
+
+A receiver needs a delimiter with escaping, a length field, or another boundary convention. [Delimiter and length framing](delimiter-versus-length-framing) compares two such policies.
+
+## network-local-vs-remote-host|Local and Remote Hosts in a Connection
+A program's connection endpoint is interpreted from the network context where it runs. Local and remote refer to the participating environments.
+
+### Trace loopback
+
+A local test client can connect to a service on the same host through a loopback address. Running the client in a separate environment may make its loopback name another local stack. [Process environments](source-program-and-process) identify which instance is observing the connection.
+
+### Record enough to reproduce a problem
+
+Name the endpoint, the launch environment, and which role listens. Keep service setup distinct from application behavior. [Reproducing program runs](reproducible-program-runs) supplies this inventory.
+
+## network-ip-address-and-hostname|IP Addresses and Hostnames
+An IP address identifies a network-layer endpoint under its addressing scheme. A hostname can have records that resolve to current addresses.
+
+### Trace a moving service
+
+A service name can remain stable after its addresses change. A caller resolving the name may receive multiple IPv4 or IPv6 addresses. [A reverse lookup map](invert-a-mapping) illustrates why labels and values need not pair one to one.
+
+### Account for cached records
+
+A client or resolver may continue using an earlier response until its freshness policy requires another lookup. See [DNS caching](dns-caching) for how record lifetimes affect that transition.
+
+## network-port-and-service-role|IP Addresses, Transport Ports, and Services
+A transport port helps distinguish endpoints on a host under a transport protocol. Address, port, and protocol all affect the destination.
+
+### Trace two listeners
+
+A host can expose one service on TCP port 8000 and another on TCP port 9000. Sending to the same IP with a different port can reach different code. [Client and server roles](networking-client-and-server) identify which endpoint initiates the exchange.
+
+### Keep protocol separate
+
+A UDP endpoint with the same numeric port as a TCP endpoint belongs to a different transport. [UDP and TCP choices](network-udp-or-tcp-by-example) describe their distinct delivery models.
+
+## network-cidr-prefix-example|Reading a Small CIDR Prefix
+A prefix length gives the number of leading address bits shared by addresses in that block.
+
+### Work an IPv4 example
+
+The documentation prefix 192.0.2.0/24 fixes its first 24 bits and leaves eight bits varying. That block contains 256 addresses. Particular network rules may reserve some. [Unsigned bit fields](unsigned-range-for-width) determine the number of possible suffixes.
+
+### Distinguish route matching
+
+An address like 192.0.2.9 belongs to that prefix. If several forwarding entries match, a router commonly selects the most specific one under the forwarding model. See [longest prefix matching](ip-longest-prefix-match).
+
+## network-local-link-and-next-hop|A Local Link and the Next Hop
+A host can send a packet directly toward a destination on its local link or send it to a router that can forward it farther.
+
+### Trace an off-link destination
+
+A routing decision selects a local next hop. The packet still names its remote network destination, while the local link transmission uses the next hop's link addressing. [Next-hop resolution](next-hop-resolution) gives examples of obtaining the required local information.
+
+### Separate hops from the final endpoint
+
+A later router can select another link. Walk the path one hop at a time and keep the final network destination distinct. [Directed graph paths](walks-and-simple-paths) provide a model for that route.
+
+## network-name-resolution-cache-first-look|Name Resolution and a Cached Answer
+A resolver can reuse a previous name-resolution response according to its cache rules. Knowing which cache supplied it helps explain what address a client observes.
+
+### Trace one address change
+
+An earlier query can return one address and a later authoritative answer another. A client with a still-usable cached first result can continue using it. See [DNS caching rules](dns-caching).
+
+### Check the queried record type
+
+An application may request IPv4 and IPv6 results separately, with one present and the other missing. [Hostname and address distinctions](network-ip-address-and-hostname) explain why a name can have several independent results.
+
+## network-latency-and-transfer-rate|Latency and Transfer Rate
+Latency measures elapsed time for an event or round trip. Transfer rate measures data delivered per unit time.
+
+### Compute a rough transfer
+
+At a sustained 10 megabits per second, sending one megabit uses 0.1 seconds of transmission at that rate, before accounting for waits and protocol behavior. A [unit-aware calculation](values-with-units) distinguishes bits from bytes.
+
+### Choose a useful observation
+
+A tiny request may be dominated by waiting for a round trip. A larger response may spend much longer transferring bytes. [Packet delay](packet-switching-delay) separates contributing components under a model.
+
+## network-lost-response-vs-undelivered-request|When a Missing Response Leaves the Result Unknown
+Seeing no response does not establish whether a server received or acted on the request. Application-level confirmation needs a separate contract.
+
+### Trace two possibilities
+
+A request may never have arrived, or a server may have changed a setting before its response was lost. Both can end with the same client timeout. See [timeouts and unknown outcomes](timeouts-when-outcome-is-unknown).
+
+### Decide how to repeat
+
+A request setting a stable state can be designed to tolerate repeat delivery. A request creating a new record needs a repeat identity or another policy when applicable. [Idempotent transitions](idempotent-state-transitions) formalize the simplest case.
+
+## network-udp-or-tcp-by-example|Choosing a Stream or Datagram Transport
+A byte stream and a datagram service expose different boundaries and delivery guarantees to application code.
+
+### Choose an example with ordered bytes
+
+A file reader expecting every byte in order can suit a reliable stream interface. It still needs application record framing. See [TCP byte streams](tcp-byte-stream).
+
+### Choose an example with independent samples
+
+An application may use datagrams where each sample is useful independently and its rules tolerate loss or reordering. Document the required handling of missed samples. [UDP datagrams](udp-datagrams) describe which guarantees have to come from higher layers.
+
+## network-packet-size-and-overhead|Packet Size, Payload, and Headers
+A packet contains addressing or protocol information alongside data. The usable payload depends on the layers and their headers.
+
+### Calculate a conceptual budget
+
+If a selected packet budget is 1000 bytes and its headers use 60, up to 940 remain for the payload under that example. [Explicit size units](values-with-units) keep the subtraction correct.
+
+### Check constraints per path
+
+Different links can support different maximum packet sizes, and a protocol can add options or encapsulation. The application should use documented transport and [path MTU behavior](path-mtu-discovery) rather than assume one constant fits every path.
+
+## network-byte-order-and-wire-format|Byte Order in a Network Format
+A multi-byte field's wire order supplies the same interpretation across hosts with different native storage layouts.
+
+### Trace a length field
+
+A protocol declaring a big-endian unsigned length interprets bytes 00 08 as eight. Using little-endian decoding gives 2048. See [byte ordering](reading-byte-order) for the differing arithmetic.
+
+### Test with a published example
+
+A round trip on one host can pass when both parts use the same wrong order. Include a specified byte sequence and its known value. [Testing encoders and decoders](round-trip-tests) explains why this catches a shared mistake.
+
+## network-partial-receives-by-example|Receiving a Stream Record Across Several Reads
+A stream reader may receive a partial header, a partial payload, or bytes from several logical records in one read.
+
+### Trace two arrivals
+
+A two-byte header arrives as one byte then another. The completed header announces three payload bytes. Read until those bytes arrive or exhaustion is reported. [Length-prefixed records](length-prefixed-records-by-example) define this boundary.
+
+### Preserve trailing bytes
+
+A read may supply the end of the first payload and the start of a second header. Keep unread bytes for the next parse step. See [incremental application framing](application-level-framing).
+
+## network-reading-http-request|Reading the Parts of an HTTP Request|http-semantics
+An HTTP request identifies a method and target and can supply field metadata and content under the chosen protocol.
+
+### Trace a read request
+
+A client requests a particular document by its path using GET. A request field can express which representation it prefers. The server's response can use metadata to state what it returned. [Client and server roles](networking-client-and-server) supply the surrounding exchange.
+
+### Check application interpretation
+
+A path parameter naming a record and a query parameter selecting a representation need documented meanings. A [request contract](function-contracts) gives callers a way to distinguish a valid read from malformed input.
+
+## network-reading-http-response|Reading the Parts of an HTTP Response|http-semantics
+An HTTP response conveys status, field metadata, and sometimes content. Interpret the content under both the status and its representation metadata.
+
+### Trace two outcomes
+
+A read can produce a successful response with a stored summary or a not-found response with an error description. Both may contain text or JSON. The status supplies context for the [structured result](result-records-for-decisions).
+
+### Handle responses without content
+
+Some response semantics omit content, such as a successful response with status 204. A parser expecting JSON on every result can fail on a valid empty response. [Absence policies](unset-empty-zero) help define that case.
+
+## network-http-method-intent|Intent and Effects of HTTP Methods|http-semantics
+HTTP method semantics describe a request's intended effect, including properties that help clients decide how requests may be repeated.
+
+### Compare reading and setting
+
+GET requests a representation. PUT asks to create or replace the state of a resource with the supplied representation, subject to the server's rules. Setting one value twice can preserve the intended state. See [idempotent transitions](idempotent-state-transitions).
+
+### Account for different response observations
+
+A repeated request can return different status or timing while having the same intended effect on the server. [Retried operations](retrying-a-function-safely) explain why observable ancillary effects form an additional concern.
+
+## network-http-content-type|Content Type and the Bytes in an HTTP Message|http-semantics
+Content-Type describes the format of the associated representation. It helps a recipient choose how to interpret the bytes.
+
+### Trace an unexpected format
+
+If a client expects JSON and receives an HTML error page, trying to parse the content as JSON gives a format failure. Check the status and declared representation before choosing a parser. [Structural validation](structural-versus-domain-validation) gives a later layer.
+
+### Keep decoding and parsing clear
+
+A format can declare how text becomes bytes and how characters describe structured data. Those are separate steps. [Escaping versus encoding](escaping-versus-encoding) explains one practical consequence.
+
+## network-headers-as-request-metadata|HTTP Fields as Request and Response Metadata|http-semantics
+HTTP fields can describe a request's preferences, a representation's properties, or other protocol metadata. Their value rules depend on the individual field.
+
+### Trace a preference and a result
+
+A client can express an acceptable media type, while the server declares the response's media type. The fields serve different roles even when they contain an identical type name. [Content type](network-http-content-type) describes the received representation.
+
+### Follow field-specific parsing
+
+Some field value syntaxes permit lists or parameters and others differ. Parse the intended field according to its defined grammar. [Delimiters and escaping](delimiters-and-escaping) explains why splitting arbitrary values can lose structure.
+
+## network-http-status-families|Reading HTTP Status Code Families|http-semantics
+A status family provides a broad classification, while the specific response code conveys the outcome relevant to the request.
+
+### Compare two ordinary cases
+
+A 400 response can indicate a request problem and a 503 response can indicate temporary unavailability. A client may respond with correction for the first and a limited retry policy for the second under its contract. [Temporary failures](temporary-and-permanent-failures) describe how those decisions differ.
+
+### Read the exact status
+
+Grouping every 2xx result together may hide whether content is available or processing only began. [Reading an HTTP response](network-reading-http-response) describes the role of specific codes and fields.
+
+## network-url-host-path-and-query|Host, Path, and Query in a URL
+A URL includes components serving different roles. For an HTTP URL, the host helps select the service and the path and query identify the requested target in that service.
+
+### Read a simple target
+
+In `https://example.org/books?q=algebra`, the host is example.org, the path is /books, and the query has q=algebra. [Hostnames and addresses](network-ip-address-and-hostname) distinguish a service label from the selected network address.
+
+### Keep client fragments separate
+
+A fragment can identify a location within a representation in the client. It is not part of the ordinary HTTP request target. [Reading a request](network-reading-http-request) provides the fields the server observes.
+
+## network-request-reply-and-round-trip|A Request and Reply as a Round Trip
+A measured round trip includes the request's path to a peer and a related result's path back, under a stated measurement interface.
+
+### Trace an application response
+
+If communication takes 20 milliseconds each direction and processing takes 30, a simplified response time is 70 milliseconds. [Latency and transfer rate](network-latency-and-transfer-rate) identify different pieces of that model.
+
+### Choose the measurement signal
+
+A transport-level round-trip estimate and an application response time need not cover the same work. Observe from the caller boundary when the result itself matters. See [latency budgets](latency-budgets).
+
+## network-reusing-an-http-connection|Reusing a Connection Between HTTP Exchanges|http-semantics
+Several HTTP exchanges can share an underlying connection when protocol, peer, and implementation rules permit it.
+
+### Trace a batch of reads
+
+A client retrieving three small documents may avoid establishing a new connection for each one. The messages still have distinct request and response semantics. See [the request structure](network-reading-http-request).
+
+### Check which work is being timed
+
+A first request can include establishment and negotiation, while a later one reuses that work. Measure both when appropriate and record the conditions. [Elapsed request time](network-request-reply-and-round-trip) describes what the caller observes.
+
+## network-connection-timeout-versus-response-timeout|Connection and Response Timeouts
+Connecting to an endpoint and receiving an application response are separate stages. A client can assign different time budgets to them.
+
+### Trace a reachable listener
+
+A connection can open quickly while generating the requested report takes longer. A connection timeout only governs reaching the first state under the client API. Use [a total deadline](retry-delay-and-total-deadline) to account for both.
+
+### Keep errors useful
+
+Record the stage, elapsed time, and intended service without copying sensitive request content. [Diagnostic context](logging-without-repeating-sensitive-inputs) captures enough information for an ordinary investigation.
+
+## network-caching-a-response|When a Response Can Be Reused from a Cache|http-cache-rfc
+A cache can reuse stored HTTP responses when its matching, freshness, and privacy rules allow it.
+
+### Trace a freshness decision
+
+A representation may be reusable for a bounded duration. Afterward a cache can check with the origin under the protocol. [HTTP cache validators](http-cache-validation) explain how the origin can say that stored content remains valid.
+
+### Choose what identifies a representation
+
+Different language preferences can produce different representations for one path. The cache must account for the relevant request fields. A [cache key](using-a-map-for-caching) expresses the general dependency rule.
+
+## network-every-byte-and-payload-owner|Who Owns Data After Sending It
+A network write API can report acceptance by a local buffer, which is a different observation from application processing at the remote endpoint.
+
+### Trace an ordinary queued write
+
+A sending function can return while bytes remain in transport handling. A later remote response may confirm that a complete record was parsed or stored. [Buffered writes](buffering-and-flushing-output) explain the corresponding local buffering distinction.
+
+### Define the acknowledgement boundary
+
+If the caller needs committed data, specify a reply issued after that result. Be explicit about what to do when it never arrives. [Unknown outcomes](timeouts-when-outcome-is-unknown) motivate that contract.
+
+## network-service-endpoint-documentation|Documenting a Network Service Endpoint
+A service endpoint contract should identify how to address an operation, which data it accepts, and which observable outcomes callers handle.
+
+### Trace a routing example
+
+A read operation can specify a document identifier, a response representation, and a missing-document result. Give an example with a successful and missing ID. [HTTP status families](network-http-status-families) help select stable observable behavior.
+
+### Check representation details
+
+State whether an omitted field takes a default and how unsupported formats are reported. [Required and optional fields](schema-required-versus-optional) define the payload expectation independently of transport.
+
+## network-checking-the-right-endpoint|Verifying Which Service Answered an Ordinary Request
+A response can arrive successfully from a different configured environment than the caller intended. Identify the endpoint and relevant version explicitly.
+
+### Trace a configuration mix-up
+
+A local command configured for a test server can receive valid content while production remains unchanged. Capture the actual host and port observed under the [endpoint contract](network-service-endpoint-documentation).
+
+### Connect it to deployment evidence
+
+A released service can expose a useful version or verify a distinctive intended behavior. Record it alongside the requested path. See [connecting deployment and source](git-identifying-the-deployed-version).
+
+## network-transport-versus-meaning|Transport Guarantees and Application Meaning
+A transport can support ordering or reliable delivery of bytes. The application still decides whether those bytes form a valid request and when work completes.
+
+### Trace a valid but rejected message
+
+A byte stream can deliver every byte in its intended order to a parser. A complete record carrying an unsupported setting can still be rejected. [Structural and domain validation](structural-versus-domain-validation) describe application checks.
+
+### Check completion under a separate contract
+
+A remote reply can report that a valid operation succeeded or that storage failed. Define which result permits a local follow-up. [The acknowledgement boundary](network-every-byte-and-payload-owner) establishes the evidence.
+
+## network-measuring-goodput|Measuring Useful Data Delivered Over Time
+Goodput describes useful application data successfully delivered per interval under a stated workload. Protocol overhead and retransmitted data can account for other traffic.
+
+### Work a small transfer
+
+Receiving 500 kilobytes of useful data in two seconds yields 250 kilobytes per second on that measure. The link can carry a greater byte rate. See [payload and headers](network-packet-size-and-overhead).
+
+### Choose the measured interval
+
+Include or exclude startup consistently depending on which experience is being studied. A complete one-file transfer and a warmed sustained stream answer different questions. [Transfer rate and latency](network-latency-and-transfer-rate) clarify that choice.

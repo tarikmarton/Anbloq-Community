@@ -1,0 +1,331 @@
+# Persistence and Concurrency in Applications|undergrad|postgres-concurrency
+
+## sql-transaction-begin-commit-rollback|Beginning, Committing, and Rolling Back a Transaction
+A database transaction groups work under a boundary whose changes are committed together or rolled back under the database's rules.
+
+### Trace an ordinary reservation
+
+Creating a booking and its required line can use one transaction. If the line is invalid, rolling back removes the uncommitted booking as well. [Creating related rows](sql-creating-two-related-rows) gives the corresponding data model.
+
+### Check before reporting success
+
+A statement can succeed before the transaction fails to commit. Report success at the boundary required by the application. [Unknown remote outcomes](timeouts-when-outcome-is-unknown) matter if acknowledgement of a commit is lost.
+
+## sql-autocommit-statement-boundaries|Autocommit and Multi-Statement Work
+Autocommit typically gives each ordinary statement its own transaction when no explicit transaction is active. A multi-step promise often needs a deliberate boundary.
+
+### Trace two separate effects
+
+An insert can save an order, then a later statement rejects the line. With separate committed statements the first row can remain. See [transaction boundaries](sql-transaction-begin-commit-rollback).
+
+### Test the midway failure
+
+Use a fixture where the first write is valid and the second fails a predictable rule. Verify which rows exist afterward. [Partial-success tracking](cleanup-on-partial-success) explains why both results need checking.
+
+## sql-savepoint-for-one-part|A Savepoint Inside a Transaction
+A savepoint marks a position an application can roll back to while keeping earlier work inside the same uncommitted transaction.
+
+### Trace an optional step
+
+A transaction records a completed import summary, sets a savepoint, and tries attaching a supplementary record. On a supported rollback to that point it can keep the earlier work within the transaction. [Partial success](cleanup-on-partial-success) supplies the application decision.
+
+### Verify final commit separately
+
+Earlier work still depends on the outer transaction committing. [Beginning and committing](sql-transaction-begin-commit-rollback) describe that broader boundary.
+
+## sql-reading-uncommitted-or-committed-data|Reading Committed State from Another Transaction|postgres-isolation
+A database's isolation rules determine which other writes a query can observe, including whether they must have committed.
+
+### Trace two sessions
+
+One PostgreSQL session edits a title and leaves its transaction open. Another session under Read Committed cannot see that uncommitted edit in its ordinary read. [Transaction anomalies](transaction-anomalies) describe the visibility contract.
+
+### Check a later statement
+
+After the first transaction commits, a new statement in the second session can see the updated value under ordinary Read Committed rules. A report that uses [one snapshot for multiple reads](sql-one-snapshot-for-a-report) makes a different visibility promise.
+
+## sql-one-snapshot-for-a-report|Choosing a Consistent Read Snapshot for a Report|postgres-isolation
+A report with several queries may need all observations to refer to one database snapshot. Select an isolation mode or query shape that provides it.
+
+### Trace two counts
+
+One query reads a total while a later query reads category counts after another transaction adds an item. The observations may disagree under statement-level snapshots. [Aggregation grain](sql-row-granularity-in-design) give the expected relationship.
+
+### Test a staged change
+
+Use two controlled sessions and commit the change between the report's reads. [Isolation contracts](transaction-anomalies) let you state which editions of data the report should see.
+
+## sql-read-modify-write-lost-update|A Read–Modify–Write Sequence and Lost Updates
+Separate reads and writes can cause concurrent workers to overwrite each other's changes if the operation lacks a suitable coordination rule.
+
+### Trace a counter
+
+Two workers read count ten. Each separately calculates eleven and writes that value. The combined intent is twelve, yet the final count can be eleven under a naive sequence. See [state traces](tracing-program-state).
+
+### Choose an atomic expression or a checked update
+
+Use a database-supported increment or concurrency control matching the operation. Verify the final state after two successful attempts. [Transaction anomalies](transaction-anomalies) cover what isolation changes.
+
+## sql-conditional-update-by-version|Updating Only the Version Previously Observed
+A conditional update can require both the row identity and the previously observed version. This makes an intervening edit observable to the caller.
+
+### Trace two editors
+
+Both read article 12 at version four. The first commits an update advancing it to five. The second's version-four update then matches no row. [A target predicate](sql-changes-with-a-target-predicate) describes the match.
+
+### Treat zero updated rows as a result
+
+The caller can reload and resolve the conflict under the workflow. Test two copies of the old version. [Optimistic concurrency control](optimistic-concurrency-control) develops the broader validation model.
+
+## sql-locking-a-row-before-a-dependent-change|Locking a Row Before a Dependent Update
+A transaction can use a supported row lock when it must make a decision from a row and protect that decision while changing dependent state.
+
+### Trace a seat choice
+
+A worker reads the remaining quantity under the necessary lock, checks it, and records a reservation. Another worker may have to wait before performing its own check. [Database locks](database-latches-and-locks) describe the coordination.
+
+### Keep the transaction brief
+
+Waiting for user interaction while holding a lock can delay other work. Check both a valid result and a rejected one under the [operation contract](function-contracts).
+
+## sql-consistent-order-of-lock-acquisition|Taking Locks in a Consistent Order
+Transactions accessing multiple resources can reduce circular waits by acquiring shared types of locks in a consistent order where their design permits.
+
+### Trace two workers
+
+One takes A then waits for B. Another takes B then waits for A. The wait graph contains a cycle. [Directed prerequisite cycles](dependency-graph-cycle-example) illustrate the structure.
+
+### Verify the chosen policy
+
+Having both workers request A before B removes this particular circular wait, but other operations may still introduce different dependencies. [Two-phase locking](two-phase-locking) explains where ordering and isolation meet.
+
+## sql-retrying-a-complete-transaction|Retrying a Transaction from Its Beginning|postgres-isolation
+Some concurrency failures mean the whole transaction must be retried. A retry should repeat the reads and decisions belonging to that transaction.
+
+### Trace changed input
+
+An application calculates an allocation using a quantity it read earlier. A concurrent commit may change that quantity before another attempt. Reusing the old observation can repeat the same incorrect decision. [Version-checked updates](sql-conditional-update-by-version) make that conflict visible.
+
+### Constrain additional effects
+
+Remote calls or notifications outside the transaction may require separate coordination. Use [retry-safe contracts](retrying-a-function-safely) and a bounded attempt policy.
+
+## sql-durable-identity-for-repeated-submission|Recording a Repeatable Request Identity
+A stable request ID can let a transaction recognize and reuse the result of an ordinary repeated submission under an explicit policy.
+
+### Trace an acknowledgement gap
+
+An order request creates order 41, but its reply is lost. A repeat with the same request ID can retrieve the earlier order rather than create another. [Idempotency keys](idempotency-keys) describe persisting that association.
+
+### Validate the same intent
+
+A repeated ID with a different body may require a conflict outcome. Confirm both duplicate handling and normal distinct requests. [Composite keys](sql-composite-key-by-example) can scope identities to each account and operation.
+
+## sql-writing-a-state-and-notification-intent|Saving Data and a Notification Intent Together
+A database transaction can persist a state change and an event record describing work another process should deliver later.
+
+### Trace publication
+
+Publishing an article and adding a pending notification record in one transaction avoids needing two separate successful commits. [The transactional outbox](transactional-outbox) explains this approach.
+
+### Check delivery separately
+
+A sender may deliver twice if acknowledgement of delivery is lost. The consumer still needs an appropriate repeat policy. See [handling repeated events](handling-duplicate-events).
+
+## sql-index-to-support-an-ordinary-query|Adding an Index for a Query Pattern
+An index can reduce access work for selected queries. It also adds storage and maintenance for writes.
+
+### Trace a collection list
+
+A query repeatedly selects articles by category and time. An index arranged for those fields may help locate matching ordered rows. See [composite index prefixes](composite-index-prefixes).
+
+### Measure against representative data
+
+A very small fixture may scan quickly without an index. Compare expected timings and plans on a relevant distribution before deciding. [Reading an execution plan](query-plan-explain) provides the actual chosen path.
+
+## sql-indexes-and-ordered-lookups|Using Ordered Lookup to Answer a Range Query
+An index with compatible ordering can make it possible to find the beginning of a range and scan relevant entries.
+
+### Trace a time window
+
+A query about dates from start through before end can begin at the earliest matching date in a suitable ordered structure. [Sorted range queries](sorted-range-query) explain that model.
+
+### Check which keys come first
+
+An index organized first by category supplies a date order within each category. A query about all categories may need another arrangement. See [composite prefixes](composite-index-prefixes).
+
+## sql-query-performance-and-returned-columns|Choosing Returned Columns for an Operational Query
+The columns a query returns can affect data transfer, object construction, and which access paths are useful.
+
+### Trace a title index
+
+A directory may use only ID and title. Returning long article bodies transfers data the directory never renders. [Explicit select lists](sql-select-explicit-columns) make the intended shape visible.
+
+### Measure the actual behavior
+
+Some indexes can supply requested fields under their conditions. A narrower result alone does not prove index-only execution. See [covering indexes](covering-indexes) for the additional requirements.
+
+## sql-unique-constraint-and-concurrent-creation|Enforcing Uniqueness Across Concurrent Inserts
+Checking for an existing row before inserting one can be useful feedback. Durable uniqueness needs coordination at the storage boundary.
+
+### Trace a simultaneous creation
+
+Two transactions can each find no row for code A and then attempt an insert. A unique constraint can reject one conflicting result under the database's rules. See [SQL uniqueness](sql-unique-column-by-example).
+
+### Choose a caller outcome
+
+The losing attempt can return an existing record or a conflict according to the operation's meaning. [Repeated request identities](sql-durable-identity-for-repeated-submission) can distinguish repeat intent from genuinely competing inserts.
+
+## sql-insert-if-absent-or-update|Resolving a Conflict During an Insert
+A database may offer an operation that handles a conflicting unique key by skipping or applying a defined update, depending on syntax and policy.
+
+### Trace a record by stable key
+
+An import receives one row for an existing catalogue code. Updating its title under the selected conflict target preserves the record's ID. [Primary keys and labels](sql-primary-key-and-display-name) distinguish those fields.
+
+### Check authority and freshness separately
+
+Being able to match the existing row does not mean every incoming value should replace it. Compare timestamps or declared precedence where appropriate. See [merging settings by priority](overriding-settings-with-maps).
+
+## sql-short-transaction-for-an-external-job|Keeping External Work Out of a Long Transaction
+A short transaction can record a decision and allow slow external work to occur afterward, provided the intended workflow accounts for failures.
+
+### Trace a generated thumbnail
+
+Commit the article record and pending thumbnail work. A worker can generate the image after committing rather than hold a database transaction while processing it. [Work queues](queue-of-records) describe how to retain the task.
+
+### Handle the cases deliberately
+
+If the thumbnail must exist before public display, express that dependency in publication state. [Recording an outbox intent](sql-writing-a-state-and-notification-intent) illustrates reliable handoff.
+
+## sql-transaction-failed-before-retry|Handling a Failed Transaction Before Continuing
+After a statement failure, the transaction may need rollback before further ordinary work under the database's rules.
+
+### Trace a PostgreSQL example
+
+An insert violates a known constraint within a transaction. Continuing without an applicable rollback can leave subsequent commands unable to proceed. A [savepoint](sql-savepoint-for-one-part) can support a deliberately recoverable sub-operation.
+
+### Choose the behavior near the failure
+
+A surrounding handler should know whether to abort the whole write or use a defined recovery point. See [small exception boundaries](catching-a-small-error-boundary).
+
+## sql-persisting-state-before-rendering|Committing State Before Rendering a Success Result
+A response should represent the final state promised to callers. A provisional write inside one transaction does not yet establish that state.
+
+### Trace a constraint failure
+
+A handler creates a local record object and attempts to store it. A later database error prevents the commit. Rendering the stored success address before completion gives misleading feedback. [Transaction lifecycle](sql-transaction-begin-commit-rollback) explains why.
+
+### Test both outcomes
+
+Verify a committed request and a rejected request whose local work began normally. [Unknown results after a timeout](timeouts-when-outcome-is-unknown) remain a separate observation for the client.
+
+## sql-checkpointing-a-batched-import|Checkpointing a Batched Database Import
+A batched import can record its last fully committed input position so a resumed run does not skip or duplicate work.
+
+### Trace a small interrupted batch
+
+Two batches of ten have committed. The third fails before completing. The checkpoint should still refer to the end of the second batch. [Recovery checkpoints](recording-a-recovery-checkpoint) establish that rule.
+
+### Keep step and data consistent
+
+Store both together when possible. If they live in separate systems, make reprocessing safe under a documented key. [Repeat request identity](sql-durable-identity-for-repeated-submission) supplies one concrete pattern.
+
+## sql-whole-import-or-accepted-batches|Whole Import and Batch-Level Commit Contracts
+An import can require all input to commit together or allow completed batches to survive a later error. Each choice changes what success and recovery mean.
+
+### Trace item 21
+
+If the first twenty items are committed in batches and item 21 is invalid, twenty may remain. An atomic whole import can leave none saved. [Batch boundaries](fixed-size-batches) make the unit of progress visible.
+
+### Report a restart point
+
+A completed-batch design should say where to resume and what happened to earlier results. See [checkpointing an import](sql-checkpointing-a-batched-import).
+
+## sql-reading-your-own-changes-and-publication|Reading Your Own Edits Before Publication
+Within a transaction, reads can see that transaction's own changes under ordinary database rules while other transactions follow their visibility contract.
+
+### Trace a draft edit
+
+An editor can read an updated title inside the transaction making the edit. An independent viewer may still see the committed earlier title. [Reading committed state](sql-reading-uncommitted-or-committed-data) explains the latter observation.
+
+### Choose where to verify
+
+Checking from inside the editor's transaction proves one thing. Fetch from a fresh view after commit when checking publication. [Preview and publication](web-preview-versus-publish-state) describe the application states.
+
+## sql-reading-after-an-async-write|Reading Data After an Asynchronous Write Request
+A request can be accepted before work is committed. Specify which outcome proves the record is readable under the intended consistency guarantees.
+
+### Trace a background operation
+
+A service can accept generation of a report and return a job identifier. Reading its final output immediately may still show pending work. [Response statuses](network-http-status-families) distinguish accepted and completed semantics.
+
+### Expose a useful transition
+
+Provide a status or result resource and define when it becomes available. [Read and write visibility](sql-reading-your-own-changes-and-publication) is one relevant storage concern beneath that contract.
+
+## sql-partial-update-omitted-field|Omitted and Null Fields in a Partial Update
+A partial update can interpret omitted fields as unchanged and explicit null as a deliberate clear when permitted by the schema.
+
+### Trace an existing nickname
+
+Applying an empty patch to a row with a nickname can preserve it. Supplying nickname null may remove it. [JSON null versus absence](json-null-present-or-absent) provides a representation for the distinction.
+
+### Check defaults and constraints
+
+A column marked not null cannot be cleared with null in the ordinary write. Report that conflict without changing unrelated fields. See [required SQL values](sql-not-null-constraint).
+
+## sql-acquiring-stable-work-from-a-shared-queue|Claiming Work from a Shared Database Queue
+A shared queue needs an atomic claim decision so two workers do not both treat one pending row as their exclusive work.
+
+### Trace an ordinary claim
+
+Two workers can see the same pending row. A database-supported lock or state-checked update can make one claim succeed and the other choose again. [A scoped update](sql-changes-with-a-target-predicate) expresses expected current state.
+
+### Track recovery
+
+If the successful worker fails, the queue policy should say when another may reclaim the item. [Work queue invariants](defensive-invariants-on-work-queues) describe the resulting states.
+
+## sql-recording-version-and-public-address|Keeping a Stable Public Address Across Revisions
+A durable resource can have one stable public address and several stored revisions, with application state selecting which revision is shown.
+
+### Trace a title edit
+
+A published guide can keep the same ID and path while its approved title changes. Draft edits can remain stored separately. [Stable canonical addresses](web-canonical-address-for-one-page) identify the public resource.
+
+### Update the selected revision coherently
+
+The application should only select a valid revision of that resource and persist its publication state together. [Foreign keys](sql-foreign-key-by-reference) express part of that relationship.
+
+## sql-recording-valid-time-and-observation-time|Effective Time and Recorded Time
+An event can become effective at one time and be recorded by a system later. Store both when readers need to answer both questions.
+
+### Trace a delayed observation
+
+A status is effective Monday and imported on Wednesday. A question about the business state on Tuesday differs from what the application had recorded by Tuesday. [Timestamp meanings](relative-and-absolute-timestamps-in-data) distinguish these concepts.
+
+### Check report filters
+
+Choose the correct time field for each report and include a delayed example in tests. [Row history](sql-row-snapshot-versus-event-history) provides a model that can retain both.
+
+## sql-using-test-fixtures-for-concurrency|A Deterministic Test for Concurrent Database Behavior
+A useful concurrency test coordinates workers at known points instead of assuming their operations overlap based on timing alone.
+
+### Trace a planned conflict
+
+Two ordinary test sessions can both read version four, then wait until one transaction commits its update. Let the other attempt its stale update afterward. [Version-checked writes](sql-conditional-update-by-version) provide a visible expected outcome.
+
+### Check the actual engine
+
+A lightweight test database can have different locking behavior from production. Exercise the promised concurrency use on the supported database. [Integration tests](unit-test-versus-integration) apply at that storage boundary.
+
+## sql-read-counts-for-a-consistency-check|Using Counts and Sample Reads to Check Persisted State
+A consistency check can combine totals, stable identities, relationships, and a known example to verify an operation's effects.
+
+### Trace a catalog extension
+
+Count expected new rows and confirm the previous IDs still resolve. Read a representative new row with a related record to test its reference. [Data migration queries](sql-using-queries-to-verify-a-data-migration) provide specific checks.
+
+### Check at the right time
+
+Measure after the relevant commit, and separate asynchronous indexing if it has its own timing. [Asynchronous writes](sql-reading-after-an-async-write) explain why an immediate consumer may see a different stage.

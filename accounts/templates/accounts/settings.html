@@ -1,0 +1,317 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide form_accessibility %}
+{% get_current_language as CURRENT_LANGUAGE_CODE %}
+
+{% block extra_head %}
+  <script src="{% static 'discussions/js/profile-image-cropper.js' %}?v=20261101-1" defer></script>
+{% endblock %}
+
+{% block title %}{% trans "Settings" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Account" %}</p>
+    <h1>{% trans "Settings" %}</h1>
+    <p>{% trans "Control language, appearance, account access, and profile details from one durable place." %}</p>
+  </header>
+
+  <div class="settings-layout">
+    <nav class="settings-nav" aria-label="{% trans 'Settings sections' %}">
+      <a href="#language">{% icon "globe-2" %}<span>{% trans "Language" %}</span></a>
+      <a href="#appearance">{% icon "sun" %}<span>{% trans "Appearance" %}</span></a>
+      <a href="#categories">{% icon "filter" %}<span>{% trans "Category filters" %}</span></a>
+      <a href="#safety">{% icon "scale" %}<span>{% trans "Safety" %}</span></a>
+      <a href="#account">{% icon "lock-keyhole" %}<span>{% trans "Account" %}</span></a>
+      <a href="#profile">{% icon "user" %}<span>{% trans "Profile settings" %}</span></a>
+      {% if has_billing_account or running_paid_subscriptions or premium_sales_enabled %}
+        <a href="#subscriptions">{% icon "credit-card" %}<span>{% trans "Subscriptions" %}</span></a>
+      {% endif %}
+      <a href="#delete-account">{% icon "trash-2" %}<span>{% trans "Delete account" %}</span></a>
+    </nav>
+
+    <div class="settings-panels">
+      <section id="language" class="settings-panel">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Language" %}</p>
+          <h2>{% trans "Interface language" %}</h2>
+          <p>{% trans "Choose the language used by navigation, forms, and system messages." %}</p>
+        </header>
+
+        <form class="settings-form" action="{% url 'set_language' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'settings' %}">
+          {% get_current_language as CURRENT_LANGUAGE %}
+          {% get_available_languages as AVAILABLE_LANGUAGES %}
+          {% get_language_info_list for AVAILABLE_LANGUAGES as LANGUAGE_OPTIONS %}
+          <div class="form-field">
+            <label for="settings-language-select">{% trans "Language" %}</label>
+            <select id="settings-language-select" name="language">
+              {% for language in LANGUAGE_OPTIONS %}
+                <option value="{{ language.code }}" lang="{{ language.code }}" {% if language.code == CURRENT_LANGUAGE %}selected{% endif %}>{{ language.name_local }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="settings-form__actions">
+            <button class="button button--primary" type="submit">{% icon "globe-2" %}<span>{% trans "Save language" %}</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="appearance" class="settings-panel">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Appearance" %}</p>
+          <h2>{% trans "Display preferences" %}</h2>
+        </header>
+
+        <form class="settings-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="section" value="appearance">
+          {% if appearance_form.non_field_errors %}
+            <div class="form-errors" role="alert">
+              {{ appearance_form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          {% with accent_field=appearance_form.accent_color premium_name_field=appearance_form.premium_name_color %}
+            <div class="settings-color-grid">
+              <div class="form-field settings-color-field">
+                <label for="{{ accent_field.id_for_label }}">{{ accent_field.label }}</label>
+                {{ accent_field }}
+                {% if accent_field.help_text %}
+                  <p class="help-text">{{ accent_field.help_text }}</p>
+                {% endif %}
+                {% for error in accent_field.errors %}
+                  <p class="field-error">{{ error }}</p>
+                {% endfor %}
+              </div>
+              {% if premium_name_field %}
+                <div class="form-field settings-color-field">
+                  <label for="{{ premium_name_field.id_for_label }}">{{ premium_name_field.label }}</label>
+                  {{ premium_name_field }}
+                  {% if premium_name_field.help_text %}
+                    <p class="help-text">{{ premium_name_field.help_text }}</p>
+                  {% endif %}
+                  {% for error in premium_name_field.errors %}
+                    <p class="field-error">{{ error }}</p>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <dl class="settings-color-field settings-color-field--readonly">
+                  <dt>{% trans "Name color" %}</dt>
+                  <dd>{% trans "Default" %}</dd>
+                </dl>
+              {% endif %}
+            </div>
+          {% endwith %}
+          <div class="settings-form__actions">
+            <button class="button button--primary" type="submit">{% icon "sun" %}<span>{% trans "Save appearance" %}</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="categories" class="settings-panel">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Content visibility" %}</p>
+          <h2>{% trans "Category filters" %}</h2>
+          <p>{% trans "Checked categories are hidden for your account. Hiding a main forum also hides all its subcategories." %}</p>
+          <p>{% trans "Sexual and nudity-related +18 subcategories are hidden by default. You can enable them individually; NSFW content still requires the separate 18+ opt-in." %}</p>
+        </header>
+        {% include "accounts/components/category_preferences_form.html" %}
+      </section>
+
+      <section id="safety" class="settings-panel">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Safety" %}</p>
+          <h2>{% trans "Content visibility" %}</h2>
+          <p>{% trans "Choose whether NSFW posts appear in feeds, search, profiles, and archive lists." %}</p>
+        </header>
+
+        <form class="settings-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="section" value="safety">
+          {% with field=safety_form.show_nsfw %}
+            <div class="settings-toggle-field">
+              <label for="{{ field.id_for_label }}">
+                <span class="settings-toggle-field__copy">
+                  <strong>{{ field.label }}</strong>
+                  {% if field.help_text %}
+                    <small id="{{ field.id_for_label }}-help">{{ field.help_text }}</small>
+                  {% endif %}
+                </span>
+                {{ field|accessible_widget }}
+              </label>
+              {% for error in field.errors %}
+                <p class="field-error">{{ error }}</p>
+              {% endfor %}
+            </div>
+          {% endwith %}
+          <div class="settings-form__actions">
+            <button class="button button--primary" type="submit">{% icon "scale" %}<span>{% trans "Save safety settings" %}</span></button>
+          </div>
+        </form>
+
+      </section>
+
+      <section id="account" class="settings-panel">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Account" %}</p>
+          <h2>{% trans "Access details" %}</h2>
+          <p>{% trans "Manage the account information used for access and recovery." %}</p>
+        </header>
+
+        <dl class="settings-readonly">
+          <div>
+            <dt>{% trans "Username" %}</dt>
+            <dd>@{{ request.user.username }}</dd>
+          </div>
+          <div>
+            <dt>{% trans "Joined" %}</dt>
+            <dd><time datetime="{{ request.user.date_joined|date:'c' }}">{{ request.user.date_joined|date:"DATE_FORMAT" }}</time></dd>
+          </div>
+        </dl>
+
+        <form class="settings-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="section" value="account">
+          {% include "discussions/components/form_fields.html" with form=account_form %}
+          <div class="settings-form__actions">
+            <button class="button button--primary" type="submit">{% icon "lock-keyhole" %}<span>{% trans "Save account" %}</span></button>
+          </div>
+        </form>
+
+        <section class="identity-connections" aria-labelledby="identity-connections-title">
+          <header>
+            <h3 id="identity-connections-title">{% trans "Connected sign-in methods" %}</h3>
+            <p>{% trans "External identities help you regain access without exposing the provider name on your public profile." %}</p>
+          </header>
+          <div class="identity-connection-grid">
+            <article>
+              <strong>Google</strong>
+              <span>{% if google_identity_connected %}{% trans "Connected" %}{% elif google_identity_enabled %}{% trans "Available" %}{% else %}{% trans "Not configured" %}{% endif %}</span>
+            </article>
+            <article>
+              <strong>GitHub</strong>
+              <span>{% if github_identity_connected %}{% trans "Connected" %}{% elif github_identity_enabled %}{% trans "Available" %}{% else %}{% trans "Not configured" %}{% endif %}</span>
+            </article>
+          </div>
+          {% if not google_identity_connected or not github_identity_connected %}
+            {% include "accounts/components/google_signin.html" %}
+          {% endif %}
+        </section>
+      </section>
+
+      <section id="profile" class="settings-panel">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Profile" %}</p>
+          <h2>{% trans "Profile settings" %}</h2>
+          <p>{% trans "Edit public profile details without mixing them with account-level settings." %}</p>
+        </header>
+
+        <form class="settings-form" method="post" enctype="multipart/form-data" action="{% url 'settings' %}#profile">
+          {% csrf_token %}
+          <input type="hidden" name="section" value="profile">
+          {% include "discussions/components/form_fields.html" with form=profile_form %}
+          <div class="settings-form__actions">
+            <button class="button button--primary" type="submit">{% icon "user" %}<span>{% trans "Save profile" %}</span></button>
+          </div>
+        </form>
+
+        <form id="profile-badges" class="settings-form" method="post" action="{% url 'settings' %}#profile-badges">
+          {% csrf_token %}
+          <input type="hidden" name="section" value="profile_badges">
+          {% with field=badge_form.visible_badges %}
+            <fieldset class="settings-choice-field" aria-describedby="profile-badges-help{% if field.errors %} profile-badges-errors{% endif %}">
+              <legend>{{ field.label }}</legend>
+              <p class="help-text" id="profile-badges-help">{{ field.help_text }}</p>
+              {% if field.errors %}<div class="field-errors" id="profile-badges-errors" role="alert">{{ field.errors }}</div>{% endif %}
+              {% for choice in field %}
+                <div class="settings-toggle-field">
+                  <label for="{{ choice.id_for_label }}">
+                    <span class="settings-toggle-field__copy"><strong>{{ choice.choice_label }}</strong></span>
+                    {{ choice.tag }}
+                  </label>
+                </div>
+              {% empty %}
+                <p class="muted">{% trans "You don't have any badges yet." %}</p>
+              {% endfor %}
+            </fieldset>
+          {% endwith %}
+          {% if badge_form.badge_kinds %}
+            <div class="settings-form__actions">
+              <button class="button button--primary" type="submit">{% trans "Save badge visibility" %}</button>
+            </div>
+          {% endif %}
+        </form>
+      </section>
+
+      {% if has_billing_account or running_paid_subscriptions or premium_sales_enabled %}
+        <section id="subscriptions" class="settings-panel">
+          <header class="settings-panel__header">
+            <p class="eyebrow">{% trans "Billing" %}</p>
+            <h2>{% trans "Subscriptions" %}</h2>
+            <p>{% trans "Your plan, renewal, invoices, and cancellation in one place." %}</p>
+          </header>
+
+          {% if subscription %}
+            <dl class="settings-readonly subscription-summary">
+              <div>
+                <dt>{% trans "Plan" %}</dt>
+                <dd>{% if subscription.plan == "premium" %}Anbloq Premium{% elif subscription.plan == "badge" %}Anbloq Badge{% else %}{{ subscription.get_plan_display }}{% endif %}</dd>
+              </div>
+              <div>
+                <dt>{% trans "Status" %}</dt>
+                <dd>{% if subscription.cancel_at_period_end %}{% trans "Cancelled" %}{% else %}{{ subscription.get_status_display }}{% endif %}</dd>
+              </div>
+              {% if subscription.current_period_end and subscription.blocks_new_checkout %}
+                <div>
+                  <dt>{% if subscription.cancel_at_period_end %}{% trans "Access until" %}{% else %}{% trans "Renews on" %}{% endif %}</dt>
+                  <dd><time datetime="{{ subscription.current_period_end|date:'c' }}">{{ subscription.current_period_end|date:"DATE_FORMAT" }}</time></dd>
+                </div>
+              {% endif %}
+            </dl>
+          {% else %}
+            <p class="settings-panel__notice">{% trans "You have no subscription. Anbloq stays free to read, post, and debate." %}</p>
+          {% endif %}
+
+          <div class="subscription-actions">
+            {% if has_billing_account %}
+              <form method="post" action="{% url 'billing:portal' %}">
+                {% csrf_token %}
+                <button class="button button--secondary" type="submit">{% icon "credit-card" %}<span>{% trans "Invoices and payment methods" %}</span></button>
+              </form>
+            {% endif %}
+            {% if running_paid_subscriptions %}
+              <a class="button button--danger" href="{% url 'billing:cancel' %}">{% icon "x" %}<span>{% trans "Cancel subscription" %}</span></a>
+            {% elif premium_sales_enabled %}
+              <a class="button button--primary" href="{% url 'billing:premium' %}">{% icon "sparkles" %}<span>{% trans "View plans" %}</span></a>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <section id="delete-account" class="settings-panel settings-panel--danger">
+        <header class="settings-panel__header">
+          <p class="eyebrow">{% trans "Account" %}</p>
+          <h2>{% trans "Delete account" %}</h2>
+          <p>{% trans "Deleting your account removes your email address, password, profile, sign-in connections, follows, votes, saved blogs, sources, notes, and Library files. Billing records stay as long as tax law requires." %}</p>
+        </header>
+
+        {% if running_paid_subscriptions %}
+          <p class="settings-panel__notice">{% trans "You still have a running subscription. Cancel it first so that no further payments are taken." %}</p>
+          <a class="button button--secondary" href="#subscriptions">{% icon "credit-card" %}<span>{% trans "Cancel subscription" %}</span></a>
+        {% else %}
+          <form class="settings-form" method="post" action="{% url 'delete_account' %}">
+            {% csrf_token %}
+            {% include "discussions/components/form_fields.html" with form=deletion_form %}
+            <div class="settings-form__actions">
+              <button class="button button--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Delete account permanently" %}</span></button>
+            </div>
+          </form>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% include "accounts/components/profile_image_cropper.html" %}
+{% endblock %}

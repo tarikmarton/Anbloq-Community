@@ -1,0 +1,52 @@
+{% load i18n lucide %}
+
+<aside class="side-panel forum-panel" aria-label="{% trans 'Forums' %}">
+  <section class="forum-panel__forums" aria-labelledby="forum-panel-title">
+    <h2 id="forum-panel-title">{% icon "globe-2" %}<span>{% trans "Forums" %}</span></h2>
+    <nav class="forum-list">
+      {% for forum in primary_categories %}
+        <a href="{{ forum.get_absolute_url }}"{% if current_category and current_category.id == forum.id or current_category.parent_id == forum.id %} aria-current="page"{% endif %}>
+          <span class="forum-list__icon">
+            {% if forum.slug == "politics" %}
+              {% icon "landmark" %}
+            {% elif forum.slug == "technology" %}
+              {% icon "cpu" %}
+            {% elif forum.slug == "music" %}
+              {% icon "music" %}
+            {% elif forum.slug == "gaming" %}
+              {% icon "gamepad-2" %}
+            {% elif forum.slug == "movies-and-tv" %}
+              {% icon "video" %}
+            {% elif forum.slug == "internet" %}
+              {% icon "globe-2" %}
+            {% elif forum.slug == "horror" %}
+              {% icon "moon" %}
+            {% elif forum.slug == "18-plus" %}
+              {% icon "age-18" %}
+            {% endif %}
+          </span>
+          <span class="forum-list__copy">
+            <strong{% if forum.slug == "18-plus" %} dir="ltr"{% endif %}>{{ forum.localized_name }}</strong>
+            <small>{{ forum.children.count }} {% trans "sections" %}</small>
+          </span>
+        </a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  {% if not hide_product_section %}
+    <section class="side-panel__section side-panel__section--product">
+      <h2>{% icon "hard-drive" %}<span>{% trans "Anbloq Library" %}</span></h2>
+      <nav class="forum-list forum-list--compact" aria-label="{% trans 'Anbloq Library' %}">
+        <a href="{% url 'library:index' %}">
+          <span class="forum-list__icon">{% icon "folder" %}</span>
+          <span class="forum-list__copy">
+            <strong>{% trans "Library" %}</strong>
+            <small>{% trans "Private files and folders" %}</small>
+          </span>
+          {% icon "arrow-up-right" "icon icon--muted" %}
+        </a>
+      </nav>
+    </section>
+  {% endif %}
+</aside>

@@ -1,0 +1,331 @@
+# Accessible and Resilient Interfaces|undergrad|wai-wcag,wai-forms
+
+## accessible-name-from-visible-label|Accessible Names and Visible Labels
+An accessible name identifies a control to assistive technologies. A visible label can supply that name and help users recognize the same action.
+
+### Trace a labelled field
+
+A quantity field with an associated text label allows the interface to announce its purpose when focused. Matching visible and accessible wording makes voice commands easier to relate to the screen. [Form input names](web-browser-form-input-pairs) serve the separate submission role.
+
+### Check the actual name
+
+Inspect the accessibility tree or a screen reader description after rendering. A nearby line of text may not be programmatically associated. [End-to-end form checks](web-checking-a-form-end-to-end) can include this boundary.
+
+## label-versus-placeholder|Labels and Placeholder Examples
+A label identifies the purpose of a field. A placeholder can show an example value while the field is empty.
+
+### Trace a date input
+
+A departure date field can keep its label visible and show a format hint such as year-month-day. When the user enters a date, the label still identifies that value. See [format and parsing](parse-versus-format) for why the expected spelling may need explanation.
+
+### Test correction after entry
+
+If the example disappears while typing, check that a reader can still identify the field and its requirements. [Associated accessible names](accessible-name-from-visible-label) preserve its identifying text.
+
+## semantic-button-and-link|Choosing a Link or Button for an Action
+A link directs users to a destination. A button submits, changes, or triggers an operation in the current interface.
+
+### Trace two examples
+
+Opening chapter four from a collection uses a link to a predictable address. Saving settings uses an action control. [Collection and detail URLs](web-readable-list-and-detail-links) show the first case.
+
+### Check normal input behavior
+
+Try keyboard activation and verify focus handling after each action. Native controls supply expected semantics when used for their intended jobs. [Focus order](keyboard-focus-order-through-a-form) helps verify that people can reach the correct action.
+
+## keyboard-focus-order-through-a-form|Keyboard Focus Order Through a Form
+A useful focus sequence follows the readable order of controls and keeps related instructions and actions discoverable.
+
+### Trace a small form
+
+On a title and quantity form, Tab can reach title, quantity, and submit in that order. Putting submit first may surprise someone who expects it after the fields. [Form field roles](web-browser-form-input-pairs) provide the structure behind those controls.
+
+### Test in both directions
+
+Tab forward and Shift+Tab backward. Check that every interactive control needed for the task is reached and that hidden content is skipped. See [native control semantics](semantic-button-and-link).
+
+## focus-appearance-and-position|Making Keyboard Focus Visible
+A focus indicator shows which control currently receives keyboard input. It should remain perceivable against its surrounding styles.
+
+### Trace two adjacent buttons
+
+Tabbing from cancel to save should move a visible indication to the next control. A pointer hover style does not provide that observation for keyboard navigation. See [focus order](keyboard-focus-order-through-a-form).
+
+### Check multiple displays
+
+Test the indicator on links, buttons, and fields in each supported theme. Make sure outlines are not obscured by neighboring content. [Color and contrast](reading-foreground-background-contrast) help evaluate visibility.
+
+## using-headings-for-reading-order|Headings That Describe the Reading Structure
+Headings form a navigable outline. Their text and hierarchy should reflect the role of each section.
+
+### Trace a subject catalogue
+
+A page heading names the subject. Child headings can identify each article title or a meaningful subsection. Making decorative text look large does not create that outline. [Collection browsing](web-readable-list-and-detail-links) provides an example with actual destinations.
+
+### Inspect the outline
+
+Ask whether a sequence with only headings would explain where the main information resides. Check the full article and its references headings independently. See [rendered templates](web-request-render-and-response-cycle) for checking the delivered markup.
+
+## page-landmarks-for-navigation|Using Page Landmarks to Identify Regions
+Landmarks let assistive technology identify major regions such as the main content and navigation.
+
+### Trace a knowledge page
+
+A page can have site navigation before its main article and an adjacent subject index. Distinct navigation names communicate which movement each menu provides. [Heading structure](using-headings-for-reading-order) helps identify content inside the main region.
+
+### Keep semantics and styling independent
+
+A side column can hold navigation or related content, depending on its meaning. Inspect reachability separately from its visual position. [Keyboard focus order](keyboard-focus-order-through-a-form) is one concrete check.
+
+## text-alternative-for-an-informative-image|Writing a Text Alternative for an Informative Image
+A text alternative communicates the image's purpose in its surrounding context. The relevant information can differ when the same image is reused.
+
+### Trace a catalogue cover
+
+A thumbnail beside an article title may add no separate information if it merely repeats the identity. A diagram explaining a route needs its meaningful nodes or conclusions described. See [path witnesses](graph-predecessor-path-recovery) for what makes a route verifiable.
+
+### Choose where detail belongs
+
+A complex chart can use a short identifying alternative and nearby data or an explanation. [Readable heading structure](using-headings-for-reading-order) can make that longer description easy to find.
+
+## link-text-that-identifies-a-destination|Link Text That Identifies Its Destination
+A destination name in link text helps people understand where a link goes, including when links are read independently of surrounding paragraphs.
+
+### Trace two catalogue paths
+
+A page can contain links called “Search by author” and “Browse subjects.” Repeating “Read more” for unrelated destinations loses context unless surrounding markup supplies the required distinction. [Detail links](web-readable-list-and-detail-links) provide the underlying navigation.
+
+### Check meaning in context
+
+Use the concept name when linking from an explanatory paragraph, and keep the visible wording readable. [Accessible names](accessible-name-from-visible-label) explain how that text can become an announced label.
+
+## describing-form-errors-inline|Describing Field Errors Inline
+A form error should identify the affected control and state what must change. It can also be recorded in an overall summary.
+
+### Trace a count failure
+
+For a submitted quantity of zero, a message can state that one through ten are allowed. Linking the message programmatically to the control gives useful context when focused. [Field errors](web-labeling-field-errors) preserve that association from application data.
+
+### Check the corrected result
+
+Keep unrelated valid values in the form and remove the error when it is repaired under the documented workflow. [Preserving a draft](protecting-user-drafts-on-an-error) supports that recovery.
+
+## error-summary-and-focus|An Error Summary That Helps People Resume
+After unsuccessful submission, an error summary can bring separate problems into view and provide links to their fields.
+
+### Trace two failed fields
+
+If title and date are invalid, the summary can state both and offer distinct paths back. Inline descriptions can still explain each correction. [Inline field errors](describing-form-errors-inline) remain associated during navigation.
+
+### Test after submission
+
+Use keyboard navigation to read the summary and reach a field. Verify where focus initially lands and whether entered values remain. [Form focus order](keyboard-focus-order-through-a-form) supplies the starting sequence.
+
+## grouping-related-form-options|Grouping Related Options in a Form
+Several controls can share one question. A programmatic group label lets each choice retain that context.
+
+### Trace two radio choices
+
+Delivery preferences may offer morning and afternoon, under the question “Preferred period.” The announced group identifies what each short label means. Keep the options distinct from their common [form destination](web-browser-form-input-pairs).
+
+### Test the selected value
+
+Verify keyboard selection, group announcement, and the submitted value in the real form. [End-to-end checks](web-checking-a-form-end-to-end) connect what users select with what the server stores.
+
+## reading-foreground-background-contrast|Foreground and Background Contrast
+Contrast relates the relative luminance of foreground and background under a defined method. Text and interactive indicators should remain distinguishable where they appear.
+
+### Work a simple ratio
+
+For a white foreground with luminance one and black background with zero, the WCAG contrast calculation is \((1+0.05)/(0+0.05)=21\). This differs from a ratio of RGB channel numbers. [Visible focus](focus-appearance-and-position) also depends on the surrounding colors.
+
+### Check actual states
+
+Measure text and required indicators in normal, hover, and focused contexts as appropriate. When information is also encoded as color, provide a [non-color cue](status-feedback-with-more-than-color).
+
+## status-feedback-with-more-than-color|Showing Status Through More Than Color
+A status can combine color with text, an icon, or another perceivable change so readers do not need to distinguish the palette.
+
+### Trace two outcomes
+
+A schedule may show confirmed and canceled entries with both words. Distinct colors can reinforce those labels. A colored dot alone depends on interpreting a legend and perceiving its color. See [visual contrast](reading-foreground-background-contrast).
+
+### Keep the meaningful text available
+
+When status comes from structured application data, expose its name and relevant action. [Stable status codes](keeping-error-messages-and-codes-separate) can remain internal while the displayed message explains the state.
+
+## responsive-content-without-horizontal-page-scroll|Reflowing Content in a Narrow View
+A page should keep ordinary reading and controls usable when the available width shrinks. Separate genuinely wide content from general layout requirements.
+
+### Trace a long label
+
+A desktop article title may wrap across several lines on a narrow screen. A fixed-width heading container can force page overflow. [Heading structure](using-headings-for-reading-order) should remain intact after wrapping.
+
+### Test specific exceptions
+
+A data table or long code sample can need its own usable scrolling area. Verify the whole page still fits its intended viewport and adjacent content remains reachable. See [scrolling wide examples](wide-tables-and-code-in-a-narrow-layout).
+
+## wide-tables-and-code-in-a-narrow-layout|Handling Wide Examples on a Narrow Page
+A wide table or code example can remain readable without forcing the entire page past the viewport.
+
+### Trace a code sample
+
+Indentation can carry meaning in source. For a long line, a separate overflow region may preserve the exact example. Identify it clearly and test keyboard access if scrolling is needed. See [logical blocks](source-lines-and-logical-blocks).
+
+### Check the rest of the page
+
+Verify nearby text wraps naturally and readers can get past the block. A complicated table may also benefit from a short summary or simpler alternate representation. [Responsive reflow](responsive-content-without-horizontal-page-scroll) applies to the full view.
+
+## stable-layout-after-late-content|Keeping Layout Stable While Content Arrives
+A delayed image or status update can move nearby controls. Reserving an appropriate space or locating updates predictably can preserve the reader's place.
+
+### Trace a late image
+
+A thumbnail arriving after an article list paints can push its links downward unless its box already has intended dimensions. A reader attempting to click may reach the wrong row. [Collection links](web-readable-list-and-detail-links) need predictable target positions.
+
+### Check load and failure
+
+Test a slow image and a missing one. The placeholder or alternative should preserve useful meaning and layout. [Text alternatives](text-alternative-for-an-informative-image) cover what a reader needs from the image.
+
+## status-updates-and-live-regions|Announcing Status Updates Without Moving Focus
+Some status messages should be announced when they change while leaving focus on the user's current control.
+
+### Trace a search update
+
+A filter can update the result count below an active input. A compatible status region can let assistive technology announce the new count without moving the cursor away from typing. See [filter state](web-filters-in-query-parameters).
+
+### Keep updates informative
+
+Announcing every intermediate count in a rapid series can overwhelm the meaningful final result. Test ordinary timing and check the [keyboard focus sequence](keyboard-focus-order-through-a-form) remains usable.
+
+## reducing-nonessential-motion|Reducing Nonessential Motion
+A reduced-motion preference can guide interfaces toward less movement while retaining information and usable feedback.
+
+### Trace a panel change
+
+A panel can become visible without a long sliding animation. Its title and the control's state can still communicate what changed. [Status beyond color](status-feedback-with-more-than-color) gives another example of redundant cues.
+
+### Test the resulting workflow
+
+Toggle the platform's reduced-motion setting and verify navigation, loading, and errors remain understandable. Keep [focus movement](keyboard-focus-order-through-a-form) predictable regardless of animation.
+
+## describing-current-location-in-navigation|Indicating the Current Location in Navigation
+Navigation can identify the active destination so users can see where they are and which nearby paths are available.
+
+### Trace two tabs
+
+A site can link to two subject collections and distinguish the link corresponding to the displayed collection. Exposing its current state programmatically helps readers using assistive technology. [Landmark labels](page-landmarks-for-navigation) distinguish that set of links from global navigation.
+
+### Check direct entry
+
+Open a detail page directly and verify the breadcrumb and page title still give its context. [Stable list and detail links](web-readable-list-and-detail-links) support that path.
+
+## breadcrumb-structure-for-a-nested-page|Breadcrumbs for a Nested Page
+A breadcrumb identifies the page's place in a hierarchy and can link to reusable parent locations.
+
+### Trace one article
+
+Knowledge, a subject collection, and a specific article form successive levels. Each parent link can lead to a page that explains that part of the hierarchy. [Current location in navigation](describing-current-location-in-navigation) distinguishes the final item.
+
+### Keep history separate
+
+A user may arrive from an external search with no prior catalogue visit. The same breadcrumb still communicates location. [Returning to a list state](web-maintaining-return-location) can preserve a different optional context.
+
+## checking-ui-without-pointer|Testing an Interface Without a Pointer
+Keyboard-only use can reveal whether navigation, form editing, and feedback are available without clicking.
+
+### Run a small task
+
+Open a subject, enter an article, follow its related link, and return using keyboard controls. Verify focus is always visible and the link names identify each destination. See [focus appearance](focus-appearance-and-position).
+
+### Exercise a real error
+
+Submit missing form data and reach the corresponding field and instruction. [An accessible error summary](error-summary-and-focus) can be checked during the same independent workflow.
+
+## table-headers-and-cell-context|Headers and Context in a Data Table
+A table can identify the headers relating rows and columns to each data cell. That structure helps a reader interpret isolated values.
+
+### Trace a measurement
+
+A cell showing 17 has different meaning under “Items” than under “Minutes.” A row header can identify which workshop the measurement describes. See [unit-aware names](naming-units-and-meanings) for preserving that distinction in data too.
+
+### Check the real relationships
+
+Use actual table headings where the content is tabular and verify how an assistive reader announces a cell. [Wide examples](wide-tables-and-code-in-a-narrow-layout) add a separate challenge on small screens.
+
+## naming-heading-and-page-title|A Page Title and Its Main Heading
+The document title identifies the page outside its content, including a browser tab. The main visible heading anchors a person's reading within the page.
+
+### Trace two locations
+
+An article about case folding can show its subject as the main heading and include the site name in the document title for context. [Heading hierarchy](using-headings-for-reading-order) sets the internal outline.
+
+### Check distinct routes
+
+A subject index and its detail pages should have useful, distinct titles. Open them in separate tabs and verify their labels identify the correct page. See [breadcrumb structure](breadcrumb-structure-for-a-nested-page).
+
+## correct-language-tag-for-article-content|Marking the Language of Page Content
+A page can set its main language and identify passages in another language when the surrounding interface and content differ.
+
+### Trace a translated shell
+
+An English article may appear inside a German navigation interface. Mark the article region as English so compatible speech systems can pronounce its prose appropriately. [Main page landmarks](page-landmarks-for-navigation) locate that region.
+
+### Check nested material
+
+A section in another language may need a local language marking while retaining the document's default elsewhere. [Distinct page representations](web-resource-representation) describe another reason to identify language explicitly.
+
+## dynamic-content-loading-and-empty-results|Distinguishing Loading from an Empty Result
+A pending request has no final result yet. An empty result says the operation completed and found nothing.
+
+### Trace a filtered list
+
+While a catalogue search waits, the interface can retain context and indicate that it is loading. After a successful empty response, it can say there were no matches. [Valid empty data](web-empty-list-and-not-found) supplies the server-side distinction.
+
+### Keep failure distinct
+
+An unreachable endpoint should produce a usable error or retry option. A [status announcement](status-updates-and-live-regions) can communicate that change without disturbing focus.
+
+## labels-for-icon-only-controls|Naming a Control Shown Only as an Icon
+An icon-only control needs an accessible name describing the action, and additional visible context if the icon is hard to recognize.
+
+### Trace action wording
+
+A magnifier icon used as a submit button can be named Search. The word names what the control does. This follows the same identity principle as [visible and accessible labels](accessible-name-from-visible-label).
+
+### Check repeat contexts
+
+Several identical-looking row buttons may act on different saved items. Give names that communicate which item is affected when necessary. See [links with distinct destinations](link-text-that-identifies-a-destination).
+
+## interactive-elements-and-target-size|Making Interactive Targets Easy to Reach
+An interactive target's usable area and spacing affect people tapping or clicking near its boundaries.
+
+### Trace a close pair
+
+Two small adjacent icon controls can be hard to select precisely. Larger padding or separation can leave both their visual and programmatic names intact. [Icon control labels](labels-for-icon-only-controls) cover the identity part of that design.
+
+### Check with actual interaction
+
+Test narrow screens and keyboard navigation. A larger pointer target does not replace focus handling or required semantics. [Links and buttons](semantic-button-and-link) supply those expectations.
+
+## content-available-when-enhancements-fail|Keeping Core Content Available Without an Enhancement
+Progressive enhancement starts from working content and ordinary navigation, then adds script behavior where available.
+
+### Trace a subject index
+
+Server-rendered links let readers open articles even if an optional filter script fails. A filter can later improve browsing without owning the only path to each page. See [server rendering](web-request-render-and-response-cycle).
+
+### Test a realistic failure
+
+Load the page without the enhancement and verify reading, essential links, and normal form submission. [Keyboard workflows](checking-ui-without-pointer) give another way to test that the underlying structure is usable.
+
+## checking-accessibility-after-a-template-change|Verifying Accessibility After a Template Change
+A template change can modify controls, headings, names, and focus without altering application results. Verify those observations deliberately.
+
+### Trace a subject route
+
+Check the visible title, heading outline, and link names after moving one group into its own page. The parent link should still work for direct visitors. See [breadcrumb structure](breadcrumb-structure-for-a-nested-page).
+
+### Exercise an affected task
+
+Complete one ordinary path with the keyboard and confirm visible focus, status, and labels. Use [narrow viewport reflow](responsive-content-without-horizontal-page-scroll) to confirm controls remain reachable after wrapping.

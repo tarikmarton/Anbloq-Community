@@ -1,0 +1,331 @@
+# Architecture and Maintainable Software|undergrad|parnas
+
+## architecture-module-hides-a-changing-decision|A Module Can Hide a Decision That Changes
+A useful module boundary lets one implementation decision change while callers continue to use a stable contract.
+
+### Trace a stored format
+
+An article search component can change from scanning records to querying an index. A caller still asks for titles matching a supplied query under a documented rule. See [replacing an implementation](replacing-an-implementation-under-contract).
+
+### Name what is actually hidden
+
+If callers rely on the old storage layout, changing that layout still crosses the boundary. [Public import surfaces](module-import-surface) give a related code-level pattern.
+
+## architecture-read-model-and-write-model|Read Views and Write Responsibilities
+A system can organize reads differently from writes when the underlying records and consistency promises remain clear.
+
+### Trace a catalogue listing
+
+A detail editor can update revisions and approval status. The public index needs only the selected title and summary. [Public and private record models](protective-public-and-private-records) describe the visibility boundary.
+
+### Keep published data coherent
+
+If a separate read view updates later, decide when users should expect the edit to appear. [Reading after asynchronous work](sql-reading-after-an-async-write) explains that timing.
+
+## architecture-dependency-direction-for-shared-rules|Dependency Direction for Shared Business Rules
+A shared rule can live where different interfaces use it without requiring that rule to import a particular user interface.
+
+### Trace a capacity check
+
+A command-line importer and a web form can both require a positive capacity. A small shared rule can accept the parsed quantity and report a result. See [composing validators](composition-of-validators).
+
+### Check dependency cycles
+
+If the rule imports a web view that itself imports the rule, startup can depend on order. [Module cycles](module-cycles-and-boundaries) illustrate why placing stable contracts independently helps.
+
+## architecture-isolating-external-interfaces|Isolating a Dependency Behind a Narrow Interface
+A component can translate an external interface to the operations its own callers require, preserving room to change providers or tests.
+
+### Trace a search provider
+
+An application may need query text, filters, and a list of result records. A boundary adapter can translate vendor-specific response fields once. See [adapters for another interface](adapter-for-a-text-format).
+
+### Keep errors and timing explicit
+
+A provider's timeout should become a known unavailable result if the calling feature needs that outcome. [Service calls](services-local-call-versus-network-call) explain why remote behavior belongs in the contract.
+
+## architecture-testing-a-contract-across-two-implementations|Using the Same Tests for Two Implementations
+A contract test exercises behavior that each interchangeable implementation promises, under consistent inputs and assertions.
+
+### Trace two record stores
+
+An in-memory store and a database store can both promise create, read, and missing-record results. Run the same ordinary fixtures through both. See [behavioral contracts](inheritance-and-behavioral-contracts).
+
+### Add implementation-specific tests where needed
+
+A database has concurrency and migration behavior a simple in-memory implementation may not provide. Test these at the actual [component boundary](unit-test-versus-integration).
+
+## architecture-placing-a-validation-rule-once|Placing a Validation Rule Where It Can Be Reused
+A domain rule should have a clear owner. Interfaces can present feedback while multiple writers use consistent storage constraints where necessary.
+
+### Trace a numeric limit
+
+A report accepts from one through ten attached items. An interface can catch an invalid count early, while the service enforces the same decision before committing. See [form validation](web-server-validation-of-form-fields).
+
+### Check which guarantee belongs to storage
+
+If independent writers can change that count, enforce durable rules there where possible. [SQL checks](sql-check-constraint-concrete) illustrate a value-level constraint.
+
+## architecture-declaring-what-an-event-means|Documenting the Meaning of a Domain Event
+An event can record an actual occurrence or an intent. Give it a stable identity and a meaning appropriate to its point in the lifecycle.
+
+### Trace two names
+
+ArticlePublished can mean an approved revision became public. PublishRequested can record intent before review. Each allows different downstream actions. See [states and transitions](state-transition-table).
+
+### Check a safe consumer
+
+A search index should use an approved version when following the publication event. [Publishing events after a write](services-publishing-an-event-after-a-write) provides that boundary.
+
+## architecture-keeping-physical-storage-out-of-urls|Keeping a Public URL Independent of Storage Layout
+A public address can identify a resource even as its content moves to another table, file, or service.
+
+### Trace an article move
+
+An article can move from a flat data file into a database while retaining its path. Resolve that path to an internal ID before choosing how to load it. See [canonical addresses](web-canonical-address-for-one-page).
+
+### Check direct access
+
+A user arriving from a saved link should receive the same resource identity and published view. [Linking detail pages](web-readable-list-and-detail-links) explains why those paths matter independently of navigation.
+
+## architecture-compatible-schema-rollout|Rolling Out a Schema Change Across Versions
+A schema change can be introduced in compatible steps when older and newer application versions temporarily share a database.
+
+### Trace a new field
+
+First allow older writes to omit the field. Then populate existing rows and move reads to the new representation. Add a strict requirement after all supported writers respect it. See [adding columns for existing records](sql-changing-schema-with-older-rows).
+
+### Test both supported versions during transition
+
+Exercise legacy and new records and verify which version wrote each. [Progressive rollout](services-progressive-rollout-with-a-version) explains why overlap can occur.
+
+## architecture-adding-derived-indexes-from-canonical-data|Building a Derived Index from Authoritative Records
+A derived index can improve discovery or lookup. The canonical records supply its recoverable source of truth.
+
+### Trace a title change
+
+The approved title changes in storage. An index should receive or rebuild the corresponding public version. See [search index updates](search-index-update-and-visible-version).
+
+### Verify a rebuild
+
+Construct a fresh index from published records and compare expected IDs and names. If some data belongs only to the index, identify its separate ownership. [Public discovery policy](search-keeping-private-records-out-of-a-public-index) clarifies the source set.
+
+## architecture-retaining-previous-urls-through-redirects|Preserving Earlier Addresses During a Route Change
+When a public path changes, an appropriate redirect can preserve access from older saved links and point readers toward the preferred location.
+
+### Trace a long-lived guide
+
+A renamed course may change a route spelling. A request for its earlier route can resolve to the same course instead of an unrelated new use of that name. See [stable entity identity](entity-identity-across-edits).
+
+### Check the direct paths
+
+Fetch old and new addresses with representative query state. Avoid routing loops and unnecessarily repeated hops. [Canonical page addresses](web-canonical-address-for-one-page) identify the final preferred location.
+
+## architecture-documenting-a-design-decision|Recording a Design Decision with Its Context
+A design record can identify the observed problem, chosen boundary, and conditions that could justify revisiting it.
+
+### Trace a storage choice
+
+A project may keep article titles by stable ID to preserve saved links after renaming. The useful rationale is the route contract, not a replay of its query code. See [stable identifiers](stable-identifiers-for-collections).
+
+### Keep the consequence testable
+
+Record which behavior must remain and which constraints were assumed. [Commit messages and rationale](git-commit-messages-and-rationale) preserve smaller decisions using the same idea.
+
+## architecture-extracting-a-shared-implementation-after-evidence|Extracting Shared Code After Comparing Behaviors
+Two similar-looking routines can be combined when their compatible behavior and meaningful variations are understood.
+
+### Trace two importers
+
+Both parse numeric quantities, but one permits zero and the other requires a positive value. A shared parser can convert text while callers supply domain rules. See [parsing and validation](validating-parsed-values).
+
+### Keep prior callers covered
+
+Use separate tests for boundary cases that each caller relied on before the refactor. [Contracts for replacements](replacing-an-implementation-under-contract) explain which observations need preservation.
+
+## architecture-favoring-a-small-stable-interface|Keeping a Public Interface Focused
+A small interface makes it easier for callers to understand provided guarantees and for implementations to change behind them.
+
+### Trace a lookup result
+
+A consumer of catalogue entries may need identifiers, titles, and public links. Exposing every stored property creates more ways for callers to rely on implementation details. See [data minimization](protective-data-minimization-at-a-boundary).
+
+### Give extensions a deliberate home
+
+If another consumer needs more metadata, add an explicit field or separate endpoint with its own contract. [Function interface design](function-contracts) states that promise.
+
+## architecture-configuring-feature-behavior-explicitly|Choosing an Explicit Configuration Boundary
+Configuration can select behavior without changing the built artifact. Define where defaults and overrides are read and which parts depend on them.
+
+### Trace a view default
+
+A service can choose a default search language from a settings record passed to its index. Tests can supply another value without touching shared variables. See [module state and settings](separating-module-state-from-settings).
+
+### Keep the scope predictable
+
+Document whether values are read at startup, per request, or per job. [Input snapshots](mapping-records-with-shared-dependencies) explain why the time matters.
+
+## architecture-feature-setting-and-data-compatibility|A Feature Setting and Its Effect on Stored Data
+A feature setting may change what an interface displays, what it writes, or both. Data written in one mode should be handled under supported later modes.
+
+### Trace an optional label
+
+Turning on an extra notes field can produce records containing notes. Turning off its editor still needs a policy for existing values. See [optional fields](records-with-optional-fields).
+
+### Test turning it off after use
+
+Save data with the feature on and switch to the other mode. Verify the documented display and update semantics. [Older and newer records](record-serialization-and-version) describe an analogous format boundary.
+
+## architecture-centralizing-routes-around-a-resource|Organizing Routes Around One Resource Identity
+A resource can have list, detail, and edit routes. Keeping one identity scheme across them simplifies discovery and permission reasoning.
+
+### Trace one article
+
+The public list points to a stable detail ID. An edit route refers to the same record while requiring different authorization and giving a draft result. See [public reads and state changes](protective-public-action-vs-read).
+
+### Check route responsibilities
+
+Test one normal read and one normal edit against their documented effects. [Web route matching](web-route-matches-a-request) explains where each handler is selected.
+
+## architecture-changes-that-preserve-observable-behavior|A Refactor and Its Observable Behavior
+A refactor changes implementation structure while preserving the behavior its supported interface promises.
+
+### Trace a moved helper
+
+An export can move formatting into a separate module. Bytes and data order should still match the external format unless the task explicitly changes it. See [reference-file tests](golden-file-tests).
+
+### Exercise more than a typical call
+
+Check empty input, decoding failures, and shared side effects if supported. [Observable values and effects](observing-side-effects) identify what needs preservation.
+
+## architecture-checking-old-data-created-by-earlier-code|Checking Data Created by an Earlier Version
+Existing records can contain values, optional fields, or layouts accepted under earlier contracts. A change should account for those supported cases.
+
+### Trace an absent summary
+
+A newer page can expect a summary. Older records created without it may need a view fallback or backfill under the domain's rules. See [changing a schema](sql-changing-schema-with-older-rows).
+
+### Use realistic fixtures
+
+Build a small fixture with the previously allowed structure, then load it through the normal new entry point. [Record versioning](record-serialization-and-version) describes the compatibility problem.
+
+## architecture-preserving-events-and-output-across-retries|Preserving Outputs and Events Across a Retried Workflow
+A workflow that restarts may repeat internal work. Define which external state changes and notifications should appear once under the user's intent.
+
+### Trace an interrupted publication
+
+A first attempt saves an article and loses the response. A second can return the known result while a recorded event supports indexing. See [request identity](services-stable-request-ids-for-retries).
+
+### Check difficult intermediate states
+
+Test after the write and before confirmation. [Outbox delivery](transactional-outbox) connects durable state with later effect delivery.
+
+## architecture-observability-from-one-real-use-case|Observability Starting from One Real Workflow
+A system's logs, metrics, and traces can be designed around concrete questions about results users care about.
+
+### Trace adding a subject
+
+A maintainer may need to know whether the source change built, data was stored, and the route became public. [Service release checks](services-success-criteria-for-a-release) identify the public test.
+
+### Collect only useful context
+
+Choose an operation identity, known outcome, and relevant timing. See [diagnostic context](diagnostic-logging-context) for deciding what should appear in individual events.
+
+## architecture-cohesion-in-a-small-component|Cohesion in a Small Component
+A cohesive component groups behavior and data that serve one related responsibility. Its neighbors can use it through a concise contract.
+
+### Trace parsing responsibilities
+
+A parser can own field interpretation and syntax diagnostics without also deciding which screen displays imported rows. See [separating reading and parsing](separating-reading-from-parsing).
+
+### Check how changes cluster
+
+If a format revision requires edits across unrelated screens, move the shared interpretation closer to one boundary. A [focused helper](single-responsibility-in-a-helper) applies the same idea at a smaller scale.
+
+## architecture-calling-contract-beyond-parameter-types|What a Calling Contract Adds Beyond Parameter Types
+Types help describe supported representations. A contract also identifies legitimate values, effects, and outcomes relevant to another component.
+
+### Trace two timestamps
+
+Two datetime values may represent deadline and creation time. Their shared type alone cannot state which may be in the past. See [timestamp meaning](relative-and-absolute-timestamps-in-data).
+
+### Use concrete cases
+
+Give one value that succeeds and another well-typed value requiring rejection. [Preconditions](preconditions-in-functions) describe the expected distinction.
+
+## architecture-checking-data-privacy-on-one-public-surface|Checking Privacy Across Multiple Public Views
+Lists, detail pages, search results, and downloadable data may retrieve related records through different paths. They should respect the same applicable visibility policy.
+
+### Trace an unpublished draft
+
+A draft hidden from the detail view should follow the corresponding public-search and export eligibility rules. See [public search visibility](search-keeping-private-records-out-of-a-public-index).
+
+### Verify several actual entry points
+
+Use fixtures representing public and private states and exercise the supported interfaces. [Protective export checks](protective-privacy-in-an-export) give an example beyond browsing.
+
+## architecture-a-readable-failure-path-for-nested-operations|A Readable Failure Path Across Nested Components
+A caller should receive an outcome that reflects which work completed and which next action remains possible.
+
+### Trace a failed export
+
+Parsing succeeded, but publishing a completed file failed. Report a write failure while keeping prior output if the contract promises it. See [file replacement](atomic-file-replacement-example).
+
+### Keep causal evidence
+
+Translate the outcome at the appropriate component boundary and retain meaningful technical context for diagnostics. [Exception propagation](exception-propagation-through-calls) explains how it reaches callers.
+
+## architecture-versioned-artifact-as-a-reusable-input|A Versioned Artifact as a Reusable Input
+A generated asset can be passed between stages as an identified artifact. Its version and contract describe what a later procedure is consuming.
+
+### Trace a search data package
+
+An index builder can consume a checked snapshot of published article records. A version identifies which text fields it saw. See [derived indexes](architecture-adding-derived-indexes-from-canonical-data).
+
+### Check rerunnable work
+
+Use the same artifact to reproduce a result and compare with a fresh one under the stated query rules. [Release artifacts](build-branches-and-release-artifacts) provide the analogous source-to-output connection.
+
+## architecture-migrating-callers-to-a-new-contract|Migrating Callers to a Changed Contract
+A change in an interface may require callers to revise assumptions about input, result meaning, or discarded effects.
+
+### Trace an optional field
+
+Returning a missing value instead of zero changes consumers that sum it directly. Provide a deliberate transition and verify callers under both supported behaviors when applicable. See [versioning function contracts](versioning-a-function-contract).
+
+### Avoid relying only on signature changes
+
+An unchanged type can still have a changed interpretation. Add examples for the old and new semantics. [Checking stage boundaries](testing-composition-with-an-independent-example) helps confirm the workflow after migration.
+
+## architecture-keeping-maintenance-steps-repeatable|Making Maintenance Work Repeatable
+A maintenance operation should identify what it owns, what counts as complete, and how it behaves when repeated after an ordinary interruption.
+
+### Trace an index rebuild
+
+A completed index can replace a prior index after its counts and sample results are checked. An interrupted build can leave a separate temporary result to inspect. See [completing a file before replacement](atomic-file-replacement-example).
+
+### Test a rerun
+
+Verify the second run gives one coherent result and preserves relevant source identities. [Repeatable exports](idempotent-file-exports) provide a useful comparison.
+
+## architecture-partitioning-complexity-by-subject-or-feature|Grouping a Large Catalogue by Subject
+A large catalogue can give each subject a focused directory while individual entries retain stable detail addresses and links to related concepts.
+
+### Trace an ordinary visit
+
+A reader opens a computing subject, selects an article, and follows a reference to background material. The directory remains a meaningful parent page. See [breadcrumb structure](breadcrumb-structure-for-a-nested-page).
+
+### Check discovery mechanically
+
+Verify that each item belongs to an accessible list and its designated public address. [Links and sitemaps](web-html-links-and-sitemaps) give complementary discovery paths.
+
+## architecture-reviewing-a-maintainable-change|Reviewing a Change for Future Maintenance
+A review can ask which behavior changed, which future edits become easier, and what evidence supports compatibility with existing callers.
+
+### Trace replacing a lookup
+
+A new index can speed retrieval while preserving domain identity and absence handling. Review representative data, old links, and the result contract. See [replacing an implementation](replacing-an-implementation-under-contract).
+
+### Record meaningful decisions
+
+A concise note in the change history can preserve why the index is separate and which source rebuilds it. [Design decisions](architecture-documenting-a-design-decision) give a way to retain that rationale.

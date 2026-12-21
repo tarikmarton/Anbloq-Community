@@ -1,0 +1,331 @@
+# Formal Reasoning in Practice|undergrad|software-foundations
+
+## proof-from-a-state-and-an-operation|Making a Claim About Program State
+A state claim describes values allowed at a particular point. Specifying that point matters because operations can change whether the claim holds.
+
+### Trace a reservation
+
+If three slots remain and one valid reservation occurs, two slots remain afterward. The observation “at least one slot remains” holds both before and after this particular update. See [input, state, and output](input-state-and-output).
+
+### Check another starting value
+
+Beginning at one leaves zero after one reservation. A general invariant can instead claim availability never becomes negative. [Representation invariants](representation-invariant-for-an-object) describe which operations must preserve it.
+
+## proof-assignment-updates-one-symbol|Reading an Assignment as a State Transition
+A simple assignment evaluates its right-hand expression using the prior state, then updates the destination indicated by the assignment.
+
+### Trace one coordinate
+
+With x=2 and y=5, assigning x to x+y gives new x=7 and retains y=5. The occurrence of x in the expression reads the prior two. See [name binding](names-and-values).
+
+### Check dependent updates
+
+An assignment to y afterward can read the new x. Formal reasoning needs to preserve that order. [Execution order and updates](tracing-program-state) provide a concrete trace of both versions.
+
+## proof-postcondition-for-one-increment|Proving a Postcondition for One Increment
+A proof for a simple assignment can relate its post-update value to the input. Use the target property to identify adequate initial states.
+
+### Work an integer example
+
+To finish with count at least five after adding one, it suffices for count to begin at least four under exact integer arithmetic. At four the new count is five. See [weakest preconditions](weakest-preconditions-foundations).
+
+### Check the model's boundary
+
+A fixed-width counter can overflow. Its specification must either exclude that state or use the actual update semantics. [Wraparound arithmetic](wrapping-integer-counters) explains that case.
+
+## proof-sequencing-two-assignments|An Intermediate Assertion Between Assignments
+An intermediate assertion can connect the promised result of one step to the starting requirement of the next.
+
+### Trace a two-step calculation
+
+If x=3, doubling it produces six before adding five. The intermediate claim x=6 lets the second step establish x=11. See [assignment transitions](proof-assignment-updates-one-symbol).
+
+### Generalize the proof
+
+Starting from arbitrary a, after the first step x is \(2a\), and after the second it's \(2a+5\). [Hoare triples](hoare-triples) describe composing claims about those two program fragments.
+
+## proof-a-conditional-with-two-cases|Proving a Conditional by Splitting on Its Test
+Each branch can be proved under the conditions allowing it to run. Together the cases support a claim for the whole conditional.
+
+### Trace an absolute value function
+
+When x is negative, returning its mathematical negative gives a positive result. When x is nonnegative, returning x preserves nonnegativity. See [a proof by cases](proof-by-cases-for-a-function).
+
+### Check shared outcomes
+
+An optional third branch for unsupported input needs its own documented result. A [function postcondition](postconditions-in-functions) states the claim every successful branch should meet.
+
+## proof-loop-invariant-initialization|Checking a Loop Invariant Before the First Step
+Initialization establishes that a loop invariant holds even when the body has run zero times.
+
+### Trace an empty prefix
+
+A total initialized to zero equals the sum of the first zero observed entries. If initialization used one, the same claim would already be false. See [loop accumulators](loop-accumulators).
+
+### Exercise no iterations
+
+For an empty input, the invariant and exit rule may already determine the result. Include the case in tests. [Worked loop invariants](tracking-loop-invariants-by-example) illustrate the full proof shape.
+
+## proof-loop-invariant-preservation|Checking That One Loop Step Preserves an Invariant
+Preservation assumes an invariant before an allowed iteration and proves it remains true afterward.
+
+### Trace a copy loop
+
+Assume the first \(i\) destination positions match their source values. Copying source position \(i\) to the matching destination and increasing \(i\) extends agreement by one. See [zero-based indexing](zero-based-indexing).
+
+### Account for every path
+
+A branch skipping the copy but incrementing \(i\) can invalidate the claim unless another condition establishes agreement. [Branch proofs](proof-a-conditional-with-two-cases) show how to separate the paths.
+
+## proof-loop-exit-combines-with-an-invariant|Using a Loop Invariant at Exit
+An invariant describes maintained facts. The loop's exit condition says which facts about remaining work hold when it finishes.
+
+### Trace a sum
+
+If the accumulator equals the sum of the first i entries and exit occurs at i=n, then the accumulator equals the sum of all n. See [preservation of a step](proof-loop-invariant-preservation).
+
+### Check termination separately
+
+An invariant can hold even during an infinite run. Establish that execution reaches the required boundary if the contract promises a result. [Termination measures](termination-measures) provide one technique.
+
+## proof-inductive-invariant-of-a-booking-state|An Inductive Invariant for a Reservation Counter
+An inductive state invariant is true initially and maintained by every allowed transition. A counter rule can be checked at each operation.
+
+### Trace an allowed removal
+
+Start with four free seats. An operation subtracting one only when free is positive keeps the counter nonnegative. A release adds one, subject to any upper-bound rule. See [state transition tables](state-transition-table).
+
+### Check the fuller statement
+
+If the counter must also remain at most four, the release rule needs its own condition. [Inductive invariants](inductive-invariants) give the general method.
+
+## proof-termination-by-remaining-work|Proving Termination with Remaining Work
+A decreasing measure into the natural numbers can show that an operation eventually reaches a base case or stops looping.
+
+### Trace batches of two
+
+For a nonnegative remaining count, process two at a time but take the last singleton alone. Five decreases to three, one, and zero. See [progress in a while loop](loop-progress-conditions).
+
+### Check branches that repeat
+
+A failure path may continue without reducing remaining work. A separate bounded attempt measure can cover that route. [Termination measures](termination-measures) explain how to combine progress facts.
+
+## proof-partial-and-total-correctness-by-example|Partial and Total Correctness
+Partial correctness establishes a promised result whenever an operation terminates normally from allowed state. Total correctness also supplies termination under those conditions.
+
+### Trace a counter loop
+
+An invariant about a maintained sum can imply a correct result at the exit condition. It says nothing alone about whether a branch keeps repeating. See [loop exit reasoning](proof-loop-exit-combines-with-an-invariant).
+
+### Add the missing proof obligation
+
+Prove each continuing step decreases a suitable measure or establish another valid exit argument. [Remaining work as a measure](proof-termination-by-remaining-work) gives a simple demonstration.
+
+## proof-counterexample-as-a-trace|A Counterexample as a State Trace
+A reachable sequence of steps can refute a claim by showing a first state where the promised property fails.
+
+### Trace an invalid queue state
+
+If an empty queue removes one under an unguarded transition, its separate count can become negative. The initial zero and that one operation form a witness. See [transition tables](state-transition-table).
+
+### Check whether the trace is legal
+
+A trace starting from an invalid state or using a forbidden action may fall outside the claim. [Counterexamples and preconditions](proof-by-counterexample-in-code) describe checking that boundary.
+
+## proof-model-check-small-state-graph|Checking a Small State Graph Explicitly
+For a finite model, systematic reachability can inspect every state accessible from the specified initial conditions.
+
+### Trace a door model
+
+Start closed. An open action reaches open, and close returns to closed. If no rule creates another state, those are the explored states. See [reachable vertices](reachable-vertices-by-example).
+
+### Retain a witness
+
+Keep predecessor actions so a failed property can report the exact path that produced the state. [Explicit state exploration](state-space-exploration) formalizes that workflow.
+
+## proof-bounded-check-scope|What a Bounded State Check Covers
+A bounded check explores execution only within a stated horizon. Failure within that horizon can give a concrete trace.
+
+### Trace a delayed transition
+
+Suppose a count starts at zero and an invalid transition is only reachable after five increments. A check limited to four steps cannot see it. See [counterexample traces](proof-counterexample-as-a-trace).
+
+### Choose the next proof step deliberately
+
+A bounded success claim should report its exact horizon. Establish a suitable completeness bound or use an invariant for wider coverage. See [bounded model checking](bounded-model-checking).
+
+## proof-safety-property-of-queue-limit|A Safety Property for a Queue Limit
+A safety invariant can rule out a state with too many queued items. A finite bad prefix can demonstrate a violation.
+
+### Trace a one-slot queue
+
+After accepting the first pending item, another accepted insertion without a removal would exceed one. See [full-queue policies](bounded-queue-overflow-policy).
+
+### Check each state transition
+
+A test or model can verify that the limit remains in force through accepted, rejected, and removed cases. [Safety and liveness](temporal-safety-and-liveness) explain why capacity and future processing are different claims.
+
+## proof-liveness-property-of-a-request|A Liveness Property for Eventual Work
+A liveness claim can say that an accepted request will eventually reach a specified outcome under stated assumptions.
+
+### Trace a pending job
+
+A job remains pending for several observed steps. A finite prefix alone may not decide whether it eventually completes. See [accepted and completed work](services-work-accepted-vs-completed).
+
+### State scheduling assumptions
+
+If the worker can be denied opportunities forever, a completion promise may need fairness assumptions. [Temporal safety and liveness](temporal-safety-and-liveness) give the formal distinction.
+
+## proof-implication-as-a-precondition-use|Using an Implication with a Preconditions Check
+A precondition can establish facts useful for later reasoning. Its direction matters when using it to justify an operation.
+
+### Trace one range
+
+If a list has at least two items, positions zero and one exist. Observing a defined position zero alone does not establish a second item. See [implication and converse](implication-and-its-converse).
+
+### Check what a guard proves
+
+A nonempty guard supports reading the first item. A pair comparison requires a stronger check. [Index bounds](zero-based-indexing) make that requirement precise.
+
+## proof-observational-equivalence-for-pure-rules|Equivalent Results for Two Pure Rules
+Two pure implementations can be compared by checking whether their output agrees for every input in the stated domain.
+
+### Trace an algebraic case
+
+Computing \(2(x+3)\) and \(2x+6\) agrees over exact integers. A bounded arithmetic environment can require additional checks on intermediate values. See [bounded integer representations](bounded-and-unbounded-integers).
+
+### Include all promised observations
+
+If a calculation emits records or raises on particular inputs, output equality alone may be insufficient. [Observable effects and results](observing-side-effects) identify the full behavior.
+
+## proof-using-types-to-exclude-unhandled-states|Representing Allowed States with Types
+A data type can encode distinct alternatives and require each to carry the fields meaningful for that state.
+
+### Trace a result design
+
+A read result can be found with a value, absent, or failed with a reason. Keeping all cases as one status plus arbitrary optional fields can permit inconsistent combinations. See [structured errors and results](error-results-and-exceptions).
+
+### Require case handling
+
+Some type systems can verify that known alternatives are handled. The intended postconditions still guide each branch. [Algebraic data types](algebraic-data-types) describe sums and products behind this representation.
+
+## proof-exhaustive-pattern-and-new-case|Checking Exhaustiveness After Adding a Variant
+An exhaustive match handles every currently allowed form. Adding a new variant can reveal callers needing a decision about that case.
+
+### Trace a queue event
+
+A routine already handles start and finish. Adding cancel requires reviewing transitions, logs, and display where those events were previously complete. See [exhaustive conditions](exhaustive-conditions).
+
+### Make the change visible to callers
+
+An indiscriminate default can treat the new event as an old one. Use an explicit unknown rule where evolution requires it. [Pattern exhaustiveness](pattern-exhaustiveness) explains coverage and redundancy tests.
+
+## proof-two-quantifier-orders|What Changes When Two Quantifiers Swap
+Changing the order of existential and universal quantifiers can change whether one shared witness suffices or each item can have its own.
+
+### Trace a scheduling claim
+
+“Each workshop has an available room” can hold with a different room for each. “One room is available for each workshop” asks for one shared room. See [binary relations](binary-relation-as-pairs).
+
+### Give a separating fixture
+
+With workshop A using only room one and B only room two, the first claim holds and the second fails. [Quantifier order](first-order-quantifiers) describes the general issue.
+
+## proof-constructing-a-countermodel-with-two-flags|A Countermodel with Two Boolean Flags
+A countermodel for entailment is a valuation where the premises hold and the claimed conclusion fails.
+
+### Trace a simple implication
+
+From “paid or waived”, one cannot infer paid alone. Assign paid false and waived true. The premise is true and conclusion false. See [truth tables](boolean-truth-tables).
+
+### Keep both parts visible
+
+An example where the premise is already false does not refute the proposed entailment. [Propositional entailment](propositional-entailment) gives the formal criterion.
+
+## proof-checking-a-contradictory-range|Two Constraints Can Describe an Empty Range
+Constraints on the same quantity can be individually satisfiable while no value satisfies them together.
+
+### Trace two bounds
+
+A size at least seven and strictly below five has no real value satisfying both. A size below seven and at least five does. [Inclusive and exclusive comparisons](inclusive-and-exclusive-tests) determine endpoints.
+
+### Connect it to program paths
+
+A later action guarded by mutually inconsistent conditions cannot be reached under the model. [Symbolic path conditions](symbolic-execution-basics) describe tracing accumulated assumptions.
+
+## proof-abstraction-loses-a-relationship|An Abstraction Can Lose a Relationship Between Variables
+Summarizing variables separately can preserve individual ranges while forgetting which combinations are possible together.
+
+### Trace two values moving together
+
+If x and y can be \((0,0)\) or \((1,1)\), both separately lie from zero to one. Those ranges also admit \((0,1)\), which never occurs in the given states. See [state-space size](theory-finite-model-state-space-by-count).
+
+### Choose a property needing the relation
+
+To prove x equals y, record their equality or use a model preserving the pairs. [Interval analysis](interval-analysis) explains why its independent bounds can lose this fact.
+
+## proof-worklist-check-on-a-small-dependency-graph|A Worklist Check on a Small Dependency Graph
+When checking reachability or propagating facts, a worklist retains pending nodes. Processing can add later work depending on what changed.
+
+### Trace two reachable edges
+
+Start with A pending. Process A and discover B, then process B and discover C. Record each discovered identity so a back-edge does not require the same expansion again. See [visited sets](set-of-visited-states).
+
+### Choose the rescheduling rule
+
+Another analysis might revisit a node when its input summary grows. [Worklist fixed points](worklist-fixed-points) describe the changed-state reasoning for that case.
+
+## proof-testing-properties-versus-proving-them|What a Property Test Establishes
+A property test checks a specified relation on selected instances. A general proof establishes a claim over every input covered by its assumptions.
+
+### Trace a sorting check
+
+Generating many lists can find ordering mistakes or missing duplicates. An invariant proof can instead cover each algorithm step at arbitrary eligible length. See [property tests for sorting](property-tests-for-sorting).
+
+### Use counterexamples well
+
+A single eligible failing test disproves a universal claim. Many successes give evidence on their exercised cases. [Proof by counterexample](proof-by-counterexample-in-code) describes that asymmetry.
+
+## proof-modeling-which-interleavings-are-possible|Representing Two Workers by Interleavable Steps
+A model of concurrent work should specify which steps are atomic and which can be ordered differently between workers.
+
+### Trace a schematic counter
+
+Two workers can both read ten before either stores eleven when reads and writes are separate steps. An atomic increment removes that particular abstract interleaving. See [shared counter interleavings](parallel-shared-counter-interleaving).
+
+### Check the real primitive
+
+The simplified model only supports claims that match the implementation's allowed behavior. [Program state transitions](proof-from-a-state-and-an-operation) help state exactly what each modeled action changes.
+
+## proof-checking-an-assertion-before-and-after-analysis|Choosing Assertions from a Useful Interface Contract
+Assertions used in a proof or analysis should capture the observable requirements and the facts needed to establish them.
+
+### Trace a bounded result
+
+A clamp promising a value in zero through ten can be checked with both inequalities after its operation. A caller may also need it to preserve valid inputs. See [postconditions](postconditions-in-functions).
+
+### Use a revealing test
+
+An implementation returning zero always satisfies the range alone. Input seven checks preservation. [Inputs separating wrong results](tests-that-separate-bad-outputs) help find missing promises.
+
+## proof-reviewing-a-state-model-with-an-example-trace|Reviewing a State Model with an Example Trace
+A small ordinary trace can show whether a model has the same transitions and observable distinctions as the intended workflow.
+
+### Trace a publication process
+
+Start in draft, submit a revision, then approve it. Check which intermediate steps permit public reading under the model. See [preview and publication](web-preview-versus-publish-state).
+
+### Add an invalid ordering
+
+Attempt approval before submission and verify how the model represents rejection. [State sequence tests](state-sequence-tests) link the design to concrete cases.
+
+## proof-stating-assumptions-with-the-final-claim|Stating Assumptions Alongside a Correctness Claim
+A correctness result depends on the assumed input set, execution model, and required observations. State them near the claimed property.
+
+### Trace a search guarantee
+
+A binary search can promise a correct location under sorted input and the chosen order. On a different order, its elimination rule changes. See [binary search by hand](binary-search-a-worked-trace).
+
+### Keep the proof reproducible
+
+Provide a clear representation and an example illustrating where the premises are used. [Function preconditions](preconditions-in-functions) give a place for them at the interface.

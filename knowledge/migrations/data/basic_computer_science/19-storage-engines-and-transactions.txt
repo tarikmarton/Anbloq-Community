@@ -1,0 +1,221 @@
+# Storage Engines and Transaction Processing|graduate|cmu-databases,postgresql-docs
+
+## database-page-management|Slotted Pages and Stable Tuple Locations
+Store variable-sized records behind slots so compaction changes their byte offsets without changing every reference.
+
+### The slot directory provides an indirection
+
+A slotted page keeps a directory of offset and length entries. A tuple identifier can name a page and slot. Inserting a row allocates record bytes and a slot, while deletion may leave a free gap. Compacting records moves bytes and updates their slots. References using the stable slot number still address the same logical tuple, subject to the engine’s reuse rules.
+
+### Free space can be fragmented within one page
+
+A page with two small holes might have enough total free bytes for a record without a large enough contiguous area. Compaction can bring free space together. Reusing a slot while some references still identify its older contents needs version or lifecycle safeguards. [Buffer pools](buffer-pool-management) manage residency of these pages. [Secondary indexes](secondary-index-maintenance) illustrate why the meaning of a tuple location matters outside the page.
+
+## buffer-pool-management|Buffer Pools, Pins, and Dirty Pages
+Manage cached database pages with explicit in-use counts and distinguish choosing an eviction victim from making it recoverable.
+
+### A logical page can occupy any buffer frame
+
+On a page request, a buffer manager checks its page-to-frame mapping. If cached, it pins the frame against eviction while the caller uses it. If absent, it chooses an eligible frame and reads the page. An unpin ends that use without necessarily removing the page. Several callers can pin the same frame, with content concurrency governed separately.
+
+### A dirty victim carries a logging dependency
+
+An unpinned clean frame can usually be reused after removing its mapping. A dirty frame may require a write, and a logged engine can require the corresponding log records to become durable first. Waiting for every miss to write a dirty victim can hurt latency, motivating background writeback. [Slotted pages](database-page-management) describe one layout stored in frames. [Write-ahead logging](write-ahead-log) gives the recovery reason for this order.
+
+## write-ahead-log|Write-Ahead Logging and Durability Order|aries,cmu-databases
+Protect database changes by flushing enough log before a data page or a successful commit can be considered durable.
+
+### Explain a change before persisting changed bytes
+
+When a transaction updates a page in memory, the engine can append a record describing enough of that update for recovery. If that dirty page can reach durable storage before commit, the relevant log must already be durable before the page write. Otherwise recovery can encounter changed bytes without evidence needed to interpret or undo them. This is the write-ahead rule at the data boundary.
+
+### Acknowledging commit requires a recovery contract
+
+In a typical no-force design, commit can make the transaction’s log and decision durable without flushing all its data pages immediately. Recovery can replay missing changes. Group commit may share a flush across several transactions while each acknowledgment still waits for its required log position. [Log sequence numbers](log-sequence-numbers) state that dependency precisely. [Redo and undo](redo-and-undo) explain consequences of the actual pages found after a crash.
+
+## log-sequence-numbers|Log Sequence Numbers and Idempotent Redo|aries
+Track the latest applicable log record on a page and use ordered positions to skip changes already reflected in durable data.
+
+### A log position orders recovery records
+
+A log sequence number names a record in the ordered recovery log. A page can store an indicator of the latest applied update. Before writing the page, a write-ahead logger ensures the necessary record positions are durable. If page state includes update \(120\), flushing only through \(110\) would violate the intended dependency.
+
+### Recover according to each page’s recorded progress
+
+In an ARIES-style redo step, an update can be skipped when the page already reflects that position or a later one under the recovery contract. Otherwise apply the record and advance the page marker. This makes replay restartable without repeating each logical effect. The log and page layouts must handle torn writes or corrupted state according to their model. [Write-ahead logging](write-ahead-log) defines the flush order. [Database checkpoints](database-checkpoints) limit where recovery starts looking.
+
+## database-checkpoints|Database Checkpoints and Recovery Start Positions|aries,cmu-databases
+Record enough active transaction and page state to narrow crash recovery without requiring all work to stop together.
+
+### A checkpoint summarizes a moving system
+
+A quiet checkpoint can pause work and flush a defined state, simplifying recovery at the cost of disruption. A fuzzy checkpoint can record metadata about active transactions and dirty pages while normal execution continues. Its summary is tied to specific log positions and must be interpreted together with subsequent records. A checkpoint marker alone does not imply every modified page is already durable.
+
+### Dirty pages may require records preceding the checkpoint
+
+If a dirty page has not been written since a much earlier change, recovering it can require starting redo before the checkpoint position. Track an earliest relevant update position for that page or equivalent information. Recovery reconstructs what must be replayed and which transactions were incomplete. [Log positions](log-sequence-numbers) track applied updates. [Redo and undo](redo-and-undo) describe the work performed after analysis.
+
+## redo-and-undo|Redo, Undo, and Restartable Recovery|aries
+Explain why a database may replay changes and then reverse unfinished operations, and record reversal progress for another restart.
+
+### Reconstruct what the logged history says happened
+
+A no-force engine can commit changes while their pages remain only in memory. Redo restores missing effects described in durable records. An engine allowing dirty writes from uncommitted work may also find parts of an incomplete transaction on disk. In ARIES-style recovery, redo repeats needed history, then undo reverses unfinished transactions. Page markers help distinguish missing changes from those already applied.
+
+### Undo work can itself require a durable trail
+
+A compensation record describes a reversal and how to continue undo if another failure occurs. On restart, the recovery process can redo that compensation where needed and avoid undoing the same original change again. Transaction completion and page propagation remain distinct. [Write-ahead logging](write-ahead-log) defines the protected ordering. [Checkpoints](database-checkpoints) reduce how much earlier state must be reconstructed from records.
+
+## lsm-tree-compaction|Log-Structured Merge Trees and Compaction|lsm-original,cmu-databases
+Follow updates from an in-memory structure to sorted files and account for why merging versions can amplify writes.
+
+### Change fast state first and flush sorted runs later
+
+An LSM-style engine records a new value in a mutable memory structure, typically protected by a log. A flush creates an immutable sorted run. A read may have to check several runs, preferring the appropriate visible version. A deletion marker can suppress an older value even though that older value still occupies storage. Compaction merges runs and can remove versions no active snapshot or lower layer needs.
+
+### Compaction trades maintenance work for simpler reads
+
+Merging overlapping sets of ranges can rewrite data more than once as runs move through levels. Policies differ in space, read and write amplification. Skipping compaction indefinitely can leave more candidates to check per request. [Bloom filters](bloom-filters) avoid some negative probes. [Sorted-table block lookup](sstable-block-lookup) locates an entry within a run, and [version cleanup](version-reclamation) governs when an obsolete record is safe to discard.
+
+## sstable-block-lookup|Sorted Table Block Indexes and Negative Lookups|lsm-original,cmu-databases
+Use sparse separator keys to find a block in an immutable run and avoid reading data for many absent keys.
+
+### One in-memory index entry can cover many records
+
+Store sorted keys in blocks. A sparse index records enough of each block’s key boundary to locate the candidate block. With first keys \(10,30,50\), a key \(42\) belongs in the block starting at \(30\) if present, assuming those are the complete block starts. Then search within the block. Compressed representations may use restarts so decoding begins at a nearby known position rather than the start of the file.
+
+### A negative lookup can stop at a summary
+
+An applicable [Bloom filter](bloom-filters) can establish that a key is absent from the run, avoiding data access. A possible membership result still needs verification. Several runs can contain versions of the same key, so a run-local absence does not answer the whole lookup. [LSM compaction](lsm-tree-compaction) controls which runs need consultation, while [external-memory costs](external-memory-model) capture the block transfer granularity.
+
+## secondary-index-maintenance|Secondary Indexes and Versioned Table Updates
+Maintain an alternate key from the same logical update and ensure stale index information cannot cause visible duplicate or missing rows.
+
+### A table change can modify several access paths
+
+If a record’s status changes from pending to complete, an index keyed by status must reflect that change under the transaction’s visibility rules. The update can add a new index entry, remove or retire an old one, and keep a record reference. These actions need a recovery and concurrency contract so a reader’s allowed view is consistent. Maintaining each additional index increases work on updates affecting its fields.
+
+### Index entries and row eligibility differ
+
+An engine can retain old entries for earlier snapshots or use deferred cleanup. A lookup must validate version eligibility at the appropriate layer. Enforcing uniqueness also needs concurrent decisions about new entries sharing keys. [Slotted pages](database-page-management) explain physical record references. [Index-only scans](covering-indexes) discuss when index data and visibility are enough without a row read.
+
+## database-latches-and-locks|Database Latches and Transaction Locks
+Separate short protection of an in-memory structure from the longer logical protection an isolation protocol can require.
+
+### A latch protects the representation during an operation
+
+A page latch can prevent another thread from changing slot metadata while a reader copies it. Its scope is normally a short internal critical section. Releasing it means the structure is again safe to manipulate under that latch discipline. It says nothing by itself about whether the caller’s transaction may keep reading a consistent value in later operations.
+
+### A transaction lock protects logical access
+
+A lock on a row or range can coordinate conflicting transactions for a longer interval. A range lock may protect absence or eligibility for a predicate beyond any one currently stored row. Latch ordering and lock acquisition have different cost and deadlock considerations. [Mutex invariants](mutex-critical-sections) explain the short critical-section reasoning. [Two-phase locking](two-phase-locking) explains an isolation rule based on the order of logical acquisition and release.
+
+## transaction-anomalies|Transaction Anomalies and Isolation Contracts|sql-isolation,postgresql-docs
+Translate an isolation claim into allowed histories and distinguish repeated-read changes from invalid combined updates.
+
+### A history records what each transaction observed
+
+A nonrepeatable read occurs when two reads of the same row within one transaction can observe different committed values. A phantom involves a changing set satisfying a predicate, such as a count of available seats after another transaction inserts one. A dirty read observes uncommitted work and can expose values later rolled back. Which histories are allowed depends on the database’s actual isolation rules.
+
+### An application invariant can relate several rows
+
+A workflow may require at least one reviewer to remain assigned. Each of two transactions can observe both reviewers and remove a different one, even though the combination violates the rule under a model allowing that history. Testing one row’s changes does not cover such relationships. [Snapshot isolation](snapshot-isolation-foundations) explains why consistent individual views can coexist with write skew. [Conflict serializability](conflict-serializability) provides one way to reason about equivalent serial order.
+
+## conflict-serializability|Conflict Serializability and Precedence Graphs|sql-isolation,cmu-databases
+Build ordering edges from conflicting accesses and use a graph cycle to certify that no conflict-equivalent serial order exists.
+
+### Two operations conflict if their order can affect a shared item
+
+For separate transactions, a read and a write of the same item conflict, as do two writes. Two reads do not. For each conflicting pair in the schedule, draw an edge from the earlier transaction to the later one. A topological ordering of the graph gives a serial schedule with the same conflicting orders. An ordering cycle prevents any such serial schedule.
+
+### Two independent writes can still create a cycle
+
+Let transaction one read \(y\), transaction two read \(x\), then one write \(x\) and two write \(y\). The read of \(x\) requires two before one, and the read of \(y\) requires one before two. Their writes target different items, yet the graph cycles. [Topological ordering](topological-order) explains the witness criterion. [Two-phase locking](two-phase-locking) prevents such conflict cycles under its locking model.
+
+## two-phase-locking|Two-Phase Locking and Serial Order|cmu-databases,sql-isolation
+Separate a transaction’s growing and shrinking lock phases and use its last acquisition to explain conflict serializability.
+
+### Once lock release begins, acquisition ends
+
+Two-phase locking requires each transaction to acquire locks only before it starts releasing them, with modes that conflict as the modeled operations do. Transactions can release at different times. Strict variants keep specified write locks through commit or abort to aid recovery and prevent access to unfinished changes.
+
+### Last acquisition orders conflicting transactions
+
+If a conflicting operation of A occurs before B’s access to the same protected item, B must acquire its conflicting lock after A releases the relevant lock. A’s last acquisition lies before that release. B’s last acquisition lies at or after its conflicting acquisition. Ordering by the last acquisition therefore respects the conflict edges in this model. Waiting can still cause [deadlock](deadlock-and-lock-order). [Precedence graphs](conflict-serializability) define the serializability claim.
+
+## optimistic-concurrency-control|Optimistic Concurrency Control and Validation|optimistic-concurrency,cmu-databases
+Allow speculative reads and private updates, then validate what changed before making the transaction’s writes visible.
+
+### Execution collects evidence for a later check
+
+An optimistic transaction can read data and compute tentative writes without holding long-lived locks on every read. It tracks versions or other read-set dependencies. At validation, compare that evidence against concurrent changes under the protocol’s chosen serialization order. If another transaction changed a value that the current outcome relied on, the current transaction may need to retry.
+
+### The validation result must remain true through publication
+
+Suppose a transaction reads version \(5\) of a setting and creates a derived record. If version \(6\) commits before validation, checking the read dependency can reject the stale result. If validation and publication are separated by a race, further changes can invalidate the decision. Predicates and absent rows also need representation where relevant. [Isolation anomalies](transaction-anomalies) state which histories matter. [Two-phase locking](two-phase-locking) coordinates conflicts through a different lifetime of protection.
+
+## snapshot-isolation-foundations|Snapshot Isolation and Write Skew|sql-isolation,postgresql-docs
+Follow a transaction’s stable snapshot and explain how two disjoint writes can combine into an invalid result.
+
+### Readers see one committed snapshot plus their own changes
+
+A snapshot can be represented by versions visible at transaction start under the engine’s rules. Later commits then need not change what the transaction reads from that snapshot. Concurrent writers updating the same item encounter a write-conflict rule. These conditions support repeatable views without forcing every concurrent history into a serial one.
+
+### A constraint can cross write sets
+
+Two transactions start with two active reviewers and each reads both. Each updates its own reviewer to inactive, relying on the other staying active. Under basic snapshot isolation, disjoint writes can both commit. The invariant requiring a remaining reviewer fails, and their [precedence graph](conflict-serializability) shows conflicting read–write order requirements. [Multi-version concurrency control](adv-multiversion-concurrency-control) discusses serializable variants and dangerous dependency structures.
+
+## version-reclamation|Reclaiming Old Database Versions
+Keep the version each active snapshot can still need and account for the memory effects of long-running readers.
+
+### A version can be obsolete for new reads and necessary for old ones
+
+Suppose a record has committed versions at times five and ten. A reader with snapshot time eight may still need the version at five. Deleting every version earlier than the oldest snapshot timestamp would incorrectly delete it. Instead preserve an appropriate visible predecessor and any versions still needed by active snapshots, replicas or other stated retention obligations.
+
+### Cleanup and transaction lifetime affect each other
+
+Long readers can pin old state and cause storage growth even while new updates finish normally. Logs, indexes and historical readers may use distinct retention cutoffs. Chunking maintenance or changing reader lifetimes is a workload choice, while safe reclamation derives from version eligibility. [Snapshot isolation](snapshot-isolation-foundations) explains which version a reader selects. [LSM compaction](lsm-tree-compaction) removes versions only when the relevant lower layers and readers no longer require them.
+
+## transactional-outbox|The Transactional Outbox and Delivery Retries
+Record an outgoing event with the data change it represents and handle duplication between sending and marking the event delivered.
+
+### Commit state and its notification together
+
+When an application records an approved document, it may also need to notify another service. Sending before commit can announce an approval that later rolls back. Sending only after commit without a durable pending record can lose notification if the process stops. Insert an outbox row containing event identity and required payload in the same database transaction as the approval.
+
+### Sending and acknowledging can still be separated by failure
+
+A worker reads committed outbox rows and sends them. If it stops after sending but before marking the row, another worker can send it again. A consumer can apply the event idempotently under that stable identity. [Idempotency keys](idempotency-keys) explain the receiver side. [Exactly-once effects](stream-exactly-once-effects) examine when state and external outputs need further coordination.
+
+## group-commit|Group Commit and Flush Batching|aries,cmu-databases
+Share an expensive log flush across several transactions while acknowledging each only after its required position is durable.
+
+### One flush can cover an entire log prefix
+
+If transactions need durable log through positions \(80,95,101\), a flush through \(101\) can satisfy all three once the corresponding records have been safely appended. A log flusher can accumulate requests and wake transactions whose required position is now covered. This reduces flushes per transaction under concurrent demand. It depends on the device and filesystem honoring the flush semantics.
+
+### Batching trades latency against amortized work
+
+Waiting a little longer can collect more transactions, but a lightly loaded system may make each transaction wait for a batch with little benefit. Use the observed queue and active durability requirements in the design. [Write-ahead logging](write-ahead-log) describes why data pages need not all be flushed at acknowledgment. [Amortized latency](amortized-versus-latency) explains why low average cost and fast individual completion are separate criteria.
+
+## partition-pruning|Partition Pruning from Query Predicates
+Prove which partitions cannot contain matching rows and see why a transformed predicate can be harder for an optimizer to use.
+
+### Match the predicate to the partition bounds
+
+A date-partitioned table can put rows into half-open monthly intervals. If a query requests the range from March 5 to March 10, only a partition whose bounds intersect that range can contribute. Pruning skips others before scanning them. Bound conventions for equality, default partitions and missing values need to match the actual schema.
+
+### Only remove work when exclusion is justified
+
+A predicate on an arbitrary function of the date might be equivalent to a bounded range, but the optimizer needs a rule or proof to see it. Parameters may become known only during execution, motivating runtime pruning. Partition elimination is separate from choosing an index inside the selected partitions. [Composite index ranges](composite-index-prefixes) show a related interval reasoning at a finer level. [Plan inspection](query-plan-explain) reveals how much work was actually excluded.
+
+## database-shard-routing|Shard Keys, Scatter–Gather, and Local Joins
+Connect a query’s predicates to placement and estimate how missing shard information creates fan-out.
+
+### The shard key decides where an operation can be sent
+
+A table distributed by customer identity can route an exact customer lookup to a known shard. A query filtering only by status may need requests to every shard unless another structure can narrow candidates. Shards can compute partial aggregates and a coordinator can combine them. End-to-end latency can depend on the slowest required response.
+
+### Co-location changes whether a join moves data
+
+Orders and customers distributed compatibly by customer identity can join locally on that key. Joining by another attribute may require partitioning both relations on the new key or replicating one smaller input. Skew can make one destination responsible for most work. [Partition pruning](partition-pruning) describes exclusion inside a declared layout. [Distributed graph queries](adv-distributed-graph-queries) show similar communication constraints for more complex join patterns.

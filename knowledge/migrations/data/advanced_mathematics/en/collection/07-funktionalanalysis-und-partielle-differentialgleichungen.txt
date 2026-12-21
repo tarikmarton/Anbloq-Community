@@ -1,0 +1,202 @@
+# Functional Analysis and Partial Differential Equations|extreme|evans
+
+## spectral-theory|Spectral Theory|teschl,melrose
+Unbounded self-adjoint operators have spectral measures and resolvents. Their domains determine which weak operations are legitimate.
+
+### A differential expression needs a domain
+
+An operator \(A\) on a Hilbert space needs a specified dense domain. Symmetry means that the inner products agree for vectors in that domain. Self-adjointness additionally requires equality with the domain of the adjoint. For a derivative on an interval, different boundary conditions can give different closed realizations of the same differential expression, with distinct spectra. Ignoring the domain can erase precisely the information that is being measured.
+
+### Spectral resolution and the resolvent
+
+A self-adjoint operator has a projection-valued measure \(E\) on \(\mathbb R\). It gives a functional calculus, with the operator itself defined on the vectors for which the second moment is finite.
+
+\[A=\int_{\mathbb R}\lambda\,dE(\lambda),\qquad
+ (A-z)^{-1}=\int_{\mathbb R}\frac{1}{\lambda-z}\,dE(\lambda)\quad(z\notin\mathbb R).\]
+
+In particular \(\|(A-z)^{-1}\|\le|\operatorname{Im}z|^{-1}\). A projection \(E(\{\lambda\})\) of nonzero rank detects an eigenvalue. The measure can also give nonzero mass to intervals with no eigenvalue at all, so the spectrum need not have a basis of eigenvectors.
+
+### A spectrum with no eigenvalues
+
+On \(L^2(\mathbb R^n)\) take the free Laplacian \(-\Delta\) with domain \(H^2\). Using angular frequency, the [Fourier transform](fourier-transform) makes it multiplication by \(|\xi|^2\). Its spectrum is \([0,\infty)\) because \(|\xi|^2\) has this essential range. An eigenvector would have Fourier support on a single sphere, a set of Lebesgue measure zero, so it would vanish as an \(L^2\) vector. The spectral projection for an interval multiplies by the indicator that \(|\xi|^2\) lies in it. This explicit model extends the [bounded resolvent](operator-spectrum) viewpoint and explains why dispersive equations use [spectral calculus](adv-dispersive-pdes) even without discrete modes.
+
+## microlocal-analysis|Microlocal Analysis|duistermaathormander,melrose
+Wavefront sets attach directions to singularities, making it possible to follow their motion under a differential equation.
+
+### Test frequency decay after localization
+
+For a distribution \(u\), the direction \((x_0,\xi_0)\) is absent from its wavefront set if one can cut off \(u\) near \(x_0\) so that its Fourier transform decays faster than every power in a cone around \(\xi_0\). A distribution can be nonsmooth at a point while being regular in some directions there. The wavefront set lives in the nonzero cotangent bundle and is conic in the frequency variable.
+
+### A singular line with one normal direction
+
+In coordinates \((t,x)\), \(u=\delta(t-x)\) is supported on the line \(t=x\). Localize and use \(r=t-x,s=x\). The cutoff distribution is a smooth compactly supported function in \(s\) times a delta distribution at \(r=0\). Its Fourier transform decays rapidly in directions with a nonzero tangential frequency, and does not acquire decay in the pure normal direction. Thus
+
+\[\operatorname{WF}(\delta(t-x))=
+  \{(t,x;\lambda,-\lambda):t=x,\ \lambda\ne0\}.\]
+
+For the wave operator with principal symbol \(p=\tau^2-\xi^2\), these covectors lie in \(p=0\). Its Hamilton field is \(2\tau\partial_t-2\xi\partial_x\), tangent to the same line at those covectors.
+
+### Propagation along a flow
+
+For real-principal-type operators, away from singularities of the source the solution's wavefront set in the characteristic set propagates along bicharacteristics of the principal symbol. Outside that characteristic set, elliptic regularity supplies local smoothness if the operator's output is smooth there. Fourier integral operators use phase functions and canonical relations to transport such covectors, for instance in wave propagation. Compare [distributions](distributions-analysis), [Hamiltonian flows](adv-symplectic-geometry), and [pseudodifferential operators](adv-pseudodifferential-operators) for the supporting definitions.
+
+## semiclassical-analysis|Semiclassical Analysis|zworski,teschl
+A small parameter connects oscillatory functions with classical Hamiltonian trajectories through WKB equations and phase-space measures.
+
+### Separate the phase and amplitude
+
+For \(P_h=-h^2\Delta+V(x)\), try \(u_h=e^{iS/h}a\) at energy \(E\). Applying \(P_h-E\) and factoring out \(e^{iS/h}\) gives three powers of \(h\).
+
+\[(|\nabla S|^2+V-E)a
+ -ih(2\nabla S\cdot\nabla a+(\Delta S)a)-h^2\Delta a.\]
+
+At leading order the phase must solve the eikonal equation \(|\nabla S|^2+V=E\). The coefficient of \(h\) is a transport equation for the amplitude. A single smooth phase can fail beyond caustics, where several branches of the underlying classical trajectories project to the same point.
+
+### A state concentrated at one phase-space point
+
+For \(P_h=-h^2d^2/dx^2+x^2\), the normalized Gaussian \(u_h=(\pi h)^{-1/4}e^{-x^2/(2h)}\) satisfies \(P_hu_h=h u_h\) by differentiation. Its position variance is \(h/2\). The momentum distribution under semiclassical Fourier transform has the same variance. As \(h\to0\), such a family concentrates at \((x,\xi)=(0,0)\). Testing against quantized smooth symbols gives the point mass at the origin as its semiclassical measure.
+
+### Invariance and quantum ergodicity are different conclusions
+
+For suitably bounded eigenfunctions near a fixed regular energy, semiclassical measures are supported on the energy surface. Commutator estimates show invariance under the classical Hamiltonian flow. Invariance does not identify a unique measure, since multiple invariant distributions may exist. Under the additional ergodicity hypotheses of quantum ergodicity on a compact system, a density-one subsequence equidistributes with respect to the invariant Liouville measure. Different subsequences of eigenfunctions can yield different limiting measures. See [spectral theory](adv-spectral-theory), [microlocal analysis](adv-microlocal-analysis), and [Hamiltonian dynamics](adv-symplectic-geometry).
+
+## pseudodifferential-operators|Pseudodifferential Operators|melrose,duistermaathormander
+Symbols describe operators in position and frequency together. Elliptic symbols can be inverted up to smoothing errors.
+
+### Quantizing a symbol
+
+In Euclidean coordinates one convention defines \(\operatorname{Op}(a)\) by the oscillatory kernel with phase \((x-y)\cdot\xi\) and amplitude \(a(x,\xi)\). A symbol in the class \(S^m_{1,0}\) has estimates
+
+\[\bigl|\partial_x^\alpha\partial_\xi^\beta a(x,\xi)\bigr|\le
+ C_{\alpha,\beta}(1+|\xi|)^{m-|\beta|}\]
+
+on the relevant compact coordinate sets. A differential operator has polynomial dependence on \(\xi\). Pseudodifferential operators permit negative orders and more general asymptotic expansions. In the composition, the leading symbols multiply. Lower-order terms come from derivatives of the first symbol in frequency and the second in position.
+
+### An inverse at high frequency
+
+Take \(-\Delta\) on \(\mathbb R^n\) and a smooth radial cutoff \(\chi\) equal to zero near \(\xi=0\) and one outside a larger ball. The multiplier \(q(\xi)=\chi(\xi)/|\xi|^2\) has order \(-2\) and satisfies \(\operatorname{Op}(q)(-\Delta)=\operatorname{Op}(\chi)\). The error relative to the identity has a smooth compactly supported frequency symbol, and its inverse Fourier transform is smooth and rapidly decaying. Thus the error is smoothing. The cutoff avoids claiming that division by \(|\xi|^2\) at zero gives a bounded global inverse.
+
+### From approximate inverse to regularity
+
+For variable coefficients, ellipticity of the principal symbol allows one to invert it first and solve successive correction equations in lower symbol orders. Asymptotic summation gives a parametrix modulo smoothing operators. Applying it to \(Pu=f\) proves local Sobolev improvement for \(u\) from the regularity of \(f\). On a compact manifold under the usual domain setup it also gives Fredholm properties. At zeros of the principal symbol the same inversion fails, and [propagation of singularities](adv-microlocal-analysis) replaces elliptic reasoning. Compare [Sobolev spaces](sobolev-spaces) and the [Fourier transform](fourier-transform).
+
+## nonlinear-partial-differential-equations|Nonlinear Partial Differential Equations|evans,taopde
+Weak formulations, extra selection principles, and a priori estimates determine whether nonlinear PDE solutions exist, remain unique, or blow up.
+
+### A weak solution can develop a discontinuity
+
+For the scalar conservation law \(u_t+(u^2/2)_x=0\), integrating against a test function moves derivatives onto the test function. At a discontinuity moving with velocity \(s\), the distributional boundary contribution gives the Rankine–Hugoniot condition.
+
+\[s(u_R-u_L)=\tfrac12u_R^2-\tfrac12u_L^2.\]
+
+For left state \(1\) and right state \(0\), the step travels at speed \(1/2\). Characteristics on either side run into it, so it has the admissible shock orientation for this convex flux. Reversing the two states gives a moving step with the same algebraic velocity, but characteristics run away from it. The entropy condition then selects a rarefaction instead. Distributional conservation alone does not select the physically relevant weak solution.
+
+### Blow-up in a spatially constant mode
+
+On a torus, take \(u_t-\Delta u=u^2\) with initial data the positive constant \(a\). The Laplacian vanishes on the constant mode, and \(u(t,x)=a/(1-at)\) solves the equation until \(t=1/a\). The solution becomes unbounded there. This calculation shows why diffusion alone does not imply global boundedness for a nonlinear equation with reaction. Other signs and conserved quantities can alter the outcome.
+
+### Estimates are tied to the specific equation
+
+Local existence may follow by a fixed-point argument in a function space, provided the linear estimates and nonlinearity close in that norm. To continue a solution, one needs control of a norm sufficient for restarting the local theory. Weak limits can also fail to commute with nonlinear expressions, requiring compactness, monotonicity, or special cancellation. See [contractions](banach-fixed-point), [weak derivatives](distributions-analysis), and [Sobolev spaces](sobolev-spaces) for standard tools. In [dispersive PDE](adv-dispersive-pdes), oscillation supplies estimates absent from this scalar shock example.
+
+## dispersive-pdes|Dispersive PDEs|keeltao,taopde
+Dispersive equations spread linear waves. Space-time estimates quantify the spreading and control nonlinear corrections and scattering.
+
+### The free Schrödinger propagator spreads an initial profile
+
+For \(i\partial_tu+\Delta u=0\) on \(\mathbb R^n\), the Fourier solution multiplies by \(e^{-it|\xi|^2}\) using angular frequency. Evaluating its inverse Fourier transform gives the free kernel at nonzero time.
+
+\[\left|e^{it\Delta}f(x)\right|\le
+ (4\pi|t|)^{-n/2}\|f\|_{L^1}.\]
+
+This estimate follows from the constant modulus of the complex Gaussian kernel. The same evolution is unitary on \(L^2\), so its \(L^2\) norm need not decay while its pointwise amplitude spreads.
+
+### Turning a linear estimate into a nonlinear one
+
+Strichartz estimates control mixed norms \(L_t^qL_x^r\). The Schrödinger scaling condition is \(2/q+n/r=n/2\), with admissibility restrictions and exceptions at endpoints. For example \((q,r)=(4,4)\) works in two spatial dimensions. In two-dimensional cubic Schrödinger theory the map \(u_\lambda(t,x)=\lambda u(\lambda^2t,\lambda x)\) preserves the \(L^2\) initial norm. It also preserves \(L^4_{t,x}\). This is why these norms fit the cubic Duhamel term at the scaling of the equation.
+
+### Scattering asks for a linear asymptotic state
+
+If the nonlinear term is integrable in an appropriate dual Strichartz space over the relevant future time interval, the Duhamel correction defining the outgoing state converges in the energy or mass space being used. One then asks that \(u(t)-e^{it\Delta}u_+\) tend to zero in that space. For some regimes finiteness of the controlling norm requires separate global analysis, and focusing models can have solitary waves or blow-up instead. See [Plancherel's theorem](plancherel), [spectral theory](adv-spectral-theory), and [nonlinear PDE](adv-nonlinear-partial-differential-equations) for the foundations.
+
+## inverse-problems|Inverse Problems|uhlmann,evans
+Inverse problems recover coefficients or geometry from observations. Identifiability and stability depend on the measurement operator.
+
+### The boundary response operator
+
+For the conductivity equation \(\nabla\cdot(\gamma\nabla u)=0\) on a bounded domain, prescribe \(u=f\) on the boundary and measure the normal current \(\gamma\partial_\nu u\). This defines the Dirichlet-to-Neumann map \(\Lambda_\gamma\). Integrating by parts relates the difference of two such maps to the difference in coefficients.
+
+\[\langle(\Lambda_{\gamma_1}-\Lambda_{\gamma_2})f,g\rangle
+ =\int_\Omega(\gamma_1-\gamma_2)\nabla u_1\cdot\nabla u_2\,dx.\]
+
+Here \(u_1,u_2\) solve the equations with their respective coefficients and boundary values \(f,g\). By varying solutions one extracts integral constraints on the coefficient. Establishing enough independent constraints is the key mathematical step.
+
+### What can be recovered in a round model
+
+On the unit ball with constant conductivity \(c>0\), a spherical harmonic of degree \(k\) has harmonic extension \(r^kY_k\). Its normal derivative on the sphere is \(kY_k\). Thus the boundary operator satisfies \(\Lambda_cY_k=ckY_k\), and any degree-one input with known normalization recovers \(c\). General conductivities can mix modes. The diagonal calculation relies on constant coefficients and rotational symmetry.
+
+### Boundary maps, line integrals, and spectra carry different data
+
+In planar tomography, the Radon transform integrates a function over lines. Fourier-transforming in the line offset gives the restriction of the full [Fourier transform](fourier-transform) to the line through the origin in the normal direction. Recovering all frequencies then requires measurements in enough directions. In inverse spectral problems, eigenvalues alone can be less informative than boundary or eigenfunction data, and uniqueness needs specific hypotheses. Even when uniqueness holds, a small error in measurements may be amplified on inversion. [Spectral theory](adv-spectral-theory) and [pseudodifferential analysis](adv-pseudodifferential-operators) supply ways to identify which features are measured stably.
+
+## modern-harmonic-analysis|Modern Harmonic Analysis|bourgain,taoharmonic
+Restriction, Kakeya estimates, and decoupling connect Fourier concentration near a curved surface with the overlap of wave packets.
+
+### Restriction starts with a measure-zero surface
+
+An arbitrary \(L^2\) Fourier transform is only defined almost everywhere in the ambient space, so its values on a curved hypersurface are not meaningful by simple pointwise evaluation. Restriction theory asks whether the restriction defined on smooth inputs extends continuously to appropriate function spaces. Its adjoint extension operator integrates data on the surface. For the parabola one model is
+
+\[Ef(x,t)=\int_{-1}^{1} e^{i(x\xi+t\xi^2)}f(\xi)\,d\xi.\]
+
+Curvature changes how oscillatory pieces from separated frequency regions interact.
+
+### A frequency interval becomes a directed packet
+
+Near frequency \(\xi_0\), expand \(\xi^2=\xi_0^2+2\xi_0(\xi-\xi_0)+(\xi-\xi_0)^2\). For a frequency interval of width \(\delta\), the linear term makes the integral large primarily where \(x+2t\xi_0\) stays within size \(\delta^{-1}\). The quadratic correction remains of order one on time scales up to \(\delta^{-2}\). This explains the direction and length scales of the corresponding tubes. Kakeya-type estimates study how tubes in separated directions can overlap. A count of tubes alone cannot read their concentration.
+
+### Decoupling measures interaction beyond the triangle inequality
+
+At the critical exponent \(6\) for the parabola, the Bourgain–Demeter decoupling theorem bounds an extension's local \(L^6\) norm on scale \(\delta^{-2}\) by a square sum of weighted \(L^6\) norms of pieces on intervals of width \(\delta\), with losses of the form \(\delta^{-\varepsilon}\) for each \(\varepsilon>0\). The triangle inequality instead adds the norms directly. The gain comes from frequency separation combined with curvature and rescaling. It is relevant also to exponential sums in [analytic number theory](adv-analytic-number-theory). Compare [Fourier transformation](fourier-transform), [Plancherel](plancherel), and [dispersive equations](adv-dispersive-pdes) for adjacent uses of this geometry.
+
+## calculus-of-variations-and-geometric-pdes|Calculus of Variations and Geometric PDEs|gammaconvergence,evans
+First variations produce geometric PDEs, while Γ-convergence and compactness govern limits of entire families of minimization problems.
+
+### The equation describes stationarity
+
+Vary \(u\) by \(u+t\varphi\) with compact support for \(\varphi\). The first derivative of an energy gives its Euler–Lagrange equation. For a diffuse interface energy of the form
+
+\[E_\varepsilon(u)=\int_\Omega
+ \left(\varepsilon|\nabla u|^2+\frac{W(u)}{\varepsilon}\right)\,dx,\]
+
+with differentiable double-well potential \(W\), stationarity gives \(-2\varepsilon\Delta u+\varepsilon^{-1}W'(u)=0\) in weak form. A stationary solution need not minimize, since first variation gives no sign condition on nearby perturbations.
+
+### Computing the cost of a transition
+
+In one dimension suppose a smooth increasing profile traverses \(-1\) to \(1\), with \(W\ge0\) and minima at the endpoints. The inequality between the sum of squares and twice the product gives
+
+\[\varepsilon |u'|^2+\varepsilon^{-1}W(u)\ge 2u'\sqrt{W(u)}.\]
+
+Integration gives cost at least \(2\int_{-1}^1\sqrt{W(s)}\,ds\). A profile obeying \(\varepsilon u'=\sqrt{W(u)}\) achieves this density equality. With a standard double well it connects the minima asymptotically. This calculation gives the energy per unit interface area. On the constant bulk phases both the gradient term and the potential vanish.
+
+### Limits require both a lower bound and a construction
+
+In the standard diffuse-interface setting, Γ-convergence in \(L^1\) identifies a perimeter energy for two-phase limits. The lower-bound argument applies to every convergent sequence, while a recovery sequence realizes the candidate limiting cost. Equicoercivity is an additional requirement when using the result to extract convergent minimizing sequences. Neither the Euler–Lagrange equation nor the limiting energy alone guarantees smoothness of every minimizing interface. See [geometric measure theory](adv-geometric-measure-theory), [weak convergence](weak-convergence), and [geometric flows](adv-geometric-flows) for closely related compactness and regularity questions.
+
+## integrable-systems|Integrable Systems|lax,ggkm
+A Lax pair converts nonlinear evolution into isospectral operator evolution, which underlies inverse scattering for KdV.
+
+### The commutator reproduces the equation
+
+For the convention \(u_t-6uu_x+u_{xxx}=0\), let \(D=\partial_x\) and set \(L=-D^2+u\), \(P=-4D^3+6uD+3u_x\). Using \(Du=uD+u_x\) shows that all positive differential orders cancel in the commutator. The remaining multiplication operator is \(6uu_x-u_{xxx}\).
+
+\[L_t=[P,L],\qquad [P,L]=PL-LP.\]
+
+Thus the nonlinear equation is a compatibility condition for two linear operations. When the required domains and evolution are justified, the commutator drives conjugation of \(L\) and preserves spectral data such as discrete eigenvalues.
+
+### One discrete eigenvalue gives a traveling profile
+
+With sufficiently decaying potential, the one-soliton profile in this sign convention is \(u=-2\kappa^2\operatorname{sech}^2(\kappa(x-4\kappa^2t-x_0))\). It travels at speed \(4\kappa^2\). In the coordinate centered on the profile, the function \(\operatorname{sech}(\kappa x)\) satisfies \(L\psi=-\kappa^2\psi\) by differentiating twice. Hence its spatial scale and speed are encoded by one eigenvalue of the associated [Schrödinger operator](adv-spectral-theory).
+
+### Inverse scattering separates the hard operations
+
+For appropriate data on the line, one first computes scattering information for \(L\), including transmission, reflection, and bound-state data. The Lax evolution gives simple time dependence in this spectral description. An inverse problem reconstructs the potential at the new time. This does not turn the nonlinear PDE into superposition of its ordinary solutions. It supplies a nonlinear transform whose coordinates have simpler evolution. See [inverse problems](adv-inverse-problems) and [dispersive PDEs](adv-dispersive-pdes) for the wider setting in which integrable examples fit.

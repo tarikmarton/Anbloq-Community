@@ -1,0 +1,106 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide seo %}
+
+{% block title %}{{ directory_heading }}{% if subject_group %} · {{ forum.name }}{% endif %} · Anbloq{% endblock %}
+{% block meta_description %}{% if subject_group %}{{ directory_heading }} · {% endif %}{{ forum_description }}{% endblock %}
+{% block canonical_href %}{{ site_url }}{{ forum_path }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ forum_path }}{% endblock %}
+{% block hreflang %}{% include "knowledge/_language_alternates.html" %}{% endblock %}
+{% block structured_data %}{% json_ld forum_schema %}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'knowledge/css/forums.css' %}?v=4">
+{% endblock %}
+
+{% block content %}
+<div class="knowledge-layout knowledge-directory">
+  <header class="knowledge-directory__header">
+    <nav class="wiki-page__breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+      <a href="{% url 'knowledge' %}">{% trans "Knowledge" %}</a>
+      <span aria-hidden="true">/</span>
+      {% if subject_group %}
+        <a href="{{ forum_home_path }}">{{ forum.name }}</a>
+      {% else %}
+        <span>{% trans "Forums" %}</span>
+      {% endif %}
+    </nav>
+    {% if forum_tabs|length > 1 %}
+      <nav class="knowledge-forum-tabs" aria-label="{% trans 'Forums' %}">
+        <ul role="list">
+          {% for tab in forum_tabs %}
+            <li><a href="{{ tab.path }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    <h1 id="knowledge-directory-title" lang="{{ content_language }}" dir="auto">{{ directory_heading }}</h1>
+    {% if not subject_group %}
+      <p lang="{{ content_language }}" dir="auto">{{ forum_description }}</p>
+      {% include "knowledge/_forum_counts.html" %}
+    {% endif %}
+    {% include "knowledge/_language_switch.html" with switch_class="knowledge-directory__actions" %}
+    {% if forum.discussion_category.is_active and not subject_group %}
+      <div class="knowledge-directory__actions">
+        <a class="button button--secondary" href="{{ forum.discussion_category.get_absolute_url }}">{% icon "message-square" %}{% trans "Browse discussions" %}</a>
+        <a class="button button--ghost" href="{% url 'create_post' %}?forum={{ forum.discussion_category.slug|urlencode }}">{% icon "plus" %}{% trans "Start a discussion" %}</a>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if forum.has_subject_directory and not subject_group %}
+    <nav class="knowledge-group" aria-labelledby="knowledge-subject-areas">
+      <h2 id="knowledge-subject-areas">{% trans "Subject areas" %}</h2>
+      <ul class="knowledge-subject-list" role="list" lang="{{ content_language }}" dir="auto">
+        {% for subject in subject_links %}
+          <li id="{{ subject.slug }}"><a href="{{ subject.path }}">{{ subject.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% else %}
+  <div{% if not subject_group %} class="knowledge-directory__body"{% endif %}>
+    {% if not subject_group %}
+      <nav class="side-panel knowledge-directory__nav" aria-labelledby="knowledge-subject-areas">
+        <h2 id="knowledge-subject-areas">{% trans "Subject areas" %}</h2>
+        {% include "knowledge/_forum_group_links.html" %}
+      </nav>
+      <details class="knowledge-directory__jump">
+        <summary>{% trans "Subject areas" %}</summary>
+        {% include "knowledge/_forum_group_links.html" %}
+      </details>
+    {% endif %}
+    <div class="knowledge-directory__groups">
+      {% for group in groups %}
+        <section class="knowledge-group" id="{{ group.slug }}" aria-labelledby="{% if subject_group %}knowledge-directory-title{% else %}{{ group.slug }}-title{% endif %}">
+          {% if not subject_group %}<h2 id="{{ group.slug }}-title" lang="{{ content_language }}" dir="auto">{{ group.display_title }}</h2>{% endif %}
+          <ol start="{{ group.topics.first.number }}" class="knowledge-topic-list" role="list">
+            {% for topic in group.topics.all %}
+              <li>
+                <div class="knowledge-topic">
+                  <div class="knowledge-topic__main">
+                    {% if subject_group %}<h2 class="knowledge-topic__title" lang="{{ content_language }}" dir="auto">{% else %}<h3 class="knowledge-topic__title" lang="{{ content_language }}" dir="auto">{% endif %}
+                      {% if topic.public_article %}
+                        <a href="{{ topic.public_article.get_absolute_url }}" hreflang="{{ topic.public_article.content_language }}">{{ topic.display_title }}</a>
+                      {% else %}
+                        {{ topic.display_title }}
+                      {% endif %}
+                    {% if subject_group %}</h2>{% else %}</h3>{% endif %}
+                    <p lang="{{ content_language }}" dir="auto">{{ topic.display_subjects }}</p>
+                  </div>
+                  <div class="knowledge-topic__meta">
+                    <span>{{ topic.get_difficulty_display }}</span>
+                    {% if not topic.public_article %}
+                      <small>{% trans "Article planned" %}</small>
+                    {% elif topic.public_article.content_language != content_language %}
+                      <small lang="{{ topic.public_article.content_language }}">{{ topic.public_article.content_language|language_name_local }}</small>
+                    {% endif %}
+                  </div>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load i18n %}
+
+<nav class="legal-nav" aria-label="{% trans 'Information pages' %}">
+  <a href="{% url 'about' %}" {% if policy_key == "about" %}aria-current="page"{% endif %}>{% trans "About" %}</a>
+  <a href="{% url 'imprint' %}" {% if policy_key == "imprint" %}aria-current="page"{% endif %}>{% trans "Imprint" %}</a>
+  <a href="{% url 'legal' %}" {% if policy_key == "legal" %}aria-current="page"{% endif %}>{% trans "Legal" %}</a>
+</nav>

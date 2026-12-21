@@ -1,0 +1,15 @@
+{% load i18n lucide %}
+<section id="notification-popover" class="notification-popover" popover="auto" role="dialog" aria-labelledby="notification-popover-title" data-url="{% url 'notifications' %}?preview=1">
+  <header class="notification-popover__header">
+    <h2 id="notification-popover-title">{% trans "Notifications" %}</h2>
+    <button type="button" class="notification-popover__close" data-notification-close aria-label="{% trans 'Close' %}" autofocus>{% icon "x" %}</button>
+  </header>
+  <div class="notification-popover__body">
+    <p class="notification-popover__status" data-notification-loading role="status">{% trans "Loading…" %}</p>
+    <div data-notification-results></div>
+    <button type="button" class="button button--ghost notification-popover__retry" data-notification-retry hidden>{% trans "Try again" %}</button>
+  </div>
+  <footer class="notification-popover__footer">
+    <a class="button button--ghost" href="{% url 'notifications' %}">{% trans "View all" %}</a>
+  </footer>
+</section>

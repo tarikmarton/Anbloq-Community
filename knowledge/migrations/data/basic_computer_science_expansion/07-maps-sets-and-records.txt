@@ -1,0 +1,331 @@
+# Maps, Sets, and Records|undergrad|py-types
+
+## dictionary-lookups|Looking Up a Key in a Dictionary
+A dictionary connects each distinct key to a value. A lookup needs a policy for a key that has no entry.
+
+### Trace one missing lookup
+
+A dictionary holding `{"tea": 4}` returns four for tea. Red tea may be a different key under exact text equality. The property of [hashable keys](hashable-value-basics) lets dictionaries store these names, and canonicalization determines whether alternate spellings should match.
+
+### Choose the error channel
+
+Python bracket lookup raises on a missing key. The get method may return a default. If the dictionary may store that same default explicitly, use a unique [missing sentinel](missing-values-and-sentinels) or check membership before reading.
+
+## dictionary-count-frequencies|Counting Frequencies in a Dictionary
+A frequency map associates each observed key with the number of times it occurred.
+
+### Update one key per observation
+
+For tea, rice, tea, start with no keys. The first tea creates a count of one. Rice starts at one and the final tea raises its count to two. This is a separate [accumulator](loop-accumulators) for every distinct value.
+
+### Define how to report missing keys
+
+A missing key can stand for a count of zero when observations create entries as needed. A stored zero can have a different meaning in a predefined catalog, where it indicates that an expected label was observed zero times. [Dictionary lookup](dictionary-lookups) controls how callers see that difference.
+
+## set-membership-and-duplicates|Sets, Membership, and Duplicate Values
+A set stores membership under an equality rule and does not retain a separate entry for every occurrence.
+
+### Track distinct names
+
+Constructing a Python set from tea, rice, and tea gives two elements. A membership test for tea returns true. The set does not store whether tea appeared once or twice. Use [frequency counts](dictionary-count-frequencies) when multiplicity matters.
+
+### Keep required order separately
+
+Do not rely on the iteration order of a Python set to reproduce the source order. For a report with distinct first occurrences, keep a result sequence and use the set only as the record of seen keys. See [deduplication in input order](deduplicating-in-input-order).
+
+## set-union-intersection-difference|Set Union, Intersection, and Difference
+Set operations combine membership questions and can express inclusion, overlap, and exclusion without a separate search for every element.
+
+### Read three outputs
+
+For \(A=\{a,b\}\) and \(B=\{b,c\}\), union contains a, b, and c. Intersection contains only b. The difference \(A\setminus B\) contains only a. These use [set membership](set-membership-and-duplicates) as the underlying property.
+
+### Choose the direction
+
+A scheduler can compute requested rooms minus available rooms to find unmet requests. Taking available minus requested answers which rooms remain unused. Verify the direction with a [test input](testable-program-inputs) in which both groups have an exclusive member.
+
+## symmetric-difference-for-changes|Finding Changed Membership with Symmetric Difference
+Symmetric difference contains items present in exactly one of two sets. It detects membership changes in either direction.
+
+### Compare two snapshots
+
+Before a release, enabled labels are alpha and beta. Afterward they are beta and gamma. Symmetric difference gives alpha and gamma. One was removed and one added. For direction use the two separate [set differences](set-union-intersection-difference).
+
+### Keep changes in value visible
+
+If beta remains enabled with different settings, symmetric difference on labels does not detect the changed settings. Compare map entries for shared keys as a separate step. See [record equality](records-and-value-equality) for classifying snapshots of one entity.
+
+## checking-subset-constraints|Checking Required Membership with Subsets
+A subset test verifies that every required element appears in an available set.
+
+### Find the missing part
+
+A booking requiring rooms A and B can be satisfied by availability A, B, and C. Availability A and C leaves B missing. The required set minus the available set identifies that witness. [Set difference](set-union-intersection-difference) explains the direction of the query.
+
+### Specify what duplicates mean
+
+If two requests for room A in the same interval require two distinct resources, turning inputs into sets loses that multiplicity. Use [counts](dictionary-count-frequencies) for requests and availability when each key has a finite supply.
+
+## dictionary-insertion-order|Dictionary Insertion Order and Sorting
+Python dictionaries preserve insertion order. This order is useful for source history and can differ from ascending key order.
+
+### Trace updates and reinsertions
+
+Insert keys b, a, and c in that order. Iteration yields b, a, c. Updating b's stored value keeps that position. Deleting b and inserting it again places b after c. [Ordering a sequence of events](sequences-of-events) describes why these histories are distinct.
+
+### Choose final report order
+
+For alphabetic output, sort the explicit keys. For first-seen output, preserve insertion while building the dictionary. Use [a tie or ordering test](stable-ordering-in-practice) containing distinct labels whose arrival and alphabetical order disagree.
+
+## dictionary-keys-versus-values|Dictionary Keys, Values, and Items
+A dictionary view can traverse its labels, its stored values, or pairs of both. Pick a view that preserves the evidence a caller needs.
+
+### Follow two equal values
+
+A map from both A and B to seven has two keys and two values. A values view yields both sevens. An items view retains which seven belongs to which key. See [frequency maps](dictionary-count-frequencies) for when several keys can have the same count.
+
+### Keep reverse lookup deliberate
+
+Testing whether a code is a key uses key membership. Testing whether a value occurs needs a values check, or a separately maintained reverse structure. A [reverse index](invert-a-mapping) can also retain all keys matching a repeated value.
+
+## grouped-records-with-maps|Using a Dictionary to Group Records
+A grouping map stores one collection for each key and preserves every received record in the appropriate group.
+
+### Build the rows by label
+
+Given sales (north, 2), (west, 4), and (north, 5), create north's list with 2, west's with 4, then append 5 to north. The two northern observations remain available. This follows [grouping values by a computed key](grouping-items-in-a-loop).
+
+### Choose the intended information
+
+A map of sums would store north as seven and lose the individual amounts. That may suffice for totals. A report that also needs a median should preserve values or another appropriate summary. [Loop accumulators](loop-accumulators) clarify which state serves each output.
+
+## invert-a-mapping|Building a Reverse Index from a Mapping
+A reverse mapping relates values back to their original keys. Repeated values can require multiple keys per reverse entry.
+
+### Check for a collision
+
+Map two students to the same project and one to another project. Inversion to a single student per project overwrites one assignment. A map from project to a list of students retains both. Use [grouped records](grouped-records-with-maps) to construct that structure.
+
+### Define stable order when useful
+
+If project displays should keep assignment order, append names while traversing the source assignments in that order. If a student can appear multiple times, decide whether to deduplicate the list. [Dictionary insertion order](dictionary-insertion-order) addresses the order of the project keys themselves.
+
+## overriding-settings-with-maps|Merging Settings at Different Priorities
+Settings often combine default, environment, and user values. Define which supplied entry wins for a shared key.
+
+### Trace a small override
+
+Defaults may set font size 14 and theme gray. A user choice of font size 16 changes only that key. Preserve gray and record the chosen precedence. [Dictionary keys and values](dictionary-keys-versus-values) make the merge about entries with matching keys.
+
+### Check nested settings as a separate rule
+
+If a default font record contains size and family, replacing the entire font entry with a size-only record drops the family. A documented nested merge may keep it where appropriate. [Function contracts](function-contracts) should specify which rule callers rely on.
+
+## mapping-snapshots-and-views|Live Dictionary Views and Snapshots
+A live view observes changes to the same dictionary. A collected sequence of view items fixes the items observed at collection time.
+
+### Trace a later insertion
+
+Given a view of keys after inserting north, inserting south makes that same live keys view show both. A list built from the view before the insertion still has north only. [Dictionary views](dictionary-keys-versus-values) preserve the separate roles of keys, values, and entries.
+
+### Audit nested state
+
+A snapshot of items copies entry references. A later mutation of a list inside one stored value can still appear when inspecting the snapshot. [Shallow copying](shallow-container-copies) explains why snapshot depth needs to match its promise.
+
+## composite-dictionary-keys|Using Composite Keys in a Dictionary
+A composite key joins several fields into one lookup identity. Every field participating in that identity needs a stable representation.
+
+### Avoid ambiguous concatenation
+
+Combining text fields `"ab"` and `"c"` without a boundary yields the same string as combining `"a"` and `"bc"`. A tuple preserves both positions and avoids this artificial collision. See [hashable values](hashable-value-basics) for when such tuples can be keys.
+
+### Choose the field order
+
+A measurement keyed by station and day should place the same field first at write and read time. Test two days for one station and one day across two stations. [Named units and meanings](naming-units-and-meanings) help document what those fields represent.
+
+## record-fixed-fields|A Record with Named Fields
+A record associates names with a defined set of fields describing one object, observation, or result.
+
+### Choose field names with meaning
+
+An RGB sample might have red, green, and blue values. A map makes names explicit, and a record type can additionally restrict which fields are expected. [Structured results](result-records-for-decisions) use the same idea to connect an outcome with its reason.
+
+### Test a missing field
+
+A supplied color containing only red and blue needs a declared policy for green. Use explicit rejection or a default chosen by the format. [Typed input records](typed-input-records) can validate each field at the parsing boundary.
+
+## records-with-optional-fields|Optional Fields in a Record
+An omitted field and a present field carrying an empty value can be different states of a record.
+
+### Define the edit rule
+
+A profile patch may leave the website untouched when omitted and remove it when present with null. Treat the two samples as distinct inputs. [Sentinel values](missing-values-and-sentinels) help represent omission during parsing.
+
+### Test the unchanged record
+
+Start with a stored website, apply an empty patch, and assert that the website remains. Apply a null website next and assert that it clears. The [mutation contract](side-effects-in-functions) should also identify whether the operation updates the supplied record or returns a new one.
+
+## maps-and-sets-for-joins|Joining Two Collections by Key in Memory
+A lookup map can associate items from two collections efficiently when join keys and multiplicities are understood.
+
+### Trace a small join
+
+A list of orders refers to customer IDs 4, 8, and 4. A map from customer ID to name can enrich each row while preserving all three orders. Use [composite keys](composite-dictionary-keys) if multiple fields define the relationship.
+
+### Handle an unmatched key
+
+If customer 8 is absent, the join can skip the order, keep it with a missing customer, or report inconsistent input. The [function contract](function-contracts) should state which rule applies. Duplicate customer keys must also be addressed if each order expects a single match.
+
+## set-of-visited-states|A Visited Set in a Search
+A visited set remembers explored states so a search can avoid repeatedly expanding the same state.
+
+### Trace a small cycle
+
+From A you can reach B, and B links back to A. Marking A before exploring B prevents repeated expansion of A on return. [Set membership](set-membership-and-duplicates) stores whether the search has seen a key.
+
+### Pick the right search identity
+
+If a game state contains location and remaining steps, visiting the same location with more remaining steps may represent new work. Use a [composite key](composite-dictionary-keys) for all components that affect future actions. Include a test where two paths reach one location with different budgets.
+
+## using-a-map-for-caching|A Dictionary as a Simple Result Cache
+A cache reuses results for equivalent calls. The chosen key has to capture every input that changes the result.
+
+### Trace repeated work
+
+A reusable calculator can store the result for a particular length and width. Inputs 3 and 8 yield 24 and can be served again from the same key. [Pure functions](pure-functions-by-example) are natural candidates because their results depend on supplied values.
+
+### Check an omitted dependency
+
+A fee based on both zone and year gives incorrect reuse if only the zone forms the key. A [composite key](composite-dictionary-keys) can hold both. If underlying fee tables change independently, the cache also needs a version or invalidation boundary.
+
+## ordered-and-unordered-collection-equality|Ordered and Unordered Collection Equality
+A list, set, and frequency map answer different equality questions about order and multiplicity.
+
+### Compare three inputs
+
+Lists [2, 3] and [3, 2] differ by order. Both give the same set containing 2 and 3. The list [2, 2, 3] gives that set too but has different [frequencies](dictionary-count-frequencies).
+
+### Match the assertion to the promise
+
+A returned sorted list should be checked as a sequence. A collection of distinct affected identifiers may be checked as a set when order is unspecified. Consult the [postcondition](postconditions-in-functions) before turning a result into a set just to make testing easier.
+
+## collection-keys-and-case-folding|Case Folding for Collection Keys
+Normalize lookup keys when a domain defines a case-insensitive identity. Apply the same rule to both storage and retrieval.
+
+### Trace two apparent duplicates
+
+A tag index can use the comparison key north for both North and NORTH. Inserting the second spelling then updates or rejects it under the chosen collision rule. [Canonicalizing labels](canonicalizing-labels) treats the human-readable spelling separately from the key.
+
+### Check domain limits
+
+An external identifier with case-sensitive parts should retain the specified casing. Make separate fields for display and lookup when both matter. [Record identity and snapshot equality](records-and-value-equality) explain where duplicate detection belongs.
+
+## queue-of-records|A Queue of Work Records
+A work queue can hold an identifier, input values, and enough context for each task to be handled in arrival order.
+
+### Trace changes over two jobs
+
+If A and then B arrive, removing the first queued job yields A. Replacing each record with a shared mutable template can make both entries show B's values. Use [record fields](record-fixed-fields) to create a separate entry per job.
+
+### Know when to keep history
+
+A queue removal can hand work to a processor while a separate record retains completion history. Ensure the input snapshot stays coherent when the caller later edits its own objects. [Input ownership](input-ownership-in-functions) defines what the queue keeps.
+
+## two-pass-index-building|Building an Index Before Looking Up References
+A first pass can index records, and a second can resolve references regardless of where their targets appear in the input.
+
+### Trace a forward reference
+
+A row about item A refers to item B, which occurs later. Looking up B before storing the later row fails. Index all IDs first and then resolve links. [Dictionary lookup](dictionary-lookups) supplies the operation for each reference.
+
+### Set a duplicate rule
+
+If two rows use the same ID, blindly replacing one can alter references. Reject duplicates or define ownership explicitly. A [keyed in-memory join](maps-and-sets-for-joins) shows the complementary question for a referenced key that is never defined.
+
+## collection-sizes-and-memory|Collection Size and Retained Memory
+Element count is one part of a collection's memory use. The referenced values and spare storage can also matter.
+
+### Compare two lists
+
+A list of one thousand references to one shared object and a list of one thousand distinct populated records have the same length. Their additional retained memory can differ. [Mutable names and references](names-and-values) explain where the shared object lives in that picture.
+
+### Measure a meaningful workload
+
+Compare allocation and peak memory using equivalent input and output rather than length alone. Growing an array can temporarily require extra memory when existing values move. See [dynamic array growth](dynamic-array-growth) for where capacity differs from size.
+
+## histograms-from-category-counts|Building a Categorical Histogram
+A categorical histogram counts how many records fall under each label and reports the counts under a chosen order.
+
+### Build a small distribution
+
+With small, large, small, and medium, the counts are two, one, and one. A [frequency map](dictionary-count-frequencies) holds those values. A display can order small, medium, large by domain order instead of first appearance.
+
+### Include empty categories deliberately
+
+If “extra large” is a known size, it can appear with count zero even when unseen. A map constructed only from observations omits it. Keep the required labels in a separate collection and handle the [missing-versus-explicit value](unset-empty-zero) consistently.
+
+## partitioning-records-by-key|Partitioning Records into Disjoint Groups
+A partition places each input item into exactly one group. A grouping rule can otherwise duplicate a row across overlapping labels.
+
+### Try an overlapping assignment
+
+A note tagged both home and urgent can appear in both tag groups. If the report requires each note to count once, choose one primary group per note. [Overlapping conditions](overlapping-conditions) help expose the difference.
+
+### Verify conservation
+
+Sum group sizes and compare with the source length under a declared one-group policy. Also test membership for a known overlapping candidate because a duplicated row and a lost row can cancel in that sum. [Function invariants](tests-for-function-invariants) support checks beyond totals.
+
+## multiset-difference-with-counts|Subtracting Inventories with Counts
+A multiset keeps the number of occurrences of each key. A count-based difference can show unmet quantity even when a key is available.
+
+### Trace the shortage
+
+A request for three pens and one pad cannot be filled from two pens and two pads. Key sets for both inventories match. Subtracting available counts gives a shortage of one pen when negative shortages are clamped to zero. See [subset constraints](checking-subset-constraints).
+
+### Choose signed output if needed
+
+A signed difference can express the extra pad as negative one while showing the pen shortage as positive one. Define which sign and zero convention the caller expects. [Counters by key](dictionary-count-frequencies) provide the stored quantities for both rules.
+
+## immutable-record-snapshots|Making an Immutable Snapshot of a Record
+An immutable snapshot preserves selected values at one moment so later mutations elsewhere cannot silently rewrite the observation.
+
+### Freeze the selected values
+
+A record containing an identifier and a list of active tags can be represented by the identifier and a tuple of those tag strings. Later additions to the original list do not change the tuple. [Tuple contents](tuple-immutable-shell) explain why this works for immutable strings.
+
+### Check deeper data
+
+If each tag contains another mutable object, wrapping the list in a tuple alone still shares that object. Choose the snapshot depth required by its users or extract only primitive values. See [shallow copying](shallow-container-copies).
+
+## lookup-cache-negative-results|Caching a Missing Lookup Result
+Caching a missing result can avoid repeated expensive work, but the application needs a policy for when absence can change.
+
+### Trace creation after a miss
+
+Searching a catalog for a code may initially find nothing. If someone creates that item, a cached miss can still tell callers it is absent. An invalidation or time limit chosen for the catalog controls that interval. [Dictionary caches](using-a-map-for-caching) make the retained decision visible.
+
+### Separate two kinds of absence
+
+A lookup that could not contact storage is not evidence the item is absent. Store distinct outcomes so a temporary failure does not become an ordinary negative entry. See [error and absence results](error-results-and-exceptions) for this contract.
+
+## converting-maps-to-rows|Turning a Mapping into Report Rows
+A report row can retain the key and value from a mapping while presenting them in an independently chosen order.
+
+### Inspect a two-entry export
+
+With west mapped to 4 and east to 7, exporting only 4 and 7 loses region names. Emit each pair and choose a stable column order. [Dictionary items](dictionary-keys-versus-values) provide both fields to the transformation.
+
+### Select row order explicitly
+
+If readers need regions alphabetically, sort by the region key. If arrival order is meaningful, preserve the declared source order. [Key-based sorting](sorting-using-key-functions) helps decide what a sort actually compares.
+
+## stable-identifiers-for-collections|Choosing Stable Identifiers for Stored Records
+An identifier remains attached to an entity when mutable descriptions change. It gives collections a reliable key for updates and links.
+
+### Follow a rename
+
+A course labeled Intro Programming can change to Programming Basics while retaining ID 34. A map keyed by ID still points to the same course after the rename. [Record identity and equality](records-and-value-equality) explain why a name change can alter a snapshot without creating another entity.
+
+### Verify distinct entities
+
+Two courses can temporarily share a display title. Use distinct keys for such records and add tests for updates and lookups. [Named fields in records](record-fixed-fields) distinguish the identifier's role from its displayed label.

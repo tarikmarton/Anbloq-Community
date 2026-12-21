@@ -1,0 +1,30 @@
+{% load i18n lucide %}
+<article class="search-hit search-hit--comment">
+  <header class="search-hit__meta">
+    <span class="search-hit__type">{{ comment.get_debate_label_display }}</span>
+    <span class="search-hit__record">
+      <span>{% trans "Comment" %} #{{ comment.pk }}</span>
+      <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"Y-m-d" }}</time>
+      {% if comment.edited %}<span>{% trans "Edited" %}</span>{% endif %}
+    </span>
+  </header>
+
+  <p class="search-hit__context">
+    {% icon "square-pen" %}
+    <span>{% trans "In" %} <a href="{{ comment.post.get_absolute_url }}#comment-{{ comment.pk }}">{{ comment.post.title }}</a></span>
+  </p>
+
+  <blockquote class="search-hit__snippet search-hit__snippet--quote">
+    {% include "discussions/components/search/highlight.html" with segments=comment.search.snippet %}
+  </blockquote>
+
+  <footer class="search-hit__footer">
+    <span class="member-identity"><a class="search-hit__author" href="{% url 'profile' comment.author.username %}">{% include "discussions/components/member_name.html" with member=comment.author hide_badges=True %}</a>{% include "discussions/components/member_badges.html" with member=comment.author %}</span>
+    <a href="{{ comment.post.display_category.get_absolute_url }}">{{ comment.post.display_category.localized_name }}</a>
+  </footer>
+
+  <p class="search-hit__why">
+    <span class="search-hit__relevance">{% blocktrans with value=comment.search.relevance %}Relevance {{ value }} %{% endblocktrans %}</span>
+    {% for reason in comment.search.reasons %}<span>{{ reason }}</span>{% endfor %}
+  </p>
+</article>

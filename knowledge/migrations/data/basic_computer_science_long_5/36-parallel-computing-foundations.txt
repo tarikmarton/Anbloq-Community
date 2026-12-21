@@ -1,0 +1,496 @@
+## parallel-concurrency-and-simultaneous-execution
+
+### Draw timelines for overlap and simultaneous work
+
+A single core can alternate between tasks A and B, allowing both to progress over a time interval. With two cores, they may execute at the same instant if ready and permitted. A task waiting for data can overlap another task's useful compute even without simultaneous processor execution. See [ready, running and blocked states](process-ready-running-blocked).
+
+```text
+One core: A runs 0–2, B runs 2–4, A runs 4–6
+Two cores: A and B can both run 0–2
+Concurrency appears in both schedules
+```
+
+### Match performance claims to the mechanism
+
+Overlapping waits can improve latency without doubling compute capacity. For CPU-bound work, verify actual simultaneous execution and its overhead. Capture elapsed and aggregate CPU time.
+
+## parallel-data-splitting-into-chunks
+
+### Cover every source index exactly once
+
+Divide ten independent records into chunks of width four. The resulting half-open intervals are \([0,4),[4,8),[8,10)\). The shorter final interval still belongs to the work. If each item has a unique output location, workers can fill disjoint positions. See [fixed-size batches](fixed-size-batches).
+
+```text
+Worker 1: indices 0–3
+Worker 2: indices 4–7
+Worker 3: indices 8–9
+Total visits 4+4+2=10
+```
+
+### Check whether adjacent chunks really are independent
+
+A computation using neighboring values can need extra read-only boundary data. Avoid writing overlapping outputs. Test sizes below, exactly at and just above a chunk boundary.
+
+## parallel-task-graph-and-runnable-work
+
+### Identify ready tasks as their prerequisites finish
+
+In a task graph, A and B are independent, C depends on A, and D depends on both B and C. Starting A and B together is legal. C can become ready as soon as A finishes even while B continues. See [topological task order](topological-order-by-hand).
+
+```text
+Initially ready: A,B
+After A: C can run
+D waits until B and C are both done
+A ready task may still wait for a worker
+```
+
+### Separate dependencies from resource limits
+
+The graph describes which work may run. A bounded executor controls how many tasks actually start. Test a shared successor with one parent deliberately delayed.
+
+## parallel-critical-path-work-span
+
+### Compute total work and longest dependent chain
+
+Let task A take two time units, B take five independently, and final C take three after both. Total work is ten units. The longest prerequisite path B to C takes eight, so adding more processors cannot make this idealized dependency graph shorter than eight. See [scheduling with a graph](graph-as-model-for-scheduling).
+
+```text
+A 2, B 5 in parallel
+Barrier before final C 3
+Work=10
+Span=max(2,5)+3=8
+```
+
+### Combine theoretical bounds with real scheduling
+
+On \(p\) equal workers, elapsed time is at least the maximum of span and total work divided by \(p\) under the simple cost model. Communication and scheduling can raise measured time.
+
+## parallel-serial-fraction-speedup
+
+### Calculate the limit from a fixed-work model
+
+Suppose one fifth of running time is inherently serial and four fifths divides evenly among \(p\) workers. The ideal speedup is \(1/(0.2+0.8/p)\). Four workers give 2.5, and arbitrarily many give a limit of five in that model. See [speedup and efficiency](parallel-speedup-and-efficiency).
+
+```text
+p=1 → normalized time 1
+p=4 → 0.2 + 0.2 = 0.4 → speedup 2.5
+p→∞ → time 0.2 → speedup 5
+```
+
+### Name what the model fixes
+
+A growing workload can change the amount of serial work and its fraction. Real workers also add overhead. Report baseline time, input size and observed speedup alongside the estimate.
+
+## parallel-speedup-and-efficiency
+
+### Compute both ratios with a shared baseline
+
+A workload takes eighty seconds on one worker and twenty-five on four. Speedup is \(80/25=3.2\), and efficiency relative to four ideal workers is \(3.2/4=0.8\). Report times as well as ratios so the baseline is explicit. See [why some time cannot parallelize](parallel-serial-fraction-speedup).
+
+```text
+Serial time 80 s
+Parallel time 25 s on 4 workers
+Speedup 3.2×
+Efficiency 80%
+```
+
+### Compare equivalent work and resource units
+
+Different algorithms can do different total work. Check returned values and task counts first. Threads, cores and machines also represent different resource units. State which one the efficiency uses.
+
+## parallel-static-and-dynamic-task-distribution
+
+### Compare assignments with uneven durations
+
+Four tasks have estimated times 8, 8, 2 and 2. Assigning the first two to worker A and the last two to B gives loads sixteen and four. An assignment of one long and one short each gives ten and ten. A dynamic queue may help where durations are unknown. See [the last worker](parallel-load-balance-and-final-worker).
+
+```text
+Static contiguous grouping: 16 vs 4
+Balanced estimate: 10 vs 10
+Dynamic queue can assign remaining jobs when a worker becomes free
+```
+
+### Include scheduling and locality costs
+
+Tiny tasks can spend significant time being dispatched. Fixed chunks can reuse nearby data. Compare skewed and uniform workloads using completed work and elapsed time.
+
+## parallel-load-balance-and-final-worker
+
+### Compute phase completion from the slowest worker
+
+If three workers finish at times four, six and eleven, the phase completes at eleven when all results are required. An average of seven does not describe when the combined result is ready. See [barriers between phases](parallel-waiting-at-a-barrier).
+
+```text
+Worker finish times: 4,6,11
+Phase end: 11
+Early workers wait 7 and 5 units before the next phase
+Investigate what made the last partition larger
+```
+
+### Focus on the distribution of work sizes
+
+Equal record counts can conceal unequal costs per record. Splitting a heavy chunk or choosing a better key may help. Test output correctness and compare dispatch overhead after redistribution.
+
+## parallel-waiting-at-a-barrier
+
+### Track who can start the next phase
+
+Three workers process separate blocks, and each then needs every block's summary. At the barrier, two ready workers wait until the final one arrives. Once all reach the required phase boundary, they can proceed using the published summaries under the synchronization contract. See [task graphs](parallel-task-graph-and-runnable-work).
+
+```text
+Arrivals at t=2, 4, 7
+First two cannot start the next phase before t=7 under this model
+Last worker releases the phase boundary
+```
+
+### Define what happens when a participant fails
+
+A barrier can wait indefinitely if one required participant never arrives. Use the supported cancellation or failure policy and test a controlled failure. Check visibility of prior writes after passing the boundary.
+
+## parallel-shared-counter-interleaving
+
+### List reads and writes as separate actions
+
+Two workers each want to add one to a counter initialized at five. If both load five before either stores, both compute six and the final value is six. Merely observing that individual reads and writes are available does not make a compound increment atomic. See [lost database updates](sql-read-modify-write-lost-update).
+
+```text
+A reads 5
+B reads 5
+A writes 6
+B writes 6
+Correct cumulative increment would end at 7
+```
+
+### Use a test schedule that forces the interaction
+
+An atomic increment or protecting the entire read–modify–write sequence can preserve both updates under the chosen memory and synchronization model. Construct a controlled overlap with synchronization points that establish the order.
+
+## parallel-local-counter-and-reduction
+
+### Count in private state and then combine once
+
+Workers examine separate input chunks and find two, five and zero matching entries. Each can update its own count without a shared increment per record. Combining the counts gives seven, provided each chunk was processed exactly once. See [a reduction tree](parallel-reduction-tree-by-example).
+
+```text
+Worker A: 2 matches
+Worker B: 5 matches
+Worker C: 0 matches
+Final sum 7
+```
+
+### Check loss and duplication at the partition boundary
+
+A worker error can leave a missing chunk, and a repeated result can count it twice. Track chunk IDs or reliable task completion. Test an empty chunk and a chunk that is retried.
+
+## parallel-reduction-tree-by-example
+
+### Show how pairwise reduction exposes parallel levels
+
+Values three, seven, two and six can be added as pairs giving ten and eight, then combined to eighteen. Two additions at the first level can execute independently. A balanced tree can reduce depth even while total additions remain three here. See [divide and combine](divide-and-combine).
+
+```text
+Level 0: 3,7,2,6
+Level 1: 10,8
+Level 2: 18
+Work: 3 additions, depth: 2 stages
+```
+
+### Confirm whether grouping the operation changes its meaning
+
+Exact addition is associative. Subtraction differs with grouping, and finite-precision addition can give different rounding. Test an odd element count and define how the unmatched item advances.
+
+## parallel-float-reduction-and-repeatability
+
+### Compare two legal groupings in finite precision
+
+In ordinary binary64, with large value \(10^{16}\), adding one can round back to that large value. Summing \(10^{16},-10^{16},1\) in the written left-to-right order gives one. Grouping the last two first can give zero. See [small terms in a sum](numerics-sum-small-terms-before-large).
+
+```text
+(10^16 + (-10^16)) + 1 → 1
+10^16 + ((-10^16) + 1) → 0 under stated rounding
+Exact real sum is one
+```
+
+### Fix a reduction order when reproducibility requires it
+
+Deterministic grouping controls variation for a fixed implementation and environment. It does not guarantee maximal accuracy. Compare against a higher-precision reference and a documented tolerance.
+
+## parallel-lock-for-a-shared-record
+
+### Protect a multi-field invariant from simultaneous changes
+
+A shared record stores count and total. Updating one before the other can allow a reader to observe a count from one version and total from another. If all accesses participate in a suitable lock or snapshot protocol, a reader can obtain a coherent pair. See [row locks and dependent changes](sql-locking-a-row-before-a-dependent-change).
+
+```text
+Old pair: count 2, total 10
+Writer adds value 8 → new pair count 3, total 18
+Partial observation count 3, total 10 would yield wrong mean
+```
+
+### Decide which operations share the protection
+
+Protecting only writes can leave readers observing intermediate state. Keep work inside the protected region to what the invariant needs. Test an overlapping reader and writer.
+
+## parallel-deadlock-with-two-locks
+
+### Draw the cycle before choosing an ordering rule
+
+Worker A owns lock X and asks for Y. Worker B owns Y and asks for X. Under blocking acquisition with neither releasing its first lock, both wait. Requiring a common order for tasks needing both rules out this two-lock cycle. See [consistent database lock ordering](sql-consistent-order-of-lock-acquisition).
+
+```text
+A holds X → waits for Y
+B holds Y → waits for X
+Common order X then Y avoids opposite first acquisitions
+```
+
+### Check every path that acquires those resources
+
+An uncommon error or callback path can use another ordering. Test with bounded waits and controlled schedules. Confirm that locks are released when a worker raises or returns early.
+
+## parallel-producer-and-consumer-through-a-buffer
+
+### Observe the buffer at both full and empty boundaries
+
+A producer generates blocks A, B and C. At buffer capacity two, A and B can wait for a reader. If none has been removed when C arrives, the producer needs the defined full-buffer behavior. The consumer must distinguish temporary emptiness from completion. See [bounded queues](bounded-queue-overflow-policy).
+
+```text
+Start empty
+Producer adds A and B → full
+Consumer removes A → space for C
+After producer closes, consumer drains B and C before final end
+```
+
+### Verify wakeups and ownership of a delivered block
+
+A reusable mutable buffer must not be changed while the consumer still needs it. Test a slow reader and a blocked writer during shutdown. Check exact order and total deliveries.
+
+## parallel-false-sharing-in-a-conceptual-cache
+
+### Trace independent counters that occupy one cache line
+
+Two threads update distinct counters. If the counters share one cache line, a coherence implementation may move write ownership between cores even though neither reads the other's counter. Separating frequently written fields can help under some layouts and workloads. See [performance and allocation metrics](perf-peak-memory-versus-total-allocations).
+
+```text
+Thread A writes counter A
+Thread B writes counter B
+Both counters share one line → possible coherence traffic
+Compare with separate lines under the same task mix
+```
+
+### Verify layout and measure the claimed effect
+
+Padding can increase working-set size. Distinguish this situation from both threads touching the same counter. Use representative placement and compare correctness and throughput.
+
+## parallel-sharing-read-only-data
+
+### Publish a fully prepared object before starting readers
+
+Several workers can consult one immutable table. If one worker observes it before construction finishes, the read-only promise for later execution does not make initialization safe. Use a synchronization mechanism that publishes complete data. See [immutable snapshots](immutable-record-snapshots).
+
+```text
+Build table → publish with defined synchronization
+Workers read shared rows
+Updates, if allowed, publish another complete version under the contract
+```
+
+### Check whether referenced objects remain mutable
+
+An immutable outer reference can still reach objects edited elsewhere. Decide which parts the workers may observe. Test a read during startup and one during replacement.
+
+## parallel-splitting-matrix-work-by-row
+
+### Assign distinct output rows for a matrix–vector product
+
+For a matrix times a fixed vector, each output row is one dot product. Workers can read the vector and separate matrix rows, then write disjoint outputs. Equal row counts can hide unequal costs for sparse rows. See [matrix–vector products](numerics-matrix-vector-product-by-rows).
+
+```text
+Row 0 [1,2] × vector [3,4] → 11
+Row 1 [5,0] × same vector → 15
+Workers write positions 0 and 1 respectively
+```
+
+### Include result order and data locality
+
+Finishing row one first need not put it first in the output. Attach a row ID or write directly at the desired position. Test a short remainder chunk and empty input.
+
+## parallel-vector-width-and-remainder
+
+### Process the tail outside full-width groups
+
+Twelve full vector positions at width four cover indices zero through eleven. With fourteen total inputs, indices twelve and thirteen still need results. A masked final group or a scalar tail can do so under the supported runtime. See [sequence slicing boundaries](sequence-slice-boundaries).
+
+```text
+Input length 14, vector width 4
+Full blocks [0,4), [4,8), [8,12)
+Tail [12,14)
+Total covered: 14 positions
+```
+
+### Check bounds near exact multiples
+
+An unguarded full-width read of the tail can cross the end. At exact multiples no tail is needed. Test length zero, shorter than width, exact width and width plus one.
+
+## parallel-transfer-time-and-work-on-an-accelerator
+
+### Add host-to-device, computation and return costs
+
+A task can take five milliseconds on a device after a four-millisecond transfer each way. Total is thirteen in this nonoverlapping model. A host execution taking eleven can therefore be faster end to end despite slower computation. See [latency and transfer](network-latency-and-transfer-rate).
+
+```text
+Input transfer 4 ms
+Device work 5 ms
+Output transfer 4 ms
+Total 13 ms compared with 11 ms on the host
+```
+
+### Measure reuse and overlap explicitly
+
+Keeping data resident for several operations can amortize transfers. Overlapping computation with transfer changes the timeline. Verify returned values and time synchronization at the true completion boundary.
+
+## parallel-data-layout-contiguous-access
+
+### Compare offset patterns from two traversal orders
+
+A row-major matrix with four columns stores adjacent entries in one row at offsets differing by one. Moving down a column changes the offset by four. Choosing loops that fit layout can improve locality without changing mathematical work. See [row-major storage](flattening-row-major-grid).
+
+```text
+Storage row width 4
+Traverse row 1 → offsets 4,5,6,7
+Traverse column 1 → offsets 1,5,9 across three rows
+```
+
+### Test the shape and operation that benefit
+
+Transposing data can make one traversal convenient while adding preprocessing and memory expense. Measure sizes that matter and test non-square matrices to detect accidentally changed indexing.
+
+## parallel-performing-tasks-in-different-order
+
+### Preserve a deterministic reduction despite reordered completion
+
+Three independent tasks produce rows for IDs seven, nine and eleven. Completion order can vary. Writing each output into its assigned position or sorting by a fixed key can produce the same public order. See [parallel mapping positions](parallel-map-output-position-and-order).
+
+```text
+Run A completes 7,9,11
+Run B completes 11,7,9
+Desired result in both: 7,9,11
+Store per-task outputs before stable assembly
+```
+
+### Check which effects cannot be reordered safely
+
+Shared updates, external calls or floating-point operations can make execution order observable. Separate independent computation from publishing effects. Test with deliberate changes in completion schedule.
+
+## parallel-testing-overlap-with-a-barrier
+
+### Let both operations reach the point required for the test
+
+To reproduce a shared counter issue, each test worker reads the initial value and announces arrival at a barrier before storing. The barrier ensures both reads happened before either write proceeds. See [a shared-counter interleaving](parallel-shared-counter-interleaving).
+
+```text
+Prepare same initial counter
+A reads, then waits
+B reads, then waits
+Release both stores and inspect the result
+```
+
+### Bound the test and clean up blocked participants
+
+If one worker raises before reaching the barrier, the other should not wait forever. Use a timeout and report the failing phase. Verify all test workers finish.
+
+## parallel-map-output-position-and-order
+
+### Associate each result with the input position that produced it
+
+Inputs A, B and C may take three, one and two time units. With separate workers, B can complete before C, which completes before A. A parallel map promising input order should still return results A, B and C in their original positions. See [stable ordering](stable-ordering-in-practice).
+
+```text
+Work completes B,C,A
+Store by index: slots 1,2,0
+Read result slots 0,1,2 → A,B,C
+```
+
+### Define order under failures
+
+If one task fails, decide whether its position contains an explicit failure or the whole result fails. Test a late first task and an early failed middle task.
+
+## parallel-shared-state-versus-messages
+
+### Decide who owns the mutable resource
+
+Several calculation workers can update one shared object under a lock. Another design gives one worker ownership and sends it update messages. The second design centralizes changes but requires a message lifecycle and ordering contract. See [processes and threads](processes-and-threads-by-example).
+
+```text
+Shared model: workers enter a protected update region
+Message model: workers send operations, owner applies them
+Both need a way to report completion
+```
+
+### Compare contention and failure possibilities
+
+Message buffering can expand under load. Shared locks can keep workers waiting. Test the same functional behavior under concurrent requests and inspect where work waits.
+
+## parallel-finding-a-result-and-canceling-rest
+
+### Distinguish first completed result from earliest input match
+
+Suppose two chunks each contain a match. The higher-index chunk finishes sooner. Returning it is allowed for an any-witness search, but an earliest-index contract may need to wait for earlier positions. See [first-match scans](first-match-scan).
+
+```text
+Later chunk reports index 20 first
+Earlier chunk later reports index 3
+Any-witness answer can be 20
+Earliest answer must be 3
+```
+
+### Clean up remaining work once the chosen contract permits
+
+Cancellation can be cooperative and leave workers briefly active. Check resource release and external effects. Test both a result found and complete absence.
+
+## parallel-limiting-open-resources-per-worker
+
+### Count shared capacity from per-worker usage
+
+With six workers each opening three files, their combined load may reach eighteen simultaneous handles before other process resources. A global limit of twelve would require fewer active opens or shorter lifetimes. See [process resource limits](process-resource-limits).
+
+```text
+Per-worker usage 3
+Six active workers → 18 possible handles
+Global limiter 12 → some work waits before opening
+```
+
+### Test pressure without making failures ambiguous
+
+Include enough work to reach the limit, then verify no handles are lost on exceptions. Distinguish a capacity wait from a failed open. Check measured throughput as well as allowed resource use.
+
+## parallel-local-work-before-communication
+
+### Combine compatible partial results before sending
+
+Four workers count successes across disjoint chunks. Each can send one pair containing the total count and the successful count. The receiver can add matching parts to compute an overall rate. See [combining group rates](group-rates-and-overall-rates).
+
+```text
+Worker A sends (success 3, total 4)
+Worker B sends (success 2, total 6)
+Combined fraction 5/10 = 0.5
+Equal averaging of rates gives a different value
+```
+
+### Preserve whatever the reader still needs
+
+Per-item audits need additional data beyond aggregate counts. Include chunk identity for retries and replay. Test unequal chunks and one empty chunk.
+
+## parallel-checking-total-work-and-final-result
+
+### Verify every partition contributed exactly once
+
+An aggregate expected to process ten IDs can still return plausible results if one chunk is skipped and another duplicated. Track chunk identity and coverage along with the reported sum or output rows. See [splitting into independent chunks](parallel-data-splitting-into-chunks).
+
+```text
+Expected chunks [0,4), [4,8), [8,10)
+Observed chunks A,B,C once each
+Duplicate B would inflate work. Missing C could conceal tail defects.
+```
+
+### Verify both independent facts in a test
+
+Check total input cardinality and the exact aggregate from a known fixture. Include collisions in small values so sum alone cannot prove coverage.

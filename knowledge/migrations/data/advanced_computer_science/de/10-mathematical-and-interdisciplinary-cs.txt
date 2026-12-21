@@ -1,0 +1,224 @@
+# Mathematische und interdisziplinäre Informatik|extreme|clarke-tax,groves,algorithmic-mechanism-design
+
+## differential-privacy|Differential Privacy|dwork-dp,renyi-dp,dp-sgd
+Differential Privacy beginnt bei benachbarten Datensätzen. Eine ausgerechnete Rényi-Komposition erklärt das Datenschutzbudget bei DP-SGD.
+
+### Die Nachbarschaft legt die geschützte Teilnahme fest
+
+Für Datensätze \(D,D'\) wird eine Nachbarschaft festgelegt, etwa Hinzufügen oder Entfernen des Eintrags einer Person. Ein randomisierter Mechanismus \(M\) erfüllt \((\varepsilon,\delta)\)-Differential-Privacy, wenn für jedes benachbarte Paar und jedes messbare Ereignis \(S\) gilt
+
+\[
+\Pr[M(D)\in S]\le e^\varepsilon\Pr[M(D')\in S]+\delta.
+\]
+
+Weil die Nachbarschaft symmetrisch ist, gilt die Ungleichung auch in Gegenrichtung. Liefert eine Person viele Zeilen, schützt eine zeilenbezogene Garantie jeweils eine davon. Nachbarschaft auf Personenebene und eine Begrenzung der Beiträge ergeben eine andere Garantie. Nachverarbeitung einer privaten Ausgabe ohne zusätzlichen Datenzugriff erhält die Aussage.
+
+### Rényi-Divergenz vereinfacht die Kompositionsrechnung
+
+Bei Ordnung \(\alpha>1\) beschränkt Rényi Differential Privacy die Rényi-Divergenz der Ausgabeverteilungen auf Nachbarn. Erfüllt jede von \(T\) adaptiven Freigaben bedingt auf jedes frühere Transkript \((\alpha,\rho_t)\)-RDP, hat das gesamte Transkript \(\rho=\sum_t\rho_t\). Für \(0<\delta<1\) lautet eine Umrechnung
+
+\[
+\varepsilon=\rho+\frac{\log(1/\delta)}{\alpha-1}.
+\]
+
+Zehn Freigaben mit \(\rho_t=0.02\) bei Ordnung zehn und \(\delta=10^{-6}\) ergeben ungefähr \(1.735\). Andere Ordnungen oder schärfere Umrechnungen können eine kleinere Schranke liefern. Die tatsächlichen Freigaben müssen zu den Annahmen über Stichprobenziehung und Nachbarschaft passen.
+
+### Clipping begrenzt den einzelnen Trainingsbeitrag
+
+DP-SGD begrenzt die Norm des Gradienten jedes geschützten Beispiels vor dem Zusammenfassen und addiert kalibriertes gaußsches Rauschen. Die Normgrenze verändert sowohl die Sensitivität als auch das Lernsignal. Unter einem bestimmten Stichprobenmodell kann Teilstichprobenziehung die Privatsphäre verstärken. Zwischenfreigaben und datenabhängige Abstimmung zählen mit, wenn ihre Ergebnisse in die Ausgabe gelangen. [Föderiertes Lernen](cs-federated-learning) unterscheidet Beitragsgrenzen auf Zeilen- und Teilnehmerebene. [Vollständig homomorphe Verschlüsselung](cs-fully-homomorphic-encryption) schützt die Berechnung auf Chiffraten unter ihren kryptographischen Annahmen und behandelt einen anderen Offenlegungskanal.
+
+
+## federated-learning|Theorie föderierten Lernens|fedavg,scaffold,secure-aggregation
+Zwei quadratische Zielfunktionen zeigen Client-Drift trotz globalem Optimum. Sichere Aggregation und Datenschutz auf Teilnehmerebene beantworten getrennte Fragen.
+
+### Die Gewichtung bestimmt das globale Ziel
+
+Für lokale Verluste \(F_i\) und Gewichte \(p_i\) mit Summe eins lautet das Ziel \(F(w)=\sum_i p_i F_i(w)\). Gleiche Gewichte ergeben einen Durchschnitt über Teilnehmer. Gewichte nach Datenmenge ergeben einen Durchschnitt über Datensätze, wenn lokale Verluste Stichprobenmittel sind. Teilweise Teilnahme, unterschiedliche Erreichbarkeit und verschiedene Datenverteilungen können die tatsächliche Aktualisierung vom Ziel weg verschieben. Bei einem exakten lokalen Gradientenschritt am gemeinsamen Modell ergibt die korrekt gewichtete Mittelung den globalen Gradientenschritt.
+
+### Mehrere lokale Schritte können am Optimum abdriften
+
+Zwei gleich gewichtete Teilnehmer haben Verluste \(F_1(w)=\tfrac12(w-1)^2\) und \(F_2(w)=(w+1)^2\). Der globale stationäre Punkt ist \(w_*=-1/3\). Die lokalen Gradienten sind dort entgegengesetzt, nämlich \(-4/3,4/3\). Bei gemeinsamer Schrittweite \(\eta\) heben sich die ersten Schritte im Mittel auf. Der zweite Schritt wertet Gradienten an verschiedenen lokalen Modellen mit verschiedenen Krümmungen aus. Die zweiten Gradienten lauten \(-4/3+4\eta/3\) und \(4/3-8\eta/3\). Die gemittelte Endposition ist
+
+\[
+\overline w_2=w_*+\tfrac23\eta^2.
+\]
+
+Die Drift tritt also trotz verschwindenden globalen Startgradienten auf. Kontrollvariablenverfahren wie SCAFFOLD schätzen und korrigieren einen Teil der Abweichung lokaler vom globalen Gradienten.
+
+### Aggregation und Offenlegung haben eigene Spezifikationen
+
+Sichere Aggregation liefert dem Dienst unter den Teilnahme-, Ausfall- und Vertrauensannahmen des Protokolls die Summe der eingereichten Aktualisierungen. Einzelbeiträge können in dieser Sicht verborgen bleiben, während ihre Summe bekannt ist. Damit die Freigaben wenig von der Teilnahme eines einzelnen Clients abhängen, müssen Beiträge begrenzt und alle Freigaben analysiert werden. Das behandelt [Differential Privacy](cs-differential-privacy). [Sichere Mehrparteienberechnung](cs-secure-multi-party-computation) erläutert die kryptographische Abstraktion für Berechnungen auf privaten Eingaben. Beide Eigenschaften brauchen klare Modelle.
+
+
+## quantum-error-correction|Quantenfehlerkorrektur|stabilizer-thesis,surface-codes
+Stabilisatorsyndrome folgen aus Kommutatorzeichen. Oberflächencodes machen den Unterschied zwischen lokaler Fehlerkette und logischem Fehler geometrisch sichtbar.
+
+### Kommutierende Prüfoperatoren definieren den Coderaum
+
+Ein Stabilisatorcode wählt kommutierende Pauli-Generatoren \(S_i\) mit gemeinsamem Eigenraum zum Eigenwert \(+1\). Die Stabilisatorgruppe \(\mathcal S\) enthält die negative Einheitsmatrix nicht. Für einen Codezustand \(|\psi\rangle\) und einen Pauli-Fehler \(E\) sei \(S_iE=(-1)^{s_i}ES_i\). Daraus folgt
+
+\[
+S_iE|\psi\rangle=(-1)^{s_i}E|\psi\rangle.
+\]
+
+Die Messung der Prüfoperatoren liefert die Syndrombits \(s_i\), die in diesem Pauli-Fehlermodell vom kodierten Zustand unabhängig sind. Zwei Fehler mit demselben Syndrom benötigen keine unterschiedliche Korrektur, wenn ihr Produkt ein Stabilisator ist. Mit allen Prüfoperatoren kommutierende Fehler haben Syndrom null. Wirken sie auf den logischen Zustand nichttrivial, sind sie logische Fehler. Das kleinste Gewicht eines solchen unentdeckbaren Pauli-Operators bestimmt die Distanz des Stabilisatorcodes.
+
+### Lokale Prüfoperatoren markieren Endpunkte von Fehlerketten
+
+In einem ebenen Oberflächencode betreffen Prüfoperatoren nahe Datenqubits. Bei idealer Messung kann eine Fehlerkette an ihren Endpunkten Prüfzeichen umkehren. Zwei Ketten mit denselben Endpunkten unterscheiden sich um einen Zyklus, bei geeigneten Rändern um einen relativen Zyklus. Zusammenziehbare Differenzen vom passenden Typ können als Stabilisatoren wirken. Eine Kette in einer nichttrivialen Homologieklasse kann einen logischen Operator ausführen. Der Decoder wählt anhand der Messungen und eines Fehlermodells eine plausible Korrekturklasse.
+
+### Fehlertoleranz erfasst auch die Messschaltung
+
+Eine Runde kann ein falsches Syndrombit melden oder einen Fehler durch Wechselwirkungen weitertragen. Wiederholte Messungen erlauben Vergleiche über die Zeit. Damit kann ein Decoder manche Datenfehler von vorübergehenden Messfehlern trennen. Eine Fehlerschwelle bezieht sich auf eine Schaltkreis- und Decoderfamilie unter einem Fehlermodell. [Quantenalgorithmen](cs-quantum-algorithm-design) erläutern den Einsatz logischer Operationen. Die [algebraische Kodierungstheorie](cs-algebraic-coding-theory) entwickelt Syndrome und Mindestdistanz für klassische Codes.
+
+
+## quantum-algorithm-design|Entwurf von Quantenalgorithmen|qsvt,amplitude-amplification
+Blockkodierung, QSVT und Amplitudenverstärkung werden über ihre Zugriffsvoraussetzungen, Polynomschranken und einen zweidimensionalen Rotationsbeweis verbunden.
+
+### Eine unitäre Operation kann eine normierte Matrix als Block bereitstellen
+
+Eine Blockkodierung der Matrix \(A\) bettet sie mit einem Hilfsregister im Zustand \(|0\rangle\) in eine unitäre Operation \(U\) ein. In der exakten Variante für quadratische Matrizen gilt
+
+\[
+(\langle 0|\otimes I)U(|0\rangle\otimes I)=A/\alpha,
+\qquad \alpha\ge\|A\|.
+\]
+
+Die Skalierung \(\alpha\) legt die Singulärwerte in \([0,1]\). Die Gleichung bestimmt ausgewählte Ein- und Ausgabeteilräume. Zum Auslesen der ganzen Matrix wären im Allgemeinen viele Messungen nötig. Algorithmen nutzen den kohärenten Zugriff über die unitäre Operation und geben einen bestimmten Zustand oder Messwert aus.
+
+### Phasenfolgen implementieren polynomielle Transformationen
+
+Quantum Singular Value Transformation kombiniert wechselnde Aufrufe der Blockkodierung und ihrer Adjungierten mit Phasen auf den angegebenen Teilräumen. Zulässige Polynome transformieren normierte Singulärwerte. Je nach Parität werden verschiedene Eingabe- und Ausgabe-Singulärvektorräume verwendet. Grad, Parität und Beschränktheit müssen zur gewählten Konstruktion passen. Approximiert ein Polynom eine Stufe außerhalb einer Lücke um den Schwellenwert, ergibt sich ein näherungsweiser Spektralfilter. Engere Lücken können höhere Grade und mehr Aufrufe erfordern. Auch die ursprüngliche Blockkodierung hat einen Aufwand. Bei hermiteschen Matrizen sind mit passendem Funktionalkalkül entsprechende Eigenwerttransformationen möglich.
+
+### Amplitudenverstärkung dreht einen zweidimensionalen Teilraum
+
+Eine Zustandspräparation mit anfänglicher Trefferwahrscheinlichkeit \(p=\sin^2\theta\) hat Amplituden \(\sin\theta,\cos\theta\) in der guten und schlechten Richtung. Die üblichen Spiegelungen drehen diese Ebene um \(2\theta\). Nach \(k\) Iterationen ist die Trefferwahrscheinlichkeit \(\sin^2((2k+1)\theta)\). Für bekanntes kleines positives \(p=\sin^2\theta\) ergibt eine passende Iterationszahl konstanten Erfolg mit \(O(1/\sqrt p)\) kohärenten Iterationen. Spiegelungen und Präparation zählen zum Aufwand. [Quantenkomplexitätstheorie](cs-quantum-complexity) untersucht Effizienz im Rechenmodell. [Quantenfehlerkorrektur](cs-quantum-error-correction) behandelt die Ausführung der kohärenten Schritte trotz physikalischer Fehler.
+
+
+## computational-geometry|Algorithmische Geometrie|robust-predicates,cgal-arrangements
+Die Orientierungsdeterminante erklärt Rundungsfehler nahe Kollinearität. Zertifizierte Filter und konsistente Schnittpunkte sichern geometrische Arrangements ab.
+
+### Orientierung ist das Vorzeichen einer Determinante
+
+Für Punkte \(a,b,c\) in der Ebene sei
+
+\[
+\Delta=(b_x-a_x)(c_y-a_y)-(b_y-a_y)(c_x-a_x).
+\]
+
+Ein positives Vorzeichen bedeutet, dass \(c\) links der gerichteten Geraden von \(a\) nach \(b\) liegt, sofern diese Gerade definiert ist. Die Determinante ist das Doppelte des orientierten Flächeninhalts. Für \(a=(0,0),\ b=(1,1),\ c=(2,2+\eta)\) ergibt sich \(\Delta=\eta\). Wurde \(2+\eta\) in der Eingabe bereits auf 2 gerundet, erkennt auch exakte Arithmetik die gespeicherten Punkte als kollinear. Exakte Prädikate entscheiden über die dargestellte Eingabe. Messunsicherheit braucht ein eigenes Modell.
+
+### Ein abgesicherter Filter rechnet nahe Entartung genauer
+
+Bei Gleitkommaeingaben berechnet man eine schnelle Näherung der Determinante und eine unter den Rechenannahmen gültige Fehlerschranke. Liegt der Betrag der Näherung darüber, ist ihr Vorzeichen zuverlässig. Andernfalls bestimmen adaptive Gleitkomma-Expansionen oder exakte rationale Arithmetik das Vorzeichen für die dargestellten Koordinaten. Ein festes geometrisches Epsilon hat eine andere Bedeutung. Skalierung der Koordinaten mit \(s\) multipliziert die Determinante mit \(s^2\). Eine feste Schwelle kann deshalb trotz gleicher Orientierung anders entscheiden.
+
+### Arrangements verlangen konsistente Entscheidungen
+
+Ein Arrangement zerlegt die Ebene in durch Eingabekurven induzierte Knoten, Kanten und Flächen. Eine Sweep-Line für Segmente vergleicht Ereignisse und pflegt die vertikale Ordnung aktiver Segmente. Widersprüchliche Vorzeichen können eine unmögliche Reihenfolge ergeben oder einen Schnitt übersehen. Exakte Prädikate sichern die Entscheidungen. Werden erzeugte Schnittpunkte später als Eingaben benutzt, können auch exakte Konstruktionen nötig werden. Bei vielen Kreuzungen kann die Ausgabe quadratisch groß sein. [Differenzierbares Rendering](cs-differentiable-rendering) nutzt geometrische Sichtbarkeitsgrenzen. [Computeralgebra](cs-computer-algebra) behandelt allgemeinere vorzeicheninvariante Zerlegungen für Polynombedingungen.
+
+## algorithmic-mechanism-design|Algorithmischer Mechanismenentwurf|clarke-tax,groves,algorithmic-mechanism-design
+Die Nutzenidentität begründet wahrheitsgemäße Meldungen bei VCG. Ein Zahlenbeispiel und die Bündelauktion zeigen, welche Rolle exakte Wohlfahrtsmaximierung spielt.
+
+### Die Zuteilung maximiert den gemeldeten Gesamtwert
+
+\(a\) durchlaufe zulässige Ergebnisse. \(v_i(a)\) sei die Bewertung von Teilnehmer \(i\) mit quasilinearem Nutzen \(v_i(a)-p_i\). Ein Vickrey-Clarke-Groves-Mechanismus wählt \(a^*\) mit maximaler gemeldeter Summe. \(W_{-i}\) bezeichne den maximalen gemeldeten Gesamtwert der anderen Teilnehmer im zulässigen Problem ohne \(i\). Die Clarke-Pivot-Zahlung lautet
+
+\[
+p_i=W_{-i}-\sum_{j\ne i}\widehat v_j(a^*).
+\]
+
+Bei festen Meldungen der anderen ist der wahre Nutzen des Teilnehmers der Gesamtwert aus seiner wahren Bewertung und den anderen Meldungen abzüglich des festen \(W_{-i}\). Die wahre Meldung lässt den Mechanismus genau dieses Ziel maximieren. Keine andere Meldung kann im Modell höheren Nutzen liefern. Zulässigkeitsregeln und Behandlung von Gleichständen gehören zur vorgegebenen Regel.
+
+### Die Zahlung bewertet eine verdrängte Möglichkeit
+
+Zwei Zeitslots können gemeinsam an einen Workshop gehen, der Teilnehmer A 13 wert ist. Alternativ gehen sie getrennt an B und C, die ihren jeweiligen Slot mit 7 und 5 bewerten. Die wohlfahrtsmaximierende Zuteilung gibt A beide. Ohne A könnten die anderen 12 erreichen. In der gewählten Zuteilung erhalten sie null. A zahlt 12 und erzielt Nutzen 1. Meldet A für das Bündel den Wert 11, gewinnen B und C mit 12. As Nutzen ist dann null. Erhält A das Bündel, beträgt seine Pivot-Zahlung unabhängig vom gemeldeten Wert 12.
+
+### Berechnungsgrenzen beschränken die Zuteilungsregel
+
+Bei allgemeinen Bündelbewertungen kann die exakte Gewinnerbestimmung gewichtete Mengenpackung kodieren. Eine beliebige polynomielle Approximation lässt den obigen Maximierungsbeweis nicht automatisch gelten. Exakte Optimierung über eine feste meldungsunabhängige Ergebnismenge kann einen verwandten Wahrheitsbeweis mit eingeschränkter Wohlfahrt ermöglichen. [Approximationshärte](cs-hardness-of-approximation) untersucht erreichbare Werte. Die [algorithmische Sozialwahltheorie](cs-computational-social-choice) zeigt, wie sich das Anreizproblem bei Rangordnungen ohne quasilineare Zahlungen verändert.
+
+## computational-social-choice|Algorithmische Sozialwahltheorie|gibbard,satterthwaite,moulin,voting-complexity
+Ein Mehrheitszyklus führt zu Strategiesicherheit, eingeschränkten Präferenzdomänen und der Frage, was Rechenhärte gegen Manipulation tatsächlich zeigt.
+
+### Mehrheitsvergleiche können zyklisch sein
+
+Drei Wähler geben über die Alternativen \(A,B,C\) diese strikten Reihenfolgen ab.
+
+\[
+A\succ B\succ C,\qquad B\succ C\succ A,\qquad C\succ A\succ B.
+\]
+
+A schlägt B mit zwei Stimmen, B schlägt C mit zwei und C schlägt A mit zwei. Jede einzelne Rangordnung ist transitiv. Die aggregierte Mehrheitsrelation ist zyklisch. Eine deterministische Regel mit einem Gewinner muss solche Profile auflösen. Punktregeln fassen Rangplätze numerisch zusammen. Eine Condorcet-konsistente Regel wählt, sofern vorhanden, eine Alternative, die jede andere im Paarvergleich schlägt.
+
+### Eine eingeschränkte Domäne verändert die Anreize
+
+Bei mindestens drei Alternativen und allen strikten Rangordnungen ist nach Gibbard und Satterthwaite jede surjektive, deterministische, strategiesichere Regel mit einem Gewinner diktatorisch. Domänenbeschränkungen ändern die Aussage. Liegen Alternativen auf einer gemeinsamen Linie und sind Präferenzen eingipflig, ist der Median der gemeldeten Gipfel bei ungerader Wählerzahl strategiesicher. Fixiert man die anderen Meldungen, kann eine Person nur einen Punkt zwischen deren zwei mittleren Meldungen auswählen. Liegt ihr wahrer Gipfel im Intervall, wählt eine wahre Meldung ihn aus. Andernfalls wählt sie den Randpunkt auf der Seite des Gipfels. Dieser ist durch Eingipfligkeit im Intervall am besten.
+
+### Rechenhärte und Anreize beantworten verschiedene Fragen
+
+Ein Manipulationsproblem fragt unter gegebenen Informationsannahmen und Regeln für Gleichstände, ob eine zulässige Meldung ein bestimmtes Ergebnis zum Gewinner macht. NP-Härte ist eine Worst-Case-Aussage für eine Regel oder Variante. Sie lässt einfach lösbare Fälle zu. In diesen Fällen kann der Anreiz zur Falschmeldung bestehen. [Parametrisierte Komplexität](cs-parameterized-complexity) kann nach Zahl der Kandidaten oder manipulierenden Personen unterscheiden. Der [algorithmische Mechanismenentwurf](cs-algorithmic-mechanism-design) beweist wahrheitsgemäße Meldungen in einem Modell mit Zahlungen, einer zusätzlichen Annahme gegenüber gewöhnlichen Wahlen.
+
+## topological-data-analysis|Topologische Datenanalyse|persistent-homology,persistence-stability
+Das Loch eines Vierpunktquadrats hat eine berechenbare Lebensdauer. Randmatrixreduktion und Stabilität erklären die Bedeutung von Persistenzdiagrammen.
+
+### Eine Metrik bestimmt verschachtelte Komplexe
+
+Der Vietoris-Rips-Komplex \(\mathrm{VR}_\varepsilon(X)\) einer endlichen metrischen Stichprobe \(X\) enthält einen Simplex, wenn alle Paare seiner Ecken höchstens Abstand \(\varepsilon\) haben. Auf kleinen Skalen beginnt die Stichprobe mit isolierten Ecken. Bei größeren Skalen kommen Kanten hinzu und Cliquen werden durch Simplizes gefüllt. Über einem Körper induzieren Inklusionen lineare Abbildungen in Homologie, etwa
+
+\[
+H_k(\mathrm{VR}_{\varepsilon_1}(X))
+\longrightarrow H_k(\mathrm{VR}_{\varepsilon_2}(X)),
+\qquad \varepsilon_1\le\varepsilon_2.
+\]
+
+Verfolgt man Klassen durch diese Abbildungen, erhält man ihre Geburts- und Todesskalen. Damit lassen sich länger bestehende Löcher von Merkmalen unterscheiden, die nur auf sehr wenigen Skalen auftreten.
+
+### Ein Einheitsquadrat liefert ein explizites Intervall
+
+Betrachte die vier Ecken eines euklidischen Einheitsquadrats. Bei \(\varepsilon=1\) erscheinen die vier Seitenkanten. Sie bilden einen Zyklus ohne ausgefüllte Dreiecke. Die erste Homologie hat Rang eins. Bei \(\varepsilon=\sqrt2\) erscheinen beide Diagonalen. Der Komplex enthält dann das volle Tetraeder auf den vier Ecken, und der Zyklus ist ein Rand. Das Persistenzintervall ist \([1,\sqrt2)\) und der Diagrammpunkt \((1,\sqrt2)\). Hier ist die Skala ein Schwellenwert für Paarabstände. Eine Filtration durch Kugelradien kann eine andere Skalenkonvention verwenden.
+
+### Randmatrixreduktion paart Geburt und Tod
+
+Man verarbeitet Simplizes in Filtrationsreihenfolge und bei Gleichstand jede Seitenfläche vor dem sie enthaltenden Simplex. Über einem Körper reduziert man die Randmatrix durch Spaltenoperationen, bis von null verschiedene Spalten verschiedene unterste Pivots besitzen. Ein Pivot paart den Geburts-Simplex mit dem späteren Simplex, der die Klasse tötet. Eine Reihenfolge innerhalb derselben Stufe kann Paare verschwindender Lebensdauer ändern. Das Diagramm positiver Lebensdauern bleibt gleich. Stabilitätssätze beschränken die Engpassdistanz unter geeigneten Änderungen der Filtration, etwa durch die Supremumsnorm für zahme Subniveaufunktionen auf demselben Raum. [Homotopietheorie in Advanced Mathematics](math-homotopy-theory) gibt Kontext zu Invarianz. [Neuronale implizite Geometrie](cs-neural-implicit-geometry) zeigt, warum Löcher bei der Rekonstruktion relevant sind.
+
+## algebraic-coding-theory|Algebraische Kodierungstheorie|gallager-ldpc,arikan-polar,guruswami-sudan
+Aus der Mindestdistanz folgt der eindeutige Decodierradius. LDPC, Polar-Codes und Listendecodierung nutzen unterschiedliche rechnerische Strukturen.
+
+### Eine Prüfmatrix definiert das Syndrom
+
+Für einen linearen Code über einem endlichen Körper sei \(H\) eine Prüfmatrix. Codewörter erfüllen \(Hc=0\). Bei Empfang von \(y=c+e\) ergibt sich das Syndrom \(Hy=He\) als Bedingung für den Fehlervektor. Läge das empfangene Wort innerhalb von Abstand \(t\) zu zwei verschiedenen Codewörtern, hätten diese nach der Dreiecksungleichung höchstens Abstand \(2t\). Der minimale Hamming-Abstand \(d\) liefert deshalb den garantierten eindeutigen Decodierradius
+
+\[
+t=\left\lfloor\frac{d-1}{2}\right\rfloor.
+\]
+
+Ein Algorithmus muss das passende Codewort noch finden. Verschiedene Codefamilien erleichtern jeweils andere Decodierverfahren.
+
+### Dünne Prüfmatrizen und Polarisierung nutzen verschiedene Strukturen
+
+Ein LDPC-Code verwendet eine dünn besetzte Prüfmatrix. Sein bipartiter Tanner-Graph verbindet Symbole und Paritätsprüfungen. Iteratives Message Passing kombiniert Kanalinformation mit lokalen Konsistenzbedingungen. Auf einem Baum liefert Sum-Product die zugehörigen Randwahrscheinlichkeiten exakt. Zyklen können Evidenz zurückführen. Die Leistung bei endlicher Länge hängt vom Graphen und Rauschmodell ab. Ein Polar-Code kombiniert und zerlegt Kanäle wiederholt, bis ihre synthetischen Zuverlässigkeiten auseinanderlaufen. Zuverlässige Positionen tragen Information, andere sind festgelegt. Das erlaubt Successive-Cancellation-Decodierung. Die asymptotische Aussage gilt für festgelegte Kanäle. Blocklänge und Decoder beeinflussen die Praxis.
+
+### Listendecodierung verändert die Ausgabegarantie
+
+Jenseits des eindeutigen Radius kann ein Decoder alle Codewörter in einem gewählten Abstand bis zu einer Listengrößenschranke suchen. Für Reed-Solomon-Codes konstruiert Guruswami-Sudan ein zweivariates Polynom, das mit vorgegebenen Vielfachheiten an den empfangenen Punkten verschwindet. Bei genügend Übereinstimmungen erzeugt ein Nachrichtenpolynom einen passenden Faktor. Faktorisierung gewinnt so die Kandidaten zurück. Schranke und Aufwand hängen von Rate und Interpolationsgrad ab. Für eine eindeutige Wahl aus der Liste kann Zusatzinformation nötig sein. [Quantenfehlerkorrektur](cs-quantum-error-correction) überträgt die Syndromidee auf kommutierende Messungen. [Computeralgebra](cs-computer-algebra) behandelt Operationen auf Polynomnebenbedingungen und Variablenelimination.
+
+## computer-algebra|Computeralgebra und algorithmische Algebra|buchberger,collins-cad,faugere-f4,faugere-f5
+Eine Gröbnerbasis für zwei Polynome wird ausgerechnet. F4, F5 und zylindrische algebraische Zerlegung behandeln verschiedene Probleme der symbolischen Berechnung.
+
+### Die Aufhebung des Leitterms liefert eine Eliminationsrelation
+
+Gerechnet wird über den rationalen Zahlen mit lexikographischer Ordnung \(x>y\). Für \(f=x^2-y\) und \(g=xy-1\) ist das kleinste gemeinsame Vielfache der Leitmonome \(x^2y\). Ihr S-Polynom hebt dieses Monom auf.
+
+\[
+yf-xg=x-y^2.
+\]
+
+Setze \(h=x-y^2\). Reduktion von \(g=xy-1\) mit \(h=x-y^2\) ergibt \(y^3-1\), denn \(g-yh=y^3-1\). Umgekehrt lassen sich beide ursprünglichen Erzeuger mit \(h=x-y^2\) und \(y^3-1\) zu null reduzieren. Also erzeugen sie dasselbe Ideal. Die neuen Leitmonome \(x,y^3\) sind teilerfremd. Buchbergers Kriterium für teilerfremde Leitmonome zeigt, dass das Paar eine Gröbnerbasis bildet. Das Eliminationsideal in \(\mathbb Q[y]\) wird von \(y^3-1\) erzeugt.
+
+### Matrixreduktion und Signaturen behandeln verschiedene Kosten
+
+Buchbergers Verfahren wählt wiederholt Paare und reduziert ihre S-Polynome. F4 fasst ausgewählte Reduktionen zusammen und verwendet dünn besetzte lineare Algebra auf Monomspalten. Dadurch können mehrere neue Leitterme zugleich sichtbar werden. F5 versieht Ausdrücke mit Signaturen, die Informationen über Kombinationen der ursprünglichen Erzeuger tragen. Kriterien mit diesen Signaturen vermeiden manche redundanten Reduktionen. Aufwand und Speicher hängen von Monomordnung, Zwischengraden und Besetzungsdichte ab. Allgemeine Idealprobleme können weiterhin sehr aufwendig sein.
+
+### Reelle Lösbarkeit hängt auch von Ordnung und Vorzeichen ab
+
+Idealelimination untersucht polynomielle Gleichungen. Bei reellen Ungleichungen und wechselnden Quantoren zerlegt die zylindrische algebraische Zerlegung den Koordinatenraum in Zellen, die kompatibel in kleinere Dimensionen projizieren. Relevante Polynomvorzeichen lassen sich zellweise bestimmen. Eine quantifizierte Formel kann anhand der zugehörigen Stapel von Zellen ausgewertet werden. Projektion und Anheben können sehr teuer sein. [Algorithmische Geometrie](cs-computational-geometry) erklärt exakte Vorzeichenentscheidungen in niedrigdimensionalen Arrangements. [Automatisches Beweisen](cs-automated-theorem-proving) behandelt arithmetische Entscheidungsverfahren im symbolischen Schließen.

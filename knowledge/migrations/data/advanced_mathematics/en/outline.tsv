@@ -1,0 +1,110 @@
+# zahlentheorie-und-langlands-programm	Number Theory and the Langlands Program
+1	Langlands Program	Automorphic representations, Galois representations, functoriality
+2	Geometric Langlands Program	Hecke eigensheaves, geometric Satake equivalence, dual groups
+3	p-adic Langlands Program	p-adic representations, Fontaine’s theory, local correspondences
+4	Automorphic Forms	Modular forms, Maass forms, automorphic L-functions
+5	Galois Representation Theory	Deformation rings, modularity, Frobenius elements
+6	Analytic Number Theory	Riemann zeta function, L-functions, sieve methods
+7	Iwasawa Theory	Selmer groups, p-adic L-functions, main conjectures
+8	Transcendence Theory and Diophantine Approximation	Baker’s theory, Roth’s theorem, periods and transcendence
+9	Arithmetic Statistics	Cohen–Lenstra heuristics, class groups, distributions of number fields
+10	Arithmetic Dynamics	Iteration of rational maps, canonical heights, preperiodic points
+# arithmetische-und-algebraische-geometrie	Arithmetic and Algebraic Geometry
+11	Arithmetic Geometry	Elliptic curves, schemes, rational points
+12	Diophantine Geometry	Mordell’s conjecture, Faltings’ theory, height functions
+13	Arakelov Geometry	Arithmetic intersection numbers, metrized line bundles, height pairings
+14	p-adic Hodge Theory	Period rings, crystalline representations, Hodge–Tate decomposition
+15	Perfectoid Geometry	Perfectoid spaces, tilting equivalence, almost mathematics
+16	Prismatic Cohomology	Prisms, δ-rings, Bhatt–Scholze theory
+17	Étale Cohomology	Étale topology, Weil conjectures, ℓ-adic sheaves
+18	Crystalline Cohomology	Crystalline sites, Frobenius structures, de Rham–Witt complexes
+19	Anabelian Geometry	Grothendieck’s anabelian conjectures, étale fundamental groups, reconstruction
+20	Theory of Motives	Chow motives, motivic cohomology, standard conjectures
+# moderne-algebraische-geometrie	Modern Algebraic Geometry
+21	Derived Algebraic Geometry	Derived schemes, cotangent complexes, derived stacks
+22	Higher Category Theory	∞-categories, higher functors, higher adjunctions
+23	Moduli Spaces and Algebraic Stacks	Deligne–Mumford stacks, Artin stacks, moduli functors
+24	Birational Geometry	Minimal model program, Mori theory, flips
+25	Algebraic Singularity Theory	Resolution of singularities, multiplier ideals, log canonical singularities
+26	Tropical Geometry	Tropical varieties, valuation rings, Berkovich skeleta
+27	Non-Archimedean Analytic Geometry	Rigid analytic spaces, Berkovich spaces, adic spaces
+28	Hodge Theory	Hodge decomposition, mixed Hodge structures, period maps
+29	Mirror Symmetry	Homological mirror symmetry, Calabi–Yau manifolds, Gromov–Witten invariants
+30	Enumerative Algebraic Geometry	Virtual fundamental classes, Donaldson–Thomas invariants, counting problems
+# homotopietheorie-und-hohere-topologie	Homotopy Theory and Higher Topology
+31	Homotopy Theory	Homotopy groups, CW complexes, fibrations
+32	Stable Homotopy Theory	Spectra, stable homotopy groups, the Adams spectral sequence
+33	Chromatic Homotopy Theory	Morava K-theories, formal groups, chromatic filtration
+34	Motivic Homotopy Theory	A¹-homotopy, motivic spectra, Morel–Voevodsky theory
+35	∞-Topos Theory	∞-topoi, hyperdescent, higher sheaf theory
+36	Stable ∞-Categories	Exact ∞-categories, t-structures, spectral enrichment
+37	Algebraic K-Theory	Quillen K-theory, Waldhausen constructions, K-groups
+38	Topological Cyclic Homology	THH, TC, cyclotomic spectra, trace maps
+39	Cobordism Theory	Thom spectra, bordism rings, oriented cohomology theories
+40	Equivariant Homotopy Theory	G-spectra, Mackey functors, genuine equivariant homotopy
+# darstellungstheorie-und-abstrakte-algebra	Representation Theory and Abstract Algebra
+41	Representation Theory	Lie algebras, algebraic groups, character theory
+42	Geometric Representation Theory	Perverse sheaves, Springer correspondence, geometric Satake
+43	Categorical Representation Theory	2-representations, categorification, KLR algebras
+44	Tannaka Duality and Tensor Categories	Tannaka reconstruction, fiber functors, symmetric tensor categories
+45	D-Module Theory	Holonomic D-modules, Riemann–Hilbert correspondence, characteristic varieties
+46	Quantum Groups	Drinfeld–Jimbo algebras, universal R-matrices, Yang–Baxter equation
+47	Hecke Algebras	Iwahori–Hecke algebras, affine Hecke algebras, Kazhdan–Lusztig polynomials
+48	Hall Algebras	Quiver representations, Ringel–Hall algebras, cohomological Hall algebras
+49	Operad Theory	Eₙ-operads, Koszul duality, homotopical algebra
+50	A∞ and dg Categories	Higher multiplications, dg functors, Morita equivalence
+# differentialgeometrie-und-geometrische-topologie	Differential Geometry and Geometric Topology
+51	Symplectic Geometry	Symplectic manifolds, Hamiltonian flows, Gromov’s non-squeezing theorem
+52	Floer Homology	Pseudoholomorphic curves, Floer complexes, symplectic invariants
+53	Fukaya Categories	Lagrangian submanifolds, A∞ structures, homological mirror symmetry
+54	Gauge Theory and Moduli	Yang–Mills equations, instantons, Seiberg–Witten invariants
+55	Geometric Flows	Ricci flow, mean curvature flow, geometric singularities
+56	Geometric Measure Theory	Currents, varifolds, minimal surfaces, regularity
+57	Kähler Geometry	Kähler metrics, Calabi conjecture, Kähler–Einstein metrics
+58	Contact Geometry	Legendrian knots, Reeb dynamics, contact homology
+59	Teichmüller Theory	Moduli spaces of Riemann surfaces, quasiconformal maps, Weil–Petersson geometry
+60	Knot Homology Theories	Khovanov homology, knot Floer homology, HOMFLY homology
+# funktionalanalysis-und-partielle-differentialgleichungen	Functional Analysis and Partial Differential Equations
+61	Spectral Theory	Unbounded operators, spectral measures, resolvents
+62	Microlocal Analysis	Wavefront sets, Fourier integral operators, propagation of singularities
+63	Semiclassical Analysis	WKB method, semiclassical measures, quantum ergodicity
+64	Pseudodifferential Operators	Symbol classes, elliptic parametrices, Hörmander calculus
+65	Nonlinear Partial Differential Equations	Blow-up, weak solutions, regularity theory
+66	Dispersive PDEs	Schrödinger equations, Strichartz estimates, scattering theory
+67	Inverse Problems	Calderón problem, inverse spectral theory, tomography
+68	Modern Harmonic Analysis	Restriction conjecture, Kakeya problem, decoupling theory
+69	Calculus of Variations and Geometric PDEs	Γ-convergence, Euler–Lagrange equations, regularity of minimizers
+70	Integrable Systems	KdV equation, Lax pairs, inverse scattering transform
+# mathematische-physik-und-quantenmathematik	Mathematical Physics and the Mathematics of Quantum Theory
+71	Operator Algebras	C*-algebras, von Neumann algebras, Tomita–Takesaki theory
+72	Noncommutative Geometry	Spectral triples, cyclic cohomology, Connes’ theory
+73	Algebraic Quantum Field Theory	Haag–Kastler axioms, local observables, modular theory
+74	Topological Quantum Field Theory	Atiyah–Segal axioms, cobordism categories, extended TQFTs
+75	Conformal Field Theory	Virasoro algebra, vertex operator algebras, modular tensor categories
+76	Mathematical Renormalization	BPHZ renormalization, Hopf algebras, renormalized Feynman integrals
+77	Quantum Topology	Reshetikhin–Turaev invariants, skein modules, quantum invariants
+78	Random Matrix Theory	Wigner matrices, Tracy–Widom distributions, universality
+79	Mathematical Relativity	Einstein equations, Penrose inequality, stability of black holes
+80	Supersymmetric Gauge Theories	Seiberg–Witten theory, supersymmetric localization, dualities
+# mathematische-logik-und-grundlagenforschung	Mathematical Logic and Foundations
+81	Mathematical Logic	Completeness theorems, incompleteness, formal theories
+82	Large Cardinal Theory	Measurable cardinals, supercompact cardinals, elementary embeddings
+83	Forcing and Independence Proofs	Cohen forcing, iterated forcing, continuum hypothesis
+84	Inner Model Theory	The constructible universe L, core models, fine structure
+85	Descriptive Set Theory	Projective hierarchy, determinacy, Borel equivalence relations
+86	Model Theory	Stability theory, simple theories, NIP theories
+87	O-minimal Structures	Definable sets, tame geometry, Pila–Wilkie theorem
+88	Proof Theory	Ordinal analysis, cut elimination, proof-theoretic strength
+89	Homotopy Type Theory	Univalence axiom, higher inductive types, synthetic homotopy theory
+90	Formalization of Mathematical Proofs	Lean 4, dependent type theory, Mathlib, machine-checked theorems
+# wahrscheinlichkeit-kombinatorik-und-moderne-diskrete-mathematik	Probability, Combinatorics, and Modern Discrete Mathematics
+91	Stochastic Partial Differential Equations	Stochastic heat equation, KPZ equation, singular SPDEs
+92	Regularity Structures	Hairer’s theory, renormalization, singular random fields
+93	Rough Path Theory	Lyons’ theory, iterated integrals, stochastic differential equations
+94	Schramm–Loewner Evolution	SLE processes, conformal invariance, random curves
+95	Percolation and Critical Phenomena	Critical exponents, scaling limits, universality
+96	Random Graphs and Graph Limits	Erdős–Rényi models, graphons, local weak convergence
+97	Additive Combinatorics	Szemerédi’s theorem, Gowers norms, sumset theory
+98	Extremal Combinatorics	Hypergraph regularity, Turán problems, probabilistic method
+99	High-Dimensional Expanders	Simplicial complexes, local spectral expansion, high-dimensional expansion
+100	Algebraic Combinatorics	Symmetric functions, Schur functions, Macdonald polynomials

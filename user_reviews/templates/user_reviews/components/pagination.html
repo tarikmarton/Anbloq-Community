@@ -1,0 +1,19 @@
+{% load i18n lucide %}
+
+{% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="{% trans 'Review pages' %}">
+    {% if page_obj.has_previous %}
+      <a class="button button--secondary" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if selected_sort %}sort={{ selected_sort|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+        {% icon "arrow-left" %}<span>{% trans "Previous" %}</span>
+      </a>
+    {% endif %}
+    <span>
+      {% blocktrans with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+    </span>
+    {% if page_obj.has_next %}
+      <a class="button button--secondary" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if selected_sort %}sort={{ selected_sort|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+        <span>{% trans "Next" %}</span>{% icon "arrow-right" %}
+      </a>
+    {% endif %}
+  </nav>
+{% endif %}

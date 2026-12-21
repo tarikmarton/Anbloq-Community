@@ -1,0 +1,73 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block page_shell_class %}page-shell--feed{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'discussions/js/infinite-feed.js' %}?v=20260725-1" defer></script>
+  <script src="{% static 'discussions/js/trace-stories.js' %}?v=20261221" defer></script>
+  {% if not user.is_authenticated %}
+    <script src="{% static 'discussions/js/guest-auth-dialog.js' %}?v=20261221" defer></script>
+  {% endif %}
+{% endblock %}
+
+{% block structured_data %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Anbloq",
+          "url": "{{ site_url }}{% url 'home' %}",
+          "description": "{% filter escapejs %}{% trans 'Anbloq is a durable archive-first discussion platform for politics, technology, gaming, movies and television, internet culture, and music.' %}{% endfilter %}",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "{{ site_url }}{% url 'search' %}?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "name": "Anbloq",
+          "url": "{{ site_url }}{% url 'home' %}",
+          "logo": "{{ site_url }}{% static 'discussions/img/icon.png' %}"
+        }
+      ]
+    }
+  </script>
+{% endblock %}
+
+{% block content %}
+{% if not user.is_authenticated %}
+  {% include "accounts/components/guest_auth_dialog.html" %}
+{% endif %}
+<div class="feed-layout">
+  {% include "discussions/components/forum_sidebar.html" %}
+
+  <div class="feed-main">
+    {% include "discussions/components/trace_stories.html" %}
+
+    <div class="feed-toolbar">
+      <a class="button button--primary" href="{% url 'create_post' %}">{% icon "square-pen" %}<span>{% trans "New blog" %}</span></a>
+    </div>
+
+    <div class="post-list" id="public-feed-list" data-feed-list>
+      {% if posts %}
+        {% include "discussions/components/feed_items.html" %}
+      {% else %}
+        <section class="empty-state">
+          <h2>{% trans "No blogs match this view" %}</h2>
+          <p>{% trans "Start a focused discussion to add the first blog to the feed." %}</p>
+          <a class="button button--primary" href="{% url 'create_post' %}">{% trans "Create blog" %}</a>
+        </section>
+      {% endif %}
+    </div>
+    {% if posts or feed_page.number > 1 %}
+      {% include "discussions/components/feed_pagination.html" %}
+    {% endif %}
+  </div>
+
+  {% include "discussions/components/platform_activity_panel.html" %}
+</div>
+{% endblock %}

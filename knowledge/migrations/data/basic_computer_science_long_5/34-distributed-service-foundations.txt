@@ -1,0 +1,498 @@
+## services-local-call-versus-network-call
+
+### Draw what can fail after execution starts
+
+A local lookup can return a value or raise within one process. A similar service call serializes inputs and sends them over a connection. The server may finish after the caller loses its connection, leaving the caller uncertain. See [missing replies](network-lost-response-vs-undelivered-request).
+
+```text
+Local boundary: arguments → function → result
+Remote boundary: encode → send → receive → execute → reply → decode
+Lost reply can occur after execution
+```
+
+### Test a contract at its actual boundary
+
+Mocking a remote service as an ordinary function can hide deadlines and duplicate delivery. Test a denied request, delayed reply and successful result using a controlled endpoint. Carry a stable request identifier if later reconciliation requires it.
+
+## services-work-accepted-vs-completed
+
+### Give each lifecycle state its own observable evidence
+
+Accepting a request to produce a report can create a job identifier. The report does not exist until a worker finishes and persists the result. An accepted job can later fail. Provide a status surface that distinguishes the states. See [reading after asynchronous writes](sql-reading-after-an-async-write).
+
+```text
+Submission → accepted, job 27
+Status read → running
+Worker publishes result → completed, result reference
+Error path → failed with a defined reason
+```
+
+### Test a reader arriving before a worker
+
+Start the job without delivering it to a worker yet, and check that the status says pending. After completion, read the actual artifact. Include a failed job and an unknown ID so they cannot both look like pending.
+
+## services-deadline-budget-for-dependencies
+
+### Subtract elapsed work from an overall deadline
+
+A caller has 500 milliseconds. Validation and earlier work consume 110, and serialization needs a 40-millisecond allowance. The next dependency call can use at most 350 milliseconds under this budget. Copying the original limit to every downstream request could exceed it. See [request timeouts](network-connection-timeout-versus-response-timeout).
+
+```text
+Starting budget 500 ms
+Used 110 ms
+Reserve 40 ms for response work
+Maximum next dependency time 350 ms
+```
+
+### Test sequential costs and parallel limits separately
+
+Parallel requests can share the same wall-time deadline. Sequential calls consume its remaining budget. Measure each phase with an elapsed clock and test the exhaustion path before launching more work.
+
+## services-why-timeout-is-not-proof-of-failure
+
+### Separate an observation from the operation's state
+
+An invoice-export operation starts and caller A waits for a reply. The deadline expires. A later status lookup may show the export was completed before or after that observation. A timeout proves that the caller did not see completion in time under its interface. See [lost network responses](network-lost-response-vs-undelivered-request).
+
+```text
+A: operation never began → timeout
+B: completed but reply unavailable → timeout
+C: still running at deadline → timeout
+Follow-up status can distinguish the cases
+```
+
+### Preserve an explicit unknown outcome
+
+When callers cannot reconcile immediately, keep the status unknown until an outcome is confirmed. Test submit-and-timeout followed by status reads in each modeled state.
+
+## services-stable-request-ids-for-retries
+
+### Trace one logical request through two network attempts
+
+An export submission has request identity R17. The first attempt saves work but loses its reply. The second attempt can use R17 again so the service finds the persisted result, provided its deduplication contract supports it. See [durable identities for repeated calls](sql-durable-identity-for-repeated-submission).
+
+```text
+Attempt 1: R17 → store job 8
+Attempt 2: R17 → find job 8
+An unrelated submission needs its own request identity
+```
+
+### Keep attempt IDs useful without changing the logical key
+
+Logging each try can use separate attempt metadata while preserving one stable request key. Test two simultaneous tries using the same key and the same key accompanied by inconsistent inputs.
+
+## services-bounded-retry-on-slow-dependency
+
+### Count the scheduled attempts within time
+
+With a 400-millisecond total deadline, an initial call lasting 180 and a planned delay of 50 leave 170 for any retry and response work. If the next delay would exhaust the budget, finishing with a useful failure is the defined outcome. See [retry budgets for loops](loop-retry-budget).
+
+```text
+Start: 400 ms budget
+First call uses 180 ms
+Delay uses 50 ms
+Remaining: 170 ms before reserving other work
+```
+
+### Check how retries contribute to load
+
+Many callers repeating promptly can add pressure to a slow dependency. Use bounded scheduling under agreed retry rules and only retry safe operations. Test an immediate permanent error and one recoverable delay.
+
+## services-backpressure-on-an-input-queue
+
+### Simulate arrivals that exceed available slots
+
+A service queue has room for five waiting records and is empty. Eight requests arrive before workers drain any. The last three need a bounded outcome, such as a rejection or deferred admission. Storing them in another unbounded list only moves the queue. See [overflow policies](bounded-queue-overflow-policy).
+
+```text
+Queue before burst: 0 of 5
+First five admitted
+Next three follow an explicit policy
+Track acceptance and eventual completion separately
+```
+
+### Communicate overload early enough for callers to respond
+
+A producer can slow down when the receiver signals capacity limits. Test a burst and a sustained arrival rate above capacity. Verify that admitted work remains within its resource budget.
+
+## services-throughput-and-arrival-rate
+
+### Calculate backlog growth during a steady overload interval
+
+If clients submit twelve jobs per second while workers complete nine per second, the unbounded backlog grows by three per second under constant rates and no rejection. Twenty seconds add sixty waiting or unfinished jobs depending on the counting boundary. See [completed-work throughput](perf-measure-throughput-with-completed-work).
+
+```text
+Arrive: 240 jobs in 20 s
+Complete: 180 jobs in 20 s
+Difference: 60 additional unfinished jobs under the stated assumptions
+```
+
+### Define the time range and admission policy
+
+Bursts can create waiting even below average service capacity. A finite queue limits storage by deferring or rejecting work. Measure accepted, completed and rejected counts as distinct rates.
+
+## services-kinds-of-replica-reads
+
+### Test a read just after an acknowledged write
+
+A service writes name version two to its primary. An asynchronously updated replica can still carry version one. The reader's contract may allow that delay or require a way to observe its own write. See [reading committed database state](sql-reading-uncommitted-or-committed-data).
+
+```text
+Before write: primary v1, replica v1
+After acknowledgement: primary v2, replica may remain v1
+After replication reaches the change: replica v2
+```
+
+### Choose freshness from the action users take
+
+A public catalogue can tolerate some lag under its policy. A confirmation page might require the committed revision immediately. Test just after writing and after the replica catches up, using clearly distinct values.
+
+## services-primary-and-copy-duties
+
+### Trace where versions are accepted and observed
+
+In a single-primary example, a client writes version seven through the designated primary. A replica receives that update and may serve reads according to freshness rules. A successful read by a replica does not prove it has applied the latest version. See [replica reads after writes](services-kinds-of-replica-reads).
+
+```text
+Client writes → primary accepts v7
+Replication carries v7 → replica applies
+Read on a copy can observe v6 during the gap
+```
+
+### Read failover guarantees from the specific system
+
+Choosing a new writer requires rules that prevent incompatible ownership. Replicas also differ in how they acknowledge changes. Test confirmed writes and observable reads under the configured durability and freshness policy.
+
+## services-caching-catalogue-reads
+
+### Decide what a cached record is allowed to answer
+
+A catalogue cache can store item A at revision three. A later lookup can reuse that value within its permitted freshness interval. If the display requires revision four immediately after an edit, the earlier cache entry needs invalidation or another read path. See [invalidation after a data change](services-cache-invalidation-after-write).
+
+```text
+Miss: read authoritative catalogue v3
+Hit: serve cached v3 during allowed interval
+Edit: catalogue publishes v4
+Apply the chosen freshness or invalidation rule
+```
+
+### Include variant scopes in cache decisions
+
+Different tenants, locales or viewer contexts can produce distinct data for the same item ID. Use the full answer-determining key. Test two variants and a cached absence becoming present.
+
+## services-cache-invalidation-after-write
+
+### Order cache changes relative to durable storage
+
+If an application invalidates a cache before a database write commits, another request can reload the old value in the gap. An invalidation tied to committed changes can reduce this race. Other policies use versions or bounded lifetimes. See [cache result validity](using-a-map-for-caching).
+
+```text
+t1 clear cached v1
+t2 another request reloads visible v1
+t3 commit v2
+Cache still holds v1 unless design addresses the gap
+```
+
+### Define the allowed period of inconsistency
+
+Some systems can tolerate stale values until expiry, while others require read-your-writes. Test attempted write rollback and one successful write with a concurrent reader. Verify which version was served.
+
+## services-live-and-ready-health-signals
+
+### Check running state and traffic eligibility separately
+
+A process can answer a lightweight liveness check while it is still loading its configuration or opening a required connection. Readiness can delay ordinary traffic until those requirements are fulfilled. See [dependency readiness](services-dependency-ready-before-traffic).
+
+```text
+Process starts → live check succeeds
+Required setup incomplete → ready is false
+Required setup completes → ready can become true
+```
+
+### Avoid tying every health decision to the same dependency
+
+A momentary dependency failure may make a service unready without indicating it needs a restart. Check definitions for your supervisor and test startup, temporary loss and recovery.
+
+## services-structured-request-correlation
+
+### Connect related observations without confusing their causes
+
+A catalogue passes a stable request correlation value to two service calls. Logs may then show one request fanning out to inventory and prices. The individual operations still need their own phase or span names so a delay can be located. See [end-to-end request tracing](perf-tracing-an-end-to-end-request).
+
+```text
+request R: catalogue receives
+request R, operation inventory: response ready
+request R, operation price: timeout
+catalogue returns documented partial or failed result
+```
+
+### Keep event identity and sensitive payload separate
+
+Correlation should not require logging record contents or authentication values. Tests can use synthetic identifiers and check that parent and downstream observations remain connected through one failure.
+
+## services-latency-of-parallel-dependencies
+
+### Add serial work and take the maximum of independent waits
+
+A service spends 10 milliseconds preparing requests, calls two independent dependencies taking 40 and 70 milliseconds, then spends 15 milliseconds combining results. Idealized parallel completion is 95 milliseconds, while sequential execution would take 135. See [parallel critical path](parallel-critical-path-work-span).
+
+```text
+Shared preparation: 10 ms
+Parallel stage: max(40,70)=70 ms
+Final stage: 15 ms
+Total: 95 ms in this simplified model
+```
+
+### Verify what actually overlaps
+
+A connection pool or shared capacity limit can serialize operations. A timeout also changes which results are present. Measure dispatch and completion in a representative environment before claiming the ideal improvement.
+
+## services-fanout-and-aggregate-result
+
+### Choose how a missing component changes the combined result
+
+A report fetches stock count, price and a descriptive label in separate calls. The first two can be essential while the label is optional. When one call fails, an aggregation rule determines whether any partial report can be shown. See [latency across independent requests](services-latency-of-parallel-dependencies).
+
+```text
+Stock ready, price ready, label missing → partial report if documented
+Price missing → report unavailable if required
+Record each dependency outcome explicitly
+```
+
+### Test completeness and meaning independently from speed
+
+Parallel execution changes time and failure ordering. It should not silently change required fields. Test each missing component and verify that optional omissions have an explicit presentation.
+
+## services-publishing-an-event-after-a-write
+
+### Trace the gap between a write and a separate notification
+
+If a service commits an article update then crashes before emitting an event, a downstream index may never hear about it. A recorded publish intent in the same transaction gives a worker something durable to deliver later. See [saving data and a notification intent](sql-writing-a-state-and-notification-intent).
+
+```text
+Commit revision and pending event together
+Delivery worker reads pending event
+Publish, then record outcome
+A crash after publish can require deduplication on retry
+```
+
+### Give consumers an event identity and revision where appropriate
+
+Duplicate and late deliveries are possible in many designs. Test a failed attempt and replay through the real consumer. Verify state and completion records independently.
+
+## services-event-order-and-record-version
+
+### Compare arrival order with the authoritative revision
+
+A service emits revisions eight and nine for one item. A consumer receives nine first, then eight. If the events carry full snapshots and the consumer keeps the greatest applied revision, the later stale delivery cannot regress the item. See [event sequences](sequences-of-events).
+
+```text
+Receive snapshot v9 → apply v9
+Receive snapshot v8 → ignore as older under rule
+Receive v9 again → duplicate
+Stored state remains v9
+```
+
+### Distinguish snapshots from required incremental operations
+
+If each event carries a delta that depends on earlier deltas, discarding older versions can lose effects. Use sequence tracking or reconciliation suitable to that contract. Test reversed and repeated deliveries.
+
+## services-durable-pending-and-confirmed-work
+
+### Keep the obligation visible through a worker failure
+
+A job record can say pending until work is confirmed durably. If a worker stops while processing without recording completion, a later worker can inspect the job and apply recovery rules based on its claim state. See [database queue claims](sql-acquiring-stable-work-from-a-shared-queue).
+
+```text
+Submit → pending
+Claim → active with owner
+Complete and persist result → confirmed
+Owner failure → reconcile or retry under policy
+```
+
+### Do not infer completion from the assignment alone
+
+A worker can lose ownership or receive duplicate work. Define what qualifies as completed and how a caller reads it. Test the missing acknowledgement path.
+
+## services-sharding-by-a-stable-key
+
+### Route related writes to the same owner under a fixed scheme
+
+With three toy shards and assignment by positive ID modulo three, IDs seven and ten both route to shard one. Changing to four shards changes those assignments for many IDs. Routing logic and data movement must agree during a migration. See [quotient and remainder](quotient-and-remainder).
+
+```text
+ID 7: 7 mod 3 = 1
+ID 10: 10 mod 3 = 1
+With 4 shards: respectively 3 and 2
+Routing version changes which owner answers
+```
+
+### Test skew and migration as different problems
+
+A stable computed owner does not ensure even load if some keys are much busier. Compare per-shard work and storage. During migration verify reads and writes address the intended versioned owners.
+
+## services-partition-and-replica-roles
+
+### Draw two orthogonal dimensions of a storage design
+
+A catalogue can partition entries into two groups, north and south. Each group can have a primary and a copy. Partitioning decides which records belong together. Replication decides where copies of the same records are kept. See [primary and replica duties](services-primary-and-copy-duties).
+
+```text
+North subset: primary N1, replica N2
+South subset: primary S1, replica S2
+An item belongs to one subset in this model and can have two copies
+```
+
+### Check what changes when availability or capacity changes
+
+Adding a replica can add redundancy or read capacity according to the design. Adding a partition changes placement and can split write workload. Test a write, a replica read and a cross-partition report.
+
+## services-overloaded-vs-failed
+
+### Identify overload while the process still answers
+
+A service can respond to health requests and reject new expensive jobs because its queue is full. A stopped service may fail before admission entirely. Both can reduce user-visible success, yet they require different evidence. See [backpressure](services-backpressure-on-an-input-queue).
+
+```text
+Running with full queue → bounded overload outcome
+Running with spare capacity → accepts work
+Service not reachable → connection or upstream failure
+```
+
+### Test whether retries improve or make the situation worse
+
+More attempts can add load when admission is already saturated. Follow the service's documented retry and delay policy. Measure rejection rate and completed work separately.
+
+## services-sample-availability-as-a-ratio
+
+### Choose which events enter the denominator
+
+In an interval with one thousand eligible requests and twenty failures, success rate is 98 percent. Including excluded synthetic checks or counting each retry as a separate user outcome can shift that ratio. Define the measurement boundary up front. See [frequency estimates](frequency-estimates-from-samples).
+
+```text
+Eligible observations: 1000
+Successful observations: 980
+Observed success fraction: .98
+Missing observations need their own accounting policy
+```
+
+### Combine intervals by using counts
+
+Averaging percentages from a quiet and busy interval weights those periods equally. If each request is the unit, sum successful and total counts before dividing. Track exact observation windows and error definitions.
+
+## services-success-criteria-for-a-release
+
+### Verify a newly released change through an ordinary request
+
+A shipment service can report green health while still serving an earlier revision. Compare a trusted version signal and exercise an approved read showing the changed behavior. Check that traffic reached the expected environment. See [identifying a deployment's commit](git-identifying-the-deployed-version).
+
+```text
+Build records revision C
+Deployment reports C active
+Public check sees expected changed response
+Record time and endpoint evidence
+```
+
+### Include the dependency that represents user value
+
+A generic ping may bypass the updated datastore or rendering path. A small end-to-end test should exercise the intended operation with a known fixture. Test only authorized endpoints.
+
+## services-progressive-rollout-with-a-version
+
+### Compare observations across instances during a transition
+
+An update is first active on only one of four instances. Requests can see old or new behavior depending on routing. A version marker in controlled telemetry can identify which instance class produced an answer. See [release boundary checks](services-success-criteria-for-a-release).
+
+```text
+Stage 1: one instance at v2, three at v1
+Observe version and result across authorized checks
+Later stage: all eligible instances at v2
+Verify expected behavior after convergence
+```
+
+### Keep mixed-version compatibility in view
+
+Shared storage may be read by both versions during rollout. Test old readers with newly written data if that overlap is supported. Avoid interpreting one successful sample as full activation.
+
+## services-coordinating-jobs-with-time-leases
+
+### Trace a late completion after reassignment
+
+Worker A receives job seven with a lease and a claim token. Its lease expires and B receives a new token. If A returns late, the application can require its token to still match before accepting completion. See [claiming shared work](sql-acquiring-stable-work-from-a-shared-queue).
+
+```text
+A claims job 7 with token X
+X expires
+B claims with token Y
+A presents X → stale completion. B can complete with Y under the rule.
+```
+
+### Verify expiry and renewal against the authority
+
+Lease timestamps should use the agreed clock or store semantics. Test delayed work and renewal just before expiry. When work affects another system, also consider duplicate external effects.
+
+## services-no-common-clock-assumption
+
+### Distinguish elapsed measurements from order across hosts
+
+A host can measure its own request duration with a monotonic clock. Timestamps from two hosts can disagree because their wall clocks differ. A reply's wall-clock timestamp can look earlier than the initiating request even when causal order is known. See [timestamps and durations](relative-and-absolute-timestamps-in-data).
+
+```text
+Host A starts request → host B processes → A receives reply
+Causal order follows message events
+A's elapsed measurement uses one local clock
+```
+
+### Use ordering evidence relevant to your question
+
+A shared sequence or explicit parent event can preserve causal or per-record order. Normalize timestamps for display while keeping their uncertainty in mind. Test traces with a deliberate clock offset.
+
+## services-dependency-ready-before-traffic
+
+### Define the first operation the service can successfully handle
+
+A worker process starts serving a health route before its configuration and required data access are initialized. Readiness can stay false until an inexpensive representative check proves the application can receive ordinary traffic. See [liveness and readiness](services-live-and-ready-health-signals).
+
+```text
+Start process → liveness may pass
+Initialization pending → keep traffic away
+Dependency usable → readiness succeeds under the defined check
+```
+
+### Use a check with controlled workload and failure meaning
+
+A readiness check should not itself create expensive work or durable changes. Test a dependency that becomes available later and a temporary failure after startup.
+
+## services-queue-delay-and-processing-time
+
+### Compute waits from native timestamps at the boundary
+
+A job is accepted at time ten, starts at fourteen and completes at seventeen. Queue delay is four and processing duration is three, under the same time basis. Total observed time from acceptance is seven. See [latency with queueing](perf-latency-with-and-without-queueing).
+
+```text
+Accepted 10
+Started 14
+Completed 17
+Wait=4, service=3, response from acceptance=7
+```
+
+### Inspect both before increasing worker speed
+
+If waits dominate, admission or capacity policy can matter more than one operation's computation. Across hosts a comparable clock or structured trace is needed. Track jobs that are still waiting at the measurement cutoff.
+
+## services-testing-one-dependent-failure
+
+### Break one dependency and inspect the aggregate contract
+
+A listing endpoint depends on metadata and stock. If stock fails during a controlled test, the API may expose item descriptions with clearly unavailable stock status or report full failure according to policy. Test that missing stock is not represented as zero. See [combining fan-out results](services-fanout-and-aggregate-result).
+
+```text
+Metadata service returns item IDs and titles
+Stock returns a controlled error
+Assert the documented partial or full-failure state
+Restore stock and verify recovery
+```
+
+### Include a successful observation before and after
+
+This shows the fixture exercises real behavior and that failure state does not persist unexpectedly. Capture status and structured fields. Use test data and the intended service boundary.

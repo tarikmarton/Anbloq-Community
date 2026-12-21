@@ -1,0 +1,221 @@
+# Programming Languages and Runtime Systems|graduate|plai,crafting-interpreters
+
+## lexical-closures|Lexical Scope and Closure Environments
+Follow a function value after it leaves its defining block and determine which binding each free variable uses.
+
+### A closure carries code and access to its free variables
+
+Consider a block that binds \(x=10\) and returns a function of \(y\) computing \(x+y\). Calling that result later with \(3\) gives \(13\), even if the caller has another \(x\) bound to \(100\). The free occurrence refers to the environment of the function’s definition. A closure pairs executable code with the relevant environment. Shadowing in the caller does not change that pair.
+
+### A captured binding may denote a location
+
+If the source permits mutation, capture can preserve a shared cell rather than a copied value. Two functions can then observe successive writes to a captured counter. Copying the cell’s first content into each closure would change behavior. [Closure conversion](closure-conversion) makes the environment explicit in an intermediate representation. [Big-step semantics](big-step-semantics) describes application using that stored environment rather than the caller’s bindings.
+
+## de-bruijn-indices|De Bruijn Indices and Binder Depth
+Represent bound variables by the number of enclosing binders between an occurrence and its definition, then see why moving terms requires shifting indices.
+
+### Count binders rather than choosing names
+
+With index zero for the nearest binder, \(\lambda x.\lambda y.x\) is represented as \(\lambda.\lambda.1\), while \(\lambda x.\lambda y.y\) becomes \(\lambda.\lambda.0\). Renaming bound variables leaves these representations unchanged. That makes alpha-equivalence easy to test in this representation. The index depends on the path through enclosing binders, so instructions printing a name for a term still need the current context.
+
+### Inserting a term can change the depth to its outer bindings
+
+If a term refers to an external binder by index zero and moves underneath a new lambda, its reference must become one. Otherwise it would point to the newly introduced binder. Shifting uses a cutoff so indices bound inside the moved term are preserved. [Capture-avoiding substitution](lambda-calculus-substitution) performs the same bookkeeping with fresh names. [Lexical closures](lexical-closures) use environments to interpret the resulting positions at runtime.
+
+## gradual-casts|Gradual Types and Runtime Cast Boundaries|gradual-intro,plai
+Follow a value across a typed boundary and see why checking a function requires obligations on later calls and returns.
+
+### Dynamic values can carry evidence for later checks
+
+A gradual language can let an unannotated value flow into a context requiring an integer. A runtime cast then checks whether the value satisfies that expectation. Success yields a value valid for the receiving context. Failure is associated with a boundary whose contract could not be met. The exact consistency relation and cast insertion rules belong to the language’s model.
+
+### A function contract can require a wrapper
+
+Suppose a dynamic function is used as a function from integers to Booleans. Merely observing that it is callable cannot guarantee its future results. A cast can wrap it so each call respects the argument contract and each returned value is checked for Boolean type. Higher-order checking follows both sides of the [variance rules](type-variance). [Gradual typing theory](adv-gradual-typing) formalizes how changing annotations affects static acceptance and dynamic behavior.
+
+## stack-frames|Stack Frames and Activation Records
+Trace how recursive calls keep independent local values and how escaping variables change where a binding must live.
+
+### Every active call receives its own record
+
+An activation record can contain return information, saved registers, spilled temporaries and local slots. If a recursive routine evaluating \(f(3)\) calls \(f(2)\), both calls may have a local called \(n\), but the corresponding storage belongs to separate activations. A return restores the caller’s control and relevant state. Optimizing compilers can hold some values only in registers and omit a fixed frame pointer when the convention permits it.
+
+### A frame typically ends at return
+
+An ordinary stack slot cannot safely supply storage for a binding retained after its creating call has returned. An implementation can keep that binding in a heap environment or avoid allocation when an analysis proves its lifetime stays local. [Calling conventions](calling-conventions) define the machine-level boundary. [Escape analysis](escape-analysis) determines which program values and locations may outlive it.
+
+## tail-call-elimination|Tail Calls and Frame Reuse
+Identify when no work remains after a call and use that condition to explain constant stack usage for a tail-recursive loop.
+
+### A tail call returns its callee’s answer directly
+
+In a function returning \(1+f(n-1)\), the caller still has to add one after the recursive result arrives. In an accumulator version returning \(f(n-1,a+1)\), there is no pending arithmetic after the call. That recursive call is in tail position. Position depends on control structure: a selected branch can be in tail position even though the branch condition is evaluated first.
+
+### Reuse the continuation when the calling contract permits it
+
+The tail caller can release or reuse its activation and transfer control using the same return continuation. With guaranteed proper tail calls, repeated accumulator steps use bounded stack space, though they can still allocate other objects. Pending cleanup or an incompatible call convention may constrain implementation choices. [Stack frames](stack-frames) describe the records otherwise accumulated. [Continuation-passing style](continuation-passing-style) exposes the preserved return continuation as an explicit parameter.
+
+## bytecode-stack-machines|Operand-Stack Bytecode and Stack Effects
+Track the stack height of arithmetic bytecode and check that different incoming paths leave compatible operand states.
+
+### Each operation has a stack signature
+
+In a stack machine, pushing constants \(2\) and \(3\) yields two operands. An add instruction consumes both and pushes \(5\), changing height by minus one. Pushing \(4\) and multiplying yields \(20\). Operand order matters for subtraction and division, so the instruction contract must identify which popped item supplies each input. A bytecode format can verify underflow statically when enough structure is known.
+
+### A control-flow merge expects one shape
+
+If one path to an addition leaves two integers and another leaves just one, the instruction does not have a well-defined input under that verifier. Propagate stack states through the [control-flow graph](control-flow-graphs) and check merges against the format’s height and type rules. Registers in a lower-level representation can name these stack values explicitly. [SSA joins](phi-functions) make the correspondence between incoming stack slots and merged values visible.
+
+## closure-conversion|Closure Conversion and Free-Variable Layout
+Rewrite nested functions into code plus an explicit environment and account for copied values, shared locations, and recursive binding.
+
+### Replace symbolic free occurrences with environment accesses
+
+For a nested function computing \(a+x\), where \(x\) is its argument and \(a\) comes from outside, create a closed function taking an environment and \(x\). Replace the occurrence of \(a\) by a read from a designated environment slot. At the original function creation point, allocate or reuse an environment storing that binding. Calls pass the environment alongside the ordinary arguments.
+
+### Shape the environment around lifetime and aliasing
+
+Two closures sharing a mutable source binding must refer to the same location. With immutable \(a\), a copied value can be enough. Mutually recursive closures may need a group of associated code pointers and environments so recursive references are initialized consistently. [Lexical closure semantics](lexical-closures) determines the meaning to preserve. [Escape analysis](escape-analysis) can remove some allocations when their identity does not become observable.
+
+## continuation-passing-style|Continuation-Passing Style and Explicit Control|continuations-appel,plai
+Represent the rest of a computation as a function and preserve source evaluation order through nested continuations.
+
+### A computation passes its result onward
+
+In direct style a subexpression returns its result to the surrounding expression. In continuation-passing style, give it a function \(k\) representing what to do with that result. To evaluate \(f(x)+g(y)\) from left to right, run \(f(x)\) with a continuation that receives \(a\), then runs \(g(y)\) with a continuation receiving \(b\), then passes \(a+b\) to \(k\). That nesting makes order explicit.
+
+### Return becomes an ordinary control transfer
+
+A function rewritten this way can invoke its continuation in tail position. It may still allocate closures for pending work if those continuations escape. An exception can be represented with a separate failure continuation. [Tail calls](tail-call-elimination) explain when these transfers avoid new frames. [Algebraic effects](algebraic-effect-handling) use related ideas about an explicit remainder of computation when an operation is handled.
+
+## algebraic-effect-handling|Effect Operations, Handlers, and Resumption
+Separate a request made by a computation from the interpretation supplied by a handler and trace what resuming means.
+
+### An operation can suspend at a defined interface
+
+Imagine evaluation of \(2+\operatorname{ask}()\), where ask requests an integer from a surrounding environment. The request supplies an operation name and argument, plus a resumption representing the context waiting for the answer. A handler choosing answer \(5\) resumes that context and obtains \(7\). Another handler can interpret the same request through a different environment while retaining the arithmetic computation.
+
+### The resumption policy changes the semantics
+
+A handler can resume once, return without resuming, or, in a language allowing it, resume several times with different answers. Repeated resumption can repeat effects in the suspended continuation, so ownership and resource behavior depend on the rules for use. [Continuation-passing style](continuation-passing-style) represents a similar waiting context explicitly. [Advanced algebraic effects](adv-algebraic-effects-and-handlers) develops calculus rules and typing for these behaviors.
+
+## term-rewriting-foundations|Term Rewriting, Termination, and Confluence
+Recognize a branching rewrite system and determine whether different legal reduction orders give a common result.
+
+### A rule can apply at several positions
+
+A term rewriting rule replaces an instance of its left-hand pattern by the corresponding instance of its right-hand term. A rule removing addition of zero can reduce a term inside a larger expression as well as at the root. A termination proof can use a measure such as the number of syntax nodes when every step strictly decreases it. That ensures the reduction eventually reaches a normal form.
+
+### Termination alone can leave several normal forms
+
+With rules \(f(a)\to b\) and \(a\to c\), the term \(f(a)\) can become \(b\) or \(f(c)\). If neither reduces further, the fork demonstrates nonconfluence. Confluence asks for a common descendant from any two reductions of the same start. Local overlap analysis and a [termination argument](termination-measures) can help prove it. [Equality saturation](adv-equality-saturation) represents equivalent alternatives together, allowing selection by cost without requiring one oriented normal form.
+
+## contextual-equivalence|Contextual Equivalence and Observable Behavior
+Compare expressions by all well-typed enclosing contexts and use a small context to distinguish two behaviors.
+
+### A context contains a hole with a fixed type
+
+Two expressions are contextually equivalent when putting either into any allowed closing context yields the same observations. The language must specify whether results, divergence, exceptions or output traces are observed. In a pure total integer fragment, replacing \(1+2\) by \(3\) preserves its value in every such context. A language that exposes additional effects can need a different relation.
+
+### An enclosing program can make a hidden difference visible
+
+Consider two functions that both return zero but produce different logs. A context that calls the function once and observes output can distinguish them even though the returned integers agree. Conversely, proving equivalence by testing a few contexts is insufficient. A compositional proof can establish a relation preserved by the context rules. [Operational semantics](small-step-semantics) determines what the context actually observes. [Advanced programming-language semantics](adv-programming-language-semantics) relates such observations to mathematical denotations.
+
+## ownership-and-borrowing|Ownership, Borrowing, and Resource Lifetimes
+Use a unique owning capability and temporary borrows to justify reclamation and exclude conflicting access patterns.
+
+### Owning a resource determines its lifetime responsibility
+
+An ownership discipline transfers responsibility when a value moves. Using the old owner afterward would permit two independent paths to consume or destroy the same resource. A borrow instead grants a temporary right to access the value without transferring ownership. Multiple shared borrows can coexist when their rules exclude conflicting mutation. An exclusive borrow can allow mutation while suspending other access.
+
+### A borrowed view must remain within the owner’s lifetime
+
+If a returned view refers to a buffer local to a function, the view would outlive that buffer under ordinary stack allocation. A static lifetime check can reject the relationship or require the owner to be moved to the caller. The exact conditions depend on the language and any permitted interior mutability. [Alias analysis](alias-analysis-basics) uses independent access facts when optimizing. [Linear type systems](adv-linear-type-systems) formalize restricted use of values and resource protocols.
+
+## tagged-value-representation|Tagged Values and Representation Invariants
+Use a tag bit to distinguish immediate integers from aligned references and calculate the integer range that remains.
+
+### A representation reserves distinguishable bit patterns
+
+If object addresses are aligned so their low bit is zero, a runtime can reserve low bit one for small integer values. For an unsigned \(w\)-bit word, encode \(n\) as \(2n+1\) for \(0\le n<2^{w-1}\). Recover \(n\) by shifting right. The lost bit narrows the immediate range, so larger numbers may use heap objects or another representation. A runtime can choose other tags for other value shapes.
+
+### Every consumer must agree on the invariant
+
+A collector tracing references must distinguish actual pointers from immediates. Arithmetic must check or otherwise handle an output that fails the immediate range. Representational changes across calls and generated code require compatible contracts. [Mark and sweep](mark-and-sweep) depends on locating reference fields. [Bytecode stack effects](bytecode-stack-machines) provide useful abstract types before concrete representation decisions.
+
+## mark-and-sweep|Tracing Collection with Mark and Sweep
+Compute live objects as a reachability problem and keep the worklist invariant visible during tracing.
+
+### Roots seed reachability through references
+
+Roots can include live stack slots, registers and globals according to the runtime’s conventions. Mark each root object and scan its outgoing references, adding newly marked objects to a worklist. With a fixed graph during the pass, an invariant is that every marked object is reachable and every scanned object’s reachable immediate neighbors have been marked. Exhausting the worklist marks every object reachable by a finite path.
+
+### Sweep inspects objects the traversal never reached
+
+A pair of objects referencing each other with no path from a root can be reclaimed. Direct [reference counting](reference-counting) cannot identify that case from counts alone. Sweeping the heap can involve work proportional to allocated areas even when few objects survive. An incremental tracer must additionally coordinate with mutations that could introduce references during marking. [Generational collection](generational-collection) traces selected regions using a record of incoming references.
+
+## copying-collection|Copying Collection and Forwarding Pointers
+Relocate live objects into a fresh space while preserving reference sharing and avoiding duplicate copies.
+
+### Forward each reachable object at most once
+
+A copying collector begins with roots in an old allocation region. On encountering a reference to an uncopied object, allocate space in the new region, copy the object and record its new address in a forwarding entry. Subsequent references to the old object then use the same new address. If two roots referenced one original list node, both must refer to one new node, preserving alias identity.
+
+### Scan new objects until the copied region is complete
+
+Keep an allocation frontier and a scan frontier in the new space. Scan each copied object’s reference fields, forwarding their targets as needed. When frontiers meet, every copied object’s outgoing links have been updated. The old region can then be reclaimed under the collector’s access model. Compaction improves contiguous placement but copying needs spare capacity and support for moving objects. [Tracing reachability](mark-and-sweep) gives the liveness criterion. [Generational collection](generational-collection) often copies a much smaller young region.
+
+## generational-collection|Generational Collection and Remembered Sets|ungar-gc,crafting-interpreters
+Trace a young heap without rescanning every older object and explain why recording old-to-young writes is necessary.
+
+### A partial collection has extra roots
+
+Allocate new objects in a young region and collect it more often. A young object can remain live solely because a reachable old object references it. If scanning all old objects were required each time, much of the saved work would disappear. A remembered set or card table records old locations or coarse regions that may reference young data. Scanning those entries complements the ordinary roots.
+
+### A write barrier preserves the information across mutations
+
+When an old object receives a pointer into the young region, update the bookkeeping required by the collector. Omitting that update could hide a live object on the next collection. Promotion can create similar obligations. Young survivors are often cheap to move when most recent objects die quickly, but survival and promotion patterns vary by workload. [Copying collection](copying-collection) explains how survivors move, and [escape analysis](escape-analysis) can avoid heap allocation for some local objects.
+
+## reference-counting|Reference Counting and Object Cycles
+Track incoming references so zero-count objects can be reclaimed promptly, then reason about the strongly connected case.
+
+### Every owning reference contributes one count
+
+When creating an owning pointer, increment the target’s count. Dropping that pointer decrements it. A zero count can trigger reclamation and release the object’s outgoing references, possibly causing more objects to reach zero. Assignment should protect the new target before dropping the old one when their identities can coincide. Threaded implementations must also coordinate increments with object lifetime and concurrent access.
+
+### A disconnected cycle may retain positive counts
+
+If two objects point to one another and all external roots are removed, each still receives an incoming reference from the other. Neither count reaches zero. Weak references, explicit structural restrictions or a cycle collector can address this limitation under different designs. [Mark and sweep](mark-and-sweep) detects the cycle’s inaccessibility by tracing from roots. [Ownership and borrowing](ownership-and-borrowing) distinguishes lifetime-retaining references from borrows that do not own the resource.
+
+## escape-analysis|Escape Analysis and Scalar Replacement
+Determine whether an allocation’s identity can be observed outside a region and use that fact to eliminate storage work.
+
+### An object can escape by several routes
+
+Returning an object, storing it in shared state or passing it to a call with unknown behavior can expose it beyond its creating activation. If it stays local and its identity has no relevant observation, the compiler can consider alternative storage. Follow aliases as well as the name that held the initial reference. An object can escape through another object that contains it.
+
+### Field values can replace an allocation
+
+Suppose a function constructs a pair of integers and immediately adds its two fields. When identity and allocation effects are unobservable under the model, keep the field values in separate intermediate names and return their sum. This is scalar replacement. If the pair is retained by a [closure](lexical-closures), its fields may need longer-lived storage. [Alias analysis](alias-analysis-basics) supports both the escape decision and the proof that intervening operations cannot alter the extracted fields.
+
+## jit-specialization|JIT Specialization, Guards, and Deoptimization
+Specialize a frequent value shape under a runtime guard and reconstruct the general execution state when the guard fails.
+
+### A fast path depends on an explicit assumption
+
+A dynamic addition may handle several operand types. If profiling shows repeated integers, generate a guarded path for that representation. It checks both operands and any range conditions required by the fast operation. Otherwise it falls back to general semantics. A profile predicts frequency. The guard is what protects behavior for an unexpected input.
+
+### A fallback must resume at the correct point
+
+Optimized code can keep values in registers, remove temporary objects or inline calls. If an assumption fails, deoptimization metadata can reconstruct the states a baseline interpreter expects. Previously performed observable actions must not be repeated. The guard and resume location are therefore part of the transformation’s proof. [Tagged representation](tagged-value-representation) explains a common fast-path distinction. [Translation validation](translation-validation) gives a way to reason about equivalent operations under a guard.
+
+## partial-evaluation-basics|Partial Evaluation and Residual Programs|partial-evaluation
+Specialize a program on known inputs and identify which work and effects must remain in the residual program.
+
+### Separate values known now from values supplied later
+
+Suppose a general polynomial evaluator receives coefficients and a number \(x\). When coefficients are known but \(x\) is not, specialization can produce a residual expression in \(x\). For coefficients \(2,3,4\), Horner’s rule produces \((2x+3)x+4\). There is no need at runtime to loop over this already-fixed coefficient list. The residual program still performs arithmetic involving its unknown input.
+
+### Preserve the stage at which behavior is visible
+
+Moving an effect from runtime to specialization can alter how many times it happens and who observes it. A specializer also needs to avoid unbounded unfolding on recursive calls. Treating an expression as static requires a justification about both data availability and its evaluation. [Constant propagation](constant-propagation) simplifies known values inside ordinary compilation. [Advanced partial evaluation](adv-partial-evaluation-and-staging) relates binding times to staged languages and compiler generation.

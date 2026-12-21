@@ -1,0 +1,5 @@
+{% load badges %}{% with kinds=member|visible_member_badges %}{% if kinds %}{% spaceless %}
+<span class="member-badges">
+  {% for kind in kinds %}{% badge kind %}{% endfor %}
+</span>
+{% endspaceless %}{% endif %}{% endwith %}

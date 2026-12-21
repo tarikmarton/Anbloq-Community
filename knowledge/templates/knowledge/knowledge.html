@@ -1,0 +1,107 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide %}
+
+{% block title %}{% trans "Knowledge" %} · Anbloq{% endblock %}
+{% block meta_description %}{% trans "Browse Anbloq’s knowledge forums, read original articles, and look up references on Wikipedia." %}{% endblock %}
+{% block robots_meta %}{% if knowledge_query %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'knowledge/css/forums.css' %}?v=3">
+  {% if has_knowledge_pages %}{% include "knowledge/_katex.html" %}{% endif %}
+  <script src="{% static 'knowledge/js/knowledge-search.js' %}?v=4" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="knowledge-layout" data-knowledge-search
+     data-language="{{ knowledge_language }}"
+     data-supported-languages="{{ knowledge_languages }}"
+     data-detail-url="{{ knowledge_import_url }}"
+     data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+     data-loading-text="{% trans 'Searching Wikipedia…' %}"
+     data-search-error-text="{% trans 'Wikipedia results could not be loaded.' %}"
+     data-no-results-text="{% trans 'No matching articles on Wikipedia.' %}"
+     data-import-text="{% trans 'Open on Anbloq' %}">
+  <header class="knowledge-hero">
+    <div class="article-workspace__heading">
+      <h1>{% trans "Knowledge" %}</h1>
+      <div class="knowledge-actions">
+        <a class="button button--primary" href="{% url 'create_article' %}">{% icon "plus" %}{% trans "Create article" %}</a>
+        {% if user.is_authenticated or can_manage_posts %}
+          <div class="knowledge-actions__links">
+            {% if user.is_authenticated %}<a href="{% url 'my_articles' %}">{% trans "My articles" %}</a>{% endif %}
+            {% if can_manage_posts %}<a href="{% url 'review_articles' %}">{% trans "Article review" %}</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <search>
+      <form class="knowledge-search" action="{% url 'knowledge' %}" method="get">
+        {% if request.GET.lang %}<input type="hidden" name="lang" value="{{ request.GET.lang }}">{% endif %}
+        <label for="knowledge-search">{% trans "Search Anbloq and Wikipedia" %}</label>
+        <div class="knowledge-search__controls">
+          <span class="knowledge-search__input">
+            {% icon "search" %}
+            <input id="knowledge-search" name="q" type="search" maxlength="180"
+                   value="{{ knowledge_query }}" autocomplete="off" enterkeyhint="search"
+                   placeholder="{% trans 'Search knowledge' %}" data-knowledge-input>
+          </span>
+          <button class="button button--secondary" type="submit">{% trans "Search" %}</button>
+        </div>
+      </form>
+    </search>
+  </header>
+
+  {% if knowledge_query %}
+    <section class="knowledge-pages" aria-labelledby="knowledge-pages-title">
+      <div class="knowledge-section-heading">
+        <h2 id="knowledge-pages-title">{% trans "Results on Anbloq" %}</h2>
+        <a href="{% url 'knowledge' %}{% if request.GET.lang %}?lang={{ request.GET.lang|urlencode }}{% endif %}">{% trans "Clear search" %}</a>
+      </div>
+      {% if has_knowledge_pages %}
+        {% include "knowledge/_page_index.html" with pages=knowledge_pages %}
+      {% else %}
+        <p class="muted">{% trans "No knowledge entries match this search." %}</p>
+      {% endif %}
+    </section>
+    <section class="knowledge-results" aria-labelledby="knowledge-results-title">
+      <div class="knowledge-section-heading">
+        <h2 id="knowledge-results-title">{% trans "Results from Wikipedia" %}</h2>
+        <a href="{{ wikipedia_url }}" rel="noopener">{% trans "Search on Wikipedia" %} {% icon "arrow-up-right" %}</a>
+      </div>
+      <p class="knowledge-status" data-search-status role="status" aria-atomic="true"></p>
+      <ul class="knowledge-result-list knowledge-wikipedia-results" data-results-list role="list" hidden></ul>
+    </section>
+  {% endif %}
+
+  {% if knowledge_forums %}
+    <section class="knowledge-forums" aria-labelledby="knowledge-forums-title">
+      <h2 id="knowledge-forums-title">{% trans "Forums" %}</h2>
+      <ul class="knowledge-forum-grid" role="list">
+        {% for forum in knowledge_forums %}
+          <li>
+            <a class="knowledge-forum-card" href="{{ forum.get_absolute_url }}">
+              <div class="knowledge-forum-card__heading">
+                <h3>{{ forum.name }}</h3>
+                {% icon "arrow-up-right" %}
+              </div>
+              <p lang="{{ forum.language }}" dir="auto">{{ forum.description }}</p>
+              {% include "knowledge/_forum_counts.html" with show_languages=True %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if not knowledge_query and has_knowledge_pages %}
+    <section class="knowledge-pages" aria-labelledby="knowledge-pages-title">
+      <div class="knowledge-section-heading">
+        <h2 id="knowledge-pages-title">{% trans "Recently updated articles" %}</h2>
+        <a href="{% url 'pages' %}">{% trans "All knowledge articles" %}</a>
+      </div>
+      {% include "knowledge/_page_index.html" with pages=knowledge_pages %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

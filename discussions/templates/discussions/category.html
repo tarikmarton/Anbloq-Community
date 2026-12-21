@@ -1,0 +1,150 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{{ category.localized_name }} · Anbloq{% endblock %}
+{% block og_title %}{{ category.localized_name }}{% endblock %}
+{% block meta_description %}{% if category.description %}{{ category.description|striptags|truncatechars:160 }}{% else %}{% blocktrans with forum=category.localized_name %}{{ forum }} discussions on Anbloq, kept as a durable public archive.{% endblocktrans %}{% endif %}{% endblock %}
+{% block og_description %}{% if category.description %}{{ category.description|striptags|truncatechars:160 }}{% else %}{% blocktrans with forum=category.localized_name %}{{ forum }} discussions on Anbloq, kept as a durable public archive.{% endblocktrans %}{% endif %}{% endblock %}
+
+{% block page_shell_class %}page-shell--forum{% endblock %}
+{% block feed_links %}
+  {{ block.super }}
+  {% if not category.is_adult %}
+    <link rel="alternate" type="application/rss+xml" title="{{ category.localized_name }} · Anbloq" href="{% url 'feed_forum' category.slug %}">
+    <link rel="alternate" type="application/atom+xml" title="{{ category.localized_name }} · Anbloq" href="{% url 'feed_forum_atom' category.slug %}">
+  {% endif %}
+{% endblock %}
+{% block robots_meta %}{% if category.is_adult %}<meta name="robots" content="noindex, follow">
+<meta name="rating" content="adult">{% endif %}{% endblock %}
+
+{% block structured_data %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "{{ category.localized_name|escapejs }}",
+          "url": "{{ site_url }}{{ category.get_absolute_url }}",
+          "inLanguage": "{{ CURRENT_LANGUAGE_CODE|default:'en' }}",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Anbloq",
+            "url": "{{ site_url }}{% url 'home' %}"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Anbloq",
+              "item": "{{ site_url }}{% url 'home' %}"
+            }{% if category.parent %},
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "{{ category.parent.localized_name|escapejs }}",
+              "item": "{{ site_url }}{{ category.parent.get_absolute_url }}"
+            }{% endif %},
+            {
+              "@type": "ListItem",
+              "position": {% if category.parent %}3{% else %}2{% endif %},
+              "name": "{{ category.localized_name|escapejs }}"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+{% endblock %}
+
+{% block content %}
+<div class="forum-page-layout">
+  {% include "discussions/components/forum_sidebar.html" with current_category=category %}
+
+  <div class="forum-page-main">
+  <header class="section-header">
+    <p class="eyebrow">
+      {% if category.is_active %}{% trans "Forum" %}{% else %}{% trans "Archived forum" %}{% endif %}
+    </p>
+    <h1>{{ category.localized_name }}</h1>
+    {% if category.description %}
+      <p>{{ category.description }}</p>
+    {% endif %}
+    {% if knowledge_forum %}
+      <a href="{{ knowledge_forum.get_absolute_url }}">{% icon "book-open" %} {% trans "Browse topics and articles" %}</a>
+    {% endif %}
+    {% if not category.is_active %}
+      <p>{% trans "This forum is retired. Its existing discussions remain available as part of the archive." %}</p>
+    {% endif %}
+  </header>
+
+  {% if category.is_adult and not shows_nsfw %}
+    <section class="adult-gate" role="note">
+      {% icon "lock-keyhole" %}
+      <div>
+        <strong>{% trans "18+ content is hidden" %}</strong>
+        {% if user.is_authenticated %}
+          <p>{% trans "Every blog in this forum is marked NSFW. Confirm that you are 18 or older by enabling NSFW posts in your settings to see them." %}</p>
+          <a class="button button--secondary" href="{% url 'settings' %}#safety">{% icon "settings" %}<span>{% trans "Open content settings" %}</span></a>
+        {% else %}
+          <p>{% trans "Every blog in this forum is marked NSFW. Confirm that you are 18 or older to see them. No account is needed." %}</p>
+          <a class="button button--secondary" href="{% url 'guest_content_settings' %}?next={{ request.get_full_path|urlencode }}">{% trans "Show NSFW posts" %}</a>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="subcategory-actions">
+    {% with filter_forum=category.parent|default:category %}
+      <a class="button button--primary" href="{% if user.is_authenticated %}{% url 'settings' %}{% else %}{% url 'guest_category_settings' %}{% endif %}?category={{ filter_forum.slug|urlencode }}#categories">
+        {% icon "filter" %}<span>{% trans "Hide categories" %}</span>
+      </a>
+    {% endwith %}
+  </div>
+
+  {% if child_categories %}
+    <nav class="subcategory-grid" aria-label="{% trans 'Subcategories' %}">
+      {% for child in child_categories %}
+        <a href="{{ child.get_absolute_url }}">
+          {% icon "arrow-up-right" "icon icon--corner" %}
+          <strong>{{ child.localized_name }}</strong>
+          <span>{{ child.description|truncatewords:14 }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  <div class="section-actions">
+    <h2>{% icon "clock" %}<span>{% trans "Recent blogs" %}</span></h2>
+    {% if category.is_active %}
+      <a class="button button--primary" href="{% url 'create_post' %}">{% icon "square-pen" %}<span>{% trans "New blog" %}</span></a>
+    {% endif %}
+  </div>
+
+  <form class="filter-bar filter-bar--compact" method="get" data-auto-submit-filters>
+    <label>
+      <span>{% trans "Sort" %}</span>
+      <select name="sort">
+        {% for value, label in sort_choices %}
+          <option value="{{ value }}" {% if selected_sort == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  <div class="post-list">
+    {% for post in posts %}
+      {% include "discussions/components/post_card.html" with post=post %}
+    {% empty %}
+      <section class="empty-state">
+        <h2>{% trans "No blogs here yet" %}</h2>
+        <p>{% trans "Create the first structured discussion in this forum." %}</p>
+      </section>
+    {% endfor %}
+  </div>
+  </div>
+</div>
+{% endblock %}

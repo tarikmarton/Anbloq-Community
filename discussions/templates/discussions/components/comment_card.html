@@ -1,0 +1,45 @@
+{% load i18n lucide post_formatting %}
+<article id="comment-{{ comment.pk }}" class="comment-card comment-thread-depth-{{ comment.thread_indent }}{% if comment.deleted %} comment-card--removed{% endif %}">
+  {% include "discussions/components/comment_header.html" with comment=comment %}
+  {% if comment.parent_comment %}
+    <p class="comment-parent"><a href="?comment={{ comment.parent_comment_id }}#comment-{{ comment.parent_comment_id }}">{% blocktrans with author=comment.parent_comment.author.username %}Reply to @{{ author }}{% endblocktrans %}</a></p>
+  {% endif %}
+  {% if comment.deleted %}
+    <div class="removed-placeholder">{% blocktrans with reason=comment.removed_label %}[removed: {{ reason }}]{% endblocktrans %}</div>
+  {% else %}
+    {% if comment.quoted_text %}
+      <figure class="comment-quote">
+        {% if comment.quoted_comment and comment.quoted_comment.deleted %}
+          <blockquote>[{% trans "quoted source removed" %}]</blockquote>
+        {% else %}
+          <blockquote>{{ comment.quoted_text }}</blockquote>
+        {% endif %}
+        <figcaption>
+          {% if comment.quoted_comment %}
+            <a href="?comment={{ comment.quoted_comment_id }}#comment-{{ comment.quoted_comment_id }}">@{{ comment.quoted_comment.author.username }} · {{ comment.quoted_comment.created_at|date:"Y-m-d" }}</a>
+          {% else %}
+            <a href="#post-quote-source">@{{ post.author.username }} · {{ post.created_at|date:"Y-m-d" }}</a>
+          {% endif %}
+        </figcaption>
+      </figure>
+    {% endif %}
+    {% if comment.content or comment.images.all %}
+      <div class="comment-body post-body" id="comment-content-{{ comment.pk }}" dir="auto">{{ comment|content_body }}</div>
+    {% endif %}
+    <div class="comment-actions">
+      {% include "discussions/components/comment_votes.html" %}
+      {% if user.is_authenticated and not post.locked and not email_verification_pending %}
+        <a class="quote-action" href="?reply_to={{ comment.pk }}#comment-form" data-reply-trigger data-reply-id="{{ comment.pk }}" data-reply-author="@{{ comment.author.username }}">{% icon "message-circle" %}<span>{% trans "Reply" %}</span></a>
+        {% if comment.content %}<button class="quote-action" type="button" data-quote-trigger data-quote-target="comment-content-{{ comment.pk }}" data-quote-comment-id="{{ comment.pk }}" data-quote-author="@{{ comment.author.username }}" data-quote-date="{{ comment.created_at|date:'Y-m-d' }}">{% icon "quote" %}<span>{% trans "Quote" %}</span></button>{% endif %}
+      {% endif %}
+      {% if user == comment.author %}
+        {% trans "Delete your comment and its attachments? Other replies remain visible." as delete_comment_confirm %}
+        <form method="post" action="{% url 'delete_comment' comment.pk %}" data-confirm="{{ delete_comment_confirm }}">
+          {% csrf_token %}
+          <button class="button button--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Delete" %}</span></button>
+        </form>
+      {% endif %}
+      <a class="quote-action" href="?comment={{ comment.pk }}#comment-{{ comment.pk }}">{% trans "Permalink" %}</a>
+    </div>
+  {% endif %}
+</article>

@@ -1,0 +1,205 @@
+# Arithmetische und algebraische Geometrie|extreme|arithmetic
+
+
+## arithmetische-geometrie|Arithmetische Geometrie|arithmetic,elliptic
+Arithmetische Geometrie verbindet rationale Punkte über einem Zahlkörper mit der Geometrie modulo Primidealen. Eine elliptische Kurve zeigt, wie man aus der Reduktion Punktzahlen gewinnt.
+
+### Rationale Punkte und Basiswechsel
+
+Ein rationaler Punkt auf einer Varietät \(X/K\) ist ein Schnitt des Strukturmorphismus nach \(\operatorname{Spec}K\). Über einem Zahlkörper kann man die Gleichungen außerhalb endlich vieler Primideale mit ganzzahligen Koeffizienten wählen. So erhält man ein Modell über einer Lokalisierung des Ganzheitsrings. Der Übergang zum Restklassenkörper ist dann ein [Basiswechsel](fiber-products). Die Fasern derselben Gleichungen können sich je nach Primideal geometrisch unterscheiden. Welche Fasern schlechte Reduktion haben, hängt vom gewählten Modell ab.
+
+\[X(K)=\operatorname{Hom}_{K}(\operatorname{Spec}K,X),\qquad
+ \mathcal X_{\mathfrak p}=\mathcal X\times_{\operatorname{Spec}\mathcal O_K}\operatorname{Spec}\kappa(\mathfrak p).\]
+
+### Die Punkte einer glatten Faser zählen
+
+Betrachte \(E:y^2=x^3-x\) mit dem Punkt im Unendlichen als Nullpunkt. Die Weierstraß-Diskriminante ist \(64\). An jeder ungeraden Primzahl hat die Kurve deshalb [gute Reduktion](elliptic-good-reduction). Für \(p=7\) nimmt \(x^3-x\) an den Stellen \(x=0\) bis \(6\) der Reihe nach die Werte \(0,0,6,3,4,1,0\) an. Die von null verschiedenen Quadrate sind \(1,2,4\). Es ergeben sich sieben affine Punkte und ein Punkt im Unendlichen, also \(a_7=7+1-8=0\). Das charakteristische Polynom des [Frobenius auf dem Tate-Modul](elliptic-frobenius) ist \(T^2+7\). Die Quadrate der beiden Nullstellen haben die Summe \(-14\). Folglich liegen \(49+1+14=64\) Punkte über \(\mathbb F_{49}\).
+
+### Welche Schlüsse die Reduktion erlaubt
+
+Für ein eigentliches Modell über einem diskreten Bewertungsring setzt das Bewertungskriterium jeden Punkt der generischen Faser zu einem Schnitt fort. Dadurch lassen sich \(K_v\)-Punkte an der abgeschlossenen Stelle reduzieren. Bei elliptischen Kurven mit guter Reduktion wird die Torsion von zur Restklassencharakteristik teilerfremder Ordnung injektiv in die endliche Gruppe der speziellen Faser abgebildet. Schranken an mehreren Primstellen schränken so die rationale Torsion ein. Für Punkte unendlicher Ordnung kommen etwa der [Mordell–Weil-Abstieg](mordell-weil) und lokale Bedingungen in [Selmergruppen](elliptic-selmer) zum Einsatz. Wie diese Bedingungen mit globalen rationalen Punkten zusammenhängen, untersucht die [diophantische Geometrie](adv-diophantine-geometry).
+
+
+## diophantische-geometrie|Diophantische Geometrie|arithmetic,chabauty
+Geschlecht und Höhe bestimmen, wann eine Kurve über einem Zahlkörper nur endlich viele rationale Punkte besitzt. Das Verfahren von Chabauty und Coleman nutzt eine lokale Gleichung, um sie einzugrenzen.
+
+### Die Rolle des Geschlechts
+
+Sei eine Kurve über einem Zahlkörper glatt, projektiv und geometrisch zusammenhängend. Bei Geschlecht null liefert ein rationaler Punkt eine Parametrisierung durch \(\mathbb P^1\). Bei Geschlecht eins macht ein gewählter rationaler Punkt die Kurve zu einer elliptischen Kurve. Ihre rationalen Punkte bilden nach [Mordell–Weil](mordell-weil) eine endlich erzeugte Gruppe. Für Geschlecht \(g\ge2\) liefert der Satz von Faltings die Endlichkeit von \(C(K)\). Eine vollständige Liste der Punkte zu berechnen ist eine zusätzliche Aufgabe.
+
+\[g(C)\ge2 \quad\Longrightarrow\quad |C(K)|<\infty\qquad(K\text{ ein Zahlkörper}).\]
+
+### Höhen begrenzen den Suchraum
+
+Nach einer projektiven Einbettung misst die [absolute Höhe](absolute-heights) die Größe der homogenen Koordinaten unabhängig von ihrer Skalierung. Der [Satz von Northcott](northcott-theorem) garantiert Endlichkeit bei beschränktem Grad und beschränkter Höhe. Wer damit eine Gleichung lösen will, braucht eine für diese Gleichung begründete Höhenschranke. Eine frei gewählte Suchgrenze liefert lediglich Kandidaten.
+
+### Eine lokale Gleichung für globale Punkte
+
+Über \(\mathbb Q\) wähle \(P_0\in C(\mathbb Q)\) und bette \(C\) durch \(P\mapsto[P-P_0]\) in ihre Jacobi-Varietät \(J\) ein. An einer Stelle guter Reduktion bei \(p\) bildet der \(p\)-adische Logarithmus \(J(\mathbb Q_p)\) in den \(g\)-dimensionalen Tangentialraum ab. Gilt \(\operatorname{rank}J(\mathbb Q)<g\), so spannen die Logarithmen der globalen Punkte einen echten Unterraum auf. Wähle eine von null verschiedene Differentialform \(\omega\), die auf diesem Unterraum verschwindet. Das zugehörige Coleman-Integral mit Anfangspunkt \(P_0\) erfüllt
+
+\[\int_{P_0}^{P}\omega=0\qquad(P\in C(\mathbb Q)).\]
+
+In jeder Restklassenscheibe ist dieses Integral eine analytische Funktion, deren Ableitung der lokalen Darstellung von \(\omega\) entspricht. Ist die Ableitung an einer bekannten Nullstelle eine Einheit und dominiert der lineare Term in der gewählten lokalen Koordinate auf der Scheibe, so ist diese Nullstelle nach dem [lokalen Argument für einfache Nullstellen](hensel-lemma) eindeutig. Solche Abschätzungen können zusammen mit Kongruenzbedingungen eine vollständige Liste zertifizieren. Die Rangbedingung gehört zum Verfahren von Chabauty und Coleman. Der Endlichkeitssatz von Faltings gilt für alle Kurven des genannten Geschlechts.
+
+
+## arakelov-geometrie|Arakelov-Geometrie|arakelov,zhangheight
+Arakelov-Geometrie ergänzt arithmetische Schnittzahlen um Beiträge der archimedischen Stellen. Metriken auf Geradenbündeln liefern so Höhen und Höhenpaarungen.
+
+### Beiträge endlicher und unendlicher Stellen
+
+Treffen sich zwei Divisoren auf der Faser einer arithmetischen Fläche über einem Primideal, trägt ihre lokale Schnittmultiplizität mit dem Logarithmus der Norm des Primideals zur Schnittzahl bei. Zu den archimedischen Einbettungen gehören komplexe Fasern. Ein arithmetischer Divisor \((D,g_D)\) enthält dort eine Greensche Funktion mit vorgeschriebenem logarithmischem Verhalten entlang \(D\). Bei einheitlicher Normierung gilt die Stromgleichung
+
+\[dd^c g_D+\delta_D=\omega_D.\]
+
+Dabei ist \(\delta_D\) der Integrationsstrom über dem komplexen Divisor und \(\omega_D\) eine glatte Form. Gilt \(D=\operatorname{div}(s)\) für einen meromorphen Schnitt eines hermiteschen Geradenbündels, folgt die Gleichung aus der Krümmung seiner Metrik und dem Logarithmus von \(\|s\|\). Multipliziert man \(s\) mit einer rationalen Funktion, ändern sich der Divisor an den endlichen Stellen und der logarithmische Beitrag gemeinsam.
+
+### Der arithmetische Grad eines trivialen Bündels
+
+Über \(\operatorname{Spec}\mathbb Z\) wähle das triviale hermitesche Geradenbündel so, dass der Einheitsschnitt Norm eins hat. Der Schnitt \(s=6\) liefert an den endlichen Stellen die Summe \(\log 2+\log 3\) und an der unendlichen Stelle \(-\log 6\). Der arithmetische Grad bleibt null. Über einem Zahlkörper ergibt sich diese Aufhebung aus der [Produktformel](global-product-formula). Auf Modellen höherer Dimension gehen lokale Schnittzahlen und Integrale auf den komplexen Fasern in dieselbe Konstruktion ein.
+
+### Höhen durch Rückzug von Metriken
+
+Zieht man ein metrisiertes Geradenbündel entlang eines rationalen Punkts zurück, so definiert sein arithmetischer Grad die Höhe. Die Normierung berücksichtigt dabei den Grad einer Körpererweiterung. Für \([a:b]\in\mathbb P^1(\mathbb Q)\) mit teilerfremden ganzzahligen Koordinaten ist die Maximumsnorm an jeder endlichen Stelle eins. Die Supremumsmetrik im Unendlichen ergibt \(h([a:b])=\log\max(|a|,|b|)\). Die glatte euklidische Metrik ergibt \(\tfrac12\log(a^2+b^2)\). Ihre Differenz liegt zwischen null und \(\tfrac12\log2\). Der Satz von Faltings und Hriljac verbindet das normierte zulässige arithmetische Schnittprodukt von Divisoren vom Grad null mit der Néron–Tate-Paarung auf der Jacobi-Varietät. Auf einer elliptischen Kurve entsteht sie durch Polarisierung der [kanonischen Höhe](canonical-height-elliptic). Die zugrunde liegenden Konstruktionen sind [Divisoren auf Kurven](divisors-curves), [zugehörige Geradenbündel](line-bundles-divisors) und Höhen in der [diophantischen Geometrie](adv-diophantine-geometry).
+
+
+## p-adische-hodge-theorie|p-adische Hodge-Theorie|brinonconrad,bms
+Fontaines Periodenringe machen Hodge–Tate-, de-Rham- und kristalline Darstellungen zugänglich. Eine Tate-Drehung zeigt, wie Filtration und Frobenius wirken.
+
+### Invarianten nach der Skalarerweiterung
+
+Für eine \(p\)-adische Darstellung \(V\) von \(G_K\) mit endlicher Erweiterung \(K/\mathbb Q_p\) bildet man \(\operatorname{D}_B(V)=(B\otimes_{\mathbb Q_p}V)^{G_K}\), wobei die Gruppe diagonal wirkt. Der Invariantenkörper von \(B_{\mathrm{dR}}\) ist \(K\). Ist die Darstellung de-Rham-zulässig, so besitzt der Invariantenraum die Dimension \(\dim_{\mathbb Q_p}V\). Die Filtration auf \(B_{\mathrm{dR}}\) induziert eine Filtration auf diesem Raum. Für \(B_{\mathrm{cris}}\) kommen die Skalare aus dem maximalen unverzweigten Teilkörper \(K_0\). Frobenius macht den Invariantenraum zu einem semilinearen Frobeniusmodul.
+
+\[\operatorname D_{\mathrm{dR}}(V)=(B_{\mathrm{dR}}\otimes_{\mathbb Q_p}V)^{G_K},\qquad
+ \operatorname D_{\mathrm{cris}}(V)=(B_{\mathrm{cris}}\otimes_{\mathbb Q_p}V)^{G_K}.\]
+
+### Die Wirkung einer Tate-Drehung
+
+Wähle \(V=\mathbb Q_p(1)\) mit Basis \(e\) und Wirkung über den [zyklotomischen Charakter](cyclotomic-character). Fontaines Periode \(t\) transformiert mit demselben Charakter. Daher ist \(t^{-1}\otimes e\) invariant. Der Filtrationssprung liegt bei \(-1\), weil \(t\) den Filtrationsgrad eins hat. Frobenius schickt \(t\) auf \(pt\) und wirkt folglich auf dem invarianten Basisvektor mit Faktor \(p^{-1}\). Beim Hodge–Tate-Gewicht von \(\mathbb Q_p(1)\) findet man auch das entgegengesetzte Vorzeichen. Für den Vergleich von Formeln ist deshalb die jeweilige Konvention maßgeblich.
+
+### Was die drei Vergleichssätze bewahren
+
+Für eine glatte eigentliche Varietät \(X/K\) liefert die Skalarerweiterung der [étalen Kohomologie](adv-etale-cohomology) auf \(\mathbb C_p\) die Hodge–Tate-Zerlegung mit Summanden \(H^{n-i}(X,\Omega_X^i)\otimes_K\mathbb C_p(-i)\). Der de-Rham-Vergleich berücksichtigt die Filtration. Bei glatter eigentlicher guter Reduktion identifiziert der kristalline Vergleich nach Invertieren von \(p\) das Frobeniusobjekt mit der [kristallinen Kohomologie](adv-crystalline-cohomology) der speziellen Faser. Bei semistabiler Reduktion kann zusätzlich ein Monodromieoperator auftreten. Die Tate-Kurve liefert im [p-adischen Langlands-Programm](adv-p-adic-langlands) ein Beispiel einer semistabilen, nichtkristallinen Darstellung. Die zugehörige Erweiterung der [Tate-Moduln](tate-modules) macht den Unterschied zur guten Reduktion sichtbar.
+
+
+## perfectoid-geometrie|Perfectoid-Geometrie|perfectoid,perfectoidsurvey
+Tilting wechselt zwischen gemischter und positiver Charakteristik und bewahrt dabei den zugrunde liegenden adischen Raum sowie seine endliche étale Theorie.
+
+### Ein Körper mit kompatiblen Wurzeln
+
+Nach Wahl kompatibler Wurzeln erhält man als perfektoiden Körper gemischter Charakteristik die Vervollständigung \(K=\widehat{\mathbb Q_p(p^{1/p^\infty})}\). Die normierte additive Bewertung von \(p^{1/p^n}\) ist \(p^{-n}\). Die Wertegruppe ist daher nicht diskret. Der Frobenius auf \(\mathcal O_K/p\) ist surjektiv. Der inverse Limes dieses Quotienten bezüglich Frobenius ergibt den Bewertungsring des gekippten Körpers.
+
+\[\mathcal O_{K^\flat}=\varprojlim_{x\mapsto x^p}\mathcal O_K/p.\]
+
+Die Folge \(p,p^{1/p},p^{1/p^2},\ldots\) definiert nach Reduktion aller Komponenten modulo \(p\) ein von null verschiedenes Limeselement mit erster Komponente null. Diesem entspricht der Parameter \(t\) in dem Körper der Charakteristik \(p\), der durch Vervollständigung von \(\bigcup_n\mathbb F_p((t^{1/p^n}))\) entsteht. Die multiplikative Abbildung \(x\mapsto x^\sharp\) gewinnt man als Limes von Potenzen geeigneter Hebungen. Sie schickt den Parameter auf \(p\). Für das Rechnen mit Summen verwendet man die eigene Ringstruktur des gekippten Körpers.
+
+### Die Geometrie beim Wechsel der Charakteristik
+
+Die Tilting-Äquivalenz ordnet perfektoiden affinoiden Räumen entsprechende Räume über dem gekippten Körper zu. Ihre zugrunde liegenden adischen Räume sind homöomorph, und endliche étale Algebren bleiben erhalten. Für die genaue Formulierung benötigt man die analytischen Modelle der [nichtarchimedischen Geometrie](adv-non-archimedean-analytic-geometry). Die Strukturgarben tragen weiterhin die Ringstrukturen ihrer jeweiligen Charakteristik.
+
+### Fastreinheit und der Rückweg
+
+In der Fastalgebra gelten Moduln als null, wenn das maximale Ideal von \(\mathcal O_K\) sie annihiliert. Für eine endliche Erweiterung \(L/K\) perfektoider Körper ist \(\mathcal O_L\) nach dem Satz von der Fastreinheit fast endlich étale über \(\mathcal O_K\). Die nichtdiskrete Bewertung liefert die beliebig kleinen Faktoren für die nötigen Abschätzungen. Der [Wittvektorring](witt-vectors) \(A_{\mathrm{inf}}=W(\mathcal O_{K^\flat})\) des gekippten Bewertungsrings bildet sich durch Fontaines \(\theta\)-Abbildung surjektiv auf \(\mathcal O_K\) ab. Ein Teichmüller-Vertreter \([x]\) geht auf \(x^\sharp\). Der Kern dieser Abbildung ergibt das grundlegende perfekte Beispiel der [prismatischen Kohomologie](adv-prismatic-cohomology). Die klassischen diskreten Beispiele behandelt der Artikel über [lokale Körper](local-fields).
+
+## prismatische-kohomologie|Prismatische Kohomologie|prisms,bms
+Ein Prisma vereint eine Frobeniushebung mit einem Cartier-Divisor. Die prismatische Kohomologie gewinnt aus demselben ganzzahligen Komplex mehrere arithmetische Vergleichsobjekte.
+
+### Die Frobeniushebung und ihr Korrekturterm
+
+Ein \(\delta\)-Ring trägt eine Operation \(\delta\) mit Identitäten, die \(\varphi(x)=x^p+p\delta(x)\) zu einem Ringendomorphismus und einer Hebung des Frobenius machen. Ist der Ring frei von \(p\)-Torsion, bestimmt die Frobeniushebung die Operation \(\delta\) durch Division. Bei vorhandener \(p\)-Torsion gehört \(\delta\) selbst zu den Daten. In einem Prisma \((A,I)\) definiert \(I\) einen effektiven Cartier-Divisor. Der Ring ist abgeleitet \((p,I)\)-vollständig, und es gilt \(p\in I+\varphi(I)A\). Eine der Identitäten des Korrekturterms lautet
+
+\[\delta(xy)=x^p\delta(y)+y^p\delta(x)+p\delta(x)\delta(y).\]
+
+Für \(A=W(k)\) mit perfektem Körper \(k\) der Charakteristik \(p\) fixiert der Witt-Frobenius die Zahl \(p\). Damit ist \(\delta(p)=1-p^{p-1}\) eine Einheit. Das Ideal \((p)\) wird von einem Nichtnullteiler erzeugt, und die \(p\)-Vollständigkeit der [Wittvektoren](witt-vectors) liefert das kristalline Prisma.
+
+### Der Situs und die Hodge–Tate-Spezialisierung
+
+Sei ein beschränktes Basisprisma gegeben und \(X\) ein glattes formales Schema über \(A/I\). Im relativen prismatischen Situs betrachtet man Prismen \((B,J)\) über \((A,I)\) mit Morphismen von ihren Reduktionen nach \(X\). Die Kohomologie wird aus den ganzzahligen Ringen \(B\) konstruiert. Ihre abgeleitete Reduktion modulo \(I\) ergibt die Hodge–Tate-Spezialisierung. Im glatten affinen Fall sind die resultierenden Kohomologiegruppen Differentialformen mit den entsprechenden Breuil–Kisin-Drehungen.
+
+\[H^i\!\left(\overline\Delta_{R/A}\right)\simeq
+ \Omega^i_{R/(A/I)}\{-i\}.\]
+
+### Was das Basisprisma festlegt
+
+Über dem kristallinen Prisma gewinnt der Vergleich die [kristalline Kohomologie](adv-crystalline-cohomology) mitsamt Frobenius zurück. Über einer perfektoiden Basis führt das Prisma aus \(A_{\mathrm{inf}}\) und \(\ker\theta\) zur ganzzahligen \(p\)-adischen Hodge-Theorie. Ein étaler Vergleich verwendet Frobenius-Fixpunkte nach geeigneter Lokalisierung und \(p\)-Vervollständigung. Die Reduktion modulo \(I\) ist dagegen die Hodge–Tate-Spezialisierung. Der gemeinsame prismatische Komplex erlaubt, diese Operationen getrennt auszuführen. Die Voraussetzungen erläutern die Beiträge über [perfektoides Tilting](adv-perfectoid-geometry), [abgeleitete Faserprodukte](adv-derived-algebraic-geometry) und [p-adische Hodge-Theorie](adv-p-adic-hodge-theory).
+
+## etale-kohomologie|Étale Kohomologie|etale,deligneweil
+Die étale Kohomologie macht Frobeniuswirkungen auf algebraischen Varietäten zugänglich. Über endlichen Körpern liefert die Spurformel daraus Punktzahlen.
+
+### Eine Topologie aus Morphismen
+
+Eine étale Überdeckung ist eine gemeinsam surjektive Familie [étaler Morphismen](etale-morphisms) nach \(X\). Ihre Glieder können eine Gleichung nach einer étalen Basiserweiterung aufspalten, zum Beispiel durch eine endliche separable Körpererweiterung. Die Zariski-Überdeckungen sind Spezialfälle. Für Garben auf diesem Situs kann man den Funktor der globalen Schnitte ableiten. Ist \(\ell\) auf \(X\) invertierbar, beginnt die Kummer-Sequenz mit der endlichen étalen Garbe der \(\ell\)-ten Einheitswurzeln.
+
+\[1\longrightarrow\mu_\ell\longrightarrow\mathbb G_m
+ \xrightarrow{x\mapsto x^\ell}\mathbb G_m\longrightarrow1.\]
+
+Die Potenzabbildung ist lokal für die étale Topologie surjektiv. Eine Einheit erhält eine Wurzel in der durch \(T^\ell-u\) definierten Algebra, weil die Ableitung an der neuen Wurzel invertierbar ist. Der Verbindungshomomorphismus liefert [Kummer-Klassen](continuous-galois-cohomology) über einem Körper und setzt auf Schemata Einheiten und Picardgruppen zueinander in Beziehung.
+
+### Punkte zählen mit drei Kohomologiegruppen
+
+Für eine glatte eigentliche Kurve \(C/\mathbb F_q\) wirkt der geometrische Frobenius \(F\) auf \(H^i(C_{\overline{\mathbb F}_q},\mathbb Q_\ell)\). Die Spurformel drückt \(\#C(\mathbb F_{q^r})\) als alternierende Summe der Spuren von \(F^r\) aus. Für die projektive Gerade gilt \(H^0=\mathbb Q_\ell\), \(H^1=0\) und \(H^2=\mathbb Q_\ell(-1)\). Die Eigenwerte \(1,q\) liefern daher \(\#\mathbb P^1(\mathbb F_{q^r})=1+q^r\). Die Exponentialfunktion der entsprechenden erzeugenden Reihe ergibt die Zetafunktion
+
+\[Z_{\mathbb P^1}(T)=\exp\!\left(\sum_{r\ge1}(1+q^r)\frac{T^r}{r}\right)
+ =\frac{1}{(1-T)(1-qT)}.\]
+
+### Gewichte liefern eine Fehlerabschätzung
+
+Bei einer glatten eigentlichen Kurve vom Geschlecht \(g\) haben die \(2g\) Eigenwerte in Grad eins den komplexen Betrag \(\sqrt q\). Damit ist \(2gq^{r/2}\) eine Fehlerschranke gegenüber dem Hauptterm \(q^r+1\). In Rang zwei ist dies die Geometrie hinter den [Punktzahlen elliptischer Kurven](elliptic-frobenius). Die Weil-Vermutungen machen entsprechende Aussagen über alle Grade. Ist die gewählte Primzahl die Restklassencharakteristik, bietet die [kristalline Kohomologie](adv-crystalline-cohomology) einen ganzzahligen Vergleich über Wittvektoren.
+
+## kristalline-kohomologie|Kristalline Kohomologie|illusie,prisms
+Verdickungen mit dividierten Potenzen erfassen infinitesimale Daten in positiver Charakteristik. Daraus entsteht eine Kohomologie mit Frobenius über Wittvektoren.
+
+### Dividierte Potenzen auf infinitesimalen Umgebungen
+
+Ein glattes Schema \(X\) über einem perfekten Körper \(k\) der Charakteristik \(p\) lässt sich unter Umständen nur lokal nach Charakteristik null heben. Der kristalline Situs verarbeitet infinitesimale Verdickungen \(U\hookrightarrow T\), deren Ideal mit dividierten Potenzen versehen ist. Diese ersetzen Ausdrücke der Form \(x^n/n!\) durch algebraische Operationen, selbst wenn \(n!\) keine Einheit ist. Eine der Identitäten lautet
+
+\[x^n=n!\,\gamma_n(x).\]
+
+In Charakteristik \(p\) treten beim gewöhnlichen de-Rham-Differential zusätzliche Konstanten auf. In \(k[x]\) gilt \(d(x^p)=0\), obwohl \(x^p\) ein nichtkonstantes Polynom ist. Im de-Rham-Komplex mit dividierten Potenzen verknüpft die Regel \(d\gamma_n(x)=\gamma_{n-1}(x)\,dx\) die aufeinanderfolgenden Ordnungen, ohne durch \(n\) im Koeffizientenring teilen zu müssen.
+
+### Vergleich einer glatten Hebung mit der speziellen Faser
+
+Besitzt \(X\) eine geeignete glatte Hebung über \(W(k)\), stimmt der kristalline Komplex mit dem entsprechend vervollständigten de-Rham-Komplex der Hebung überein. Für glattes \(X/k\) berechnet allgemeiner der de-Rham–Witt-Komplex die kristalline Kohomologie mit dem üblichen abgeleiteten inversen Limes. Restriktion, Frobenius und Verschiebung verbinden darin Differentialformen verschiedener Wittlängen. Der Koeffizientenring ist \(W(k)\). Die [ℓ-adische étale Kohomologie](adv-etale-cohomology) verwendet einen anderen Koeffizientenkörper.
+
+### Frobenius in Grad zwei
+
+Für \(X=\mathbb P^1_k\) wird die kristalline Kohomologie in Grad zwei über \(W(k)\) von \(c_1(\mathcal O(1))\) erzeugt. Der absolute Frobenius zieht \(\mathcal O(1)\) zu \(\mathcal O(p)\) zurück und multipliziert den Erzeuger folglich mit \(p\). Auf den Koeffizienten wirkt der Witt-Frobenius \(\sigma\). In dieser Basis lautet der Operator deshalb \(p\sigma\). Für \(k=\mathbb F_q\) hat seine \([\mathbb F_q:\mathbb F_p]\)-fache Iteration den Eigenwert \(q\). Das entspricht dem Beitrag des obersten Kohomologiegrads zur Punktzahl. Bei guter Reduktion in gemischter Charakteristik vergleicht die [p-adische Hodge-Theorie](adv-p-adic-hodge-theory) solche Frobeniusmoduln mit [Galois-Darstellungen](adv-galois-representations). Das [kristalline Prisma](adv-prismatic-cohomology) ordnet den Vergleich in einen größeren ganzzahligen Rahmen ein.
+
+## anabelsche-geometrie|Anabelsche Geometrie|tamagawa,etale
+Eine arithmetische Fundamentalgruppe verbindet endliche étale Überdeckungen mit einer Galoiswirkung. Für gewisse hyperbolische Kurven lässt sich die Kurve aus dieser Gruppe rekonstruieren.
+
+### Die gesamte Gruppenerweiterung
+
+Sei \(X/K\) geometrisch zusammenhängend und mit einem geometrischen Basispunkt versehen. Die étale Fundamentalgruppe klassifiziert endliche étale Überdeckungen anhand ihrer Fasern. Sie ist eine [proendliche Gruppe](profinite-groups). Über einem Körper der Charakteristik null erhält man die exakte Sequenz
+
+\[1\longrightarrow\pi_1^{\mathrm{et}}(X_{\overline K})
+ \longrightarrow\pi_1^{\mathrm{et}}(X)\longrightarrow G_K\longrightarrow1.\]
+
+Eine Hebung eines Galoiselements wirkt durch Konjugation auf der geometrischen Fundamentalgruppe. Zwei Hebungen unterscheiden sich um ein Element dieser Gruppe, sodass die Wirkung bis auf innere Automorphismen bestimmt ist. Die Gruppenerweiterung bewahrt dabei auch Information jenseits der Abelisierung. Über den komplexen Zahlen beschreibt die proendliche Vervollständigung der topologischen [Fundamentalgruppe](fundamental-group) die endlichen étalen Überdeckungen.
+
+### Ein rationaler Punkt liefert einen Schnitt
+
+Ein \(K\)-Punkt \(x:\operatorname{Spec}K\to X\) induziert funktoriell einen Schnitt des rechten Pfeils, bis auf Konjugation durch die geometrische Fundamentalgruppe. Das folgt daraus, dass die Komposition des Punkts mit dem Strukturmorphismus die Identität ist. Wähle über \(\mathbb Q\) die Kurve \(X=\mathbb P^1\setminus\{0,1,\infty\}\). Der Punkt \(2\) liefert einen solchen Schnitt. Die geometrische Gruppe der Kurve ist frei proendlich auf zwei Erzeugern. Dieselbe geometrische Gruppe entsteht bei jeder dreifach punktierten projektiven Geraden in Charakteristik null. Die arithmetische Erweiterung und der Schnitt tragen die Information über Grundkörper und rationalen Punkt.
+
+### Rekonstruktion und die Schnittvermutung
+
+Eine Kurve vom Geschlecht \(g\) mit \(r\) entfernten Punkten ist hyperbolisch, wenn \(2g-2+r>0\) gilt. Tamagawas Rekonstruktionssatz gewinnt die Isomorphieklasse affiner hyperbolischer Kurven über endlich erzeugten Erweiterungen von \(\mathbb Q\) aus ihrer arithmetischen Fundamentalgruppe. Die Schnittvermutung betrifft glatte eigentliche hyperbolische Kurven über Zahlkörpern. Sie fragt, ob jede Konjugationsklasse stetiger Schnitte von einem rationalen Punkt stammt. Bei der Rekonstruktion ist die Gruppe gegeben und die Kurve gesucht. Bei der Schnittvermutung ist die Kurve gegeben und die Herkunft der Schnitte gesucht. Beide Probleme verbinden [étale Geometrie](adv-etale-cohomology) und [diophantische Geometrie](adv-diophantine-geometry).
+
+## theorie-der-motive|Theorie der Motive|motives,zhangheight
+Motive schneiden mit algebraischen Korrespondenzen Teile der Kohomologie aus. Ihre Realisierungen erklären, warum mehrere Kohomologietheorien dieselben Zerlegungen beobachten.
+
+### Von einer Korrespondenz zu einem Projektor
+
+Für glatte projektive Varietäten wirken Zykelkorrespondenzen durch Rückzug, Schnitt und Vorschub. Die Komposition berechnet man auf einem Dreifachprodukt. Ein Chow-Motiv mit rationalen Koeffizienten lässt sich durch das Bild einer idempotenten Korrespondenz und eine Tate-Drehung beschreiben. Das Idempotent definiert den betreffenden Teil algebraisch. Realisierungen wie die [étale Kohomologie](adv-etale-cohomology) und die [Hodge-Kohomologie](adv-hodge-theory) bilden es auf einen linearen Projektor ab.
+
+\[\Gamma''=\operatorname{pr}_{13*}
+ \bigl(\operatorname{pr}_{12}^*\Gamma\cdot\operatorname{pr}_{23}^*\Gamma'\bigr).\]
+
+Dimensionen und Koeffizienten der Zykel gehören zur Kompositionsregel. Der Übergang zu numerischer Äquivalenz führt zu einer eigenen Kategorie von Motiven. Chow-Motive verwenden rationale Äquivalenz.
+
+### Drei Teile einer Kurve mit Basispunkt
+
+Sei \(C\) eine glatte projektive Kurve mit rationalem Punkt \(P\). Betrachte die Korrespondenzen \(P\times C\), \(C\times P\) und ihre Ergänzung in \(\Delta_C\). Mit Vorschub entlang der zweiten Projektion projizieren die ersten beiden auf Kohomologiegrad null beziehungsweise zwei. Der übrige Projektor schneidet Grad eins aus, dessen Realisierung von der Jacobi-Varietät der Kurve herrührt. Für \(\mathbb P^1\) verschwindet der mittlere Teil. Ihr Motiv zerfällt in das Einheitsmotiv und das Lefschetz-Motiv. Daher kommen die Beiträge \(1,q\) zur Zetafunktion.
+
+### Motivische Kohomologie und Vergleichsfragen
+
+Motivische Kohomologie erweitert Zykelgruppen zu graduierten Invarianten. In Gewicht eins ist für glattes \(X\) die Gruppe \(H^2(X,\mathbb Z(1))\) gleich \(\operatorname{Pic}(X)\), der Gruppe der [Geradenbündel](picard-group). Die Standardvermutungen betreffen die Algebraizität bestimmter kohomologischer Operatoren und Zusammenhänge zwischen Äquivalenzrelationen für Zykel. Für einen in einer Realisierung konstruierten Projektor muss man gesondert begründen, dass eine algebraische Korrespondenz ihn induziert. Die [Tannaka-Dualität](adv-tannaka-duality-and-tensor-categories) gewinnt aus einer Tensorkategorie von Realisierungen samt geeignetem Faserfunktor eine Symmetriegruppe. Die [algebraische K-Theorie](adv-algebraic-k-theory) stellt verwandte Invarianten bereit, die durch Filtrationen und Zykelklassen geordnet werden.

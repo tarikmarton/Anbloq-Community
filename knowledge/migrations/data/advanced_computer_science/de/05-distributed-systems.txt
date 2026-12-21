@@ -1,0 +1,220 @@
+# Verteilte Systeme und Konsensforschung|extreme|paxos-commit,snapshot-isolation
+
+## distributed-consensus|Theorie verteilten Konsenses|paxos,raft
+Eine replizierte Zustandsmaschine benötigt dieselben bestätigten Befehle an denselben Logpositionen. Quorumschnitt und Übernahmeregeln bewahren die dazu nötigen Informationen über Führungswechsel.
+
+### Quoren bewahren frühere Entscheidungen
+
+Bei \(n=2f+1\) Replikaten mit möglichen Abstürzen verwende Mehrheitsquoren der Größe \(q=f+1\). Zwei Mehrheiten schneiden sich, denn
+
+\[
+|Q_1\cap Q_2|\ge 2q-n=1.
+\]
+
+Das gemeinsame Replikat kann Informationen aus einer früheren Runde in eine spätere tragen. In Paxos verspricht ein Akzeptor, niedrigere Vorschlagsnummern zu ignorieren, und meldet zuvor akzeptierte Werte. Findet ein neuer Vorschlagender im Vorbereitungsquorum akzeptierte Werte, übernimmt er den mit der höchsten gemeldeten Vorschlagsnummer. Eine Induktion über die Vorschlagsnummern zeigt mit Quorumschnitt und Übernahmeregel, dass ein bereits gewählter Wert erhalten bleibt.
+
+### Ein Log braucht eine zusätzliche Präfixinvariante
+
+Das Log übersetzt Einigung über Einträge in eine gemeinsame Befehlsreihenfolge. In Raft erzwingen gleiche Indizes und Terme passende Präfixe. Bei der Wahl wird das Log des Kandidaten verglichen. Vor dem Anhängen prüfen Replikate den Vorgängereintrag. Die Bestätigungsregel des Leaders verwendet Mehrheitsreplikation eines Eintrags aus seinem aktuellen Term. Ältere Einträge werden über das Präfix bestätigt. Eine Mehrheit für einen beliebigen alten Eintrag reicht dafür allein nicht.
+
+### Fortschritt hängt von der Umgebung ab
+
+Safety meint Einigung auch bei vorübergehender Verzögerung. Für Liveness muss es eine Phase geben, in der eine stabile Führung und die nötigen Austausche möglich sind. Nach einem fehlgeschlagenen Aufruf kann für den Client unklar sein, ob der Befehl bestätigt wurde. Eine Spezifikation kann daher Wiederholungen erkennen und deduplizieren. Für lokale Lesezugriffe braucht man einen Nachweis über den beobachteten Commit-Stand. Verwandte Themen sind [Unmöglichkeitsresultate](cs-distributed-impossibility), [byzantinische Fehlertoleranz](cs-byzantine-fault-tolerance) und die [Prüfung der Linearisierbarkeit](cs-linearizability-testing).
+
+
+## byzantine-fault-tolerance|Byzantinische Fehlertoleranz|pbft,hotstuff
+Byzantinische Einigung toleriert Replikate mit widersprüchlichen Meldungen. Quorumzertifikate erzwingen Überlappung, und Sperrregeln geben ihr über mehrere Views hinweg Bedeutung.
+
+### Ein Quorum braucht ehrliche Überlappung
+
+Es gebe \(n=3f+1\) Replikate, von denen höchstens \(f\) beliebig abweichen können. Ein Zertifikat enthält Stimmen aus einem Quorum der Größe \(q=2f+1\). Für zwei solche Quoren gilt
+
+\[
+|Q_1\cap Q_2|\ge 2(2f+1)-(3f+1)=f+1.
+\]
+
+Im Schnitt liegt mindestens ein ehrliches Replikat. Stimmt jedes ehrliche Replikat pro Phase und View nur für einen Wert, können dort keine widersprüchlichen Zertifikate entstehen. Authentisierung ordnet Stimmen eindeutig zu. Fehlerhafte Replikate können weiterhin widersprüchliche Aussagen machen.
+
+### Beim View-Wechsel muss die richtige Evidenz mitgehen
+
+Ein Replikat kann in zwei Views je einmal abstimmen. Das Zählargument für einen einzelnen View braucht daher eine zusätzliche Invariante. PBFT überträgt Evidenz über vorbereitete Anforderungen beim Wechsel des Primärreplikats. HotStuff verbindet Quorumzertifikate und Sperrregeln mit der bereits zertifizierten Historie. Ein Replikat prüft, ob ein Vorschlag seine Sperre respektiert oder ob ein erlaubter Fortschritt belegt ist. Die Bestätigungsregel bestimmt, wann Zertifikate eine Entscheidung rechtfertigen und welche Nachweise spätere Views erhalten müssen.
+
+### Bandbreite und Fortschritt sind eigene Fragen
+
+Ein Zertifikat kann einzelne Signaturen oder unter passenden Annahmen eine aggregierte Darstellung enthalten. Das ändert Darstellungsaufwand und Bandbreite. Die ehrliche Überlappung bleibt Teil des Beweises. Fortschritt hängt vom Zeitmodell und einem ausreichend kommunikationsfähigen View ab. Verwandte Modelle sind [Konsens bei Abstürzen](cs-distributed-consensus), [verteilte Unmöglichkeitsresultate](cs-distributed-impossibility) und gemeinsame Signaturen in der [Schwellenwertkryptographie](cs-threshold-cryptography).
+
+
+## distributed-impossibility|Unmöglichkeitsresultate verteilter Systeme|flp,partial-synchrony,failure-detectors
+Unmöglichkeitsresultate bestimmen, welche verteilten Garantien in einem Modell unvereinbar sind. FLP zeigt die Rolle unbeschränkter Verzögerung und deterministischer Entscheidungen bereits bei einem möglichen Absturz.
+
+### Was Asynchronität zulässt
+
+Im FLP-Modell erreicht eine Nachricht an einen korrekten Prozess irgendwann ihr Ziel. Es gibt aber keine bekannte endliche Grenze für Verzögerung oder Prozessgeschwindigkeit. Während eines endlichen Präfixes kann ein langsamer Prozess daher genauso aussehen wie ein abgestürzter. Konsens verlangt Einigkeit, Gültigkeit und eine Entscheidung in jeder zulässigen Ausführung. FLP schließt alle drei Eigenschaften zusammen für deterministische Protokolle mit einem möglichen Absturz aus.
+
+### Bivalenz erfasst die möglichen Entscheidungen
+
+Eine Konfiguration heißt bivalent, wenn Fortsetzungen beide Entscheidungswerte erreichen können. Gültigkeit liefert binäre Anfangskonfigurationen, die null beziehungsweise eins erzwingen. Benachbarte Anfangskonfigurationen können sich nur bei einem Prozess unterscheiden. Macht dieser keine Schritte, sehen die anderen dieselbe Ausführung. Darauf baut die Existenz einer bivalenten Anfangskonfiguration auf. Das zentrale Lemma erlaubt, durch eine passende Vorfolge einen vorgesehenen Schritt einzuplanen und zugleich Bivalenz zu bewahren. Es nutzt die Vertauschbarkeit unabhängiger Schritte. Ein zulässiger Ablauf kann eine Entscheidung so unbegrenzt hinausschieben.
+
+### Die Fortschrittsannahme ändern
+
+Partielle Synchronität kann Schranken nach unbekannter Stabilisierungszeit \(\mathrm{GST}\) voraussetzen. Schematisch gilt dann für nachfolgende Nachrichten
+
+\[
+t\ge \mathrm{GST}\quad\Longrightarrow\quad
+t_{\mathrm{delivery}}-t\le\Delta.
+\]
+
+Zeitüberschreitungen können schließlich lang genug für Fortschritt unter einem Leader werden. Fehlerdetektoren beschreiben solche Informationen abstrakt. Der Eventual-Leader-Detektor \(\Omega\) nennt schließlich an jedem korrekten Prozess denselben korrekten Leader. Randomisierter Konsens verändert die Fortschrittsaussage ebenfalls und muss die Stärke der Ablaufplanung berücksichtigen. Das betrifft [Konsens bei Abstürzen](cs-distributed-consensus), [byzantinischen Konsens](cs-byzantine-fault-tolerance) und [logische Zeit](cs-distributed-logical-time).
+
+
+## conflict-free-replicated-data-types|Konfliktfreie replizierte Datentypen|crdt-study
+Konfliktfreie replizierte Datentypen gewinnen Konvergenz aus algebraischen Gesetzen. Ein Zähler zeigt, warum komponentenweises Maximum wiederholte Nachrichten verträgt und Inkremente erhält.
+
+### Vereinigung als kleinste obere Schranke
+
+Ein zustandsbasierter CRDT ordnet Zustände nach ihrer Information. Lokale Aktualisierungen sollen den Zustand monoton vergrößern. Zusammenführung verwendet das Supremum. Kommutativität erlaubt verschiedene Zustellreihenfolgen, Assoziativität verschiedene Gruppierung und Idempotenz wiederholte Zustellung. Haben zwei Replikate dieselben Aktualisierungen verarbeitet, verlangt starke Konvergenz denselben abstrakten Zustand. Zustellung und die Regeln für Aktualisierungen bleiben Voraussetzungen.
+
+### Der Zähler merkt sich den Ursprung der Inkremente
+
+Jedes Replikat besitzt eine eigene Komponente, die nur dieses Replikat erhöht. Zustände \(x\) und \(y\) werden so verbunden
+
+\[
+(x\sqcup y)_i=\max(x_i,y_i),\qquad
+\operatorname{value}(x)=\sum_i x_i.
+\]
+
+Beispielsweise ergeben \((3,1)\) und \((2,4)\) den Zustand \((3,4)\) mit sieben Inkrementen. Das Maximum der beiden Gesamtsummen würde Änderungen verlieren. Ihre Addition würde bereits gemeinsam bekannte Änderungen doppelt zählen. Die Komponentenstruktur verhindert beides.
+
+### Entfernen hat eine eigene Bedeutung
+
+Eine Menge mit Löschoperation muss eine bereits beobachtete Hinzufügung von einer gleichzeitig erfolgten unbeobachteten unterscheiden. Ein Observed-Remove-Entwurf markiert Hinzufügungen eindeutig und hält fest, welche davon entfernt wurden. Sichere Bereinigung solcher Metadaten kann Wissen über den Fortschritt der Replikate erfordern. Operationsbasierte CRDTs können kausale Zustellung voraussetzen und Kommutativität nur für nebenläufige Operationen verlangen. Unterstützende Mechanismen behandeln [kausaler Speicher](cs-causal-distributed-storage), [logische Uhren](cs-distributed-logical-time) und [Gossip-Protokolle](cs-gossip-and-epidemic-protocols).
+
+
+## causal-distributed-storage|Kausal konsistenter verteilter Speicher|cops,lamport-time
+Kausaler Speicher stellt Abhängigkeiten eines sichtbaren Updates ebenfalls bereit. Versionsvektoren fassen zusammen, welche Präfixe der Historien einzelner Schreiber bekannt sind.
+
+### Kausalität verbindet Clientaktionen
+
+Liest ein Client ein Update und schreibt danach ein weiteres, kann das erste eine Abhängigkeit des zweiten sein. Lokale Ausführungsordnung und Beziehungen zwischen Schreiben und Lesen erzeugen durch Transitivität eine kausale Ordnung. Lesende dürfen ein neues Update nur zusammen mit den vorausgesetzten früheren Updates sehen. Unabhängige Schreiber können nebenläufige Änderungen erzeugen. Deren relative Ordnung folgt nicht aus Kausalität. Der Speicher braucht Regeln für Darstellung oder Auflösung ihrer Werte.
+
+### Ein Versionsvektor prüft Sichtbarkeit
+
+Jede Komponente erfasse ein lückenlos bekanntes Präfix der Aktualisierungen eines Schreibers. Verlangt ein eintreffendes Update Abhängigkeitsvektor \(D\) und besitzt das Replikat Anwendungsstand \(V\), genügt für die Abhängigkeiten
+
+\[
+D\le V \quad\Longleftrightarrow\quad
+\forall i,\ D_i\le V_i .
+\]
+
+Eine Notiz zu einem hochgeladenen Anhang darf etwa an einem Replikat erst sichtbar werden, wenn dort die referenzierte Version des Anhangs vorliegt. Das Zurückhalten bis zu dessen Eintreffen erhält die Kausalität. Ein Zähler mit Lücken würde denselben Vergleich nicht rechtfertigen.
+
+### Konflikte, Bereinigung und Verfügbarkeit
+
+Eine Abhängigkeitsprüfung kann Sichtbarkeit an einem Replikat verzögern, obwohl das Schreiben lokal bestätigt wurde. Protokolle wie COPS trennen die Datenübertragung von der Prüfung benötigter Versionen. Beim Bereinigen alter Versionen müssen Referenzen von Clients und Replikaten berücksichtigt werden. Bei einer Netztrennung legt die Sitzungsgarantie fest, welche Daten der Dienst ohne erreichbare Abhängigkeiten zurückgeben darf. Verwandt sind [logische und hybride Uhren](cs-distributed-logical-time), Konvergenz bei [replizierten Datentypen](cs-conflict-free-replicated-data-types) und die stärkere Echtzeitbedingung der [Linearisierbarkeit](cs-linearizability-testing).
+
+## distributed-transactions|Verteilte Transaktionsprotokolle|paxos-commit,snapshot-isolation
+Verteilte Transaktionen benötigen eine gemeinsame Commit-Entscheidung und eine zulässige Ausführungsordnung. Dauerhafte Vorbereitung und Sichtbarkeit nach Zeitstempeln erfüllen verschiedene Aufgaben.
+
+### Ein vorbereiteter Teilnehmer hat eine Zusage gemacht
+
+Beim Zwei-Phasen-Commit bittet ein Koordinator alle Teilnehmer um Vorbereitung. Eine Ja-Stimme bedeutet, dass der Teilnehmer Ressourcen und vorgesehene Schreibvorgänge für einen späteren Commit dauerhaft festgehalten hat. Für Commit müssen alle Teilnehmer Ja gestimmt haben.
+
+\[
+\mathrm{Commit}\ \Longrightarrow\
+\bigwedge_i(v_i=\mathrm{yes}).
+\]
+
+Auch die endgültige Entscheidung muss dauerhaft gespeichert und verbreitet werden. Nach einer Ja-Stimme darf ein Teilnehmer ohne bekannte Entscheidung nicht allein abbrechen. Ein Commit könnte andernorts bereits protokolliert und mitgeteilt worden sein.
+
+### Absturz als Test der Wiederherstellung
+
+Fällt der Koordinator nach dauerhaftem Commit, aber vor der letzten Benachrichtigung aus, muss die wiederhergestellte Entscheidung zum Commit auch beim letzten Teilnehmer führen. Für diesen Teilnehmer kann ein Lauf ohne jemals erfolgten Commit bis zur nächsten Nachricht gleich aussehen. Deshalb kann das einfache Verfahren blockieren. Eine Replikation der Entscheidung durch Konsens ändert die Ausfallannahmen. Die Vorbereitung der eigentlichen Transaktion bleibt erforderlich.
+
+### Atomarer Commit und Isolation brauchen eigene Beweise
+
+Verteiltes MVCC kann Lesezeitstempel vergeben und pro Partition kompatible Versionen bereitstellen. Ein Snapshot stabilisiert die Sicht auf Daten. Für Serialisierbarkeit muss der Beweis außerdem unzulässige Abhängigkeiten zwischen nebenläufigen Lese- und Schreibzugriffen ausschließen. Zwei Transaktionen können verschiedene Schlüssel ändern und sich jeweils auf einen alten Wert des anderen verlassen. Ein gemeinsames Ergebnis pro Transaktion verhindert diesen Zyklus nicht. Dazu passen [Snapshot-Isolation](cs-multiversion-concurrency-control), [Konsens](cs-distributed-consensus) und die Echtzeitspezifikation der [Linearisierbarkeit](cs-linearizability-testing).
+
+## linearizability-testing|Prüfung der Linearisierbarkeit|linearizability,porcupine
+Linearisierbarkeit fragt nach einer legalen sequentiellen Erklärung nebenläufiger Operationen, die ihre Echtzeitordnung erhält. Ein Historienprüfer sucht diese Erklärung und kann ein endliches Gegenbeispiel zeigen.
+
+### Echtzeit schränkt mögliche Reihenfolgen ein
+
+Eine Operation dauert vom Aufruf \(i_A\) bis zur Antwort \(r_A\). Zwei nicht überlappende Operationen erfüllen
+
+\[
+r_A<i_B \quad\Longrightarrow\quad A<_H B.
+\]
+
+Eine Linearisierung muss diese Teilordnung erweitern und unter der sequentiellen Spezifikation die aufgezeichneten Ergebnisse erzeugen. Überlappende Operationen dürfen in beiden Reihenfolgen geprüft werden, sofern das Objektverhalten passt. Für noch laufende Operationen braucht eine unvollständige Historie eine festgelegte Ergänzungsregel.
+
+### Derselbe Lesewert kann gültig oder ungültig sein
+
+Ein Register beginnt bei null. Ist ein Schreibzugriff auf eins abgeschlossen, bevor ein Lesen beginnt, kann dieses ohne weiteres Schreiben nicht null ergeben. Überlappen die Zugriffe, kann ein Lesen von null vor dem Schreiben linearisiert werden. Die Zeitgrenzen liefern also die Ordnungsbedingungen. Erst die Registersemantik entscheidet, ob das Ergebnis möglich ist.
+
+### Die Suche braucht eine aussagekräftige Historie
+
+Ein Prüfer kann aus den zulässigen nächsten Operationen wählen, die Modellspezifikation anwenden und bei einer falschen Ausgabe zurückgehen. Memoisierung vermeidet wiederholte Prüfungen derselben Modellzustände und Restoperationen. Einzelne Schlüssel lassen sich nur bei passender Zerlegbarkeit der Spezifikation getrennt prüfen. Tests im Stil von Jepsen erzeugen durch kontrollierte Störungen unterschiedliche Historien. Erfolgreiche endliche Tests belegen die geprüften Abläufe. Verwandte Themen sind [verteilter Konsens](cs-distributed-consensus), [Transaktionsisolation](cs-multiversion-concurrency-control) und Spezifikationen aus der [nebenläufigen Separationslogik](cs-concurrent-separation-logic).
+
+## distributed-logical-time|Logische Zeit in verteilten Systemen|lamport-time,fidge,hlc
+Logische Uhren kodieren Abhängigkeiten zwischen Ereignissen. Vektoruhren erkennen Nebenläufigkeit im gewählten Modell. Hybride Uhren ergänzen eine angenäherte physische Zeit.
+
+### Die kausale Ordnung entsteht aus Ereigniskanten
+
+Ereignisse desselben Prozesses sind lokal geordnet. Das Senden einer Nachricht liegt vor ihrem Empfang. Der transitive Abschluss ergibt Happens-before. Eine Lamport-Uhr erhöht ihren Wert lokal und springt über empfangene Zeitstempel hinaus. Sie garantiert
+
+\[
+a\to b\quad\Longrightarrow\quad L(a)<L(b).
+\]
+
+Die Umkehrung gilt nicht allgemein. Unabhängige Prozesse können verschiedene Zählerstände haben. Prozesskennungen können Gleichstände brechen und eine kausal verträgliche Totalordnung liefern, die zusätzliche Vergleiche enthält.
+
+### Ein Vektor erkennt Nebenläufigkeit
+
+Zwei Prozesse starten bei null. Nach je einem Ereignis lauten ihre Vektoren \((1,0)\) und \((0,1)\). Keiner liegt komponentenweise unter dem anderen. Das zeigt Nebenläufigkeit. Empfängt der zweite Prozess den Zeitstempel des ersten Ereignisses, bildet er das komponentenweise Maximum und erhöht seine eigene Komponente. Das ergibt \((1,2)\). Die Nachricht macht das erste Ereignis zum Vorgänger. Die Aussage setzt festgelegte Prozessidentitäten und Aktualisierungsregeln voraus. Die Zahl der Komponenten wächst mit der Mitgliedermenge.
+
+### Hybride Uhren verbinden Kausalität und physische Zeit
+
+Eine hybride logische Uhr ergänzt einen physikalisch orientierten Zeitwert um einen logischen Gleichstandsanteil. Sie vergleicht lokale physische Zeit, den letzten lokalen Zeitstempel und den empfangenen Stempel. Wiederholt sich der größte Zeitwert, erhöht sie den logischen Anteil. Das Paar kann Kausalität erhalten, auch wenn physische Uhren abweichen. Für Aussagen über echte Zeit benötigt das Protokoll weiterhin Unsicherheitsschranken. Dazu passen [kausaler Speicher](cs-causal-distributed-storage), Zeitannahmen beim [Konsens](cs-distributed-impossibility) und [verteilte Transaktionen](cs-distributed-transactions).
+
+## gossip-and-epidemic-protocols|Gossip- und Epidemieprotokolle|epidemic,swim
+Gossip-Protokolle verbreiten Daten durch zufällige lokale Austausche. Ihre Kosten hängen vom Stichprobenmodell ab. Spätere Reparatur braucht eine passende Regel zum Zusammenführen.
+
+### Eine idealisierte Push-Runde zählen
+
+Es seien \(N\) Mitglieder erreichbar, darunter \(m\) mit einem bestimmten Update. Jedes informierte Mitglied wählt unabhängig genau ein zufälliges Ziel einschließlich sich selbst. Ein festes uninformiertes Mitglied wird mit Wahrscheinlichkeit \((1-1/N)^m\) verfehlt. Aus Linearität des Erwartungswerts folgt
+
+\[
+\mathbb E[I_{t+1}\mid I_t=m]
+ =m+(N-m)\bigl[1-(1-1/N)^m\bigr].
+\]
+
+Für diesen Erwartungswert müssen die Indikatoren der Mitglieder nicht unabhängig sein. Zu Beginn wächst die Zahl ungefähr multiplikativ. Gegen Ende treffen viele Austausche bereits informierte Mitglieder, und die letzten benötigen weitere Runden.
+
+### Anti-Entropie repariert ausgelassene Änderungen
+
+Replikate können Prüfsummen oder Versionszusammenfassungen vergleichen und fehlende Daten übertragen. Die Zusammenfassung muss festlegen, welche Gleichheit ihre Übereinstimmung belegt. Bei doppelten und umgeordneten Nachrichten kann eine idempotente, reihenfolgeunabhängige Vereinigung die Korrektheit bewahren. Veraltete Mitgliederdaten oder Netztrennung können das Modell gleichverteilter Auswahl verletzen. Fortschritt hängt von den Kommunikationspfaden und erreichbaren Phasen ab.
+
+### Verbreitung und Fehlererkennung
+
+Mitgliedschaft im Stil von SWIM nutzt direkte oder indirekte Prüfungen und verbreitet Änderungen des Mitgliederstands. Eine Zeitüberschreitung begründet zunächst einen Verdacht. Das Zeitmodell entscheidet, wann daraus zuverlässig ein Ausfall folgt. Doppelte Verbreitung ohne gemeinsame Entscheidung passt zu [konfliktfreien replizierten Datentypen](cs-conflict-free-replicated-data-types). Ordnungsinformation liefern [logische Uhren](cs-distributed-logical-time) und [kausaler Speicher](cs-causal-distributed-storage). Zeitannahmen begrenzen auch die [Fehlererkennung](cs-distributed-impossibility).
+
+## disaggregated-distributed-computing|Disaggregiertes verteiltes Rechnen|legoos,farm
+Disaggregation bündelt etwa Speicher über mehrere Rechner. Die Trennung von Kapazität und Rechenleistung bringt entfernte Latenz, Besitzregeln und Wiederherstellung in die Schnittstelle.
+
+### Latenz kann eine schnelle Verbindung dominieren
+
+Für einen entfernten Transfer der Größe \(S\) gilt in einem einfachen Modell als untere Schranke
+
+\[
+T\gtrsim L+\frac{S}{B},
+\]
+
+Dabei ist \(L\) die Laufzeit der Verbindung samt Protokoll und \(B\) die nutzbare Bandbreite. Eine Zeigerkette mit vier abhängigen entfernten Lesezugriffen bezahlt vier Latenzintervalle, auch wenn jeder Zugriff wenige Bytes überträgt. Unabhängige Anfragen können parallel ausstehen. Platzierung, Bündelung und Prefetching sind daher neben der Spitzendatenrate entscheidend.
+
+### Entfernter Zugriff braucht Besitzregeln
+
+RDMA kann autorisierte Zugriffe ohne entfernte CPU im Datenpfad ausführen. Die Software registriert weiterhin Speicher und legt Rechte, deren Gültigkeitsdauer und die Lebenszeit aktiver Puffer fest. Disaggregierte Entwürfe können Allokation und Schutz in einen eigenen Speicherdienst legen oder Metadaten replizieren. Synchronisation zwischen Schreibenden und Lesenden bleibt Aufgabe des Protokolls.
+
+### Ausfall gehört zum Speichermodell
+
+Nach einem Ausfall des Rechenknotens können entfernte Allokationen bestehen bleiben. Ein ausgefallener Speicherknoten kann dagegen Anwendungszustand vernichten. Vor Freigabe muss klar sein, dass alte Operationen den Speicher nicht mehr erreichen. Wiederherstellung kann Replikation, protokollierten Besitz oder eine dauerhafte Kopie nutzen. LegoOS und FaRM untersuchen unterschiedliche Ressourcengrenzen. Anknüpfungspunkte sind [persistenter Speicher](cs-persistent-memory), [Kernel-Bypass](cs-kernel-bypass-networking) und [verteilte Transaktionen](cs-distributed-transactions).

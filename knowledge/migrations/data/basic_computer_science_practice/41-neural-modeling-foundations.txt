@@ -1,0 +1,339 @@
+# Neural Modeling Foundations|undergrad|deep-learning-book
+
+## neural-tensor-axis-and-shape|Tensor Axes and Shapes
+A tensor shape records how many positions lie along each axis. Name axes separately so equal lengths do not hide different roles.
+
+### Trace a batch
+
+A shape \((4,3)\) can represent four examples with three features. Swapping its axes would put features first. The numerical dimensions alone cannot identify the task meaning. See [row and column indices](grouped-row-and-column-indices).
+
+### Prevent silent mismatches
+
+Add a test where batch size differs from feature count so an accidental transpose changes the shape visibly. [Tensor broadcasting contracts](tensor-shapes-and-broadcasting) explain how some shape errors can otherwise appear to work.
+
+## neural-scalar-neuron-with-bias|A Single Weighted Unit with a Bias
+A unit can compute a weighted sum plus a bias, then apply an activation according to the layer definition.
+
+### Work a two-feature value
+
+With weights \(2,-1\), input \(3,4\), and bias one, the input score is \(2\cdot3-4+1=3\). This is the same arithmetic as a [linear score](learning-linear-prediction-from-weights).
+
+### Keep the intermediate observation
+
+A nonlinear activation can transform the score before it is passed on. Reading only the final activation can hide why a value was clamped or rescaled. [Intermediate bindings](local-intermediate-values) are useful when tracing the unit.
+
+## neural-relu-before-and-after-zero|The Rectified Linear Unit at Its Boundary
+A rectified linear unit maps negative inputs to zero and preserves nonnegative inputs under the usual \(\max(0,x)\) definition.
+
+### Trace three values
+
+Inputs minus two, zero, and five give zero, zero, and five. A layer activates each score according to that rule. See [a weighted unit](neural-scalar-neuron-with-bias) for how the scores can be computed.
+
+### Check the derivative convention
+
+The classical derivative is zero on the negative side and one on the positive side, with no derivative at zero. Automatic differentiation frameworks choose how to handle that boundary. See [boundary tests](boundary-test-cases).
+
+## neural-dense-layer-matrix-shape|Shapes in a Dense Layer
+A dense layer computes several weighted output scores per example. Its weight matrix pairs input features with those output units.
+
+### Trace one convention
+
+Rows of an input array can hold examples with three features. Multiplying by weights of shape \((3,2)\) gives two scores per example before adding a compatible bias. [Matrix–vector products](numerics-matrix-vector-product-by-rows) illustrate the per-example computation.
+
+### Check bias placement
+
+A two-element bias can apply one value to each of the two outputs. Shape tests should define the feature, batch, and output axes rather than infer them. See [tensor axes](neural-tensor-axis-and-shape).
+
+## neural-forward-pass-through-two-layers|Tracing a Forward Pass Through Two Layers
+A forward pass composes layer calculations to produce a prediction from one input and a fixed set of parameters.
+
+### Trace two scalar layers
+
+Let the first layer return ReLU of \(2x-1\), and the second multiply that result by three. Input two gives first score three, activation three, and output nine. Input zero gives activation and output zero. See [ReLU's boundary](neural-relu-before-and-after-zero).
+
+### Use trace checkpoints
+
+Record the intermediate score and activation so a mismatch can be located before the final result. [Function composition](composing-two-functions) describes the stage dependency.
+
+## neural-logits-and-prediction-order|Logits Before Normalization
+A multiclass prediction can begin with real-valued scores called logits. Softmax converts them to nonnegative probabilities with total one.
+
+### Trace an ordered example
+
+Logits 1, 3, and 2 assign the largest softmax probability to the second item because exponentiation is increasing and the denominator is common. The scores themselves need not total one. See [probability mass tables](probability-mass-as-a-table).
+
+### Preserve the useful quantity
+
+Choosing the largest logit can give the same class as choosing the largest softmax probability. Calibrated confidence requires a separate evaluation. [Interpreting predicted probabilities](eval-score-is-not-a-calibrated-probability) gives that context.
+
+## neural-softmax-on-two-equal-scores|Softmax on Two Scores
+Softmax assigns probabilities proportional to exponentiated scores. The common denominator normalizes them across the chosen class axis.
+
+### Trace equal and unequal results
+
+Scores zero and zero yield \(1/2,1/2\). Scores zero and \(\log 3\) have exponentials one and three, so the probabilities are \(1/4,3/4\). The second remains the preferred class under maximum-score selection. See [logits and ordering](neural-logits-and-prediction-order).
+
+### Shift safely
+
+Subtracting a common constant preserves the ratios because the same positive factor cancels. [Stable softmax](stable-softmax) shows how to avoid very large intermediate exponentials.
+
+## neural-log-loss-two-probabilities|Negative Log Probability as a Classification Loss
+For a known correct class, negative log loss increases as the assigned probability falls. The logarithm base should be consistent with the stated metric.
+
+### Compare two predictions
+
+Giving the observed class probability one half incurs \(\log 2\). Giving it one quarter incurs \(\log 4\), twice as much under the same log base. See [probability estimates and actions](learning-class-probability-and-decision).
+
+### Calculate from a stable representation
+
+A reported probability rounded to zero may be unsuitable for a direct log computation. Well-designed losses can work from logits. See [proper scoring rules](proper-scoring-rules) for why probability scores reward accurate distributions.
+
+## neural-chain-rule-through-a-composition|The Chain Rule Through Two Scalar Operations
+When one differentiable operation feeds another, the chain rule multiplies their relevant local derivatives along the composition.
+
+### Trace a simple loss
+
+Let \(u=2w\) and \(L=u^2\). At w=3, u is six and \(dL/dw=2u\cdot2=24\). [Function composition](function-composition-order) fixes which intermediate each derivative uses.
+
+### Check the result independently
+
+The combined expression is \(4w^2\), whose derivative at three is also 24. A numerical comparison can provide another check within tolerance. See [finite differences](numerics-central-difference-symmetry).
+
+## neural-adding-gradient-contributions|Adding Gradient Contributions Along Two Paths
+When an intermediate quantity contributes to a result through several paths, its derivative includes a contribution from each path.
+
+### Trace a small graph
+
+Let \(L=w^2+3w\). At w=2 the square contributes four and the linear term contributes three, giving derivative seven. Dropping either path changes the update. [Task graphs](parallel-task-graph-and-runnable-work) help visualize shared dependencies.
+
+### Connect to automatic differentiation
+
+Reverse traversal can accumulate both contributions at the shared node before continuing. See [reverse-mode differentiation](reverse-mode-autodiff) for the general rule.
+
+## neural-one-gradient-descent-update|One Gradient Descent Update
+A gradient descent step subtracts a positive step size times the gradient at the current parameters.
+
+### Work a scalar step
+
+For \(L(w)=(w-3)^2\), the gradient at w=1 is minus four. With step size 0.1 the next value is \(1-0.1(-4)=1.4\), moving toward three. [Scalar chain-rule examples](neural-chain-rule-through-a-composition) show the derivative calculation.
+
+### Check the new loss
+
+The loss decreases from four to 2.56 on this step. A different step size can move too far. See [learning rates](neural-step-size-and-overshooting).
+
+The same update for the quadratic loss can be written in terms of the current distance from its minimum.
+
+\[
+w_{k+1}-3 = (1-2\eta)(w_k-3).
+\]
+
+Here \(\eta\) is the learning rate. At 0.1 each update multiplies the signed distance by 0.8 in exact arithmetic. This explains why the one-step calculation moves toward three without crossing it.
+
+## neural-step-size-and-overshooting|A Step Size Can Overshoot a Minimum
+A learning rate sets how far a gradient update moves. The curvature of the loss helps determine a useful range.
+
+### Trace a quadratic
+
+For \(L(w)=w^2\) starting at one, a rate 0.25 gives next value 0.5. A rate one gives minus one with the same loss. A rate 1.5 gives minus two and larger loss. See [the gradient update](neural-one-gradient-descent-update).
+
+### Inspect a learning trace
+
+Record loss and update size across iterations, with the schedule and units documented. [Iteration progress](loop-progress-conditions) gives the underlying distinction between updating and approaching a goal.
+
+## neural-batch-and-epoch-counts|Examples, Batches, and Training Epochs
+A batch groups examples for one update under the training loop. An epoch commonly refers to one complete pass over a training set.
+
+### Trace an uneven split
+
+With ten examples and batch size four, a pass can contain groups of four, four, and two when the tail is used. Dropping the tail changes which examples contribute. See [batch boundaries](fixed-size-batches).
+
+### Keep comparisons fair
+
+Increasing batch size changes update count per epoch in a standard loop. Report both units when comparing training runs. [Mini-batch gradients](mini-batch-gradient-descent) explain variation in the updates.
+
+## neural-mean-or-sum-across-a-batch|Mean and Sum Reductions of Training Loss
+A training objective can sum or average losses across examples. The reduction changes gradient scale and batch-size dependence.
+
+### Trace a short batch
+
+Losses 2, 1, and 3 give sum six and mean two. If every example is repeated and no other term changes, the sum doubles while the mean stays two. [Weighted averaging](data-unweighted-means-and-weighted-means) determines how unequal batches combine.
+
+### Trace one update
+
+If all example gradients are summed rather than averaged, a fixed learning rate may apply a larger step. See [gradient descent updates](neural-one-gradient-descent-update).
+
+## neural-train-and-evaluation-modes|Training and Evaluation Modes of a Model
+Some neural layers use different rules during fitting and scoring. Evaluation should apply the intended inference behavior explicitly.
+
+### Trace a scaling layer
+
+A normalization layer can compute statistics across a training batch and later use stored statistics under an inference rule. See [normalization layer axes](normalization-layers).
+
+### Check stable predictions
+
+Evaluate the same held-out example under compatible batch contexts and check what variation is promised. [Serving-time preprocessing](eval-checking-the-same-preprocessing-at-serving-time) addresses a related mode boundary.
+
+## neural-dropout-on-an-activation|Dropping Activations During Training
+Dropout randomly masks selected activations during training. An implementation can adjust retained values so the expected activation under that rule is preserved.
+
+### Trace inverted dropout
+
+With retention probability one half and input activation six, the masked value is zero half the time and twelve half the time in an inverted dropout convention. Expected value stays six. See [expectation](expectation-as-weighted-average).
+
+### Use the intended evaluation mode
+
+Ordinary inference for this convention uses the unmasked activation six. [Training and evaluation modes](neural-train-and-evaluation-modes) describe how a scoring call selects that behavior.
+
+## neural-normalizing-the-correct-axis|Choosing an Axis for Normalization
+Normalization estimates a center and scale over a selected set of positions. The axis choice changes which values share those statistics.
+
+### Trace two examples
+
+With rows \((1,3)\) and \((5,7)\), a mean over features is two for the first row and six for the second. A mean across examples is three for the first feature and five for the second. See [tensor axis roles](neural-tensor-axis-and-shape).
+
+### Test unequal shape and values
+
+A fixture with deliberately unequal row means and column means reveals a swapped axis. [Normalization layers](normalization-layers) give common choices and contracts.
+
+## neural-passing-a-skip-connection|A Skip Connection Adds an Earlier Representation
+A residual block can add its input representation to a calculated change when dimensions and semantics permit.
+
+### Trace a scalar case
+
+An input five and a predicted change minus two give block output three. A zero change leaves the input unchanged under addition. [Identity elements for folds](identity-element-for-a-fold) show the zero rule.
+
+### Check the representation match
+
+Adding vectors requires compatible shapes and intended alignment. A projection can be used when learned changes target another representation under the model design. See [residual connections](residual-connections).
+
+## neural-convolution-one-dimensional-window|A One-Dimensional Convolution-Style Layer
+A neural layer can reuse the same small weights across positions, operating on a moving window under its stride and boundary conventions.
+
+### Trace cross-correlation form
+
+With inputs 2, 5, and 8 and weights 1, minus 1 applied in their written order, the two valid windows yield minus three and minus three. [Window iteration](sliding-window-fixed-length) identifies those positions.
+
+### Check the application convention
+
+Many neural libraries call this unflipped rule convolution. Padding and stride change which positions contribute. [Shared weights and equivariance](convolution-and-equivariance) explain why the same weights recur.
+
+## neural-max-pool-two-windows|Max Pooling over Two Windows
+Max pooling outputs the largest value from each window. The window shape, stride, and padding determine which input values are considered.
+
+### Trace four activations
+
+With values 1, 7, 3, 2 and two disjoint windows of two, the outputs are seven and three. See [running extremes](minimum-and-maximum-together) for finding each maximum.
+
+### Account for information discarded
+
+Several patterns can have the same window maximum. Retain a separate location when following computations need it, and check ties if the location is exposed. [Sequence ordering](sequences-of-events) gives a rule for equal candidates.
+
+## neural-receptive-field-of-stacked-windows|A Receptive Field Through Stacked Windows
+A unit's receptive field comprises positions in the input that can influence its computed value under the layer layout.
+
+### Trace two stride-one layers
+
+With valid windows of width three, an output in the second layer uses three neighboring first-layer outputs. Those can span five original inputs. See [one-dimensional windows](neural-convolution-one-dimensional-window).
+
+### Check the edges
+
+Padding and strides can change what field is available at the boundaries. A simple shape trace can label original positions contributing to each intermediate. [Slice boundaries](sequence-slice-boundaries) help express window ranges.
+
+## neural-embedding-row-lookups|Embedding Vectors as Row Lookups
+An embedding table assigns a learned vector to each supported ID. Looking up a sequence preserves the number and order of those IDs.
+
+### Trace two tokens
+
+If IDs 3 and 5 index rows with four components each, the two-token result has shape \((2,4)\) under token-major layout. See [tensor axes](neural-tensor-axis-and-shape).
+
+### Use the trained vocabulary
+
+Changing which token owns ID three changes which vector the model reads. Keep the mapping consistent between fitting and inference. [Token embeddings and subwords](tokens-and-embeddings) explain that representation.
+
+## neural-padding-tokens-and-masked-positions|Padding and Masks for Different Sequence Lengths
+Batching sequences of different lengths can add padding positions. A mask can tell operations which positions count as actual input.
+
+### Trace two lengths
+
+Sequences of lengths two and four can both occupy four slots, with the first mask marking only its first two. An average over all four slots would dilute the short sequence under a simple zero-padding rule. See [missing inputs](missing-data-propagation).
+
+### Test the masked interface
+
+Compare a sequence alone with the same sequence in a padded batch under the model's expected semantics. [Axis selection](neural-normalizing-the-correct-axis) helps identify where masking must apply.
+
+## neural-attention-as-a-weighted-sum|An Attention Output as a Weighted Sum
+An attention operation can combine value vectors using weights computed from query and key relationships.
+
+### Trace two scalar values
+
+With weights \(1/4\) and \(3/4\) on values two and six, the result is five. A different query can produce a different weighted combination without changing either value. See [weighted means](data-unweighted-means-and-weighted-means).
+
+### Keep the score and weight stages separate
+
+Raw dot-product scores are not the weights in softmax attention. A normalization and any relevant mask intervene. [Scaled dot-product attention](attention-mechanism) gives the full calculation.
+
+## neural-causal-mask-and-available-context|A Causal Mask Limits Which Positions Can Contribute
+An autoregressive sequence position can use earlier positions under a causal visibility rule. A mask enforces that dependency before attention weights are chosen.
+
+### Trace a three-position sequence
+
+At the second position, an ordinary causal pattern may admit positions one and two while blocking three. This is a model statement about which information is available under the chosen prediction shift. See [feature timing](eval-when-a-feature-was-available).
+
+### Test a meaningful change
+
+Changing a later token should not alter an earlier position's result when the model promises that dependency rule. [Attention weights](neural-attention-as-a-weighted-sum) describe where the mask matters.
+
+## neural-autoregressive-step-by-step|Producing a Sequence One Element at a Time
+An autoregressive model predicts a next element from the available prefix and can reuse the chosen result as part of the next prefix.
+
+### Trace two steps
+
+After an initial token A, the model may select B. Its next prediction can depend on A and B. A different first selection can change the next distribution. See [conditional probabilities](conditional-probability-with-counts).
+
+### Keep generation settings identifiable
+
+A fixed selection rule and a sampling rule can produce different sequences from the same scores. Document the method and stopping rule. [Autoregressive decoding](autoregressive-decoding) gives the underlying factorization.
+
+## neural-softmax-temperature-score-division|Temperature Changes a Softmax Distribution
+A positive temperature can divide logits before softmax, controlling how strongly score differences affect the resulting probabilities.
+
+### Trace two logits
+
+For scores zero and \(\log 3\), temperature one gives proportions 1 to 3. At temperature two these become 1 to \(\sqrt{3}\), a less concentrated choice. See [softmax on two scores](neural-softmax-on-two-equal-scores).
+
+### Choose where temperature is used
+
+A sampling setting and independently calibrated probability estimates have different purposes. Check the selected distribution under its intended rule. [Score calibration](eval-score-is-not-a-calibrated-probability) covers the latter.
+
+## neural-fitting-and-loading-a-checkpoint|Loading a Model Checkpoint with Its Configuration
+A checkpoint can record parameters or a fuller training state. The required configuration depends on whether the next operation is scoring or resuming training.
+
+### Trace a vocabulary mismatch
+
+The same learned embedding rows can mean different things with a changed token-ID mapping. Include that mapping or a compatible version identifier. See [embedding row lookups](neural-embedding-row-lookups).
+
+### Verify a known result
+
+After loading, run a fixed synthetic input and compare the expected score under the intended evaluation mode. [Versioned evaluation](eval-keeping-model-and-data-versions-together) describes why this evidence needs the artifact identity.
+
+## neural-shape-test-for-a-small-model|Checking Shapes Through a Small Neural Model
+A shape trace states which axis each layer transforms, preserves, or aggregates, allowing errors to be found before comparing results.
+
+### Trace a batch example
+
+Two examples with three features pass into a layer with four outputs, producing shape \((2,4)\) under the chosen convention. Another layer can map each row to one score. See [dense layer shapes](neural-dense-layer-matrix-shape).
+
+### Check values as well
+
+A shape can be correct while feature contents are permuted. Use independent expected values for at least one small input. [Test inputs that distinguish outputs](tests-that-separate-bad-outputs) guide that choice.
+
+## neural-checking-a-gradient-by-finite-difference|Checking a Gradient with a Finite Difference
+An independent finite difference can estimate how a small change in one parameter affects loss and can be compared with the computed gradient.
+
+### Trace a scalar example
+
+For \(L(w)=w^2\), the central difference at three gives six in exact arithmetic for any nonzero step. [Centered differences](numerics-central-difference-symmetry) explain the cancellation.
+
+### Control randomness and precision
+
+Use a reproducible small input and a step suitable for the runtime. At a nondifferentiable boundary, a gradient convention can differ from a finite difference. See [ReLU derivatives](neural-relu-before-and-after-zero).

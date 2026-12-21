@@ -1,0 +1,201 @@
+# Representation Theory and Abstract Algebra|extreme|representations
+
+## representation-theory|Representation Theory|representations,lie
+Representations organize linear symmetries through weights, characters, and tensor products, with different classification tools for different symmetry groups.
+
+### Comparing the same symmetry across categories
+
+A linear representation of a group is a homomorphism to invertible linear maps. An algebraic representation of an algebraic group adds the requirement that the action be algebraic. Differentiating a representation of a complex Lie group gives a Lie algebra action. Integration in the other direction can depend on the global form of the group. For instance a highest weight that is allowed for \(\mathrm{SL}_2\) need not descend to \(\mathrm{PGL}_2\), because the center can act nontrivially. The [weight lattice](weights-roots) records this distinction.
+
+### Decomposing a tensor square in two ways
+
+Let \(V\) be the standard two-dimensional complex representation of \(\mathrm{SL}_2\). Interchanging tensor factors commutes with the group. The \(+1\) and \(-1\) eigenspaces of this interchange give
+
+\[V\otimes V\simeq\operatorname{Sym}^2 V\oplus\bigwedge\nolimits^2V.\]
+
+The exterior square is the determinant line, trivial for this group. The symmetric square has torus weights \(2,0,-2\), obtained from products of weight \(1\) and weight \(-1\) vectors. Raising and lowering operators connect its three weight spaces, proving irreducibility. At a diagonal element with entries \(z,z^{-1}\), the character identity is \((z+z^{-1})^2=(z^2+1+z^{-2})+1\). This gives both a decomposition and a check on the [symmetric-power eigenvalues](symmetric-power-representations).
+
+### When character data suffice
+
+For complex finite groups, character orthogonality determines multiplicities. In finite-dimensional complex semisimple Lie algebra theory, dominant highest weights classify irreducibles. Over a field of characteristic dividing a finite group's order, extensions can survive and traces alone can lose structure. See [Maschke's theorem](maschke) for the simplest obstruction. Tensor products with geometric definitions lead to [geometric representation theory](adv-geometric-representation-theory), while [Tannaka reconstruction](adv-tannaka-duality-and-tensor-categories) asks in what sense the whole symmetry can be recovered from its tensor category.
+
+## geometric-representation-theory|Geometric Representation Theory|satake,hotta
+Geometric representation theory realizes representations through sheaves, cohomology, and correspondences on spaces with symmetry.
+
+### A resolution over the nilpotent cone
+
+For a complex reductive group \(G\), the Springer resolution has points \((x,B)\) where \(x\) is nilpotent and lies in the nilpotent radical of the Lie algebra of a Borel subgroup \(B\). Projection keeps \(x\). The fibers record flags adapted to \(x\). The cohomology of these Springer fibers carries an action of the [Weyl group](weyl-groups), constructed by geometric correspondences. The action does not require a literal Weyl group action on each fiber as an ordinary space.
+
+### Two fibers for rank one
+
+For \(G=\mathrm{GL}_2(\mathbb C)\), the fiber over a nonzero nilpotent is the single invariant line \(\ker x=\operatorname{im}x\). Over \(x=0\) every line works and the fiber is \(\mathbb P^1\). The fibers therefore have different cohomology. With the usual normalization making the top cohomology over a regular nilpotent trivial as a Weyl representation, the top cohomology over zero affords the sign representation. Changing the normalization of the Springer action twists by sign. The example distinguishes the action on cohomology from an action obtained by simply permuting the flags of one point.
+
+### Satake uses a different geometric space
+
+In geometric Satake one uses the affine Grassmannian \(G((t))/G[[t]]\). Its equivariant perverse sheaves form a tensor category under convolution, and over complex coefficients this category identifies with representations of the [dual group](langlands-dual-groups).
+
+\[\bigl(\operatorname{Perv}_{G[[t]]}(\operatorname{Gr}_G),\star\bigr)
+ \simeq\operatorname{Rep}(\check G).\]
+
+For a minuscule coweight the associated closed orbit is an ordinary smooth homogeneous space. For \(\mathrm{GL}_2\) the coweight \((1,0)\) gives \(\mathbb P^1\) and corresponds to the standard two-dimensional representation. More general orbit closures require intersection cohomology. Convolution tracks how modifications of a bundle can be composed. It supplies the local operation used in [geometric Langlands](adv-geometric-langlands). Compare [ordinary representation theory](adv-representation-theory) and [sheaf gluing](sheaves).
+
+## categorical-representation-theory|Categorical Representation Theory|klr,lauda
+Categorification replaces operators by functors and equations by coherent isomorphisms, retaining information lost by a Grothendieck group.
+
+### A linear action with higher morphisms
+
+A categorical action of a root system assigns categories to weights and functors \(E_i,F_i\) moving among them. Natural transformations such as dots and crossings encode relations between compositions. An identity in the decategorified module may arise from an actual direct-sum decomposition of functors and can carry specified maps between the summands. Applying a graded Grothendieck group sends direct sums to sums and grading shifts to powers of the quantum parameter.
+
+### The two-strand nilHecke test
+
+In the one-color case take polynomials \(k[x_1,x_2]\). A crossing acts by a divided-difference operator \(\partial(f)=(f-sf)/(x_1-x_2)\), where \(s\) exchanges the two variables. The numerator is divisible by their difference, and the quotient is symmetric. Thus \(\partial^2=0\). Direct calculation gives the accompanying dot relation.
+
+\[\partial(x_1f)-x_2\partial(f)=f.\]
+
+The operators preserve the graded convention if the variables have degree two and the crossing has degree minus two. These identities model the nilHecke relations in the positive half of the \(\mathfrak{sl}_2\) categorification. They contain more information than the action of a scalar on a weight space.
+
+### From projectives back to a quantum algebra
+
+Khovanov–Lauda–Rouquier algebras use sequences of colored strands, dot operators, and crossing relations. Induction along concatenation of sequences supplies multiplication on the graded Grothendieck groups of projectives. In the usual formulation the result identifies with an integral form of a half of the corresponding quantum group. A full categorical action also includes adjunction and compatibility with the opposite weight steps. The relevant identities depend on the chosen root datum. See [quantum groups](adv-quantum-groups), [root weights](weights-roots), and [natural transformations](natural-transformations) for the structures being categorified.
+
+## tannaka-duality-and-tensor-categories|Tannaka Duality and Tensor Categories|tannaka,satake
+A fiber functor turns a tensor category into vector spaces, and its compatible symmetries reconstruct an affine group scheme.
+
+### Why tensor products belong to the input
+
+Let \(\mathcal C\) be a neutral Tannakian category over \(k\) with fiber functor \(\omega:\mathcal C\to\operatorname{Vect}_k\). This functor is exact, faithful, and symmetric monoidal. For a \(k\)-algebra \(R\), consider natural automorphisms of the scalar-extended functor that preserve the tensor constraints and the unit. These form the \(R\)-points of the reconstructed affine group scheme.
+
+\[G(R)=\operatorname{Aut}^{\otimes}(\omega\otimes_kR),\qquad
+ \mathcal C\simeq\operatorname{Rep}_k(G).\]
+
+The tensor condition forces the automorphism on a product to be built from the automorphisms on its factors. Keeping only the underlying additive category would not encode this rule.
+
+### Recovering the multiplicative group from integer gradings
+
+Take finite-dimensional \(\mathbb Z\)-graded vector spaces with tensor product adding degrees, and forget the grading in the fiber functor. The one-dimensional object of degree \(n\) is the \(n\)-th tensor power of the degree-one line, using the dual for negative \(n\). Naturality makes an automorphism act by a scalar \(u_n\) on each degree. Tensor compatibility requires \(u_{m+n}=u_m u_n\) and \(u_0=1\). Hence \(u_n=u_1^n\) for a single unit \(u_1\in R^\times\). This gives \(G=\mathbb G_m\).
+
+### The fiber functor can come from geometry
+
+In [geometric Satake](adv-geometric-representation-theory), cohomology of perverse sheaves on an affine Grassmannian is the fiber functor in the complex-coefficient version. Convolution gives the tensor product, and reconstruction recovers the Langlands dual group. Related Tannakian constructions appear for suitable categories of [motives](adv-theory-of-motives). More general monoidal categories need not be neutral Tannakian. Braided categories arising from [quantum groups](adv-quantum-groups) may have a non-symmetric braiding, in which case the ordinary affine group reconstruction theorem does not apply directly.
+
+## d-module-theory|D-Module Theory|hotta,kashiwara
+Modules over differential operators encode linear differential equations, their characteristic directions, and the monodromy of their solutions.
+
+### Differential equations as a left module
+
+On a smooth complex curve with coordinate \(z\), the basic operators satisfy \(\partial_z z-z\partial_z=1\). A scalar equation \(Pu=0\) defines a cyclic left module \(\mathcal D/\mathcal D P\). Mapping this module into a function sheaf evaluates the generator at a solution. Filtering \(\mathcal D\) by order gives a commutative associated graded algebra of functions on the cotangent bundle. The support of a good associated graded module is the characteristic variety. For a nonzero holonomic module on a smooth \(n\)-fold it has dimension \(n\).
+
+### A regular singularity and its symbol
+
+Take \(P=z\partial_z-\alpha\) on the affine line. On the punctured line a local solution is \(z^\alpha=\exp(\alpha\log z)\). Once around zero multiplies it by \(e^{2\pi i\alpha}\). The principal symbol of \(P\) is \(z\xi\), so the characteristic variety of the cyclic module consists of the zero section and the cotangent fiber above zero.
+
+\[\operatorname{Char}(\mathcal D/\mathcal D(z\partial_z-\alpha))
+   =\{(z,\xi):z\xi=0\}.\]
+
+The point at which an additional characteristic direction appears is also where monodromy can occur. The symbol alone does not determine the multiplier, which depends on the lower-order coefficient \(\alpha\).
+
+### Regular holonomic equations and constructible sheaves
+
+The classical Riemann–Hilbert correspondence identifies the bounded derived category with regular holonomic cohomology with an appropriate derived category of constructible sheaves on the analytic space using de Rham, or contravariantly using solutions. Flat [connections](connections) locally give systems of this kind. Irregular singularities carry finer asymptotic data, such as Stokes filtrations, beyond ordinary local-system monodromy. The geometry of characteristic directions also meets [microlocal analysis](adv-microlocal-analysis), while \(D\)-modules on stacks enter [geometric Langlands](adv-geometric-langlands).
+
+## quantum-groups|Quantum Groups|drinfeld,representations
+Quantum enveloping algebras deform Lie algebra relations and furnish braidings through universal R-matrices.
+
+### A deformed enveloping algebra
+
+For generic nonzero \(q\), the rank-one algebra \(U_q(\mathfrak{sl}_2)\) has generators \(E,F,K,K^{-1}\) with \(KEK^{-1}=q^2E\), \(KFK^{-1}=q^{-2}F\), and a deformed commutator. The coproduct supplies the action on tensor products of modules. One convention gives
+
+\[[E,F]=\frac{K-K^{-1}}{q-q^{-1}},\qquad
+ \Delta(E)=E\otimes K+1\otimes E,\qquad
+ \Delta(K)=K\otimes K.\]
+
+To take a classical limit one chooses an integral or formal form so the quotient in the commutator has meaning at \(q=1\). Substituting \(q=e^\hbar\) and \(K=e^{\hbar H}\) makes the quotient tend to \(H\).
+
+### Why the flip is generally insufficient
+
+On the weight basis of the standard two-dimensional module, write \(K v_\pm=q^{\pm1}v_\pm\) and \(E v_-=v_+\), \(E v_+=0\). Then \(E(v_-\otimes v_-)=q^{-1}v_+\otimes v_-+v_-\otimes v_+\) by the coproduct. For generic \(q\), the ordinary interchange of the factors does not commute with this action. A universal \(R\)-matrix, in an appropriate completion or through its action on modules, intertwines the coproduct with its opposite. Composing with the flip gives the braiding.
+
+### Three factors test the braiding
+
+On suitable modules the Yang–Baxter equation says
+
+\[R_{12}R_{13}R_{23}=R_{23}R_{13}R_{12}.\]
+
+This identity makes the induced crossings satisfy braid relations on triples of tensor factors. At roots of unity additional representation-theoretic phenomena matter, and constructions of knot and three-manifold invariants choose suitable tensor categories and quotients. See [quantum topology](adv-quantum-topology), [tensor representations](tensor-representations), and [categorical representations](adv-categorical-representation-theory) for three uses of the algebra.
+
+## hecke-algebras|Hecke Algebras|kazhdanlusztig,satake
+Hecke algebras deform Coxeter-group multiplication or arise by convolution of double cosets. Their canonical bases encode refined geometry.
+
+### A rank-one relation from flags
+
+For the Iwahori–Hecke algebra of a Coxeter group, generators \(T_s\) satisfy braid relations and \((T_s-q)(T_s+1)=0\) in one common convention. For the flag variety of \(\mathrm{GL}_2(\mathbb F_q)\), a flag is a line in a two-dimensional space. Define \(T\) on functions on the \(q+1\) lines by summing over lines other than the current one. In \(T^2\) there are \(q\) two-step paths back to the starting line and \(q-1\) to any different line.
+
+\[T^2=qI+(q-1)T.\]
+
+This yields the quadratic relation directly. Constant functions have eigenvalue \(q\), while functions whose total sum is zero have eigenvalue \(-1\).
+
+### The double-coset construction explains the product
+
+For compact open \(K\) in a locally profinite group, compactly supported bi-\(K\)-invariant functions multiply by convolution with a normalized Haar measure. The characteristic functions of double cosets give a basis. An Iwahori subgroup in a reductive group over a local field produces an affine version with structure beyond the finite Coxeter example. Changing the subgroup can change the resulting algebra substantially. The invariants of representations under \(K\) are natural modules. This connects [fixed vectors](spherical-vectors) to the algebraic multiplication rule.
+
+### A basis that survives an involution
+
+Kazhdan–Lusztig theory specifies a self-dual basis for a bar involution combined with triangularity in Bruhat order. In finite Weyl type its transition polynomials have a geometric realization using intersection cohomology of Schubert varieties. For length one and \(q=v^2\), one choice of basis element is \(v^{-1}(T_s+1)\). More complicated polynomials record singular orbit closures, unlike the ordinary count in the rank-one example. Compare [Hecke operators on modular forms](hecke-operators) and [geometric representation theory](adv-geometric-representation-theory) for related convolution constructions.
+
+## hall-algebras|Hall Algebras|ringel,coha
+Hall multiplication counts subobjects and extensions, linking finite-field categories of representations with quantum group operations.
+
+### What a structure constant counts
+
+Let \(\mathcal A\) be a finitary abelian category, such as finite-dimensional representations of a finite acyclic quiver over a finite field. In the untwisted counting convention, the coefficient of \([E]\) in \([M][N]\) counts subobjects \(N'\subset E\) isomorphic to \(N\) with quotient isomorphic to \(M\). Products depend on the order because reversing it changes which object is a subobject.
+
+\[[M][N]=\sum_{[E]} F_{M,N}^E[E],
+\qquad F_{M,N}^E=\#\{N'\subset E:N'\simeq N,\ E/N'\simeq M\}.\]
+
+Associativity counts the same two-step flags in two orders. This is an extension calculation in an [abelian category](abelian-categories).
+
+### One arrow already gives noncommutative multiplication
+
+For the quiver \(1\to2\), let \(S_1,S_2\) be the simples supported at the vertices. A representation of dimension vector \((1,1)\) has either zero arrow or nonzero arrow up to isomorphism. Both have a unique subrepresentation \(S_2\) with quotient \(S_1\). A subrepresentation \(S_1\) exists only for the zero arrow. Thus the product \([S_1][S_2]\) contains the nonsplit representation, whereas \([S_2][S_1]\) does not. This makes multiplication sensitive to extension direction, even in the smallest nontrivial quiver.
+
+### From counting to geometry over other fields
+
+The twisted Hall construction for a Dynkin quiver relates the algebra generated by the simples to a half of the quantized enveloping algebra. The twist uses the Euler form of the category. Cohomological Hall algebras replace finite counts by cohomology on moduli of objects and extension correspondences, with grading and geometric hypotheses built into the product. They can retain far more than the numerical coefficients. Compare [Ext groups](ext), [quantum algebra](adv-quantum-groups), and [moduli stacks](adv-moduli-spaces-and-algebraic-stacks).
+
+## operad-theory|Operad Theory|operads,may
+Operads encode operations of different arities and their substitution laws, including coherent versions of familiar algebra structures.
+
+### Substituting operations into operations
+
+An operad \(P\) has objects \(P(n)\) of \(n\)-ary operations, symmetric actions in the symmetric setting, and composition inserting operations into slots. The resulting law generalizes [composition of morphisms](categories) from one slot to many. Units and associativity express that a tree of operations gives the same composite when evaluated in stages. A \(P\)-algebra on \(A\) realizes those compositions as multilinear maps.
+
+\[P(n)\otimes A^{\otimes n}\longrightarrow A.\]
+
+The associative operad makes associativity exact. A cofibrant resolution can instead encode a product together with a hierarchy of homotopies and their compatibilities.
+
+### A binary operation with a circle of motions
+
+The little \(n\)-disks operad uses configurations of disjoint labeled disks inside a disk. Substitution inserts a scaled configuration into each selected disk. For two labeled little disks in dimension two, shrinking their radii leaves essentially the configurations of two centers. The direction from the first center to the second gives the homotopy type \(S^1\). In dimension one the two orderings are disconnected. In two dimensions the directions around the circle give coherence paths that exchange the inputs.
+
+### Dual constructions detect homological coherence
+
+Operadic Koszul duality uses a bar and cobar construction, often expressed through trees and cooperads. Under a Koszul hypothesis it gives a small resolution of an operad and a way to model algebras with higher operations. The associative case leads to [A∞ structures](adv-a-infinity-and-dg-categories). The little-disks operations appear on iterated loop spaces in [homotopy theory](adv-homotopy-theory). The correct relations depend on whether one is working with strict algebras, algebras over a resolution, or their homology.
+
+## a-infinity-and-dg-categories|A∞ and dg Categories|keller,higheralgebra
+Enriched morphism complexes and higher compositions retain homotopy information that ordinary cohomology categories forget.
+
+### Differential graded morphisms
+
+A dg category has a chain or cochain complex of morphisms between each pair of objects. Composition has degree zero and satisfies the graded Leibniz rule. In the dg category of cochain complexes, a homogeneous map \(f:X\to Y\) has differential
+
+\[d(f)=d_Y f-(-1)^{|f|}f d_X.\]
+
+Closed maps of degree zero are chain maps. Two differing by a boundary are chain homotopic. Higher cohomology groups of these morphism complexes keep shifted maps that disappear if one retains only degree-zero morphisms.
+
+### A higher operation can see past the product
+
+For an \(A_\infty\)-algebra in cohomological grading, operations \(m_n\) have degree \(2-n\). The identity involving \(m_3\) says that on cycles the associativity defect of \(m_2\) is a boundary before passing to cohomology, with the appropriate signs. A minimal model on cohomology has \(m_1=0\), and its higher operations can still be nonzero. For example, over a characteristic-zero field let a dg exterior algebra have degree-one generators \(a,b,c\) with \(da=db=0\), \(dc=ab\). The products \([a]^2\) and \([a][b]\) vanish. The triple Massey product \(\langle[a],[a],[b]\rangle\) has representative \(\pm ac\), closed with nonzero cohomology class. Its indeterminacy vanishes because the degree-one product classes vanish. This detects information beyond the ordinary cohomology product.
+
+### Comparing different models
+
+A dg functor that gives quasi-isomorphisms on morphism complexes and is essentially surjective on the degree-zero cohomology category is a quasi-equivalence. Derived Morita equivalence instead compares appropriate derived module categories and can hold between different algebra models, such as a field and a full matrix algebra over it. This distinction is used in [stable ∞-categories](adv-stable-infinity-categories) and in constructions of [Fukaya categories](adv-fukaya-categories). Compare [chain homotopy](chain-homotopy) and [operadic resolutions](adv-operad-theory) for the two forms of coherence.

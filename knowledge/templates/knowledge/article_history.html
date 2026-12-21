@@ -1,0 +1,12 @@
+{% extends "discussions/base.html" %}
+{% load static i18n %}
+{% block title %}{% trans "Article history" %} · {{ article.title }} · Anbloq{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="narrow-layout article-dashboard"><header><a class="eyebrow" href="{{ article.get_absolute_url }}">← {{ article.title }}</a><h1>{% trans "Article history" %}</h1><p class="muted">{% trans "Every approved version remains readable here." %}</p></header>
+  {% if article.wikipedia_title %}<p><a href="{{ article.source_url }}" rel="nofollow noopener noreferrer">{% trans "Original reference: Wikipedia (CC BY-SA)" %}</a></p>{% endif %}
+  {% if original_document %}<article class="wiki-page"><h2>{% trans "Original Wikipedia import" %}</h2><p class="wiki-page__lead">{{ article.summary }}</p>{% include "knowledge/_article_body.html" with document=original_document %}</article>{% endif %}
+  {% for revision in revisions %}<article class="form-card"><h2><a href="?revision={{ revision.number }}">{% trans "Revision" %} {{ revision.number }} · {{ revision.title }}</a></h2><p class="muted">{% if revision.status == "imported" %}{% trans "Original Wikipedia import" %}{% else %}{% if revision.author %}@{{ revision.author.username }}{% else %}{% trans "Deleted account" %}{% endif %} · {% trans "Approved" %}: {{ revision.reviewed_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</p>{% if revision.edit_summary %}<p>{{ revision.edit_summary }}</p>{% endif %}</article>{% endfor %}
+  {% if selected %}<article class="wiki-page"><p class="eyebrow">{% trans "Revision" %} {{ selected.number }}</p><h2>{{ selected.title }}</h2><p class="wiki-page__lead">{{ selected.summary }}</p>{% include "knowledge/_article_body.html" %}</article>{% endif %}
+</div>
+{% endblock %}

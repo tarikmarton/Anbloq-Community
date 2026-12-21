@@ -1,0 +1,39 @@
+{% load i18n %}
+<ol class="knowledge-index" role="list">
+  {% for page in pages %}
+    <li>
+      <a class="knowledge-index__item" href="{{ page.get_absolute_url }}">
+        <span class="knowledge-index__body">
+          {% if page.topic or page.wikipedia_language %}
+            <span class="knowledge-index__meta">
+              {% if page.topic %}<span class="eyebrow">{{ page.topic }}</span>{% endif %}
+              {% if page.content_language %}<span class="language-badge">{{ page.content_language|upper }}</span>{% endif %}
+            </span>
+          {% endif %}
+          <strong{% if page.content_language %} lang="{{ page.content_language }}"{% endif %} dir="auto">{{ page.title }}</strong>
+          {% if page.summary %}
+            <span class="knowledge-index__summary"{% if page.content_language %} lang="{{ page.content_language }}"{% endif %} dir="auto">{{ page.summary|truncatewords:40 }}</span>
+          {% endif %}
+          <small class="knowledge-index__dates">
+            <span>{% trans "Updated" %}: <time datetime="{{ page.updated_at|date:'c' }}">{{ page.updated_at|date:"Y-m-d" }}</time></span>
+            {% with chapter_count=page.sections|length %}
+              {% if chapter_count %}
+                <span>{% blocktrans count counter=chapter_count %}{{ counter }} chapter{% plural %}{{ counter }} chapters{% endblocktrans %}</span>
+              {% endif %}
+            {% endwith %}
+          </small>
+        </span>
+        {% if page.image_url %}
+          <img
+            class="knowledge-index__image"
+            src="{{ page.image_url }}"
+            alt=""
+            {% if page.image_width and page.image_height %}width="{{ page.image_width }}" height="{{ page.image_height }}"{% endif %}
+            loading="lazy"
+            decoding="async"
+          >
+        {% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ol>

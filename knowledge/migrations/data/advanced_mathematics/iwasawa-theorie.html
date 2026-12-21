@@ -1,0 +1,100 @@
+<h2>Arithmetik in einem unendlichen Körperturm</h2>
+<p>Die Klassenzahl eines Zahlkörpers zählt seine Idealklassen. Die Iwasawa-Theorie fragt, wie sich ihr
+\(p\)-Anteil verändert, wenn man den Körper in einem festen Turm immer weiter vergrößert.
+Sei \(p\) eine ungerade Primzahl und \(K_\infty/K\) die zyklotomische \(\mathbb Z_p\)-Erweiterung.
+Ihre Galois-Gruppe \(\Gamma\) ist topologisch isomorph zu \(\mathbb Z_p\).
+Zu jedem \(n\) gibt es genau einen Zwischenkörper \(K_n\) mit Grad \(p^n\) über \(K\).
+Sei \(A_n=\operatorname{Cl}(K_n)[p^\infty]\) die \(p\)-primäre Komponente der Idealklassengruppe.
+Die Normabbildungen verbinden die \(A_n\) zu einem inversen System. Man fasst sie im Modul
+\[
+ X=\varprojlim_n A_n
+\]
+zusammen. Ein Element in \(X\) ist eine in allen Schichten normverträgliche Folge von Klassen.
+Die Galois-Wirkung auf den Idealen ist mit den Normen verträglich und wirkt auf dem ganzen Limes.</p>
+
+<h2>Die Iwasawa-Algebra und das Wachstumsgesetz</h2>
+<p>Wählt man einen topologischen Erzeuger \(\gamma\) von \(\Gamma\), dann identifiziert \(\gamma\mapsto1+T\)
+den vervollständigten Gruppenring mit \(\Lambda=\mathbb Z_p[[T]]\). Die Vervollständigung lässt die
+Wirkungen der endlichen Galois-Quotienten und die \(p\)-adischen Kongruenzen gleichzeitig zu.
+Der Klassenmodul \(X\) ist ein endlich erzeugter Torsionsmodul über \(\Lambda\).
+Bis auf endliche Fehler beschreibt der Struktursatz solche Moduln durch Bausteine
+\(\Lambda/(p^a)\) und \(\Lambda/(f(T)^b)\), mit ausgezeichneten irreduziblen Polynomen \(f\).
+Ausgezeichnet bedeutet hier, dass \(f\) normiert ist und alle niedrigeren Koeffizienten durch \(p\) teilbar sind.
+Das charakteristische Ideal multipliziert die zugehörigen Primfaktoren mit ihren Vielfachheiten.
+Es ignoriert endliche \(\Lambda\)-Moduln, weil diese beim Lokalisieren an Primidealen der Höhe eins verschwinden.</p>
+<p>Die \(p\)-Bewertung der Klassenzahl hat für hinreichend großes \(n\) die Form
+\[
+ v_p(\#\operatorname{Cl}(K_n))=\mu p^n+\lambda n+\nu.
+\]
+Hier erfasst \(\mu\) die Gesamtpotenz von \(p\) im charakteristischen Ideal, und \(\lambda\) summiert die
+Grade der ausgezeichneten Polynomfaktoren mit Vielfachheit. Für die Herleitung verbindet man die
+endlichen Schichten mit geeigneten Quotienten des Iwasawa-Moduls. Die Normabbildungen und die
+Verzweigung im Turm müssen dabei kontrolliert werden.
+<cite data-source-url="https://annals.math.princeton.edu/1973/98-2/p04" data-source-title="Kenkichi Iwasawa, On Zₗ-extensions of algebraic number fields (1973)"></cite></p>
+<p>Die Quelle des linearen Terms sieht man am Modellmodul \(M=\Lambda/(T-p)\).
+In den Koinvarianten der von \(\gamma^{p^n}\) erzeugten Untergruppe wird \((1+T)^{p^n}-1\) null.
+Setzt man \(T=p\), ergibt sich
+\[
+ \#\,M/((1+T)^{p^n}-1)M=p^{\,n+1}.
+\]
+Denn aus der Binomialentwicklung folgt für \(p\) ungerade \(v_p((1+p)^{p^n}-1)=n+1\).
+Jedes Potenzieren mit \(p\) hebt die Bewertung der Differenz zu \(1\) um eins.
+Im Modell ist \(\mu=0,\lambda=1\). Die Rechnung illustriert die Modulstruktur unabhängig
+von der Frage, welcher Zahlkörper einen solchen Baustein liefert.</p>
+
+<h2>p-adische L-Funktionen als Interpolation</h2>
+<p>Die analytische Seite sammelt spezielle Werte komplexer \(L\)-Funktionen in einer \(p\)-adisch
+meromorphen Funktion. Für den trivialen Zweig der Kubota–Leopoldt-Zetafunktion und positive
+Vielfache \(m\) von \(p-1\) lautet eine Interpolationsformel
+\[
+ \zeta_p(1-m)=(1-p^{m-1})\,\zeta(1-m)
+             =-(1-p^{m-1})\,\frac{B_m}{m}.
+\]
+Die \(B_m\) sind Bernoulli-Zahlen. Der Euler-Faktor korrigiert die Werte für die Stelle \(p\).
+Für \(p=3\) und \(m=2\) erhält man aus \(\zeta(-1)=-1/12\) den \(3\)-adischen Wert \(1/6\).
+Es geht bei der Interpolation um Kongruenzen dieser rationalen Werte im \(p\)-adischen Betrag.
+Die Kummer-Kongruenzen machen es möglich, die Werte kontinuierlich aneinander anzuschließen.
+Bei anderen Zweigen muss der Dirichlet-Charakter durch eine passende Potenz des
+Teichmüller-Charakters \(\omega\) verdreht werden. Der triviale Zweig hat bei \(s=1\) einen Pol.</p>
+
+<h2>Die klassische Hauptvermutung</h2>
+<p>Sei nun \(K=\mathbb Q(\mu_p)\), und betrachte den Turm aller \(p\)-Potenz-Einheitswurzeln.
+Die Gruppe \(\Delta=\operatorname{Gal}(K/\mathbb Q)\) hat Ordnung \(p-1\).
+Ihre Charaktere zerlegen \(X\) in Eigenkomponenten. Für eine ungerade Potenz \(\omega^i\) mit
+\(i\not\equiv1\bmod(p-1)\) gehört dazu der nichttriviale gerade Charakter \(\chi=\omega^{1-i}\).
+Wählt man \(\gamma\) so, dass seine zyklotomische Wirkung \(1+p\) ist, gilt in einer üblichen Konvention
+\[
+ \operatorname{char}_{\Lambda}\bigl(X^{(\omega^i)}\bigr)=(f_\chi(T)),
+ \qquad f_\chi\bigl((1+p)^s-1\bigr)=L_p(s,\chi).
+\]
+Mazur und Wiles bewiesen diese klassische Hauptvermutung im abelschen Kontext.
+Die Aussage verbindet das charakteristische Ideal des durch Normen definierten Klassenmoduls
+mit einer Potenzreihe, die durch Interpolation definiert ist. Sie identifiziert ein Ideal.
+Ein Erzeuger darf sich um eine Einheit unterscheiden, und die Gleichheit legt den Modul
+bis auf Isomorphie im Allgemeinen noch nicht eindeutig fest.
+<cite data-source-url="https://doi.org/10.1007/BF01388599" data-source-title="Barry Mazur und Andrew Wiles, Class fields of abelian extensions of Q (1984)"></cite>
+<cite data-source-url="https://math.ucla.edu/~sharifi/notes/iwasawa-ch06.html" data-source-title="Romyar Sharifi, Iwasawa Theory, Kapitel 6: Charaktere und Normalisierungen"></cite></p>
+
+<h2>Selmergruppen elliptischer Kurven</h2>
+<p>Für eine elliptische Kurve \(E/K\) ersetzt eine Selmergruppe die Klassengruppe.
+Man betrachtet Klassen in \(H^1(K,E[p^\infty])\), deren Einschränkungen an allen Stellen aus den lokalen
+Kummer-Abbildungen stammen. Die lokale Lösbarkeit definiert also eine globale Untergruppe.
+Über einem Zahlkörper verbindet die Kummer-Theorie sie mit rationalen Punkten und der
+Tate–Schafarewitsch-Gruppe \(\operatorname{Sha}(E/K)\).
+\[
+ 0\to E(K)\otimes\mathbb Q_p/\mathbb Z_p
+  \to \operatorname{Sel}_{p^\infty}(E/K)
+  \to \operatorname{Sha}(E/K)[p^\infty]\to0 .
+\]
+Die Sequenz trennt innerhalb der Selmergruppe die Beiträge globaler rationaler Punkte von den lokalen
+Lösbarkeitsklassen, für die kein globaler Punkt vorliegt.</p>
+<p>Über dem zyklotomischen Turm betrachtet man den Pontrjagin-Dual der Selmergruppe.
+Bei guter gewöhnlicher Reduktion lautet die Iwasawa–Greenberg-Hauptvermutung unter
+den passenden Torsions- und Normierungsbedingungen, dass sein charakteristisches Ideal von der
+\(p\)-adischen \(L\)-Funktion der Kurve erzeugt wird. Die beiden Seiten verwenden dieselben lokalen
+Bedingungen, etwa bei der Behandlung der Faktoren an schlechten Stellen.
+Skinner und Urban bewiesen wichtige Fälle unter zusätzlichen Voraussetzungen.
+Bei supersingulärer Reduktion treten andere Selmerbedingungen und vorzeichenabhängige \(p\)-adische
+\(L\)-Funktionen auf. Beim Vergleich zweier Formulierungen muss man daher die Primzahl,
+die Reduktion und die gewählten lokalen Bedingungen mitlesen.
+<cite data-source-url="https://www.math.columbia.edu/~urban/eurp/MC.pdf" data-source-title="Christopher Skinner und Eric Urban, The Iwasawa main conjectures for GL₂ (2014)"></cite></p>

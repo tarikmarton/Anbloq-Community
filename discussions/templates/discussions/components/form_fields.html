@@ -1,0 +1,41 @@
+{% load i18n form_accessibility %}
+
+{% if form.non_field_errors %}
+  <div class="form-errors" role="alert">
+    {{ form.non_field_errors }}
+  </div>
+{% endif %}
+
+{% for field in form %}
+  {% if field.is_hidden %}
+    {{ field }}
+    {% for error in field.errors %}
+      <p class="field-error">{{ error }}</p>
+    {% endfor %}
+  {% elif field.name == "images" %}
+    {% if not form.has_text_editor %}{% include "discussions/components/post_image_field.html" with field=field form=form %}{% endif %}
+  {% elif field.name == "library_sources" %}
+  {% elif field.name == "show_link_previews" and form.has_text_editor %}
+  {% elif field.name == "sources_text" %}
+    {% if not form.has_text_editor %}{% include "discussions/components/source_editor.html" with field=field form=form %}{% endif %}
+  {% else %}
+    <div class="form-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% if field.name == "content" and form.has_text_editor %}
+        {% include "discussions/components/post_editor.html" with field=field %}
+      {% else %}
+        {{ field|accessible_widget }}
+      {% endif %}
+      {% if field.help_text %}
+        <p class="help-text" id="{{ field.id_for_label }}-help">{{ field.help_text }}</p>
+      {% endif %}
+      {% if field.errors %}
+        <div class="field-errors" id="{{ field.id_for_label }}-errors">
+          {% for error in field.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}

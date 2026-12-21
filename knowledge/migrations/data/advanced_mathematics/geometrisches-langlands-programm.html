@@ -1,0 +1,85 @@
+<h2>Von Hecke-Eigenwerten zu Eigenobjekten</h2>
+<p>Über einem Funktionenkörper entstehen automorphe Funktionen, indem man Daten auf einer Kurve an allen geschlossenen
+Punkten zusammensetzt. Für \(\mathrm{GL}_n\) entspricht ein Doppelquotient mit maximalen kompakten Untergruppen den
+Isomorphieklassen von Vektorbündeln auf der Kurve. Der Grund ist, dass ein Vektorbündel am generischen Punkt trivialisiert
+werden kann. An jeder Stelle legt es dann ein Gitter im generischen Vektorraum fest. Der Wechsel der globalen Trivialisierung
+und der lokalen Gitterbasen erklärt die linke und rechte Quotientenbildung. Ein Hecke-Operator verändert jeweils die Daten an einem Punkt.
+In der Geometrisierung steht eine Garbe auf dem Modulstapel der Bündel an der Stelle einer Funktion, und aus der Wirkung eines
+Operators wird ein Funktor. Über einem endlichen Körper kann die Spur des Frobenius auf den Halmen einer geeigneten Garbe
+wieder eine Funktion liefern. Ein Hecke-Eigenwert wird so zum Schatten eines geometrischen Vorgangs.</p>
+
+<h2>Modulstapel und duale Gruppen</h2>
+<p>Sei \(X\) eine glatte, projektive, zusammenhängende Kurve über \(\mathbb C\), und sei \(G\) eine zusammenhängende komplexe
+reduktive Gruppe. \(\operatorname{Bun}_G(X)\) bezeichnet den Stapel der \(G\)-Hauptfaserbündel. Ein Stapel behält auch die
+Automorphismen eines Bündels im Blick, etwa die skalaren Automorphismen eines Geradenbündels.
+Auf der Spektralseite steht \(\operatorname{LocSys}_{\check G}^{\mathrm{dR}}(X)\), der abgeleitete Modulstapel der
+\(\check G\)-Bündel mit flachem Zusammenhang.
+Die duale Gruppe \(\check G\) entsteht durch Vertauschen von Charakter- und Kocharaktergitter sowie von Wurzeln und Korwurzeln.
+So ist die zu \(\mathrm{PGL}_2\) duale Gruppe \(\mathrm{SL}_2\). Ein Kogewicht beschreibt auf der Bündelseite die Größe
+einer lokalen Modifikation. Dasselbe Gitter dient auf der dualen Seite zur Angabe der höchsten Gewichte von Darstellungen.</p>
+
+<h2>Die geometrische Satake-Äquivalenz</h2>
+<p>In einer lokalen Koordinate \(t\) am Punkt \(x\in X\) ist der affine Graßmannsche Raum
+\[
+ \operatorname{Gr}_G=G(\mathbb C((t)))/G(\mathbb C[[t]]).
+\]
+Für \(\mathrm{GL}_n\) klassifiziert er Gitter in \(\mathbb C((t))^n\).
+Für allgemeines \(G\) beschreibt er \(G\)-Bündel auf der formalen Scheibe mit Trivialisierung auf der punktierten Scheibe.
+Die Orbits von \(G(\mathbb C[[t]])\) werden durch dominante Kogewichte \(\lambda\) indiziert.
+Jeder Orbitabschluss liefert einen Schnittkohomologiekomplex \(\mathrm{IC}_\lambda\).
+Die Faltung \(\star\) fasst zwei aufeinanderfolgende Modifikationen zu einem Objekt zusammen.</p>
+<p>Geometrische Satake identifiziert die Kategorie der äquivarianten perversen Garben mit ihrer Faltung mit der
+Darstellungskategorie der dualen Gruppe und deren Tensorprodukt.
+\[
+ \bigl(\operatorname{Perv}_{G(\mathbb C[[t]])}(\operatorname{Gr}_G),\star\bigr)
+ \simeq \bigl(\operatorname{Rep}(\check G),\otimes\bigr).
+\]
+Hier sind die Garben komplexwertig. \(\mathrm{IC}_\lambda\) entspricht der irreduziblen Darstellung zum höchsten Gewicht
+\(\lambda\). Für \(G=\mathrm{PGL}_2\) zerfällt das Quadrat der zweidimensionalen Standarddarstellung \(V\) von
+\(\mathrm{SL}_2\) als \(\operatorname{Sym}^2 V\oplus\bigwedge^2 V\). Der zweite Summand ist die triviale Darstellung,
+weil die Determinante auf \(\mathrm{SL}_2\) gleich eins ist. Die beiden Summanden erklären entsprechend, warum eine
+doppelte elementare Modifikation neben einem Anteil mit größerem Gewicht einen Anteil vom Gewicht null liefert.
+<cite data-source-url="https://annals.math.princeton.edu/2007/166-1/p03" data-source-title="Ivan Mirković und Kari Vilonen, Geometric Langlands duality and representations of algebraic groups over commutative rings (2007)"></cite></p>
+
+<h2>Hecke-Eigengarben und der Fall von Geradenbündeln</h2>
+<p>Eine Hecke-Korrespondenz erfasst Tupel aus einem Punkt, zwei Bündeln und einer Isomorphie der Bündel außerhalb dieses Punkts.
+Über die beiden Projektionen kann man Garben zurückziehen und vorwärtsschieben. Der von \(V\in\operatorname{Rep}(\check G)\)
+vorgegebene Satake-Komplex liefert den Kern des Hecke-Funktors \(\mathsf H_V\).
+Ein flaches \(\check G\)-Bündel \(\mathcal E\) erzeugt das lokale System \(V_{\mathcal E}\) auf \(X\).
+Eine Hecke-Eigengarbe \(\mathcal F\) zu \(\mathcal E\) trägt kompatible Isomorphismen
+\[
+ \mathsf H_V(\mathcal F)\simeq V_{\mathcal E}\boxtimes\mathcal F
+\]
+auf \(X\times\operatorname{Bun}_G(X)\) für alle \(V\).
+Am festen Punkt \(x\) liefert der Halm von \(V_{\mathcal E}\) den Vektorraum, mit dem tensoriert wird.
+Die Isomorphismen für einzelne Punkte und Darstellungen müssen zusammenpassen, wenn man Punkte vertauscht, zusammenfallen lässt
+oder mehrere Modifikationen hintereinander ausführt. Die Tensorstruktur der Satake-Äquivalenz erzwingt dabei die richtigen Zusammenhänge.</p>
+<p>Für \(G=\mathbb G_m\) ist der Stapel der Bündel der Picard-Stapel. Betrachtet man die elementare Modifikation
+\(m(x,L)=L(x)\), so lautet die Eigenbedingung in der Rückzugskonvention
+\[
+ m^*\mathcal F \simeq \mathcal E\boxtimes\mathcal F .
+\]
+Wer die Änderung erst bei \(x\) und dann bei \(y\) ausführt, erhält \(L(x+y)\).
+Der vorgeschriebene Eigenfaktor ist \(\mathcal E_x\otimes\mathcal E_y\).
+Die Vertauschbarkeit folgt hier aus \(x+y=y+x\) und der symmetrischen Tensorstruktur.
+Dieser Fall macht die Eigenbedingung konkret und erklärt, warum die Abbildung \(X\to\operatorname{Pic}^1(X)\),
+\(x\mapsto\mathcal O_X(x)\), in der geometrischen Klassenkörpertheorie auftaucht.</p>
+
+<h2>Die globale Kategorienäquivalenz</h2>
+<p>Die unverzweigte de-Rham-Fassung in Charakteristik null vergleicht die Kategorie der halbgedrehten \(D\)-Moduln
+auf dem Bündelstapel mit ind-kohärenten Garben mit nilpotentem singulärem Träger auf dem Stapel der lokalen Systeme.
+\[
+ \operatorname{DMod}_{1/2}(\operatorname{Bun}_G(X))
+ \simeq
+ \operatorname{IndCoh}_{\mathrm{Nilp}}
+ \bigl(\operatorname{LocSys}_{\check G}^{\mathrm{dR}}(X)\bigr).
+\]
+Die Bedingung am singulären Träger beschränkt die abgeleiteten singulären Richtungen. An einem lokalen System lassen
+sich diese Richtungen durch horizontale Schnitte des dualen adjungierten Bündels beschreiben. Die Nilpotenzbedingung wählt
+in jeder Faser den nilpotenten Kegel aus. Die Kategorie auf der Spektralseite behält damit auch Informationen über die
+Singularitäten des Modulproblems.
+Die Beweisserie von Gaitsgory, Raskin und ihren Mitautoren behandelt die genannte globale unverzweigte Fassung.
+Ihre Konstruktion des Funktors und der Multiplizitätssatz sind unterschiedliche Schritte des Beweises.
+Verzweigte Varianten und der Übergang zu \(\ell\)-adischen Garben in positiver Charakteristik erfordern eigene Aussagen.
+<cite data-source-url="https://arxiv.org/abs/2405.03599" data-source-title="Dennis Gaitsgory und Sam Raskin, Proof of the geometric Langlands conjecture I: construction of the functor (2024)"></cite>
+<cite data-source-url="https://arxiv.org/abs/2409.09856" data-source-title="Dennis Gaitsgory und Sam Raskin, Proof of the geometric Langlands conjecture V: the multiplicity one theorem (2024)"></cite></p>

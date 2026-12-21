@@ -1,0 +1,210 @@
+# Differentialgeometrie und geometrische Topologie|extreme|gromov
+
+
+## symplektische-geometrie|Symplektische Geometrie|gromov,aurouxfukaya
+Eine geschlossene, nichtausgeartete Zweiform bestimmt Hamiltonsche Dynamik. Gromovs Nichtquetschungssatz zeigt, welche Einbettungen schon der symplektische Querschnitt ausschließt.
+
+### Die Form bestimmt ein Vektorfeld
+
+Eine symplektische Mannigfaltigkeit trägt eine geschlossene Zweiform \(\omega\). Die Kontraktion mit ihr identifiziert Tangentialvektoren mit Kovektoren. Für eine Hamilton-Funktion \(H\) sei das Hamiltonsche Vektorfeld durch \(\iota_{X_H}\omega=dH\) definiert. Cartans Formel liefert \(\mathcal L_{X_H}\omega=d(dH)+\iota_{X_H}d\omega=0\). Der Fluss erhält also die Form. In Koordinaten mit \(\omega=\sum_i dq_i\wedge dp_i\) ergibt sich das Hamiltonsche System
+
+\[\dot q_i=\frac{\partial H}{\partial p_i},\qquad
+ \dot p_i=-\frac{\partial H}{\partial q_i}.\]
+
+Bei einem Koordinatenpaar erzeugt \(H=(q^2+p^2)/2\) eine Rotation im Uhrzeigersinn mit konstanter Winkelgeschwindigkeit eins. Der Wert der Hamilton-Funktion bleibt entlang des Flusses konstant, denn es gilt \(\omega(X_H,X_H)=0\).
+
+### Der symplektische Zylinder
+
+Der Standardzylinder \(Z(R)=B^2(R)\times\mathbb R^{2n-2}\) hat für \(n\ge2\) unendliches Volumen. Nach Gromovs Nichtquetschungssatz lässt sich der Standardball \(B^{2n}(r)\) darin symplektisch einbetten, wenn \(r\le R\) gilt. Der zweidimensionale Faktor des Zylinders liegt dabei in einer Ebene konjugierter Koordinaten. Für \(r\le R\) liefert die gewöhnliche Inklusion eine Einbettung offener Bälle. In der anderen Richtung erzwingt die Querschnittsfläche \(\pi R^2\) die Schranke. Pseudoholomorphe Kurven machen diese Einschränkung beweisbar.
+
+### Lagrangesche Untermannigfaltigkeiten
+
+Eine lagrangesche Untermannigfaltigkeit hat Dimension \(n\) und die Einschränkung von \(\omega\) auf sie verschwindet. In \(T^*Q\) zieht der Graph einer Einsform die kanonische symplektische Form bis auf Vorzeichen auf die äußere Ableitung der Einsform zurück. Der Graph einer geschlossenen Einsform ist damit lagrangesch. Für die exakte Form \(df\) entsprechen die Schnitte des Graphen mit dem Nullschnitt den kritischen Punkten von \(f\). Das ist ein Modell für die [lagrangesche Floer-Homologie](adv-floer-homology). Die lokalen Werkzeuge sind [Differentialformen](differential-forms) und [Flüsse](flows). In der [Kähler-Geometrie](adv-kahler-geometry) trifft die symplektische Form auf eine kompatible komplexe Struktur.
+
+## floer-homologie|Floer-Homologie|floer,aurouxfukaya
+Floer-Homologie verwendet Schnittpunkte oder periodische Bahnen als Erzeuger. Pseudoholomorphe Trajektorien bestimmen das Differential, wie das Beispiel des Kotangentialbündels des Kreises zeigt.
+
+### Schnittpunkte als Erzeuger
+
+Für transversale lagrangesche Untermannigfaltigkeiten \(L_0,L_1\) wird der Floer-Komplex von ihren Schnittpunkten erzeugt. Die Konstruktion setzt passende Kompaktheit, Transversalität und Graduierung voraus. Das Differential zählt isolierte pseudoholomorphe Streifen mit Rand auf den beiden Untermannigfaltigkeiten und vorgegebenen Grenzwerten an den Enden. Eine fastkomplexe Struktur \(J\) bestimmt die Streifengleichung.
+
+\[\partial_s u+J(u)\partial_tu=0,\qquad u(s,0)\in L_0,\quad u(s,1)\in L_1.\]
+
+Hamiltonsche Störungen lassen sich in die Gleichung einbauen oder durch Verschieben einer Randbedingung berücksichtigen. Unter den passenden Exaktheitsannahmen setzt die Energieidentität den Flächeninhalt des Streifens zur Differenz von Wirkungswerten in Beziehung.
+
+### Weshalb das Quadrat des Differentials verschwindet
+
+Kompaktifiziert man einen eindimensionalen Modulraum von Streifen, entstehen an seinem Rand gebrochene Streifen. Unter Voraussetzungen, die Blasenbildung ausschließen, besteht jeder Randpunkt aus zwei Streifen mit gemeinsamem Zwischenerzeuger. Die Randpunktzahl ist modulo zwei null. Damit verschwindet jeder Koeffizient des quadrierten Differentials. Bei orientierten Modulräumen heben sich die Beiträge mit Vorzeichen auf. Treten Scheiben- oder Sphärenblasen auf, braucht man zusätzliche Voraussetzungen oder Korrekturen, etwa Monotoniebedingungen oder Obstruktionsdaten.
+
+### Eine Rechnung im Kotangentialbündel
+
+Vergleiche den Nullschnitt von \(T^*S^1\) mit dem Graphen von \(df\) für eine hinreichend kleine Morse-Funktion \(f\) mit einem Maximum und einem Minimum. Der Floer-Komplex reduziert sich bei üblicher Graduierung auf den Morse-Komplex. Vom Maximum zum Minimum verlaufen zwei absteigende Trajektorien entlang der beiden Bögen. Ihre Summe ist modulo zwei null. Die Homologie besitzt daher je einen Erzeuger in Grad null und eins. Dieselben Ränge hat die [singuläre Homologie](singular-homology) des Kreises. Die [symplektische Geometrie](adv-symplectic-geometry) liefert die Randbedingungen. [Fukaya-Kategorien](adv-fukaya-categories) erweitern die Konstruktion auf Kompositionen zwischen mehreren lagrangeschen Objekten.
+
+## fukaya-kategorien|Fukaya-Kategorien|aurouxfukaya,hms
+Fukaya-Kategorien verwenden Floer-Komplexe als Morphismenräume. Pseudoholomorphe Polygone definieren die höhere Komposition und ihre Kohärenzen.
+
+### Geometrische Daten an Objekten und Morphismen
+
+In einem exakten Modell sind die Objekte geeignet ausgestattete exakte lagrangesche Untermannigfaltigkeiten, etwa mit Graduierungen und Orientierungsdaten. Morphismen zwischen transversalen Objekten sind Floer-Koketten. Bei wiederholten Eingaben benötigt man Störungen, die mit den übrigen Operationen verträglich sind. Für eine Folge von \(k+1\) Objekten liefert ein Polygon mit \(k\) Eingangsecken und einer Ausgangsecke einen Beitrag zur höheren Operation.
+
+\[\mu^k:CF(L_{k-1},L_k)\otimes\cdots\otimes CF(L_0,L_1)
+ \longrightarrow CF(L_0,L_k)[2-k]\]
+
+Die Verschiebung gibt in der Kokettenkonvention den Grad \(2-k\) an. Insbesondere liefern Streifen das Differential und Dreiecke die binäre Komposition.
+
+### Gebrochene Polygone erklären Kohärenz
+
+Eine eindimensionale Familie von Polygonen kann an einer Ecke in zwei Polygone brechen. Jede solche Zerlegung liefert einen Term einer [A∞-Identität](adv-a-infinity-and-dg-categories). Bei drei Eingaben unterscheiden sich die beiden Klammerungen des binären Produkts durch Terme mit dem Differential und der ternären Operation. Auf Kohomologie wird das Produkt daher assoziativ. Weitere Polygonzählungen liefern die höheren Kohärenzen.
+
+### Das Modell des Nullschnitts
+
+Vergleiche den kompakten exakten Nullschnitt \(L\subset T^*Q\) mit einer kleinen Störung von \(L\) durch einen Graphen. Die Selbst-Floer-Kohomologie stimmt im Standardmodell mit der gewöhnlichen Kohomologie von \(Q\) überein. Das binäre Produkt induziert dort das Cup-Produkt. Weitere Objekte erfassen zusätzliche Geometrie. Außerhalb exakter Situationen kann die Blasenbildung einen Krümmungsterm \(\mu^0\) erzeugen. Dann können Lösungen einer Obstruktionsgleichung oder Einschränkungen der zulässigen Objekte nötig sein. Die [homologische Spiegelsymmetrie](adv-mirror-symmetry) vergleicht eine geeignete idempotent vervollständigte abgeleitete Fukaya-Kategorie mit einer Garbenkategorie des Spiegels. Der Aufbau beginnt mit [Floer-Koketten](adv-floer-homology) und setzt Konstruktionen [abgeleiteter Kategorien](derived-categories) ein.
+
+## eichtheorie-und-moduli|Eichtheorie und Moduli|donaldson,wittenmonopoles
+Zusammenhänge modulo Eichtransformationen bilden Modulräume von Yang–Mills-, Instanton- und Seiberg–Witten-Lösungen. Auf einem flachen Viertorus lässt sich eine Lösung explizit angeben.
+
+### Krümmung und Eichäquivalenz
+
+Für einen Zusammenhang \(A\) auf einem Hauptfaserbündel lautet die Krümmung lokal \(F_A=dA+A\wedge A\). Eichtransformationen konjugieren die Krümmung. Die Energie \(\int |F_A|^2\) ist damit auf Eichklassen wohldefiniert. Kritische Punkte erfüllen \(d_A^*F_A=0\). Auf einer orientierten riemannschen Viermannigfaltigkeit zerlegt der Hodge-Stern Zweiformen in selbstduale und antiselbstduale Anteile.
+
+\[F_A=F_A^++F_A^-,\qquad
+ \|F_A\|^2=\|F_A^+\|^2+\|F_A^-\|^2.\]
+
+Ein antiselbstdualer Zusammenhang erfüllt \(F_A^+=0\). Aus der Bianchi-Identität folgt dann die Yang–Mills-Gleichung. Die Differenz der Teilenergien ist durch eine charakteristische Zahl des Bündels bestimmt, bis auf die gewählte Orientierungs- und Spurkonvention.
+
+### Ein abelsches Beispiel auf dem Viertorus
+
+Verwende auf \(\mathbb R^4/\mathbb Z^4\) die Standardmetrik und Standardorientierung. Der Hodge-Stern vertauscht \(dx_1\wedge dx_2\) und \(dx_3\wedge dx_4\). Die Form \(2\pi i(dx_1\wedge dx_2-dx_3\wedge dx_4)\) hat nach der üblichen Normierung ganzzahlige Perioden. Sie ist daher die Krümmung eines geeigneten unitären Geradenbündels. Sie ist geschlossen, antiselbstdual und harmonisch und erfüllt so die abelsche Yang–Mills-Gleichung. Die Addition einer geschlossenen Einsform zum Zusammenhang erhält die Krümmung. Modulo Formen mit ganzzahligen Perioden in der entsprechenden Normierung bleiben zusätzliche Eichklassenparameter.
+
+### Topologische Invarianten aus Modulräumen
+
+Bei einem nichtabelschen Instantonproblem fixiert man eine Eichung, analysiert den Deformationskomplex und behandelt Blasenbildung sowie Kompaktifizierung. Donaldson-Invarianten verwenden solche Modulräume, um glatte Viermannigfaltigkeiten zu untersuchen. Die Seiberg–Witten-Gleichungen koppeln einen Zusammenhang auf einem Determinantengeradenbündel mit einem Spinor. Dazu gehören eine Dirac-Gleichung und eine quadratische Krümmungsgleichung. Beide Theorien verwenden [Zusammenhänge](connections), [elliptische Analysis](adv-pseudodifferential-operators) und Äquivalenzklassen modulo Eichsymmetrie. Die [supersymmetrischen Eichtheorien](adv-supersymmetric-gauge-theories) liefern den feldtheoretischen Bezug.
+
+## geometrische-fluesse|Geometrische Flüsse|perelman,huisken
+Der Ricci-Fluss entwickelt Metriken, der mittlere Krümmungsfluss entwickelt Untermannigfaltigkeiten. An runden Sphären lassen sich die Schrumpfraten beider Gleichungen direkt berechnen.
+
+### Entwicklungsgleichungen für Metrik und Lage
+
+Auf einer festen Mannigfaltigkeit entwickelt der Ricci-Fluss die Metrik nach \(\partial_t g=-2\operatorname{Ric}(g)\). Wegen der Diffeomorphismusinvarianz wählt man gewöhnlich eine Eichung, um lokal strikte Parabolizität zu erhalten. Beim mittleren Krümmungsfluss bewegt sich eine immersierte Untermannigfaltigkeit in Normalenrichtung mit ihrem mittleren Krümmungsvektor. Das ist der absteigende Gradientenfluss des Flächeninhalts. Die beiden Gleichungen entwickeln also verschiedene geometrische Daten.
+
+### Zwei schrumpfende runde Sphären
+
+Für eine runde \(n\)-Sphäre mit Metrik \(g(t)=r(t)^2g_{\mathrm{unit}}\) lautet der kovariante Ricci-Tensor \((n-1)g_{\mathrm{unit}}\). Daher sinkt \(r^2\) im Ricci-Fluss mit konstanter Rate \(-2(n-1)\). Eine runde Sphäre in \(\mathbb R^{n+1}\) hat nach innen gerichtete mittlere Krümmungsgeschwindigkeit \(n/r\). Die zweite Gleichung lautet somit \(\dot r=-n/r\).
+
+\[\begin{aligned}
+ r_{\mathrm{Ricci}}(t)^2&=r_0^2-2(n-1)t,\\
+ r_{\mathrm{MCF}}(t)^2&=r_0^2-2nt.
+\end{aligned}\]
+
+Für \(n\ge2\) kollabieren beide Modelle in endlicher Zeit bei verschiedenen Schrumpfraten. Nach Division durch den jeweiligen Radius bleibt die reskalierte Gestalt rund und stationär.
+
+### Zoom auf eine Singularität
+
+Bei einer Folge mit unbeschränkter Krümmung vergrößert man die Geometrie in einem durch die Krümmung festgelegten Maßstab. Ein Kompaktheitsargument verlangt gleichmäßige Abschätzungen für die reskalierten Modelle. Monotone Größen können die möglichen Grenzflüsse einschränken. Beim Ricci-Fluss übernehmen diese Rolle Perelmans Entropie und Nichtkollaps-Abschätzungen. Beim mittleren Krümmungsfluss liefert Huiskens gaußsche Monotonie Bedingungen an Tangentialflüsse. Die runde Lösung ist ein möglicher Grenzfluss. Relevante Werkzeuge behandeln [Krümmung](riemann-curvature), [geometrische Maßtheorie](adv-geometric-measure-theory) und [nichtlineare partielle Differentialgleichungen](adv-nonlinear-partial-differential-equations).
+
+## geometrische-masstheorie|Geometrische Maßtheorie|simon,allard
+Ströme und Varifaltigkeiten sind zwei Modelle verallgemeinerter Flächen. Bei schwachen Grenzwerten können sich Orientierungen aufheben, während sich Flächenmultiplizitäten addieren.
+
+### Orientierung und Tangentialebenen
+
+Ein Strom der Dimension \(m\) wirkt linear auf glatten \(m\)-Formen mit kompaktem Träger. Eine orientierte Fläche mit Multiplizität definiert durch Integration einen Strom. Sein Rand wirkt auf einer \((m-1)\)-Form, indem der ursprüngliche Strom auf ihre äußere Ableitung angewandt wird. Eine Varifaltigkeit (Varifold) ist ein Maß auf Positionen und unorientierten tangentialen \(m\)-Ebenen. Sie erfasst Richtung und Multiplizität.
+
+\[\partial T(\eta)=T(d\eta),\qquad
+ \delta V(X)=\int\operatorname{div}_S X(x)\,dV(x,S).\]
+
+Die zweite Gleichung berechnet die erste Variation der Masse unter dem Fluss eines kompakt getragenen Vektorfelds \(X\).
+
+### Zwei Scheiben mit entgegengesetzter Orientierung
+
+Betrachte zwei geometrisch gleiche Scheiben mit entgegengesetzter Orientierung. Die zugehörigen Ströme heben sich auf, weil jedes Integral mit beiden Vorzeichen vorkommt. Die Varifaltigkeitsmaße addieren sich und lassen die Scheibe mit Multiplizität zwei stehen. Für Folgen benachbarter Flächen können sich daher verschiedene schwache Grenzwerte ergeben. Bei Variationsproblemen mit vorgegebenem Rand und Orientierung ist Kompaktheit für Ströme nützlich. Ist die nichtnegative Tangentialebenendichte ausschlaggebend, erfasst die Varifaltigkeit diese Daten.
+
+### Von Stationarität zu Regularität
+
+Bei einer glatten Untermannigfaltigkeit ohne Rand ist verschwindende erste Variation für alle lokalen Vektorfelder gleichbedeutend mit verschwindender mittlerer Krümmung. Dieselbe Variationsbedingung lässt sich auch für Varifaltigkeiten mit singulärem Träger formulieren. Allards Regularitätssatz gewinnt Glattheitsaussagen aus einem kleinen Überschuss relativ zu einer Ebene und Kontrolle der ersten Variation. Flächenminimierung bietet zusätzliche Eigenschaften. Der [Satz von Stokes](stokes-theorem) erklärt den Randoperator, der [mittlere Krümmungsfluss](adv-geometric-flows) die Entwicklung und die [Variationsrechnung](adv-calculus-of-variations-and-geometric-pdes) den Schritt von minimierenden Folgen zu Regularität.
+
+## kaehler-geometrie|Kähler-Geometrie|yau,voisin
+Kähler-Metriken verbinden komplexe, symplektische und riemannsche Geometrie. Der Satz von Calabi und Yau bestimmt eine Metrik mit vorgeschriebener Ricci-Form in ihrer Klasse.
+
+### Eine geschlossene Zweiform aus der Metrik
+
+Auf einer komplexen Mannigfaltigkeit mit Struktur \(J\) hat eine hermitesche Metrik \(g\) die zugehörige reelle \((1,1)\)-Form \(\omega(X,Y)=g(JX,Y)\). Sie heißt Kähler-Form, wenn \(d\omega=0\) gilt. Lokal hat sie ein Potential der Form \(i\partial\bar\partial\phi\). In holomorphen Koordinaten berechnet man die Ricci-Form aus der Determinante der Metrikmatrix.
+
+\[\rho=-i\partial\bar\partial\log\det(g_{j\bar k}),\qquad
+ [\rho]=2\pi c_1(X)\text{ in reeller Kohomologie}.\]
+
+Bei einem holomorphen Kartenwechsel erhält die Determinante als Faktor den quadrierten Betrag der entsprechenden Jacobi-Determinante. Der Operator \(\partial\bar\partial\) vernichtet den zusätzlichen Logarithmus. Deshalb verkleben die lokalen Ricci-Formen.
+
+### Die Volumengleichung in einer festen Kähler-Klasse
+
+Auf einer kompakten zusammenhängenden Kähler-Mannigfaltigkeit setze \(\omega_\phi=\omega+i\partial\bar\partial\phi\) und schreibe die Volumenform \(e^F\omega^n\) vor. Die Gesamtvolumina müssen gleich sein, weil die beiden Kähler-Formen dieselbe Kohomologieklasse haben. Yaus Satz liefert für ein glattes positives Zielvolumen mit dieser Normierung eine Lösung mit \(\omega_\phi>0\). Sie ist bis auf eine additive Konstante in \(\phi\) eindeutig.
+
+\[(\omega+i\partial\bar\partial\phi)^n=e^F\omega^n,\qquad
+ \int_X e^F\omega^n=\int_X\omega^n.\]
+
+Damit kann man die Ricci-Form in einer festen Kähler-Klasse vorschreiben. Die Kähler–Einstein-Gleichung verlangt zusätzlich \(\rho=\lambda\omega_\phi\). Für \(c_1=0\) ergibt sich in jeder Kähler-Klasse eine Ricci-flache Metrik. Bei positiver erster Chern-Klasse braucht die Existenz weitere Voraussetzungen.
+
+### Der flache komplexe Torus
+
+Auf einem komplexen Torus gibt eine konstante positiv definite hermitesche Matrix eine geschlossene Form mit konstanter Determinante. Deshalb gilt \(\rho=0\). Die Eindeutigkeit bestimmt diese Ricci-flache Metrik in ihrer Klasse bereits vollständig. Auf kompakten Kähler-Mannigfaltigkeiten erhält man außerdem die harmonische Zerlegung der [Hodge-Theorie](adv-hodge-theory). Die geschlossene Zweiform liefert eine [symplektische Struktur](adv-symplectic-geometry). Erste Chern-Klasse und Volumengleichung verbinden das Thema mit [geometrischen Flüssen](adv-geometric-flows).
+
+## kontaktgeometrie|Kontaktgeometrie|geiges,sft
+Eine Kontaktstruktur ist ein maximal nichtintegrables Hyperebenenfeld. Die Wahl einer Kontaktform bestimmt die Reeb-Dynamik und lässt sich am Beispiel einer Legendreschen Kurve studieren.
+
+### Die Kontaktform und ihr Reeb-Feld
+
+Auf einer \((2n+1)\)-dimensionalen Mannigfaltigkeit ist eine koorientierte Kontaktstruktur der Kern \(\ker\alpha\) einer Einsform, für die \(\alpha\wedge(d\alpha)^n\) nirgends verschwindet. Das Differential der Kontaktform ist auf den Kontaktebenen nichtausgeartet. Das Reeb-Vektorfeld \(R_\alpha\) ist durch zwei Gleichungen eindeutig bestimmt.
+
+\[\alpha(R_\alpha)=1,\qquad\iota_{R_\alpha}d\alpha=0.\]
+
+Multipliziert man \(\alpha\) mit einer positiven Funktion, bleibt das Hyperebenenfeld erhalten. Das Reeb-Feld hängt von der gewählten Kontaktform ab.
+
+### Die Front einer Legendreschen Kurve
+
+In \(\mathbb R^3\) mit \(\alpha=dz-y\,dx\) gilt \(R_\alpha=\partial_z\). Eine Legendresche Kurve ist tangential zu \(\ker\alpha\). Ihre Frontprojektion nach \((x,z)\) hat also Steigung \(y=dz/dx\), wo \(dx\ne0\) gilt. Für \(x=t^2,z=t^3\) ergibt \(y=3t/2\) eine glatte immersierte Hebung auch bei \(t=0\). Die Projektion hat dort eine Spitze. Die Ableitung der zusätzlichen \(y\)-Koordinate ist dort von null verschieden. Die Bedingung \(dz-y\,dx=0\) kann man für jedes \(t\) direkt nachrechnen.
+
+### Symplektisierung und Kurvenzählung
+
+Auf \(\mathbb R\times M\) mit Koordinate \(s\) ist die Zweiform \(d(e^s\alpha)=e^s(ds\wedge\alpha+d\alpha)\) symplektisch. Kurven für eine kompatible fastkomplexe Struktur können Punktierungen mit asymptotischen Reeb-Bahnen haben. Kontakthomologie und verwandte Theorien zählen solche Kurven unter passenden Kompaktheits- und Transversalitätsvoraussetzungen. Die Konstruktion steht in Verbindung mit [symplektischer Geometrie](adv-symplectic-geometry), [pseudoholomorphen Streifen](adv-floer-homology) und [Differentialformen](differential-forms).
+
+## teichmueller-theorie|Teichmüller-Theorie|wolpert
+Eine Markierung macht komplexe Strukturen auf Flächen zu Punkten eines Parameterraums. Quasikonforme Verzerrung und hyperbolische Längen liefern zwei seiner Beschreibungen.
+
+### Markieren und die Markierung vergessen
+
+Ein Punkt des Teichmüllerraums ist eine komplexe Struktur auf einer festen orientierten topologischen Fläche mit Markierung, bis auf markierte Äquivalenz. Vergisst man die Markierung, bildet man den Quotienten nach der Abbildungsklassengruppe. Der Teichmüller-Abstand verwendet die kleinste quasikonforme Dilatation unter Abbildungen in der betreffenden Markierungsklasse.
+
+\[d_T(X,Y)=\tfrac12\inf_f\log K(f).\]
+
+Der Abstand kontrolliert die Richtungsabhängigkeit infinitesimaler Verzerrung. Die Weil–Petersson-Metrik beruht hingegen auf einer \(L^2\)-Paarung von Deformationsdaten bezüglich der hyperbolischen Metrik.
+
+### Längen und Drehungen entlang geodätischer Schnitte
+
+Bei Geschlecht \(g\ge2\) wähle eine Zerlegung in Hosenflächen mit \(3g-3\) Schnittkurven. In einer hyperbolischen Metrik besitzt jede davon einen eindeutigen geodätischen Repräsentanten. Die Längen \(\ell_i>0\) bestimmen die Randlängen der Hosenflächen. Zu jeder Schnittkurve gibt ein reeller Drehparameter \(\tau_i\) an, wie die Ränder auf der markierten Fläche verklebt werden. Insgesamt erhält man \(6g-6\) reelle Parameter. Bei längennormierter Drehung lautet Wolperts symplektische Form
+
+\[\omega_{\mathrm{WP}}=\sum_{i=1}^{3g-3}d\ell_i\wedge d\tau_i.\]
+
+Ein Dehn-Twist ändert die Markierung und verschiebt den betreffenden Drehparameter um \(\ell_i\). Die unmarkierte Fläche kann dabei dieselbe bleiben.
+
+### Markierungen im Geschlecht eins
+
+Für komplexe Tori liefert eine markierte Gitterbasis ein Verhältnis \(\tau\) in der oberen Halbebene. Ein ganzzahliger Basiswechsel wirkt durch eine Modultransformation. Daher können \(\tau\) und \(\tau+1\) denselben unmarkierten Torus beschreiben, obwohl sie verschiedene markierte Parameter sind. Das Beispiel gehört zur Theorie der [Modulkurven](modular-curves). Bei höherem Geschlecht beschreibt die Weil–Petersson-Geometrie, wie Flächen beim Einschnüren von Kurven degenerieren. Damit verbindet sie [riemannsche Flächen](riemann-surfaces) mit ihren [Modulräumen](adv-moduli-spaces-and-algebraic-stacks).
+
+## knotenhomologien|Knotenhomologien|khovanov,knotfloer,homfly
+Knotenhomologien heben Polynominvarianten zu graduierten Gruppen an. Am trivialen Knoten lässt sich direkt berechnen, wie das Jones-Polynom als graduierte Euler-Charakteristik entsteht.
+
+### Vom Auflösungswürfel zum Komplex
+
+Die Khovanov-Homologie ordnet einem Verschlingungsdiagramm den Würfel seiner planaren Auflösungen zu. Zu einem Eckpunkt mit mehreren Kreisen gehört eine Tensorpotenz der Frobenius-Algebra \(A=k[x]/(x^2)\). Der Wechsel einer Auflösung verschmilzt oder spaltet Kreise. Entsprechend verwendet man Multiplikation oder Komultiplikation. In Charakteristik zwei heben sich kommutierende Flächen beim Quadrieren des Differentials paarweise auf. Über anderen Körpern stellen geeignete Vorzeichen dieselbe Aufhebung sicher. Gradverschiebungen berücksichtigen die Kreuzungen.
+
+\[\Delta(1)=1\otimes x+x\otimes1,\qquad
+ \Delta(x)=x\otimes x.\]
+
+Mit der entsprechenden Normierung ergibt die graduierte Euler-Charakteristik dieser Homologie das Jones-Polynom.
+
+### Rechnung für den trivialen Knoten
+
+Das kreuzungsfreie Diagramm des trivialen Knotens hat einen Komplex mit einem Term \(A\). In der üblichen unreduzierten Konvention haben \(1\) und \(x\) die Quantengrade \(1,-1\). Die graduierte Euler-Charakteristik ist \(q+q^{-1}\), der unreduzierte Wert für den trivialen Knoten. In jedem Quantengrad sieht das Polynom nur die alternierende Summe der Dimensionen. Beiträge aus verschiedenen homologischen Graden können sich darin aufheben.
+
+### Andere Knotenhomologien
+
+Knoten-Floer-Homologie zählt holomorphe Scheiben in punktierten Heegaard-Daten und trägt eine Alexander-Graduierung. Ihre graduierte Euler-Charakteristik liefert das Alexander-Polynom in der Knotennormierung. Der höchste nichtverschwindende Alexander-Grad bestimmt zudem das Seifert-Geschlecht. HOMFLY-PT-Homologie kategorifiziert ein anderes Polynom und lässt sich mit Matrixfaktorisierungen konstruieren. Gemeinsam ist den Theorien der Übergang von Polynomrelationen zu [Kettenkomplexen](chain-complexes) und zu geometrisch oder kategorial definierten Abbildungen. Die beiden Anknüpfungspunkte sind [Floer-Homologie](adv-floer-homology) und [Quantentopologie](adv-quantum-topology).

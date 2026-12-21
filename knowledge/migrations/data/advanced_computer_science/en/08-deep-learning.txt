@@ -1,0 +1,239 @@
+# Deep Learning and Theoretical AI|extreme|cql,offline-rl
+
+## gnn-expressiveness|Expressive Power of Graph Neural Networks|gin,gnn-wl
+Relate message passing to the 1-WL refinement test, work through a graph pair it cannot separate, and explain why injective aggregation matters.
+
+### Compare the information available after each round
+
+A message-passing layer updates the state \(h_v^{(\ell)}\) of vertex \(v\) from its old state and a permutation-invariant summary of the neighbors \(N(v)\). One form is
+
+\[
+h_v^{(\ell+1)}=
+\phi_\ell\!\left(h_v^{(\ell)},
+  \sum_{u\in N(v)}\psi_\ell(h_u^{(\ell)})\right).
+\]
+
+One-dimensional Weisfeiler–Leman, abbreviated 1-WL, refines colors by assigning a new color to each pair of a current color and a multiset of neighbor colors. Start from the same input labels in both procedures. Inductively, vertices with the same new color had equal old colors and equal neighbor color multisets, hence get equal neural states. A permutation-invariant readout cannot separate graphs with equal color histograms at every round under these assumptions.
+
+### A cycle and two triangles share every color histogram
+
+Compare a six-cycle with a disjoint union of two triangles. Both have six vertices of degree two. From a common initial label, every vertex has the same neighbor multiset in every round. Connectivity differs but the one-vertex color process sees no difference. Additional input features can change this example. Higher-order refinement reasons about tuples of vertices and can record relationships missed at the level of single vertices.
+
+### Injective aggregation can match the refinement
+
+Mean aggregation identifies the multiset with one copy of a feature with the multiset containing two identical copies. A sum can preserve this count. In the countable-label and bounded-multiset setting, an appropriate feature map can make that sum injective on multisets. With sufficiently expressive updates and readout, a graph isomorphism network can match the distinguishing power of 1-WL in the theoretical setting. [Distributed graph queries](cs-distributed-graph-queries) can explicitly enumerate triangles. [Equivariant networks](cs-equivariant-neural-networks) show a complementary design question about spatial transformations of the input.
+
+
+## equivariant-neural-networks|Equivariant Neural Networks|egnn,se3-transformer
+Construct an equivariant coordinate update from relative vectors and distinguish rigid-motion equivariance, invariance, and reflection sensitivity.
+
+### The output specifies how it should transform
+
+For a group action \(x\mapsto gx\), a map \(F\) is equivariant if \(F(gx)=\rho(g)F(x)\), with \(\rho\) an action on the output. A vector displacement rotates with the input. A scalar energy can be invariant, corresponding to the trivial output action. The requirement controls both which features a layer may form and how it can combine them across a graph. Representation theory describes which kinds of tensor components can mix under the chosen group.
+
+### Relative displacements give a direct construction
+
+Consider points \(x_i\) with scalar features \(h_i\) and a neighborhood rule preserved by rigid motions. Choose a scalar coefficient \(a_{ij}\) from \(\|x_i-x_j\|^2,h_i,h_j\). An update has the form
+
+\[
+x_i'=x_i+\sum_{j\in N(i)}(x_i-x_j)a_{ij}.
+\]
+
+Under \(x_i\mapsto Qx_i+t\) with orthogonal \(Q\), distances and coefficients stay unchanged. Each relative vector is multiplied by \(Q\) and the translation term appears once. Thus \(x_i'\) is transformed by the same rigid motion. Scalar features can be updated using invariant pair data and permutation-invariant aggregation.
+
+### The group changes what the architecture can distinguish
+
+\(E(n)\) includes reflections and \(SE(3)\) uses only rotations and translations. A scalar head invariant under the larger group gives mirror configurations equal outputs if all other inputs also agree under reflection. Some geometric tasks distinguish them. The signed volume of three relative vectors is preserved by proper rotations and changes sign under reflection. An architecture may choose to preserve such orientation information. See [expressiveness of graph neural networks](cs-gnn-expressiveness) for a separate limit of aggregation, and [multiple view geometry](cs-multiple-view-geometry) for camera transformations with an explicit coordinate convention.
+
+
+## score-based-generation|Score-Based Generative Modeling|score-sde,ddpm
+Derive the Gaussian denoising score, explain how regression estimates the marginal score, and place it inside the reverse-time SDE.
+
+### The conditional score is computable from a clean sample
+
+Let \(x_t=\alpha_t x_0+\sigma_t\epsilon\) with \(\epsilon\sim\mathcal N(0,I)\) and \(\sigma_t>0\). Write \(q_t(x\mid x_0)\) for the Gaussian corruption density and \(p_t(x)\) for its marginal over clean samples. Differentiating the logarithm of the conditional density gives
+
+\[
+\nabla_x\log q_t(x\mid x_0)=
+-\frac{x-\alpha_t x_0}{\sigma_t^2}.
+\]
+
+At a fixed time, least-squares regression to this target learns its conditional expectation given the noisy point in the population limit. Under differentiation under the integral, integrating the conditional score against the posterior of \(x_0\) yields \(\nabla_x\log p_t(x)\). The network therefore learns a direction field over the noisy distribution. Predicting the sampled noise gives an equivalent target up to a time-dependent factor.
+
+### Time reversal uses the score to alter the drift
+
+For a forward diffusion with drift \(f(x,t)\) and scalar, state-independent noise coefficient \(g(t)\), the reverse-time equation is
+
+\[
+dX_t=[f(X_t,t)-g(t)^2\nabla_x\log p_t(X_t)]\,dt
++g(t)\,d\overline W_t.
+\]
+
+It is integrated from the terminal time back toward zero, so \(dt<0\) in this convention and \(\overline W_t\) is reverse-time Brownian motion. A sampler starts from a tractable approximation of the terminal distribution and substitutes the estimated score. Score error, terminal approximation and numerical discretization can each affect the sample distribution.
+
+### Conditioning specifies which distribution to learn
+
+For example, a grayscale training image can condition colorization, with uncertain regions admitting several plausible colors. The conditional score describes the distribution compatible with that observation. [Diffusion-based robot policies](cs-diffusion-robot-policies) use the analogous idea over action sequences. [Stochastic partial differential equations in Advanced Mathematics](math-stochastic-partial-differential-equations) develop an infinite-dimensional framework for different classes of stochastic evolution. Here the displayed SDE is on a finite-dimensional state.
+
+
+## mechanistic-interpretability|Mechanistic Interpretability|circuit-discovery,sparse-autoencoders
+Treat transformer circuits as causal hypotheses and examine what activation patching and sparse feature decompositions can establish.
+
+### An intervention makes a circuit claim testable
+
+Take paired sentences whose subject number differs, and choose a score \(\ell\) equal to the correct verb logit minus the competing logit on the reference task. Run the transformer on the two inputs. Replace a selected activation in the altered run with its counterpart from the reference run and measure
+
+\[
+\Delta=\ell(f_{\mathrm{patched}})-\ell(f_{\mathrm{altered}}).
+\]
+
+A positive recovery across controlled pairs is evidence that changing the activation can affect this behavior in the chosen contexts. Matching positions and controlling other grammatical changes matters. Donor values from unrelated sentences give a useful comparison since a large score change can also reflect disruption of normal processing.
+
+### Necessity and sufficiency are separate tests
+
+Restoring several edges may recover a computation that no single edge restores on its own. Conversely, removing one pathway can have little effect when a redundant pathway remains. Measure the circuit under both directions of intervention, test on held-out input families and report the score left unexplained by the circuit. An activation patched into a different computation can yield a mixed state far from states normally encountered. Such interventions are causal within the modified model under the specified intervention, with additional evidence needed to generalize.
+
+### Sparse coordinates provide candidate features
+
+A sparse autoencoder represents a residual vector by a few active decoder directions. A typical objective balances reconstruction error with a sparsity penalty, for example \(\|h-Dz\|_2^2+\lambda\|z\|_1\), with a suitable decoder normalization. Learned features can supply candidates for surgical interventions. Reconstruction error, feature splitting and overlap can change conclusions. [Causal representation learning](cs-causal-representation-learning) explains why the feature basis needs identification assumptions. [Efficient transformer architectures](cs-efficient-transformers) describes the attention and state that such circuit analyses inspect.
+
+
+## efficient-transformers|Efficient Transformer Architectures|flashattention,transformer,longformer
+Derive blockwise softmax normalization and distinguish memory traffic, autoregressive KV storage, and sparse long-context attention.
+
+### Stable softmax can be merged across blocks
+
+For a single query, accumulate a maximum \(m\), a denominator \(z\) and a value numerator \(u\), both sums scaled by the current maximum. For the next nonempty block of scores \(s_j\) and value vectors \(v_j\), update
+
+\[
+\begin{aligned}
+m'&=\max\!\bigl(m,\max_j s_j\bigr),\\
+z'&=e^{m-m'}z+\sum_j e^{s_j-m'},\\
+u'&=e^{m-m'}u+\sum_j e^{s_j-m'}v_j.
+\end{aligned}
+\]
+
+The final output is \(u/z\). Every earlier contribution is rescaled by \(e^{m-m'}\), so the result equals dense softmax attention in exact arithmetic. Initialize with the first block containing unmasked scores. FlashAttention tiles the calculation to keep working data in fast memory and avoids writing a full matrix of scores and probabilities. Dense attention still computes a quadratic number of score pairs.
+
+### The KV cache changes autoregressive decoding work
+
+During causal generation, a previous token’s key and value do not change when a new token is appended. Storing both avoids recomputing them. If \(L\) tokens are retained and the total key width per token is \(d_{\mathrm{kv}}\), equal-width keys and values occupy \(2Ld_{\mathrm{kv}}\) scalar slots per layer and sequence. A single new query can still read much of that state. Batching and shared key–value heads trade memory traffic against throughput and capacity.
+
+### Sparse connectivity changes reachable context
+
+A sliding attention window of width \(w\) limits each token’s direct edges. Stacking layers widens the receptive field, and global tokens or other long-range edges can shorten paths. Changing edges changes the model and requires measuring which long-range relations it preserves. [Multimodal models](cs-multimodal-foundation-models) use cross-attention with separate source and target lengths. [High-performance I/O](cs-kernel-bypass-networking) examines similar tradeoffs between data movement, batching and latency.
+
+## offline-reinforcement-learning|Offline Reinforcement Learning|cql,offline-rl
+Analyze how the Bellman maximum amplifies uncertainty in logged data and how conservative Q-learning controls unsupported estimates.
+
+### The Bellman target can select an uncertain action
+
+A fixed dataset \(D\) contains transitions collected by one or more behavior policies. In fitted Q-learning, a target is \(r+\gamma\max_b Q(s',b)\). If an action \(b\) was rarely chosen at a successor state \(s'\), its estimate can be poorly constrained. Imagine a logged indoor robot that regularly takes a calibrated slow path and rarely attempts a tight turn. Two value estimates of 4 and 9 cause the target to select 9 even if the second estimate rests on extrapolation. A new policy that favors those actions can also visit states with poor coverage.
+
+### Conservative Q-learning changes the regression objective
+
+One discrete-action penalty added to the Bellman-error loss is
+
+\[
+\alpha\,\mathbb E_{s\sim D}
+\left[\log\sum_a e^{Q(s,a)}
+-\mathbb E_{a\sim D(\cdot\mid s)}Q(s,a)\right].
+\]
+
+For a fixed logged state and tabular values, the derivative in an action coordinate is proportional to its softmax mass minus its empirical frequency. Gradient descent tends to suppress an unsupported action with a high estimated value and favors well-represented actions relative to that baseline. Neural parameter sharing couples estimates between states. A conservative penalty can also suppress useful but rarely logged actions. Its weight \(\alpha\) trades sensitivity to Bellman data against conservatism.
+
+### Coverage determines what can be inferred
+
+If two environments agree on all logged decisions and differ on an unchosen decision, the observations cannot distinguish its consequences. Coverage or structural assumptions are necessary for a guarantee about a substantially different policy. Off-policy evaluation methods have their own overlap and model assumptions. [Bayesian deep learning](cs-bayesian-deep-learning) addresses a distinct approach to uncertainty about extrapolation. [Diffusion-based robot policies](cs-diffusion-robot-policies) give an imitation-learning alternative that models recorded actions without assigning them value estimates by Bellman backup.
+
+## causal-representation-learning|Causal Representation Learning|causal-representation,unsupervised-disentangling
+Use a rotational ambiguity to explain why observational equivalence persists and how interventions can identify latent mechanisms.
+
+### A representation encodes mechanisms as well as variables
+
+Suppose observations \(x\) are generated from latent variables \(z\). In a structural causal model an acyclic graph specifies parents \(\operatorname{pa}_i\), and each latent variable obeys
+
+\[
+z_i=f_i(z_{\operatorname{pa}_i},u_i).
+\]
+
+Independent exogenous noises \(u_i\) are a common assumption in a causally sufficient model. An ideal intervention on one variable replaces its own equation and keeps other equations fixed. This isolates a change of mechanism. A representation that tracks those variables can specify which learned relation is expected to stay stable across interventions.
+
+### A rotation illustrates observational ambiguity
+
+Take two independent standard normal latents with identity covariance. A nontrivial orthogonal rotation yields two other independent standard normal coordinates. Compose the observation map with the inverse rotation. Both models produce the same distribution of observed \(x\). A physical intervention on one original latent generally moves both rotated coordinates. Reconstructing observations and finding independent coordinates leave the choice between these interpretations unresolved.
+
+### Side information can restrict the equivalence class
+
+Multiple environments can expose which mechanism changes and which relationships are invariant. Known intervention targets, paired observations or temporal dynamics can provide additional constraints. A valid identification theorem states how many environments and what generative assumptions are needed, and which ambiguities, such as permutation or componentwise reparameterization, can remain. Predictive invariance can also result from a stable nuisance variable, so evaluation should include changes designed to separate the candidate explanations. [Self-supervised learning](cs-self-supervised-learning) imposes a related invariance under chosen augmentations. [Mechanistic interpretability](cs-mechanistic-interpretability) intervenes inside a trained model, where an internal feature may still mix several latent causes.
+
+## bayesian-deep-learning|Bayesian Deep Learning|bayes-by-backprop,uncertainty,calibration
+Decompose predictive variance, follow variational inference for neural weights, and distinguish probability calibration from posterior uncertainty.
+
+### Average predictions over plausible parameters
+
+For training data \(D\), weights \(\theta\) and a numerical target \(Y\), a Bayesian predictive distribution integrates \(p(y\mid x,\theta)\) against the posterior \(p(\theta\mid D)\). The law of total variance at fixed \(x\) gives
+
+\[
+\begin{aligned}
+\operatorname{Var}(Y\mid x,D)
+={}&\mathbb E_{\theta\mid D}\operatorname{Var}(Y\mid x,\theta)\\
+&+\operatorname{Var}_{\theta\mid D}\mathbb E[Y\mid x,\theta].
+\end{aligned}
+\]
+
+The first term reflects outcome variability according to the likelihood. The second records disagreement between posterior mean predictions. If all plausible fits expect a noisy sensor to vary around the same value, the first can be large and the second small. Far outside the training range, plausible fits may disagree substantially. That conclusion depends on the prior and likelihood admitting such alternatives.
+
+### Approximate inference shapes the reported uncertainty
+
+Variational inference chooses an approximating distribution \(q(\theta)\) by minimizing the KL divergence to the posterior, commonly expressed as maximizing an evidence lower bound. Factorized approximations can miss posterior dependence and multimodality. Sampling weight configurations from the fitted approximation and averaging predicted probabilities estimates its predictive distribution. The approximate posterior, finite samples and model misspecification are distinct sources of error. Increasing the number of draws addresses the sampling term.
+
+### Calibration is an empirical property of a forecast
+
+For a binary forecast, predictions near 0.8 are calibrated on a target population when roughly 80 percent of their events occur. Temperature scaling divides classification logits by a positive fitted constant. It can change confidence without changing their ordering for each example. Validate calibration on data distinct from fitting and check it under relevant shifts. [Robust computer vision](cs-robust-computer-vision) discusses how shifts and formal robustness guarantees differ. [Offline reinforcement learning](cs-offline-reinforcement-learning) gives a concrete setting in which an extrapolated estimate can dominate a downstream decision.
+
+## self-supervised-learning|Self-Supervised Representation Learning|cpc,vicreg,mae
+Derive the role of positives and negatives in InfoNCE and compare variance regularization with reconstruction from partially masked input.
+
+### A contrastive objective defines the invariance
+
+Take an anchor embedding \(q\), an embedding \(k^+\) of another view of the same input and negatives \(k_j\) sent through the same scoring rule. For score function \(s\) and temperature \(\tau>0\), InfoNCE minimizes
+
+\[
+-\log
+\frac{e^{s(q,k^+)/\tau}}
+     {e^{s(q,k^+)/\tau}+\sum_j e^{s(q,k_j)/\tau}}.
+\]
+
+Equal scores for all candidates give loss \(\log(1+m)\) for \(m\) negatives. Greater separation decreases the loss for this example. The pair construction defines which changes should be ignored. Two crops can preserve scene identity while one removes a small object needed for a later prediction. Negatives that depict the same underlying concept can also push apart features a downstream task would group.
+
+### Variance and covariance give another anti-collapse objective
+
+VICReg aligns paired views through an invariance term, encourages each batch feature coordinate to maintain a minimum standard deviation, and penalizes off-diagonal covariance. Constant embeddings satisfy the alignment objective but violate the variance target. The covariance penalty discourages redundant coordinates under the training distribution. It does not enforce general statistical independence or attach meaning to a specific coordinate, a limitation elaborated by [causal representation learning](cs-causal-representation-learning).
+
+### Masking changes which evidence is available
+
+A masked autoencoder observes a subset of input patches and reconstructs hidden content. It can learn dependencies from structure in the visible patches. If a mask is too weak, local continuation can dominate. Very high masking may erase evidence for small structures. Compare methods with fixed training resources, a frozen encoder and controlled probes for local and global information. [Multimodal foundation models](cs-multimodal-foundation-models) expand the pairing idea across images and text and add different requirements for alignment and grounding.
+
+## multimodal-foundation-models|Multimodal Foundation Models|clip,flamingo
+Compare batchwise image–text alignment with token-level cross-attention and design an evaluation that separates retrieval from visual grounding.
+
+### Contrastive alignment trains a shared retrieval space
+
+Let \(v_i\) be a normalized image embedding and \(t_j\) a normalized text embedding. With positive temperature \(\tau>0\), a paired batch produces logits and an image-to-text probability
+
+\[
+\ell_{ij}=\frac{v_i^\top t_j}{\tau},
+\qquad
+P(j\mid i)=\frac{\exp(\ell_{ij})}{\sum_k\exp(\ell_{ik})}.
+\]
+
+A CLIP-style objective takes the cross-entropy in both directions against corresponding pairs. Semantically compatible but unmatched captions can act as false negatives. Once the encoders are trained, image embeddings can be indexed and compared to a new text query. [Approximate neighbor search](cs-approximate-nearest-neighbors) describes the retrieval costs when that index is large.
+
+### Cross-attention retains access to visual locations
+
+A generative model can condition text states on a sequence of visual tokens. Queries from text attend over keys and values derived from the image. Different tokens can then read different image regions as generation progresses. The resulting conditional distribution also depends on language priors, so a fluent description may reflect typical co-occurrence instead of observed evidence. Attention weights alone do not identify which visual information was causally necessary. Intervention controls from [mechanistic interpretability](cs-mechanistic-interpretability) can test suitably specific hypotheses.
+
+### Test retrieval and grounding with different outputs
+
+For an image with a red cup left of a blue plate, compare a correct caption to distractors that swap the objects, the colors or the relation. A retrieval score can remain high because vocabulary and overall content match. Grounding can ask for a region, a relation or a counted set and verify it with explicit annotations. Report retrieval recall and grounded performance separately. This tests whether alignment carries the compositional information needed by the downstream task.

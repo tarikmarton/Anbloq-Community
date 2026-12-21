@@ -1,0 +1,197 @@
+# Mathematische Physik und Quantenmathematik|extreme|connes
+
+
+## operatoralgebren|Operatoralgebren|takesaki,connes
+C*-Algebren sind normabgeschlossen, von-Neumann-Algebren nehmen auch schwache Grenzwerte auf. Ein Matrixbeispiel zeigt, wie der gewählte Zustand den modularen Fluss bestimmt.
+
+### Normabschluss und schwacher Abschluss
+
+Eine konkrete C*-Algebra ist eine Algebra [beschränkter Operatoren](bounded-linear-operators), die bezüglich Norm und Adjungieren abgeschlossen ist. Ihre Norm erfüllt \(\|a^*a\|=\|a\|^2\). Eine von-Neumann-Algebra ist eine unitäre, unter Adjungieren abgeschlossene Algebra, die in der schwachen Operatortopologie abgeschlossen ist. Der Bikommutantensatz identifiziert sie mit ihrem Doppelkommutanten. Sie enthält damit die Spektralprojektionen des beschränkten messbaren Funktionalkalküls. Ein Beispiel liefert die Multiplikation mit stetigen Funktionen auf einem kompakten Intervall. Ihr schwacher Abschluss umfasst sämtliche bezüglich des Längenmaßes wesentlich beschränkten messbaren Funktionen als Multiplikationsoperatoren.
+
+### Der modulare Fluss einer Matrixalgebra
+
+Sei \(M=M_n(\mathbb C)\) und \(\varphi(a)=\operatorname{Tr}(\rho a)\) für eine strikt positive Dichtematrix \(\rho\). Stelle \(M\) durch Linksmultiplikation auf dem Raum der Hilbert–Schmidt-Matrizen dar. Als zyklischer und separierender Vektor dient \(\rho^{1/2}\). Der modulare Operator multipliziert links mit \(\rho\) und rechts mit \(\rho^{-1}\). Die modularen Automorphismen von \(M\) lauten daher
+
+\[\sigma_t^\varphi(a)=\rho^{it}a\rho^{-it}.\]
+
+In einer Basis, die \(\rho\) diagonalisiert, erhält die Matrixeinheit \(E_{ij}\) den Phasenfaktor \((\rho_i/\rho_j)^{it}\). Bei skalarer Dichtematrix ist der Fluss trivial. Bei verschiedenen Eigenwerten drehen sich die zugehörigen Einträge außerhalb der Diagonale.
+
+### Die allgemeine Konstruktion aus Polarzerlegung
+
+Sei \(M\) eine von-Neumann-Algebra mit zyklischem und separierendem Vektor \(\Omega\). Man schließt den antilinearen Operator \(a\Omega\mapsto a^*\Omega\) ab. Seine Polarzerlegung liefert die modulare Konjugation \(J\) und den positiven modularen Operator \(\Delta\). Tomita–Takesaki-Theorie ergibt \(JMJ=M'\) sowie eine Automorphismengruppe, die von \(\Delta^{it}\) implementiert wird. Das verallgemeinert die Matrixformel auf Situationen ohne Matrixspur. Der Funktionalkalkül gehört zur [Spektraltheorie](adv-spectral-theory). In der [algebraischen Quantenfeldtheorie](adv-algebraic-quantum-field-theory) kann der modulare Fluss eine geometrische Bedeutung haben.
+
+## nichtkommutative-geometrie|Nichtkommutative Geometrie|connes,takesaki
+Spektraltripel drücken Abstände durch Operator-Kommutatoren aus. Zyklische Kohomologie erfasst topologische Daten wie die Windungszahl durch algebraische Paarungen.
+
+### Metrische Daten aus Operatoren
+
+Ein Spektraltripel besteht aus einer dargestellten Algebra \(\mathcal A\), einem Hilbertraum und einem selbstadjungierten Operator \(D\). Im kompakten unitalen Fall verlangt man eine kompakte Resolvente und für Elemente der gewählten glatten Algebra beschränkte Kommutatoren \([D,a]\). Selbst bei einer nichtkommutativen Algebra misst diese Bedingung die Variation eines Elements relativ zum Operator. Im kommutativen Beispiel einer glatten Mannigfaltigkeit kann die Algebra aus glatten Funktionen bestehen und \(D\) ein Dirac-Operator sein.
+
+### Den Abstand auf dem Kreis zurückgewinnen
+
+Auf dem Einheitskreis mit periodischer Koordinate \(\theta\) wirkt \(D=-i\,d/d\theta\) auf quadratintegrierbaren periodischen Funktionen mit seinem Sobolev-Definitionsbereich. Der Kommutator mit Multiplikation durch \(f\) ist Multiplikation mit \(-i f'\) und besitzt Operatornorm \(\|f'\|_\infty\). Für zwei Punktauswertungen lautet der spektrale Abstand
+
+\[d(x,y)=\sup\{|f(x)-f(y)|:\|[D,f]\|\le1\}.\]
+
+Jede zulässige Funktion ist \(1\)-Lipschitz bezüglich der Bogenlänge. Das gibt den kürzeren Bogen als obere Schranke. Die Abstandsfunktion zu \(x\) erreicht die Lipschitz-Schranke und lässt sich durch Faltung glatt und periodisch approximieren, ohne die Lipschitz-Konstante zu erhöhen. Das Supremum liefert daher genau den Kreisabstand.
+
+### Eine Paarung misst die Windung
+
+Zyklische Kohomologie verwendet multilineare Funktionale mit zyklischen Symmetrien und Geschlossenheitsbedingungen. Auf dem Kreis erhält \((2\pi i)^{-1}\int f_0\,df_1\) das zyklische Vorzeichen durch partielle Integration. Setzt man für \(u(\theta)=e^{in\theta}\) die Argumente \(u^{-1},u\) ein, erhält man \(n\). Das ist die [Windungszahl](winding-number). Die Rechnung drückt eine topologische Paarung algebraisch aus und lässt sich auf Algebren ohne zugrunde liegenden Punktraum verallgemeinern. Den analytischen Rahmen liefern [Operatoralgebren](adv-operator-algebras) und [Spektraltheorie](adv-spectral-theory).
+
+## algebraische-quantenfeldtheorie|Algebraische Quantenfeldtheorie|haagkastler,bisognano
+Ein Haag–Kastler-Netz ordnet Raumzeitgebieten Algebren von Observablen zu. Lokale Kommutativität und modulare Dynamik verbinden diese Algebren mit der Raumzeitgeometrie.
+
+### Observablen nach Gebieten ordnen
+
+Ein Haag–Kastler-Netz ordnet einem offenen Raumzeitgebiet \(O\) eine Algebra \(\mathcal A(O)\) zu. Inklusion von Gebieten ergibt Inklusion von Algebren. Observablen aus raumartig getrennten Gebieten kommutieren. In einer Vakuumdarstellung fordert man außerdem Kovarianz unter den Raumzeitsymmetrien und die Spektralbedingung positiver Energie für die Translationsdarstellung. Die genauen Axiome hängen vom Modell ab. Lokalität ist eine Relation zwischen Unteralgebren in einer gemeinsamen Darstellung.
+
+\[\mathcal A(O_1)\subseteq\mathcal A(O_2)\quad(O_1\subseteq O_2),\qquad
+ [\mathcal A(O_1),\mathcal A(O_2)]=0\quad(O_1\perp O_2).\]
+
+### Kommutativität und Unabhängigkeit im Tensorprodukt
+
+Auf \(\mathcal H_A\otimes\mathcal H_B\) kommutieren die Algebren \(B(\mathcal H_A)\otimes I\) und \(I\otimes B(\mathcal H_B)\), weil sie auf getrennten Faktoren wirken. In einem verschränkten Vektorzustand können die Erwartungswerte ihrer Produkte von den Produkten der einzelnen Erwartungswerte abweichen. Statistische Unabhängigkeit verlangt somit eine zusätzliche Eigenschaft des Zustands. Die einfache Tensorzerlegung dient hier als endlichdimensionales Beispiel. Für lokale Algebren in der Raumzeit gelten eigene Strukturvoraussetzungen.
+
+### Modulare Dynamik für Keilgebiete
+
+Ist der Vakuumvektor für eine lokale von-Neumann-Algebra zyklisch und separierend, bestimmen beide zusammen eine modulare Gruppe. Im Satz von Bisognano und Wichmann für Keilgebiete implementieren keilerhaltende Lorentz-Boosts den modularen Fluss. Der Boostparameter enthält den Faktor \(2\pi\) und ein von den Konventionen abhängiges Vorzeichen. Hier entspricht eine aus der Algebra definierte Operation einer Raumzeitsymmetrie. Der Satz verwendet die konkreten Vakuum- und Feldannahmen für den Keil. Grundlagen sind [modulare Operatoralgebren](adv-operator-algebras), [Tensorprodukte](tensor-products) und [mathematische Relativitätstheorie](adv-mathematical-relativity).
+
+## topologische-quantenfeldtheorie|Topologische Quantenfeldtheorie|atiyah,lurietqft
+Eine topologische Quantenfeldtheorie ordnet Rändern Vektorräume und Bordismen lineare Abbildungen zu. In zwei Dimensionen fasst eine Frobenius-Algebra die Verklebungsregeln zusammen.
+
+### Verklebung als Komposition
+
+Eine orientierte \(d\)-dimensionale TQFT ist ein symmetrisch monoidaler Funktor von der orientierten Bordismuskategorie in eine Zielkategorie wie die endlichdimensionalen Vektorräume. Geschlossene \((d-1)\)-Mannigfaltigkeiten sind Objekte. Ein Bordismus zwischen ihnen ist ein Morphismus, und Verklebung ist Komposition. Disjunkte Vereinigung liefert das Tensorprodukt, der leere Rand das Tensor-Einheitsobjekt. Eine geschlossene \(d\)-Mannigfaltigkeit ergibt somit einen Endomorphismus der Einheit, im Vektorraumbeispiel einen Skalar.
+
+### Das Hosenstück bestimmt eine Algebra
+
+In Dimension zwei sei \(A=Z(S^1)\). Das Hosenstück von zwei Kreisen zu einem gibt die Multiplikation. Eine Scheibe gibt die Einheit und die umgekehrte Scheibe die Spur \(\epsilon\). Verklebung von Hosenstücken in verschiedener Reihenfolge liefert Assoziativität. Die Spurpaarung ist nichtausgeartet, weil der Zylinder über Auswertung und Koauswertung zerlegt werden kann. Damit entsteht eine kommutative Frobenius-Algebra. Ein Beispiel ist
+
+\[\langle a,b\rangle=\epsilon(ab),\qquad
+ A=k[x]/(x^2),\quad\epsilon(1)=0,\quad\epsilon(x)=1.\]
+
+In der Basis \(1,x\) hat die Paarungsmatrix außerhalb der Diagonale Einträge eins und auf der Diagonale null. Sie ist daher invertierbar. Der Wert auf der Sphäre ist \(\epsilon(1)=0\). Schließt man einen Zylinder zum Torus, erhält man die Spur der Identität auf \(A\), also \(2\) in Charakteristik null. Diese kleine Algebra unterscheidet bereits die beiden geschlossenen Flächen.
+
+### Daten auf niederdimensionalen Strata
+
+Erweiterte Bordismuskategorien berücksichtigen niederdimensionale Strata und höhere Morphismen. Bei vollständig erweiterten Theorien setzt die Kobordismusvermutung die Theorien zu vollständig dualisierbaren Objekten in Beziehung. Orientierungen und andere Tangentialstrukturen verlangen zusätzliche Daten. In Dimension zwei ordnet eine vollständige Erweiterung auch Punkten Daten zu. Die [Kobordismentheorie](adv-cobordism-theory) liefert die geometrische Äquivalenzrelation und [höhere Kategorien](adv-higher-category-theory) beschreiben die Kohärenz. In der [Quantentopologie](adv-quantum-topology) entstehen verwandte Theorien aus Band- und modularen Tensorkategorien.
+
+## konforme-feldtheorie|Konforme Feldtheorie|bpz,huang
+In zwei Dimensionen führt konforme Symmetrie zur Virasoro-Algebra. Vertexoperatoren und modulare Bedingungen beschreiben, wie die chiralen Anteile einer Theorie zusammenwirken.
+
+### Der zentrale Term der Virasoro-Algebra
+
+In einer komplexen Koordinatenkarte haben infinitesimale konforme Transformationen die Modenalgebra der Witt-Algebra. In Quantentheorien fügt die Virasoro-Algebra eine zentrale Ladung \(c\) hinzu. Ihre Moden erfüllen
+
+\[[L_m,L_n]=(m-n)L_{m+n}+
+ \frac{c}{12}(m^3-m)\delta_{m+n,0}.\]
+
+Für die drei globalen konformen Moden \(m=-1,0,1\) verschwindet der zentrale Term. Weitere lokale Moden erkennen ihn. In einer Höchstgewichtsdarstellung annihilieren positive Moden einen Höchstgewichtsvektor. Negative Moden erzeugen seine Nachkommen, zwischen denen Nullrelationen auftreten können.
+
+### Eine Normrechnung am Vakuum
+
+Für ein unitäres chirales Vakuum der Norm eins gilt \(L_0|0\rangle=0\) und \(L_n|0\rangle=0\) für \(n\ge-1\). Mit \(L_2=L_{-2}^*\) ist die quadrierte Norm von \(L_{-2}|0\rangle\) der Erwartungswert des Kommutators \([L_2,L_{-2}]\). Nach der Virasoro-Relation ist dieser \(4L_0+c/2\). Auf dem Vakuum bleibt \(c/2\) übrig. Die zentrale Ladung erscheint also in der Norm eines aus dem Vakuum erzeugten Zustands. Tritt ein Nullvektor auf, ändert der Quotient nach dem zugehörigen Untermodul den Charakter gegenüber der freien Zählung von Nachkommen.
+
+### Vertexoperatoralgebren und modulare Daten
+
+Eine Vertexoperatoralgebra organisiert chirale Felder durch formale Entwicklungen und Lokalitätsidentitäten. Unter geeigneten Endlichkeits-, Selbstdualitäts- und Halbeinfachheitsannahmen bilden ihre Darstellungen eine modulare Tensorkategorie. Fusion und Verflechtung beschreiben, wie chirale Sektoren zusammenwirken. Im entsprechenden rationalen Fall erfüllen Toruscharaktere modulare Transformationsgesetze. Eine volle Theorie muss zusätzlich die Kopplung der linken und rechten Sektoren festlegen. Verwandte Grundlagen liefern [Darstellungen](adv-representation-theory), [Modultransformationen](upper-half-plane) und [Quantentopologie](adv-quantum-topology).
+
+## mathematische-renormierungstheorie|Mathematische Renormierungstheorie|zimmermann,conneskreimer
+Renormierung gewinnt endliche Ausdrücke durch geeignete Subtraktionen. Zimmermanns Wälder und Hopf-Algebren organisieren verschachtelte Divergenzen.
+
+### Eine Subtraktion macht das Integral endlich
+
+In zwei euklidischen Dimensionen divergiert das Integral von \(1/(k^2+m^2)\) über alle Impulse logarithmisch für große \(|k|\). Subtrahiere denselben Ausdruck bei einer festen Referenzmasse \(m_0>0\). Die Differenz fällt wie \(|k|^{-4}\) ab. In Polarkoordinaten erhält man mit einer gemeinsamen oberen Grenze und dem anschließenden [uneigentlichen Grenzübergang](improper-integrals)
+
+\[\int_{\mathbb R^2}\frac{d^2k}{(2\pi)^2}
+ \left(\frac{1}{|k|^2+m^2}-\frac{1}{|k|^2+m_0^2}\right)
+  =\frac{1}{4\pi}\log\frac{m_0^2}{m^2}.\]
+
+Die radiale Stammfunktion ist die Differenz der Logarithmen, multipliziert mit einem Viertel und dividiert durch \(\pi\). Der endliche Wert hängt durch die Subtraktion von der gewählten Referenzmasse ab.
+
+### Koordinierte Subtraktionen für Untergraphen
+
+In störungstheoretischen Graphenintegralen kann sowohl ein echter Untergraph als auch der ganze Graph divergieren. Das BPHZ-Verfahren subtrahiert geeignete Taylorpolynome in den äußeren Impulsen unter Berücksichtigung der Unterdivergenzen. Zimmermanns Waldformel summiert über verträgliche Familien divergenter Untergraphen. Verschachtelte und disjunkte Untergraphen können im selben Wald vorkommen. Überlappende Untergraphen werden in verschiedenen Wäldern erfasst, sodass die Subtraktionen konsistent zusammengesetzt werden. Der Subtraktionsgrad richtet sich nach der Potenzzählung und den Voraussetzungen der Theorie.
+
+### Ein Koprodukt erfasst Untergraph und Kontraktion
+
+In der zugehörigen Hopf-Algebra von Graphen steht \(\gamma\otimes\Gamma/\gamma\) für einen divergenten Untergraphen oder eine zulässige disjunkte Vereinigung zusammen mit ihrem Kontraktionsgraphen. Zweimaliges Anwenden des Koprodukts legt verschachtelte Untergraphen stufenweise frei. Für ein festgelegtes Subtraktionsschema lassen sich Gegenterme und renormierte Größen dann durch eine Faktorisierung von Charakteren ausdrücken. Für konkrete Integrale kommen analytische Konvergenzabschätzungen hinzu. Verwandte Koprodukte treten bei [Quantengruppen](adv-quantum-groups) auf. Die [Renormierung singulärer SPDEs](adv-regularity-structures) verwendet verwandte algebraische Werkzeuge für ein stochastisches Problem.
+
+## quantentopologie|Quantentopologie|reshetikhinturaev,drinfeld
+Geflochtene Tensorkategorien und Skein-Relationen liefern Invarianten von Verschlingungen und Dreimannigfaltigkeiten. Der Wert der zweikomponentigen trivialen Verschlingung folgt aus einer lokalen Regel.
+
+### Eine Relation zum Entfernen eines Kreises
+
+Die Kauffman-Klammer löst eine Kreuzung als gewichtete Summe ihrer beiden planaren Glättungen auf. In der Konvention mit Wert eins für einen einzelnen Kreis multipliziert ein zusätzlicher disjunkter Kreis die Klammer mit \(-A^2-A^{-2}\). Die zweite und dritte Reidemeister-Bewegung erhalten die Klammer. Die erste ändert sie um eine Einheit. Eine Normierung durch die Summe der Kreuzungsvorzeichen macht daraus unter der üblichen Orientierungskonvention eine Invariante der Umgebungsisotopie.
+
+\[\langle\bigcirc\rangle=1,\qquad
+ \langle D\sqcup\bigcirc\rangle=(-A^2-A^{-2})\langle D\rangle.\]
+
+Für die triviale Verschlingung aus zwei Komponenten ergibt sich daher \(-A^2-A^{-2}\). Der Wert folgt direkt aus der Regel zum Entfernen eines Kreises.
+
+### Kreuzungen als Morphismen
+
+In einer Bandkategorie erhält jeder Strang ein Objekt. Kreuzungen werden durch die Verflechtung, Bögen durch Auswertung und Koauswertung und Änderungen der Rahmung durch den Twist dargestellt. Die Yang–Baxter-Identität liefert die Zopfrelation. Beim Schließen eines Zopfs durch Bögen erhält man die kategoriale Spur. [Quantengruppen](adv-quantum-groups) liefern solche Darstellungen nach geeigneter Wahl des Parameters und der Kategorie.
+
+### Invarianz unter Chirurgie
+
+Eine geschlossene orientierte Dreimannigfaltigkeit lässt sich durch Chirurgie an einer gerahmten Verschlingung beschreiben. Man verwendet eine vorgeschriebene Kombination von Beschriftungen und normiert den Wert so, dass er unter Henkelgleiten sowie Hinzufügen oder Entfernen eines passend gerahmten trivialen Knotens invariant bleibt. Das sind die Kirby-Bewegungen. Modulare Tensorkategorien liefern die nötige Struktur für die Konstruktion von Reshetikhin und Turaev. Die resultierenden Invarianten hängen mit [topologischen Feldtheorien](adv-topological-quantum-field-theory) zusammen. [Knotenhomologien](adv-knot-homology-theories) heben bestimmte Verschlingungspolynome zu graduierten Gruppen an.
+
+## zufallsmatrixtheorie|Zufallsmatrixtheorie|wigner,tracywidom
+Zufallsmatrizen zeigen unterschiedliche Grenzgesetze auf der globalen Skala und am Spektralrand. Spurmomente erklären das Halbkreisgesetz, die Randstatistik braucht eine feinere Skalierung.
+
+### Das globale Spektrum aus Spurmomenten
+
+Sei \(W\) eine reelle symmetrische Wigner-Matrix mit unabhängigen zentrierten Einträgen oberhalb der Diagonale und Varianz \(1/n\). Die Diagonale sei geeignet kontrolliert. Das empirische Spektralmaß ist \(n^{-1}\sum_i\delta_{\lambda_i}\). Seine Momente sind normierte Spuren von Potenzen. Zum Beispiel strebt \(\mathbb E\,n^{-1}\operatorname{Tr}(W^2)\) gegen eins, weil jeder der \(n(n-1)\) Summanden außerhalb der Diagonale den Erwartungswert \(1/n\) hat. Sind die reskalierten Momente gleichmäßig beschränkt, dominieren beim vierten Spurmoment geschlossene Wege, die jede der beiden Kanten eines Baums zweimal durchlaufen. Zwei Paarungen tragen im führenden Term bei und ergeben das Moment \(2\).
+
+\[\rho_{\mathrm{sc}}(x)=\frac1{2\pi}\sqrt{4-x^2}\,\mathbf1_{\{|x|\le2\}}.\]
+
+Die führenden geraden Momente sind [Catalan-Zahlen](catalan-numbers). Sie stimmen mit den Momenten dieser Halbkreisdichte überein.
+
+### Der größte Eigenwert auf einer feineren Skala
+
+Beim gaußschen unitären Ensemble mit Grenzrand \(2\) konvergiert \(n^{2/3}(\lambda_{\max}-2)\) in Verteilung gegen das Tracy–Widom-Gesetz der Symmetrieklasse zwei. Für ein reelles symmetrisches gaußsches Ensemble erhält man am Rand die Symmetrieklasse eins. Die globale Halbkreisdichte beschreibt Anteile von Eigenwerten in Intervallen fester Größe. Die Schwankungen eines einzelnen extremen Eigenwerts liegen auf einer feineren Skala.
+
+### Welche Voraussetzungen Universalität braucht
+
+Universalitätssätze übertragen lokale Grenzgesetze eines Referenzensembles auf Matrizen mit nichtgaußschen Einträgen. Dazu braucht man je nach Skala Annahmen über Unabhängigkeit, Verteilungsschwänze, Momente und Normierung. Bei schweren Verteilungsschwänzen können wenige große Einträge den Spektralrand dominieren. Verwandte Fragen behandeln [Konvergenz in Verteilung](convergence-in-probability), [Spektraltheorie](adv-spectral-theory) und [Zufallsgraphen](adv-random-graphs-and-graph-limits).
+
+## mathematische-relativitaetstheorie|Mathematische Relativitätstheorie|bray,schwarzschildstability
+Einsteins Gleichungen enthalten Zwangsbedingungen und eine Entwicklung. Ein räumlicher Schnitt der Schwarzschild-Lösung erreicht die Massenschranke der riemannschen Penrose-Ungleichung.
+
+### Die Hamiltonsche Zwangsbedingung
+
+In der vierdimensionalen allgemeinen Relativitätstheorie koppeln Einsteins Gleichungen Raumzeitmetrik und Materie. Auf einem raumartigen Schnitt sind die induzierte Metrik \(h\) und die zweite Fundamentalform \(K\) Anfangsdaten. In geometrischen Einheiten lautet die Hamiltonsche Zwangsbedingung
+
+\[R(h)+(\operatorname{tr}_h K)^2-|K|_h^2=16\pi\rho,\]
+
+Dabei ist \(\rho\) die Energiedichte für den zur Hyperfläche normalen Beobachter. Zusätzlich gilt eine Impulszwangsbedingung. Für einen zeitsymmetrischen Schnitt \(K=0\) ergibt nichtnegative Energie nichtnegative Skalarkrümmung. Dadurch entsteht aus einem Teil der Raumzeitgleichungen ein rein riemannsches Problem.
+
+### Schwarzschild erreicht die Massenschranke
+
+Die riemannsche Penrose-Ungleichung in Dimension drei beschränkt die ADM-Masse einer asymptotisch flachen Mannigfaltigkeit mit nichtnegativer Skalarkrümmung nach unten durch \(\sqrt{A/(16\pi)}\). Dabei ist \(A\) die Fläche des geeigneten äußersten minimalen Horizonts. Im räumlichen Schwarzschild-Außengebiet der Masse \(m>0\) liegt der Horizont beim Flächenradius \(2m\). Seine Fläche ist \(4\pi(2m)^2=16\pi m^2\), also gilt Gleichheit. Beim Ansatz für einen zusammenhängenden Horizont verbindet der schwache inverse mittlere Krümmungsfluss das Flächenwachstum mit der Monotonie einer Massengröße. Andere Horizontkonfigurationen verlangen angepasste Argumente.
+
+### Stabilität als Entwicklung einer Störung
+
+Ein Stabilitätssatz legt einen Hintergrund wie Schwarzschild, eine Klasse von Störungen und eine Eichung fest. Anschließend kontrolliert er die entwickelten Felder. Lineare Stabilität untersucht die linearisierte Gleichung und berücksichtigt Eichfreiheiten sowie Änderungen stationärer Parameter. Für nichtlineare Stabilität müssen zusätzlich Wechselwirkungsterme über lange Zeiten kontrolliert werden. Dazu gehören [Krümmung](riemann-curvature), [geometrische Flüsse](adv-geometric-flows) und [nichtlineare partielle Differentialgleichungen](adv-nonlinear-partial-differential-equations).
+
+## supersymmetrische-eichtheorien|Supersymmetrische Eichtheorien|seibergwitten,pestun
+Seiberg–Witten-Perioden bestimmen ausgewählte Kopplungen bei niedriger Energie. Supersymmetrische Lokalisierung reduziert bestimmte andere Rechnungen auf ausgezeichnete Konfigurationen.
+
+### Effektive Kopplungen aus Perioden
+
+In reiner vierdimensionaler \(\mathcal N=2\)-Eichtheorie mit Gruppe \(\mathrm{SU}(2)\) beschreibt eine Konvention den Coulomb-Zweig durch eine elliptische Kurvenfamilie mit Parameter \(u\) und einer ausgezeichneten meromorphen Differentialform. Die Perioden \(a(u)\) und \(a_D(u)\) über einer symplektischen Basis von Zykeln bestimmen lokal die Kopplung bei niedriger Energie.
+
+\[y^2=(x^2-\Lambda^4)(x-u),\qquad
+ \tau(u)=\frac{da_D/du}{da/du}.\]
+
+Für eine von null verschiedene Skala \(\Lambda\) kollidieren an beiden Stellen \(u=\pm\Lambda^2\) jeweils zwei Wurzeln. Die elliptische Kurve degeneriert und ein Zykel verschwindet. Analytische Fortsetzung um eine solche Stelle ändert durch Monodromie die Zykelbasis und damit das Periodenpaar. Schwachkopplungskoordinaten sind folglich zunächst lokal definiert.
+
+### Lokalisierung durch eine exakte Deformation
+
+Bei der Lokalisierung verwendet man einen Supersymmetrieoperator \(Q\), dessen Quadrat durch kontrollierte bosonische Symmetrien wirkt. Unter geeigneten Invarianz- und Integrationsvoraussetzungen bleibt der Erwartungswert einer \(Q\)-geschlossenen Observablen bei Addition von \(t QV\) zur Wirkung gleich. Ableitung nach \(t\) ergibt das Integral eines \(Q\)-exakten Terms. Supersymmetrische partielle Integration lässt diesen Term verschwinden, sofern keine Randbeiträge auftreten. Großes \(t\) konzentriert die Rechnung bei Konfigurationen, die von der gewählten Superladung fixiert werden. Beiträge um diese Konfigurationen, etwa Determinanten, bleiben wesentlich.
+
+### Welche Daten die beiden Methoden bestimmen
+
+Die Periodenrechnung von Seiberg und Witten bestimmt ausgewählte Niedrigenergiedaten. Pestuns Lokalisierung auf der Sphäre berechnet Observablen bestimmter Theorien auf einem gewählten Hintergrund. Die Superladung legt die Reduktion fest. Die geometrische Sprache liefern [elliptische Kurven](weierstrass-equations), [Monodromie](monodromy) und [Eichmodulräume](adv-gauge-theory-and-moduli). Die [Hodge-Theorie](adv-hodge-theory) erklärt die Variation von Perioden in Familien.

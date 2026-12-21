@@ -1,0 +1,204 @@
+# Mathematical Logic and Foundations|extreme|godel
+
+## mathematical-logic|Mathematical Logic|godel,rosser,henkin
+First-order completeness identifies derivability with truth in all models. Incompleteness and nonstandard arithmetic arise when the class of models cannot be reduced to the intended one.
+
+### Completeness and the choice of semantics
+
+A first-order theory \(T\) is a set of sentences in a fixed language. Write \(T\vdash\sigma\) when a finite formal derivation of \(\sigma\) uses axioms from \(T\). Write \(T\models\sigma\) when \(\sigma\) holds in every model of \(T\). Gödel’s completeness theorem gives
+\[
+T\vdash\sigma \quad\Longleftrightarrow\quad T\models\sigma .
+\]
+The forward implication is soundness. The reverse implication amounts to constructing a model of \(T\cup\{\neg\sigma\}\) whenever this larger theory is syntactically consistent. A common construction adds a supply of constants that witness existential formulas and interprets closed terms modulo provable equality.
+
+### A nonstandard natural number
+
+Extend the language of Peano arithmetic by a constant \(c\) and add the sentences \(c>\bar n\) for all standard natural numbers \(n\). Every finite fragment of the resulting theory has a model on \(\mathbb N\) by choosing \(c\) larger than the finitely many stated bounds. By the compactness theorem the whole theory has a model. In that model \(c\) lies above every numeral. This is a concrete way for the axioms to describe structures beyond the intended one.
+
+### What an effective theory can decide
+
+The Gödel–Rosser theorem says that every consistent, computably axiomatized extension of Robinson arithmetic has a sentence it can neither prove nor disprove. By completeness there are models of the theory on both sides of such a sentence. The second incompleteness theorem concerns the internally arithmetized statement of consistency. With enough arithmetic and the usual provability predicate, a consistent theory cannot derive that statement about itself. [Proof theory](adv-proof-theory) studies the strength of stronger systems that can justify such consistency claims. [Model theory](adv-model-theory) studies the structures left open by the axioms, and [forcing](adv-forcing-and-independence-proofs) supplies concrete independence results in set theory.
+
+## large-cardinal-theory|Large Cardinal Theory|kanamori
+A measurable cardinal supports a highly complete ultrafilter. Supercompactness strengthens the corresponding elementary embeddings by requiring closure far above their critical point.
+
+### A measure with a completeness requirement
+
+An uncountable cardinal \(\kappa\) is measurable if it carries a nonprincipal \(\kappa\)-complete ultrafilter \(U\). Completeness means that the intersection of fewer than \(\kappa\) members of \(U\) again lies in \(U\). Every singleton has complement in a nonprincipal ultrafilter. On \(\omega\) the intersection of the complements of all singletons is empty, so no nonprincipal ultrafilter on \(\omega\) is countably complete. The same argument with any set of fewer than \(\kappa\) singletons shows why a measurable-cardinal ultrafilter sees every small subset as null.
+
+### From the measure to an embedding
+
+The ultrapower identifies functions \(f,g:\kappa\to V\) when \(\{\alpha:f(\alpha)=g(\alpha)\}\in U\). Łoś’s theorem makes the map \(j:V\to\operatorname{Ult}(V,U)\) given by constant functions elementary. Countable completeness prevents an infinite descending chain of membership classes. Indeed, the intersection of the countably many sets witnessing the successive steps would contain an index at which the chain descends in \(V\). After collapsing to a transitive class, the least ordinal moved by \(j\) is \(\kappa\). For any \(\beta<\kappa\), a function into \(\beta\) is constant on a set in \(U\), because otherwise \(\kappa\)-completeness would intersect the complements of all its fibres. The identity function, by contrast, lies above all constants below \(\kappa\) in the ultrapower and represents an ordinal below \(j(\kappa)\).
+
+### Supercompactness and relative strength
+
+For \(\lambda\ge\kappa\), a \(\lambda\)-supercompactness embedding has critical point \(\kappa\), satisfies \(j(\kappa)>\lambda\), and has target \(M\) closed under \(\lambda\)-sequences in \(V\). The ultrafilter formulation uses a normal fine measure on
+\[
+P_\kappa(\lambda)=\{x\subseteq\lambda:|x|<\kappa\}.
+\]
+Fineness means that almost every \(x\) contains each specified \(\alpha<\lambda\). Supercompactness requires this for every \(\lambda\ge\kappa\). The resulting hierarchy informs [inner model theory](adv-inner-model-theory), preservation under [forcing](adv-forcing-and-independence-proofs), and determinacy in [descriptive set theory](adv-descriptive-set-theory).
+
+## forcing-and-independence-proofs|Forcing and Independence Proofs|cohen,godelch
+Forcing builds controlled extensions of models of set theory. Cohen forcing adds a real by meeting dense requirements, and its cardinal-preserving variants can violate the continuum hypothesis.
+
+### Finite conditions and a generic real
+
+For Cohen forcing, a condition is a finite partial function from \(\omega\) to \(\{0,1\}\). A stronger condition extends that function. Work over a countable transitive model \(M\) for the concrete construction. An \(M\)-generic filter \(G\) meets every dense subset of the forcing that belongs to \(M\). For each \(n\), the requirement that \(n\) be in the domain is dense. Thus \(c=\bigcup G\) is a total binary sequence. For each \(r\in 2^\omega\cap M\), the conditions that disagree with \(r\) somewhere form a dense set. Given any finite condition, assign an unused coordinate the opposite bit from \(r\). Consequently the real \(c\) belongs to \(M[G]\) and lies outside \(M\).
+
+### Two relative consistency arguments
+
+The continuum hypothesis asserts \(2^{\aleph_0}=\aleph_1\). Gödel’s [constructible universe](adv-inner-model-theory) satisfies the generalized continuum hypothesis. In the other direction, over a model of ZFC and GCH one can force with finite partial functions from \(\omega_2\times\omega\) to \(\{0,1\}\). Genericity ensures that distinct rows give distinct reals. This forcing has the countable chain condition, meaning that all antichains are countable. An uncountable family of finite domains has an uncountable subfamily whose pairwise intersections are the same finite set. Two conditions agreeing on that set are compatible. Cardinal preservation then lets the new family witness the inequality
+\[
+2^{\aleph_0}\ge \aleph_2>\aleph_1
+\]
+in the extension, so CH fails.
+
+### Iteration and preservation
+
+A two-step iteration \(P*\dot Q\) uses a \(P\)-name \(\dot Q\) for a forcing notion that can depend on the first extension. At limit stages the support determines how many coordinates a condition may mention. Preservation arguments track the cardinals, stationary sets, or [large cardinals](adv-large-cardinal-theory) that must survive. The forcing theorem connects the construction to a definable forcing relation over the ground model. The relative consistency results have formal proofs over the baseline theory and do not assume the existence of a countable transitive model of ZFC as an extra consistency hypothesis. See [mathematical logic](adv-mathematical-logic) for the distinction between a model construction and a derivation in a theory.
+
+## inner-model-theory|Inner Model Theory|godelch,jensen
+The constructible hierarchy grows by definability. Fine structure and iterable extender models extend its methods to calibration of stronger set-theoretic axioms.
+
+### The constructible universe
+
+Set \(L_0=\varnothing\) and \(L_{\alpha+1}=\operatorname{Def}(L_\alpha)\), where \(\operatorname{Def}(A)\) consists of subsets of \(A\) definable over \((A,\in)\) with parameters in \(A\). At a limit \(\lambda\), put \(L_\lambda=\bigcup_{\alpha<\lambda}L_\alpha\). Then
+\[
+L=\bigcup_{\alpha\in\operatorname{Ord}} L_\alpha .
+\]
+This transitive class contains every ordinal and satisfies ZFC and GCH. At the first levels, \(L_1=\{\varnothing\}\) and \(L_2=\{\varnothing,\{\varnothing\}\}\). Both subsets of \(L_1\) have formulas defining them over \(L_1\). The definability restriction becomes significant over infinite levels.
+
+### Why forcing leaves the hierarchy intact
+
+If \(M\) and a [forcing extension](adv-forcing-and-independence-proofs) \(M[G]\) have the same ordinals, they have the same constructible hierarchy. At a successor stage, truth for a fixed set-sized structure with the same domain, membership relation, and parameters is absolute between the two universes. At limit stages, equality follows by taking the same unions. In particular, if \(M\) begins with \(V=L\) and Cohen forcing adds a real, the new real cannot be in \(L^{M[G]}\). Even the presence of new subsets of \(\omega\) does not change which ones are constructible.
+
+### Fine structure and extender models
+
+Jensen’s fine structure tracks which information is definable at each level and how elementary substructures condense into canonical initial segments. The related program for [large cardinals](adv-large-cardinal-theory) enriches a constructible-style hierarchy with coherent measures or extenders that encode elementary embeddings. A premouse may satisfy the local axioms for such a sequence yet require an external iterability argument. Iterability lets successive ultrapowers stay well-founded and makes comparison of candidate models possible. Core-model constructions and covering results hold under specified strength hypotheses. They give lower bounds in relative consistency arguments, which complement the upper bounds provided by building extensions or inner models. The role of elementary substructures also connects this subject to [model theory](adv-model-theory).
+
+## descriptive-set-theory|Descriptive Set Theory|hkl,martin
+Descriptive set theory studies definability on Polish spaces. Eventual equality of binary sequences illustrates why a Borel relation may have no complete Borel invariant taking real values.
+
+### From Borel to projective sets
+
+On a Polish space, the Borel sets form the smallest [sigma-algebra](sigma-algebras) containing the open sets. Analytic sets are projections of Borel sets in a suitable product of Polish spaces. Taking complements and further projections gives the projective hierarchy. These operations have a logical interpretation. Projecting a set of pairs amounts to existential quantification over the hidden real coordinate. The hierarchy records how quantification over reals increases expressive power.
+
+### Eventual equality has no Borel real-valued classifier
+
+On \(2^{\mathbb N}\), define
+\[
+x\,E_0\,y\quad\Longleftrightarrow\quad \exists N\ \forall n\ge N,\ x(n)=y(n).
+\]
+For fixed \(N\), the condition after \(N\) is closed. Thus \(E_0\) is a countable union of closed sets. Its invariant Borel sets are meager or comeager. To see this, a nonmeager Borel set is comeager on some basic cylinder by the Baire property. Invariance under finite bit flips then makes it comeager on every cylinder of that same length.
+
+Suppose a Borel map to \(\mathbb R\) classified \(E_0\), assigning equal values exactly on equivalent pairs. The preimages of a countable basis of open intervals would be invariant. Outside a single meager set all basis-membership tests would therefore be constant. The map would assign one real to a comeager set, whereas each \(E_0\)-class is countable and meager. This proves that \(E_0\) is nonsmooth.
+
+### Determinacy as a regularity principle
+
+In a Gale–Stewart game the two players jointly build an infinite sequence, and the resulting sequence decides the winner according to a payoff set. Determinacy asserts that one player has a winning strategy. Martin proved Borel determinacy in ZFC. Determinacy for broader projective classes involves stronger hypotheses. Its interaction with [large cardinal axioms](adv-large-cardinal-theory) and [inner models](adv-inner-model-theory) gives one way to compare their consistency strength.
+
+## model-theory|Model Theory|simonnip
+Stability and NIP restrict the finite patterns that formulas can encode. Dense linear order distinguishes the two conditions and makes the shattering argument explicit.
+
+### Two patterns a formula can encode
+
+In a sufficiently saturated model of \(T\), a formula \(\varphi(x;y)\) has the order property if, for arbitrarily large \(n\), there are \(a_i,b_j\) satisfying the triangular pattern
+\[\models\varphi(a_i;b_j)\quad\Longleftrightarrow\quad i<j,\qquad 1\le i,j\le n.\]
+A theory is stable if no formula has this property. The independence property demands more patterns. The family of sets \(\{a:\varphi(a;b)\}\) must realize every subset of some \(n\) chosen points for arbitrarily large \(n\). A theory is NIP if no formula has the independence property. An order pattern already realizes linearly many distinct initial segments, while shattering requires \(2^n\) different traces.
+
+### Dense linear order is unstable and NIP
+
+The theory of dense linear orders without endpoints eliminates quantifiers in the language with \(<\). The comparison formula \(x<y\) itself has the order property, so the theory is unstable. To check NIP for arbitrary formulas, fix \(n\) sample tuples of length \(|x|\). They contribute at most \(n|x|\) distinct coordinates. Relative to this ordered list each coordinate of the parameter tuple lies either on a listed point or in one of the intervening intervals. Together with the ordering among its own coordinates, these choices fix the truth of every quantifier-free comparison on all sample tuples. The number of possible traces grows at most polynomially in \(n\) for a fixed \(\varphi\). It cannot reach \(2^n\) for all \(n\).
+
+### Classification, independence, and geometry
+
+Stability gives a well-behaved forking independence relation. Simple theories extend aspects of this calculus beyond stability by ruling out a tree pattern and allowing examples with the independence property. NIP instead leads to bounds on definable families and interacts with ordered geometry. For example, [o-minimal structures](adv-o-minimal-structures) yield tame definable sets while still containing the order property. Infinite pattern arguments rely on [first-order compactness](adv-mathematical-logic). The ultrapower formulation of elementary embeddings in [large cardinal theory](adv-large-cardinal-theory) uses the same principle of truth passing through an ultraproduct by Łoś’s theorem.
+
+## o-minimal-structures|O-minimal Structures|pilawilkie,wilkie
+O-minimality controls the geometry of definable sets. The Pila–Wilkie theorem uses this control to bound rational points outside positive-dimensional semialgebraic pieces.
+
+### Tamely expanding the real field
+
+An expansion of the ordered real field is o-minimal if every definable subset of \(\mathbb R\), with parameters allowed, is a finite union of points and intervals. Cell decomposition then gives finite partitions into cells in all dimensions, adapted to a prescribed finite family of definable sets. The real field itself has this property by quantifier elimination, which describes its definable sets by Boolean combinations of polynomial equalities and inequalities. Certain expansions add functions beyond the semialgebraic class while retaining cell decomposition and finiteness. This is a geometric instance of the constraints studied in [model theory](adv-model-theory).
+
+### Separating algebraic pieces before counting
+
+For a definable set \(X\subseteq\mathbb R^m\), its algebraic part \(X^{\rm alg}\) is the union of its connected semialgebraic subsets of positive dimension. Define the height \(H(q)\) of a rational point to be the maximum of the absolute numerators and positive denominators of its reduced coordinates. For every \(\varepsilon>0\), Pila–Wilkie gives
+\[
+\#\{q\in (X\setminus X^{\rm alg})\cap\mathbb Q^m:H(q)\le T\}
+\ \le\ C(X,\varepsilon)T^\varepsilon,\qquad T\ge1 .
+\]
+The graph \(y=x^2\) lies entirely in its algebraic part. The graph of \(e^x\) over \([0,1]\) is definable in the real exponential field and contains no semialgebraic arc. Such an arc would yield a nonzero polynomial relation \(P(x,e^x)=0\) on an interval. Analytic continuation gives the relation for all real \(x\). Dividing by the highest power of \(e^x\) occurring in \(P\) would then force its nonzero leading coefficient polynomial to tend to zero as \(x\to+\infty\).
+
+### A counting argument for arithmetic geometry
+
+The proof uses definable parametrizations with bounded derivatives and determinant estimates. Height bounds keep nonzero rational determinants away from zero, while Taylor estimates force suitable local determinants to vanish. In applications, an arithmetic lower bound can produce too many rational lifts of special points for the transcendental part. One must then identify the resulting algebraic pieces and descend back to the original geometry. This is one route from a tame real parameter space to results on [rational points](adv-diophantine-geometry) and [transcendence](adv-transcendence).
+
+## proof-theory|Proof Theory|gentzenlogical,gentzenconsistency
+Proof theory analyzes derivations as mathematical objects. Cut elimination reveals their internal structure, and ordinal analysis measures the induction needed to normalize stronger systems.
+
+### Removing an intermediate lemma
+
+In a classical sequent calculus, a sequent \(\Gamma\Rightarrow\Delta\) expresses that the conjunction of the hypotheses in \(\Gamma\) implies the disjunction of \(\Delta\). The cut rule combines proofs through an intermediate formula \(C\).
+\[
+\frac{\Gamma\Rightarrow\Delta,C\qquad C,\Pi\Rightarrow\Lambda}
+     {\Gamma,\Pi\Rightarrow\Delta,\Lambda}.
+\]
+When the two final introduction rules make \(A\wedge B\) the cut formula, the left derivation provides separate derivations for \(A\) and \(B\). The premise of the left-conjunction rule in the second derivation uses \(A\) and \(B\) separately. Cutting on those components yields the same result up to contraction and exchange. Each new cut formula is simpler. When the formula is not principal in a final inference, the proof instead permutes cut above that inference and controls the heights of the premises. The complete elimination argument tracks rank and height together.
+
+### Ordinal measures of reduction
+
+In pure first-order logic, a cut-free derivation has the subformula property up to quantifier instantiation. Arithmetic includes induction, which changes the normalization problem. Gentzen assigned ordinal measures below
+\[
+\varepsilon_0 = \sup\bigl\{\omega,\omega^\omega,\omega^{\omega^\omega},\ldots\bigr\},
+\]
+the first fixed point of \(\alpha\mapsto\omega^\alpha\). In his consistency analysis of Peano arithmetic, a suitable reduction of a purported contradiction strictly decreases the measure. Transfinite induction on the ordinal notations, at the strength used in the argument, rules out an infinite sequence of reductions.
+
+### What the analysis measures
+
+Ordinal analysis specifies a base theory, an ordinal notation system, and the induction principles sufficient to justify proof reductions. This precision matters because two presentations of the same ordinal need not have equivalent provable properties in a weak base. The result for arithmetic explains how additional induction can justify a consistency statement barred by [Gödel’s second incompleteness theorem](adv-mathematical-logic). Normalization also informs computational interpretations of proofs and the type checking used in [formal proof assistants](adv-formalization-of-mathematical-proofs). For an application of dependent elimination to mathematical objects, see the circle calculation in [homotopy type theory](adv-homotopy-type-theory).
+
+## homotopy-type-theory|Homotopy Type Theory|hott
+Homotopy type theory treats equality as a type of paths. Univalence identifies paths of types with equivalences, and higher inductive types describe spaces by their generators.
+
+### Paths and equivalences
+
+For \(a,b:A\), the identity type \(a=_A b\) has terms that behave like paths. Identities between terms of this type behave like homotopies between paths. An identity \(P:A=B\) between two types induces an equivalence by transport. The univalence axiom says that for types in the same univalent universe the resulting map
+\[
+\operatorname{idtoequiv}_{A,B}:(A=B)\longrightarrow(A\simeq B)
+\]
+is itself an equivalence. This lets constructions defined uniformly on types respect equivalences through the ordinary rules of identity. Judgmental equality still has a separate role. It is the equality of terms built into the type checker’s conversion rules.
+
+### Presenting the circle as a type
+
+The higher inductive circle has a point \(b:S^1\) and a path \(\ell:b=b\). Its recursion rule says that to map \(S^1\) into another type \(X\), one supplies a point \(x:X\) and a loop \(x=x\). For a concrete calculation, construct a family over \(S^1\) whose fibre at \(b\) is \(\mathbb Z\) and whose transport along \(\ell\) is the successor equivalence. Univalence gives the path of types needed to specify this transport. Encoding a loop means transporting \(0\) along it. Decoding \(n\in\mathbb Z\) sends it to the signed iterate \(\ell^n\). The induction principle for \(S^1\) proves the encode–decode equivalence, recovering
+\[
+\pi_1(S^1,b)\cong\mathbb Z .
+\]
+
+### Synthetic homotopy and computation
+
+The calculation uses dependent types, transport, and induction, and recovers the winding-number result also seen in [covering-space theory](covering-classification). Identity types model the hierarchy of homotopies discussed in [higher category theory](adv-higher-category-theory). Computational treatments such as cubical type theories explain how univalence can act through concrete rules for paths. A [formal proof assistant](adv-formalization-of-mathematical-proofs) checks whatever rules its kernel implements. Ordinary dependent type theory alone does not confer every principle of homotopy type theory.
+
+## formalization-of-mathematical-proofs|Formalization of Mathematical Proofs|lean4,mathlib
+Lean checks mathematical proofs as typed terms. A small conjunction example shows how the kernel and the library contribute different kinds of assurance.
+
+### Proofs as dependent terms
+
+In Lean, a proposition is a type in \(\mathtt{Prop}\), and a proof is a term of that type. A function type \(P\to Q\) describes a transformation from proofs of \(P\) to proofs of \(Q\). A dependent function type lets the output type vary with the input.
+\[f:\prod_{x:A} B(x), \qquad f(a):B(a)\quad\text{for } a:A.\] This supports the direct encoding of universally quantified properties and mathematical structures with laws. An existential statement carries a witness and proof of its property at the level of the proposition, although extracting data from proofs in \(\mathtt{Prop}\) is subject to Lean’s elimination rules.
+
+### A proof term for a familiar inference
+
+Given \(h:P\wedge Q\), its left and right fields have types \(P\) and \(Q\), respectively. The conjunction constructor checks these inputs in the reversed order because its expected result has type \(Q\wedge P\).
+
+```lean
+theorem swap_and (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
+  And.intro h.right h.left
+```
+
+Tactics may build the same term indirectly by turning the original goal into two subgoals. Elaboration resolves notation, implicit arguments and typeclass instances, and the kernel checks the resulting proof term. This is the key connection to [proof theory](adv-proof-theory). A successful search tactic must yield a derivation in the underlying system.
+
+### Working with Mathlib and auditing assumptions
+
+Mathlib provides definitions and lemmas that need to compose across files. A formalization of the [first isomorphism theorem](group-isomorphism-theorems), for example, should use the library’s group homomorphism, subgroup and quotient structures so it can reuse the established interfaces. Reviewers can inspect the statement’s types and hypotheses and ask Lean to report which axioms a theorem uses. A type check verifies the precise formal statement. Matching the statement and its assumptions to the mathematical claim remains a separate part of review, especially when classical choice or additional principles used in [foundational theories](adv-homotopy-type-theory) matter.

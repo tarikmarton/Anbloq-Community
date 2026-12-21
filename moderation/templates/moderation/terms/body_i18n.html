@@ -1,0 +1,103 @@
+{% load i18n %}
+{% url 'imprint' as legal_url_0 %}
+{% with legal_url_1='#privacy' %}
+<p class="privacy__note">{% blocktranslate trimmed %}This translation is provided for convenience. If the versions differ, the German version prevails.{% endblocktranslate %}</p>
+
+<section class="privacy__section" aria-labelledby="terms-en-scope">
+  <h3 id="terms-en-scope">{% blocktranslate trimmed %}1. Scope and provider{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}These terms apply to the use of Anbloq and to all paid subscriptions. The provider is the operator named in the <a href="{{ legal_url_0 }}">imprint</a>. How we process personal data is described in the <a href="{{ legal_url_1 }}">privacy policy</a>.{% endblocktranslate %}</p>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-services">
+  <h3 id="terms-en-services">{% blocktranslate trimmed %}2. Services{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}Reading, posting, commenting and the archive are free. We are not offering new subscriptions.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}A subscription gives no advantage in ranking, visibility, or moderation. There is no right to uninterrupted availability; we aim for stable operation.{% endblocktranslate %}</p>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-account">
+  <h3 id="terms-en-account">{% blocktranslate trimmed %}3. Account{% endblocktranslate %}</h3>
+  <ul>
+    <li>{% blocktranslate trimmed %}You must be at least 16 years old. The +18 forum and blogs marked NSFW are for adults only.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Provide an email address where you can be reached and keep your login details secret.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}A real name is not required. You must not impersonate another person.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Before deleting your account in settings, cancel any subscription that would renew. You can also request erasure by email.{% endblocktranslate %}</li>
+  </ul>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-content">
+  <h3 id="terms-en-content">{% blocktranslate trimmed %}4. Your content{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}You keep your rights. You grant us a non-exclusive, worldwide, royalty-free licence to store, display, index and archive public posts. After account deletion they may remain under a replacement name unless you remove them. Statutory erasure rights remain unaffected.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}You are responsible for your content and make sure you hold the necessary rights to it.{% endblocktranslate %}</p>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-rules">
+  <h3 id="terms-en-rules">{% blocktranslate trimmed %}5. What is not allowed{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}Anbloq does not moderate opinions. Not allowed is content that is illegal under the law of your country or under the law that applies to Anbloq (Germany and the EU), as well as:{% endblocktranslate %}</p>
+  <ul>
+    <li>{% blocktranslate trimmed %}doxxing, meaning publishing other people's private data,{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}spam and automated bot abuse,{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}malware and links to malicious software,{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}direct threats and calls for real-world violence,{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}actions that endanger the operation or security of the platform.{% endblocktranslate %}</li>
+  </ul>
+  <p>{% blocktranslate trimmed %}Mark adult topics as NSFW or use the +18 forum. Pornography and material restricted to verified adult groups are prohibited throughout Anbloq, including in the +18 forum.{% endblocktranslate %}</p>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-moderation">
+  <h3 id="terms-en-moderation">{% blocktranslate trimmed %}6. Reports and moderation{% endblocktranslate %}</h3>
+  <ul>
+    <li>{% blocktranslate trimmed %}Anyone can report blogs and comments without an account. If we have your email, we send a receipt and the decision.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}People review reports. New content is also checked automatically for typical spam patterns.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Possible measures are removing content (a placeholder with the reason stays visible), marking it NSFW, and suspending an account temporarily or permanently.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}To contest a decision, email the contact point in the imprint with the link and your reasons. A person will review it.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}You can also turn to a certified out-of-court dispute settlement body (Art. 21 DSA) or a court.{% endblocktranslate %}</li>
+  </ul>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-subscriptions">
+  <h3 id="terms-en-subscriptions">{% blocktranslate trimmed %}7. Subscriptions, payment, and cancellation{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}Existing subscriptions continue on the agreed terms. Stripe handles monthly billing. You can cancel without signing in for the end of the paid month. Your right to terminate for good cause remains unaffected.{% endblocktranslate %}</p>
+  <p><a href="{% url 'billing:cancel' %}">{% trans "Cancel contracts here" %}</a></p>
+</section>
+
+<section class="privacy__section" aria-labelledby="withdrawal">
+  <h3 id="withdrawal">{% blocktranslate trimmed %}8. Right of withdrawal{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}Consumers have a right of withdrawal as follows:{% endblocktranslate %}</p>
+  <h4>{% blocktranslate trimmed %}Right of withdrawal{% endblocktranslate %}</h4>
+  <p>{% blocktranslate trimmed %}You have the right to withdraw from this contract within fourteen days without giving any reason.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}The withdrawal period is fourteen days from the day the contract is concluded.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}To exercise your right of withdrawal, you must inform us ({{ provider_address }}, Germany; E-Mail: <a href="mailto:{{ provider_email }}">{{ provider_email }}</a>, <a href="tel:{{ provider_tel }}">{{ provider_phone }}</a>) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or an email). You may use the model withdrawal form below, but it is not obligatory.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}You may also withdraw online. We will email confirmation of receipt without delay.{% endblocktranslate %}</p>
+  <p><a href="{% url 'billing:withdraw' %}">{% trans "Withdraw from contract" %}</a></p>
+  <h4>{% blocktranslate trimmed %}Effects of withdrawal{% endblocktranslate %}</h4>
+  <p>{% blocktranslate trimmed %}If you withdraw from this contract, we shall reimburse all payments received from you without undue delay and in any event not later than fourteen days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}A proportionate charge for services provided before withdrawal applies only if the legal requirements are met, including your express request to start early and proper prior information.{% endblocktranslate %}</p>
+  <h4>{% blocktranslate trimmed %}Model withdrawal form{% endblocktranslate %}</h4>
+  <p>{% blocktranslate trimmed %}(Complete and return this form only if you wish to withdraw from the contract.){% endblocktranslate %}</p>
+  <ul class="terms__form">
+    <li>{% blocktranslate trimmed %}To {{ provider_address }}, Germany; E-Mail: <a href="mailto:{{ provider_email }}">{{ provider_email }}</a>:{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract for the provision of the following service (*){% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Ordered on (*)/received on (*){% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Name of consumer(s){% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Address of consumer(s){% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Signature of consumer(s) (only if this form is notified on paper){% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}Date{% endblocktranslate %}</li>
+  </ul>
+  <p>{% blocktranslate trimmed %}(*) Delete as appropriate.{% endblocktranslate %}</p>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-liability">
+  <h3 id="terms-en-liability">{% blocktranslate trimmed %}9. Liability{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}We are liable without limitation for intent and gross negligence, for injury to life, body, or health, and under the Product Liability Act. For slight negligence we are only liable for breaches of essential contractual obligations, limited to the foreseeable, typical damage. For other people's content we are liable under the statutory rules for hosting services.{% endblocktranslate %}</p>
+</section>
+
+<section class="privacy__section" aria-labelledby="terms-en-final">
+  <h3 id="terms-en-final">{% blocktranslate trimmed %}10. Changes and final provisions{% endblocktranslate %}</h3>
+  <ul>
+    <li>{% blocktranslate trimmed %}We inform signed-in members of changes to these terms in good time beforehand.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}German law applies, excluding the UN Convention on Contracts for the International Sale of Goods. Mandatory consumer protection rules of the country where you have your habitual residence remain unaffected.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.{% endblocktranslate %}</li>
+  </ul>
+</section>
+{% endwith %}

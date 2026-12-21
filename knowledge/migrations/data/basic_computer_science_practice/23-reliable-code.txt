@@ -1,0 +1,331 @@
+# Errors, Resources, and Reliable Code|undergrad|py-exceptions
+
+## raising-an-explicit-error|Raising an Error with a Clear Meaning
+A raised error tells a caller that the promised operation could not complete normally. Its type and context help identify the next useful action.
+
+### Choose a concrete input rule
+
+A count parser can accept digits and reject a negative numeric result with an error naming the count and supported range. The failed numeric validation is distinct from [parsing invalid text](validating-parsed-values).
+
+### Keep the caller's interest in view
+
+If a command can recover by requesting a new value, report which input needs repair. A caller should be able to distinguish expected input failures from bugs in an unrelated operation. See [testing exception details](checking-exception-details).
+
+## catching-a-small-error-boundary|Catching an Exception Near Its Source
+An exception handler is easier to reason about when its protected block contains only the operation whose expected error it will translate.
+
+### Trace an overbroad case
+
+A function parses a quantity and later formats a report. Both tasks could raise an error of the same general class. Catching both as “invalid quantity” misidentifies the latter. See [traceback frames](reading-python-tracebacks) for locating the real step.
+
+### Keep the normal calculation readable
+
+Translate the parse error next to parsing and let unrelated failures follow their own contract. A [test for the expected exception](checking-exception-details) can keep setup and assertions outside that boundary.
+
+## exception-propagation-through-calls|Exception Propagation Across Function Calls
+An exception that is unhandled in one call can travel to a caller able to handle it. Pending normal work along the way may be abandoned.
+
+### Trace three calls
+
+A report calls a row reader, which calls a count parser. If conversion raises and the reader does not handle it, the report no longer receives a normal row result from that call. [Nested call traces](tracing-nested-calls) illustrate the missing return.
+
+### Handle it where repair is possible
+
+A command can turn the known parser error into a field diagnostic, while a library may propagate it. Use a [function contract](function-contracts) to identify which behaviors each layer promises.
+
+## finally-and-resource-cleanup|Cleanup with Finally
+A finally block attempts cleanup on both ordinary and exceptional exits from a protected operation, subject to how the program and runtime exit.
+
+### Trace a failed read
+
+After a local handle opens, an attempt to parse content can fail. A finally action can close the handle while the failure continues outward. [Exception propagation](exception-propagation-through-calls) explains why the program may never reach normal code after that read.
+
+### Handle cleanup work itself
+
+Closing or committing some resources can fail too. Specify which error is observable and preserve relevant context if another error was already in progress. See [resource state](protocol-sequence-for-a-resource) for legal cleanup actions.
+
+## resource-acquisition-order|Acquiring and Releasing Several Resources
+When several resources have nested lifetimes, release them in an order consistent with their dependencies.
+
+### Trace a report writer
+
+A stream writer may use an underlying file. Finish or close the writer before closing the file it needs for final output. [Buffered writes](buffering-and-flushing-output) show why closing in the wrong order can affect the result.
+
+### Exercise a partial acquisition
+
+If the file opens and creating the writer fails, the file still needs cleanup. A [context-managed lifetime](with-block-file-lifetime) can enclose construction of the dependent resource so that failure takes the established release path.
+
+## errors-during-cleanup|When Cleanup Fails After Another Error
+A failed cleanup can add a second diagnostic after a primary operation has already failed. The result should keep enough context to explain both.
+
+### Trace a local export
+
+Suppose generating text fails, then removing a temporary resource also fails because of an operating-system error. Callers need to know the export never succeeded and whether cleanup needs attention. See [temporary file ownership](temporary-file-purpose-and-lifetime).
+
+### Check the reported chain
+
+A handler that replaces the primary failure can hide the first useful cause. Verify which exception is delivered under the language's chaining rules. [Reading tracebacks](reading-python-tracebacks) explains where those causes appear.
+
+## temporary-and-permanent-failures|Temporary and Permanent Failures
+A retry policy needs to know whether repeating the same operation with the same inputs might succeed without an unrelated change.
+
+### Compare two outcomes
+
+A brief unavailable service may respond later. A local parser rejecting a string under its supported format will generally reject the same string again. See [format and domain validation](structural-versus-domain-validation) for inputs needing correction.
+
+### Choose repeat conditions explicitly
+
+The distinction can depend on context. A missing report is permanent for one run and expected to arrive later in another. Document the evidence used before attaching a [bounded retry loop](loop-retry-budget).
+
+## retry-delay-and-total-deadline|Fitting Retries Within a Total Deadline
+Several attempts and their waits must fit the caller's deadline if the operation promises a bounded elapsed time.
+
+### Budget a small example
+
+With a five-second limit, an initial attempt taking two seconds and a one-second wait leave two seconds for all remaining work. A new five-second timeout would exceed the original budget. [Time units](values-with-units) should be shared across those calculations.
+
+### Test with a controlled clock
+
+Supply observed times near the deadline and verify the maximum time given to the next attempt. See [fake clocks](test-double-for-a-clock) for checking the logic without waiting.
+
+## backoff-and-jitter-basics|Backoff and Jitter for Retried Work
+Backoff can space out attempts after failures. Jitter can distribute those attempts so clients do not all resume at the same instant.
+
+### Trace an example schedule
+
+Base waits of one, two, and four seconds provide a simple growing delay. A chosen random variation changes those waits under a documented range, bounded by the remaining total time. See [retry deadlines](retry-delay-and-total-deadline).
+
+### Record test inputs
+
+A test can supply a predictable generator and clock to verify scheduling decisions. Retain exact failing inputs when timing differs. [Random test replay](deterministic-random-test-runs) explains why a seed alone may be insufficient after code changes.
+
+## timeouts-when-outcome-is-unknown|Timeouts and Unknown Outcomes
+A timed-out caller can know it stopped waiting without knowing whether the requested operation completed on the other side.
+
+### Trace a confirmation gap
+
+A service can store a setting and then lose its response. The caller sees a timeout while the new value exists. [Retried operations](retrying-a-function-safely) must account for that difference before repeating work.
+
+### Decide how to confirm
+
+An operation with a stable request identity can expose whether the command was recorded. Retrying a toggle could undo the first successful toggle. [Idempotent transitions](idempotent-state-transitions) give a safer state-based example.
+
+## cleanup-on-partial-success|Tracking Work Completed Before a Failure
+When an operation consists of several effects, failure can leave some already completed. Record which steps actually happened before choosing recovery.
+
+### Trace two outputs
+
+A job saves a complete report, then fails while producing an optional thumbnail. The report may still be useful. Two written pieces can be required to appear together under another contract. [Function postconditions](postconditions-in-functions) distinguish those cases.
+
+### Test the middle state
+
+Force the optional step to report an ordinary failure, and inspect what was retained. A [structured result](result-records-for-decisions) can say which outputs are available without pretending the full request succeeded.
+
+## collecting-validation-errors|Collecting Several Validation Errors
+Independent input errors can be reported together when each check has sufficient valid data to run.
+
+### Trace two different fields
+
+A form can reject a negative quantity and require a missing label in the same response. A numeric comparison should still wait until its own text field was parsed. [Composed validators](composition-of-validators) make such prerequisite relationships visible.
+
+### Keep the association
+
+Attach each reason to the corresponding field rather than returning a flat sentence a caller must parse. A [decision result with reasons](result-records-for-decisions) provides a stable interface for display and tests.
+
+## fail-fast-in-config-loading|Failing Early on Invalid Configuration
+Configuration errors are easier to diagnose when checked before an application begins unrelated work using assumptions about the settings.
+
+### Trace a delayed symptom
+
+If a negative interval is accepted at startup, a later scheduling loop may have no progressing time. Reject the invalid setting at the [domain validation boundary](validating-parsed-values) and name its unit.
+
+### Separate absence from bad input
+
+A default can apply when a value was omitted. A supplied negative interval still needs an explicit diagnostic. [Configuration loading](loading-a-small-config-file) demonstrates the difference between a missing setting and an unusable one.
+
+## fallbacks-with-signaled-degradation|Fallbacks That Signal Reduced Functionality
+A fallback can preserve part of a feature when the preferred data is unavailable. Its result should communicate any lost freshness or confidence.
+
+### Trace a cached report
+
+If current data cannot be read, show a saved report with its observation date where the contract permits that. The display should let a reader distinguish a live and cached result. See [cache freshness](cache-key-when-a-file-changes).
+
+### Keep recovery observable
+
+A fallback that appears fully current can hide prolonged failure. Carry an explicit state or diagnostic alongside the available data through a [structured result](result-records-for-decisions).
+
+## invariant-check-at-a-boundary|Checking an Invariant at a Component Boundary
+A boundary check can identify invalid state before another component assumes it is usable.
+
+### Check an ordinary example
+
+A queue exporter can compare a separately tracked count with the number of items it will report. A mismatch suggests an earlier update failed to keep them coherent. Compare [representation invariants](representation-invariant-for-an-object).
+
+### Choose the right failure behavior
+
+For external input, a validation error can help a caller supply correct data. For private inconsistent state, capture the relevant operation and protect the remaining data from further writes. [Diagnostic log context](diagnostic-logging-context) helps identify useful evidence.
+
+## guard-against-double-close|Closing a Resource More Than Once
+An interface should state whether repeat cleanup succeeds safely, reports an already-closed state, or is outside its supported use.
+
+### Trace ownership
+
+One caller can open a reader and pass it to a function that only borrows it. If that function closes it, the owner may be unable to use it again. See [input ownership](input-ownership-in-functions).
+
+### Verify repeated use separately
+
+Test one close and a second close according to the resource's explicit contract. A helper retrying cleanup should know whether it is a safe [state transition](idempotent-state-transitions).
+
+## cleaning-up-an-iterator|Resource Lifetime When Ending Iteration Early
+A consumer may stop before a source is exhausted. Cleanup must still occur according to who owns the underlying resource.
+
+### Trace a first-match use
+
+A file-backed iterator can yield many rows while a finder returns after its first match. That early return does not necessarily exhaust or close the iterator. Compare [first-match scanning](first-match-scan) with its input contract.
+
+### Scope the resource directly
+
+The caller can open the file in a context and run the search inside that lifetime. Test a match on the first row and an empty input. [File context managers](with-block-file-lifetime) help make both exits safe.
+
+## cancellation-as-a-cooperative-outcome|Cooperative Cancellation of a Task
+A cancellation request can ask an ongoing operation to stop at a point where its state remains valid and cleanup is still possible.
+
+### Choose when to check
+
+A batch creating many small reports can check between files so one completed report is left intact. Checking halfway through direct publication may expose a partial file. See [complete file replacement](atomic-file-replacement-example).
+
+### Report the final status
+
+Requesting cancellation is distinct from confirming the operation stopped. Record what completed and which work was skipped. [Partial-success tracking](cleanup-on-partial-success) describes why those outcomes matter.
+
+## handling-duplicate-events|Handling a Repeated Event
+A processing system may receive the same event more than once. Applying it safely depends on its identity and the effect it requests.
+
+### Trace adding a note
+
+Two deliveries of one event should create one note if the application treats that event as one insertion. Two distinct events carrying identical text can both be valid. [Stable record identifiers](stable-identifiers-for-collections) preserve that distinction.
+
+### Check stored and visible results
+
+A duplicate can leave primary data unchanged and still create duplicate notifications. [Observable effects](observing-side-effects) determine how complete the repeat protection needs to be.
+
+## counting-failure-outcomes|Counting Outcomes in a Reliable Operation
+An operation can track successes, expected rejections, and processing failures separately so monitoring explains how inputs moved through the system.
+
+### Trace a batch
+
+Of five rows, three may save, one may fail validation, and one may fail storage. A single count of two failures loses the difference between user correction and a temporary issue. [Frequency calculations](dictionary-count-frequencies) give one way to count named outcomes.
+
+### Specify what was attempted
+
+If processing stops after the storage failure, rows after it may remain unprocessed. Track the [state of the batch](input-state-and-output) rather than presenting every unprocessed row as a rejection.
+
+## handling-a-known-error-with-a-result|Turning a Known Error into a Structured Result
+An interface can translate a well-understood error into fields used by callers while allowing unexpected failures to keep their diagnostic context.
+
+### Trace a field parse
+
+A nonnumeric count can become a result with the source row, field, and expected kind of value. [Typed reader results](typed-file-record-results) give a pattern for that output.
+
+### Check the boundary
+
+If loading the file raises unexpectedly, that should not become a bad count message. Limit caught cases and verify one normal conversion, one known bad value, and one independent storage failure. See [a small exception boundary](catching-a-small-error-boundary).
+
+## protecting-user-drafts-on-an-error|Preserving User Input After an Ordinary Error
+A recoverable validation or write error should leave relevant user input available when the user can correct and submit it again.
+
+### Trace a draft edit
+
+A title entered with a missing category can remain in the form after a rejection. Returning uninitialized defaults would discard the usable title. A [structured field error](collecting-validation-errors) identifies which value needs correction.
+
+### Avoid repeating a completed write
+
+If a timeout follows an apparently failed save, determine whether the draft was stored before starting another write. See [ambiguous timeouts](timeouts-when-outcome-is-unknown).
+
+## keeping-error-messages-and-codes-separate|Error Codes and Human-Readable Messages
+A stable code lets software branch on a result. A message explains the condition to a reader and can change with language or context.
+
+### Trace two audiences
+
+For an invalid quantity, a program might receive a stable invalid-count reason while a screen explains that a positive integer is required. [Structured reasons](result-records-for-decisions) keep formatting out of the caller's logic.
+
+### Test behavior under another display language
+
+Changing wording should leave the code and its expected handling intact. A [function contract](function-contracts) should say which parts of the reported result are stable.
+
+## marking-data-as-stale|Marking a Result as Stale
+A useful result can be older than the consumer expects. Record the relevant observation time or freshness status explicitly so it can be used appropriately.
+
+### Trace a cached observation
+
+An inventory count collected ten minutes ago can be shown in a historical report. Using it to guarantee one active reservation requires a different guarantee. [Cache invalidation](cache-key-when-a-file-changes) describes how the source can change.
+
+### Choose visible consequences
+
+Show the observation time, and put restrictions on actions using stale data where the contract requires it. [Timestamps and durations](relative-and-absolute-timestamps-in-data) distinguish the recorded moment from its age.
+
+## recovering-after-an-interrupted-export|Recovering an Export Interrupted Before Publication
+A restart can distinguish completed output from temporary work when publication is an explicit step with an identifiable result.
+
+### Trace two files
+
+An old report may remain readable beside an incomplete temporary export after interruption. Regenerate or verify that temporary result under its own ownership before publishing. See [atomic file replacement](atomic-file-replacement-example).
+
+### Verify repeated recovery
+
+If recovery is run twice, the published path should continue to identify a complete export. [Repeatable file exports](idempotent-file-exports) show how to check identical inputs without relying on artifact existence alone.
+
+## recording-a-recovery-checkpoint|Recording a Checkpoint for Resumable Work
+A checkpoint describes what work was committed so a restart can resume at a coherent boundary.
+
+### Trace a small import
+
+Suppose rows one through forty are committed and a processing failure occurs at row forty-one. A checkpoint claiming fifty were done would skip valid work. [Batch boundaries](fixed-size-batches) help choose a consistent unit of progress.
+
+### Coordinate records and progress
+
+Commit the checkpoint with the corresponding data where possible, or design retries to tolerate repetition. A test can interrupt between them and verify [repeat safety](handling-duplicate-events).
+
+## resource-limits-as-part-of-a-contract|Resource Limits in an Interface Contract
+A limit tells callers which inputs can be handled predictably. It needs a unit and a defined outcome at the boundary.
+
+### Trace payload and row limits
+
+A file import may accept at most one hundred records and also cap decoded size. A file can satisfy one limit while exceeding the other. [Bounded file inputs](bounded-file-imports) describe why both measures can matter.
+
+### Test at and above the limit
+
+Verify that accepted inputs at the declared maximum work and report exactly what happens to the first excess. [Inclusive and exclusive tests](inclusive-and-exclusive-tests) clarify whether equality is allowed.
+
+## defensive-invariants-on-work-queues|Invariants for a Work Queue
+A queue operation should preserve counts, ordering, and which identities can still be processed even when a worker reports failure.
+
+### Trace a failure after removal
+
+Removing a job for work and immediately forgetting it loses retry information if processing fails. A pending and active state can preserve its identity until outcome is known. See [work records](queue-of-records).
+
+### Keep different states visible
+
+A test can check pending counts before acquisition, active work during execution, and completion or retry afterward. A [transition table](state-transition-table) can state which operations are legal in each state.
+
+## logging-without-repeating-sensitive-inputs|Diagnostic Context Without Copying Private Data
+Operational diagnostics should include a location and failure reason while avoiding unnecessary copies of private or sensitive inputs.
+
+### Trace an import error
+
+A failed row can log the job ID, row number, field name, and validation reason. That can guide diagnosis without copying the whole source record. See [diagnostic logging context](diagnostic-logging-context).
+
+### Test the diagnostic contract
+
+Use synthetic data with an unmistakable private field marker, trigger a known validation error, and assert useful context without that marker. [Synthetic test data](test-data-and-privacy) supports this safely.
+
+## ordinary-failure-injection-in-tests|Testing a Recovery Path with an Ordinary Simulated Failure
+Inject a controlled failure into a dependency to check the state and result after an incomplete operation.
+
+### Trace a safe example
+
+A file abstraction can refuse a simulated write after the first successful record. Verify the program reports failure and keeps any committed previous output. A [replace-after-complete-write rule](atomic-file-replacement-example) gives a way to reason about the visible file.
+
+### Keep the simulation focused
+
+The caller needs to observe the same failure contract as the normal storage implementation. [Dependency arguments](dependency-arguments) make it possible to simulate that result without interfering with another user's or process's resources.

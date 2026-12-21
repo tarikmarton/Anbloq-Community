@@ -1,0 +1,81 @@
+<h2>What the p-adic topology records</h2>
+<p>Let \(p\) be prime and \(L/\mathbb Q_p\) a finite extension. A \(p\)-adic Galois representation
+is a finite-dimensional \(L\)-vector space \(V\) with a continuous linear action of
+\(G_{\mathbb Q_p}=\operatorname{Gal}(\overline{\mathbb Q}_p/\mathbb Q_p)\). The topology records
+congruences to arbitrarily high precision. The classical local Langlands correspondence on the
+automorphic side uses smooth complex representations, where each vector is fixed by an open
+subgroup. A continuous action on a \(p\)-adic Banach space can capture the whole sequence of
+reductions of a stable lattice. That matters when Galois representations vary in families.</p>
+<p>The cyclotomic character \(\chi_p:G_{\mathbb Q_p}\to\mathbb Z_p^\times\) provides a basic
+example. Compatible roots of unity of orders \(p^n\) turn the action into compatible exponents
+modulo \(p^n\), whose limit gives \(\chi_p\). The characters \(1\) and \(\chi_p^{\,p-1}\)
+have the same reduction modulo \(p\), because every element of \(\mathbb F_p^\times\) has
+order dividing \(p-1\). The second character has infinite image on the Galois group of the
+\(p\)-power cyclotomic tower. The two distinct lifts show what a single reduction can lose.</p>
+
+<h2>Fontaine’s period rings</h2>
+<p>Fontaine extends the coefficient ring so that products of periods and representation vectors can
+become Galois invariant. The de Rham comparison space is
+\[
+ D_{\mathrm{dR}}(V)=(B_{\mathrm{dR}}\otimes_{\mathbb Q_p}V)^{G_{\mathbb Q_p}}.
+\]
+The filtration on \(B_{\mathrm{dR}}\) induces a Hodge filtration. The representation is de Rham when
+\(\dim_L D_{\mathrm{dR}}(V)=\dim_L V\). The crystalline comparison ring \(B_{\mathrm{cris}}\) also carries
+a Frobenius \(\varphi\). The semistable ring \(B_{\mathrm{st}}\) adds a monodromy operator \(N\)
+with \(N\varphi=p\varphi N\). The dimension condition in each comparison makes the invariant space
+large enough to account for the full representation. Crystalline representations are semistable
+with \(N=0\), and semistable representations are de Rham.
+<cite data-source-url="https://arxiv.org/abs/math/0210184" data-source-title="Laurent Berger, An introduction to the theory of p-adic representations (2004)"></cite></p>
+<p>Take \(V=L(1)\) with basis \(e\) satisfying \(g(e)=\chi_p(g)e\). Fontaine’s period \(t\) satisfies
+\(g(t)=\chi_p(g)t\) and \(\varphi(t)=pt\). Therefore \(t^{-1}\otimes e\) is invariant and generates
+\(D_{\mathrm{cris}}(L(1))\). Its Frobenius eigenvalue is \(p^{-1}\).
+It lies in filtration degree \(-1\) and outside degree \(0\) in \(D_{\mathrm{dR}}\).
+With the convention that \(L(1)\) has Hodge–Tate weight \(-1\), this is the weight read from the filtration.
+The example converts the original Galois action into a filtration and an eigenvalue.</p>
+
+<h2>Monodromy on the Tate curve</h2>
+<p>For \(q\in\mathbb Q_p^\times\) with \(v_p(q)&gt;0\), the Tate curve \(E_q\) gives a
+semistable representation that is not crystalline. Over the algebraic closure its points can be
+described by \(\overline{\mathbb Q}_p^\times/q^{\mathbb Z}\). A \(p^n\)-torsion class is represented
+by an element whose \(p^n\)th power lies in \(q^{\mathbb Z}\). The roots of unity form the kernel
+and a \(p^n\)th root of \(q\) gives a generator of the cyclic quotient. Taking the inverse limit
+and tensoring with \(\mathbb Q_p\) gives
+\[
+ 0\to\mathbb Q_p(1)\to V_p(E_q)\to\mathbb Q_p\to0.
+\]
+The extension is the Kummer class of \(q\). The nonzero valuation \(v_p(q)\) produces nontrivial
+monodromy in the semistable comparison. Both one-dimensional pieces are crystalline. Monodromy
+detects information about how the pieces are joined.</p>
+
+<h2>Étale (φ, Γ)-modules</h2>
+<p>For the cyclotomic tower set
+\(H=\operatorname{Gal}(\overline{\mathbb Q}_p/\mathbb Q_p(\mu_{p^\infty}))\) and
+\(\Gamma=G_{\mathbb Q_p}/H\). Taking \(H\)-invariants after extending scalars to a suitable
+period ring yields a module \(D(V)\) over a \(p\)-adically complete coefficient field in a
+variable \(T\). Commuting semilinear actions of \(\varphi\) and \(\Gamma\) satisfy
+\[
+ \varphi(1+T)=(1+T)^p,\qquad
+ \gamma(1+T)=(1+T)^{\chi_p(\gamma)}.
+\]
+The two substitutions commute because their exponents multiply. Étaleness
+means that there is an integral lattice on which the linearized Frobenius is invertible.
+Fontaine’s equivalence reconstructs \(V\) from this module. It applies to all \(p\)-adic
+representations. The crystalline and de Rham conditions impose additional requirements on
+their respective comparison spaces.</p>
+
+<h2>The correspondence for GL₂ over the p-adic numbers</h2>
+<p>For \(\mathrm{GL}_2(\mathbb Q_p)\), work of Colmez and of Colmez, Dospinescu, and Paškūnas
+connects two-dimensional \(p\)-adic Galois representations with admissible unitary
+Banach representations. For an absolutely irreducible two-dimensional \(V\), the construction
+gives an associated \(\Pi(V)\). The Montréal functor goes in the other direction and recovers
+\(V\) with compatible conventions. A central step is to glue the data of a
+\((\varphi,\Gamma)\)-module on the projective line. The Möbius action supplies the group
+symmetries needed for the Banach representation. Stable lattices and the central character
+are among the data the construction must control.
+<cite data-source-url="https://arxiv.org/abs/1310.2235" data-source-title="Pierre Colmez, Gabriel Dospinescu, and Vytautas Paškūnas, The p-adic local Langlands correspondence for GL₂(Qₚ) (2014)"></cite></p>
+<p>Under suitable potentially semistable hypotheses with distinct Hodge–Tate weights, locally
+algebraic vectors in \(\Pi(V)\) exhibit both the smooth representation from the Weil–Deligne
+parameter and an algebraic factor from the weights. The Banach representation also enables
+comparisons of integral lattices and their reductions. Analogous correspondences over general
+local fields and for other groups form a broader research program. The local field, the coefficient
+field, and the category of representations are essential parts of a precise statement.</p>

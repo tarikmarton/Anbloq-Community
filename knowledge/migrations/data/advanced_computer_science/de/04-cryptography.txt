@@ -1,0 +1,233 @@
+# Kryptographie und kryptographische Protokolle|extreme|shamir-secret,frost,dkg
+
+## lattice-based-cryptography|Gitterbasierte Kryptographie|regev-lwe,ring-lwe
+Gitterkryptographie begründet Sicherheit mit verrauschten linearen Stichproben und kurzen modularen Relationen. Dimension, Fehlerverteilung und algebraische Struktur legen die Annahme fest.
+
+### Rauschen verändert die linearen Gleichungen
+
+In Matrixschreibweise seien \(A\) eine öffentliche gleichverteilte Matrix, \(s\) ein geheimer Vektor und \(e\) ein kurzer zufälliger Fehlervektor. Die Stichproben lauten
+
+\[
+b=As+e\pmod q.
+\]
+
+Die Suchvariante fragt nach dem Geheimnis. Die Entscheidungsvariante fragt nach der Unterscheidbarkeit von unabhängigen gleichverteilten Stichproben. Jede Zeile liefert eine verrauschte modulare Gleichung. Nähe von Restklassen führt zu einem anderen Problem als eine Ausgleichsrechnung über den reellen Zahlen. Eine Sicherheitsaussage bezieht sich auf eine Parameterfamilie und eine festgelegte Fehlerverteilung.
+
+### Kurze Relationen ergeben eine andere Annahme
+
+Bei Short Integer Solution sucht man zur öffentlichen Matrix einen von null verschiedenen kurzen ganzzahligen Vektor \(z\) mit \(Az=0\bmod q\). Modularität allein erlaubt viele Relationen. Die Normschranke trägt die wesentliche Anforderung. Eine Reduktion benutzt einen Algorithmus für ein genau definiertes Durchschnittsfallproblem, um ein anderes Gitterproblem unter präzisen Verteilungs- und Parameterbedingungen zu lösen. Für die Härteaussage ist die Richtung dieser Reduktion entscheidend.
+
+### Ringstruktur spart Darstellung und verändert die Annahme
+
+Ring-LWE ersetzt ganze Gruppen von Skalarprodukten durch Multiplikation in einem Polynomquotientenring. Ringelemente werden in einer gewählten Basis dargestellt. Für die Fehlerverteilung zählt die Einbettung des Sicherheitsbeweises. Die zusätzliche Struktur spart Speicher und kann Multiplikation beschleunigen. Sie führt zu einer eigenen Annahme. Verwandte Konstruktionen sind [homomorphe Verschlüsselung](cs-fully-homomorphic-encryption) und [Post-Quanten-Signaturen](cs-post-quantum-signatures). Die Unterscheidung zwischen solchen Rechenproblemen gehört zur [Komplexitätstheorie](cs-fine-grained-complexity).
+
+
+## fully-homomorphic-encryption|Vollhomomorphe Verschlüsselung|bfv,ckks,gentry
+Vollhomomorphe Verschlüsselung wertet Schaltkreise auf Chiffraten aus. Korrektheit hängt von Rauschen, Tiefe und der Darstellung exakter oder approximativer Zahlen ab.
+
+### Eine Eigenschaft der Schaltkreisauswertung
+
+Homomorphe Auswertung soll ein Chiffrat ergeben, dessen Entschlüsselung zum Ergebnis auf Klartexten passt. Für ein exaktes Verfahren lautet die gewünschte Gleichung
+
+\[
+\operatorname{Dec}(\operatorname{Eval}(C,\operatorname{Enc}(m)))=C(m).
+\]
+
+Schlüsseldaten und Parameterschranken sind dabei unterdrückt. BFV rechnet bei erfüllten Korrektheitsbedingungen exakt modulo einem Klartextmodul. CKKS stellt approximative Zahlen bei einer bestimmten Skalierung dar. Sein Ergebnis nähert den beabsichtigten Wert mit kontrolliertem Fehler an. Die beiden Garantien benötigen unterschiedliche Fehleranalysen.
+
+### Multiplikation verbraucht Spielraum
+
+Haben zwei CKKS-Werte Skalierung \(\Delta\), besitzt ihr Produkt zunächst Skalierung \(\Delta^2\). Rescaling reduziert den Chiffratmodul und stellt eine brauchbare Skalierung wieder her, wobei Rundungsfehler entstehen. Bei einer Addition müssen Stufen und Skalierungen kompatibel sein. Deshalb zählt die Zahl der Multiplikationsschichten. Acht Faktoren benötigen in einem balancierten Baum Tiefe drei, in einer seriellen Kette Tiefe sieben. Das Polynom kann gleich sein, während die Chiffratparameter verschieden ausfallen.
+
+### Auffrischen durch Bootstrapping
+
+Beim Bootstrapping wertet man eine geeignete Entschlüsselungsschaltung homomorph mit verschlüsselten schlüsselabhängigen Daten aus. Unter den Sicherheits- und Korrektheitsannahmen erhält das Ergebnis Platz für weitere Rechnungen. Das Auffrischen selbst kostet Zeit und stellt Anforderungen an die Genauigkeit. Vertraulichkeit des Schaltkreises, Zugriff auf Auswertungsschlüssel und Parametersetzung müssen getrennt betrachtet werden. Die Annahmen gehören zur [Gitterkryptographie](cs-lattice-based-cryptography). Eine andere Aufteilung von Daten und Berechnung nutzt die [Mehrparteienberechnung](cs-secure-multi-party-computation).
+
+
+## zero-knowledge-snarks|Zero-Knowledge-SNARKs|groth16,plonk,kzg
+Zero-Knowledge-SNARKs übersetzen Berechnung in algebraische Nebenbedingungen und belegen ihre Erfüllbarkeit kurz. Polynom-Bindung und Geheimhaltung des Zeugen sind eigene Anforderungen.
+
+### Ein Gatter als algebraische Bedingung
+
+Öffentliche Eingaben und private Zeugen stehen in einem Vektor \(w\). Eine Rang-eins-Bedingung lautet
+
+\[
+\langle a,w\rangle\langle b,w\rangle=\langle c,w\rangle.
+\]
+
+Die linearen Formen wählen Leitungswerte aus oder kombinieren sie. Eine Bedingung kann etwa fordern, dass ein Ausgangsregister das Produkt zweier Eingangsregister enthält. Bei wiederverwendeten Werten ist die Konsistenz über alle Vorkommen ebenso wichtig. Ohne sie könnten einzelne Gatter mit widersprüchlichen Werten erfüllt werden.
+
+### Eine Auswertung wird durch Teilbarkeit belegt
+
+Das gebundene Polynom \(f\) soll an \(z\) den Wert \(y\) haben. Dazu gehört die Quotientenidentität
+
+\[
+f(X)-y=(X-z)q(X).
+\]
+
+Ein Polynomquotient existiert genau für die richtige Auswertung. Bei KZG-Commitments lässt sich die Öffnung mit einem kurzen Beweis und einem Paarungstest unter festgelegten strukturierten Startdaten prüfen. Das Commitment soll unter diesen Annahmen binden. Für Geheimhaltung privater Zeugen benötigt das Beweissystem zusätzliche Verblindung. Die Bindung an eine Auswertung allein hält die Zeugenwerte noch nicht geheim.
+
+### Beweissysteme organisieren Nebenbedingungen verschieden
+
+Groth16 ist paarungsbasiert und verwendet in der üblichen Form schaltkreisspezifische Startdaten. PLONK ordnet Gatter in Zeilen an und erzwingt Übereinstimmung kopierter Zeugenwerte per Permutationsargument. Welche Commitment-Annahmen gelten, hängt von der Instanziierung ab. Auch Aussage und Grundkörper müssen eindeutig an den Beweis gebunden werden. Verwandte Anwendungen behandeln [STARKs](cs-zero-knowledge-starks), [interaktive Beweise](cs-interactive-proof-systems) und [anonyme Berechtigungsnachweise](cs-anonymous-credentials).
+
+
+## zero-knowledge-starks|Zero-Knowledge-STARKs|stark,fri
+Ein STARK prüft einen Berechnungsverlauf mit Polynomidentitäten und Niedriggrad-Nähe. Übergangsregeln und Randwerte erfassen verschiedene Teile des Verlaufs.
+
+### Vom Verlauf zur Polynombedingung
+
+Der nächste Zustand sei das Quadrat des bisherigen zuzüglich einer öffentlichen Konstanten. Interpoliere die Zustandsspalte an aufeinanderfolgenden Potenzen eines Körperelements \(\omega\) zum Polynom \(f\). Auf dem Übergangsbereich ohne letzte Zeile lautet das Bedingungspolynom
+
+\[
+T(X)=f(\omega X)-f(X)^2-c.
+\]
+
+An jedem Übergangspunkt verschwindet es. Man dividiert durch das Nullstellenpolynom dieses Bereichs und verlangt den erwarteten kleinen Quotientengrad. Randbedingungen fixieren Anfang und Ergebnis. Ohne sie könnte ein Verlauf alle Übergänge erfüllen und trotzdem von einem anderen Anfangswert ausgehen.
+
+### Niedrigen Grad durch Falten prüfen
+
+FRI prüft Nähe einer Tabelle zu einem Reed–Solomon-Codewort von kleinem Grad. Zerlege ein Polynom in geraden und ungeraden Teil und falte sie mit dem zufälligen Skalar \(\beta\).
+
+\[
+f(X)=f_e(X^2)+X f_o(X^2),\qquad
+g(Y)=f_e(Y)+\beta f_o(Y).
+\]
+
+Ein gültiges Polynom ergibt ein gefaltetes Polynom mit ungefähr halbierter Gradschranke. Wiederholtes Falten und Prüfen zusammengehöriger Stellen kontrolliert Konsistenz ohne Lesen der gesamten Tabelle. Der Korrektheitsbeweis benötigt Grundkörper, Auswertungsbereiche, Distanzparameter und genügend unabhängige Prüfungen.
+
+### Commitments binden die Prüfungen an einen Verlauf
+
+Merkle-Commitments binden die Orakeltabellen vor Erzeugung der Herausforderungen. Eine nichtinteraktive Instanziierung leitet die Herausforderungen im passenden Modell aus dem Transkript ab. Niedriggradprüfung und Randwerte sind getrennte Bedingungen. Zero Knowledge verlangt zusätzlich eine geeignete Maskierung. Die Bausteine verbinden [SNARKs](cs-zero-knowledge-snarks), [interaktive Verifikation](cs-interactive-proof-systems) und [algebraische Kodierungstheorie](cs-algebraic-coding-theory).
+
+
+## secure-multi-party-computation|Sichere Mehrparteienberechnung|yao,gmw,spdz
+Sichere Mehrparteienberechnung wertet eine gemeinsame Funktion aus und legt fest, welche Ausgabe und welche Nebeninformation sichtbar werden. Eine geteilte Multiplikation zeigt, wo Interaktion nötig wird.
+
+### Ein Schaltkreis hat mehrere private Darstellungen
+
+Bei einem Garbled Circuit kodieren Leitungsmarken die möglichen Werte. Ein verschleiertes Gatter lässt den Auswerter den Marken zu seinen tatsächlichen Eingaben folgen. Oblivious Transfer kann ihm eine Eingabemarke liefern, ohne seine Wahl dem Absender zu verraten. Bei bitweiser Teilung nach GMW lassen sich XOR-Gatter lokal aus Teilwerten berechnen. Ein UND-Gatter braucht eine interaktive Operation. Schaltkreis, Rundenzahl und Angreifermodell bestimmen die passende Darstellung.
+
+### Ein Produkt durch maskierte Öffnung
+
+Bei arithmetischer Teilung nutze ein vorab gemeinsam geteiltes Tripel \((a,b,c)\) mit \(c=ab\). Für geteilte Eingaben \(x,y\) werden die maskierten Differenzen \(d=x-a,\ e=y-b\) geöffnet. Der Ergebniswert ergibt sich aus den geteilten Termen
+
+\[
+xy=c+db+ea+de.
+\]
+
+Ausmultiplizieren ergibt die Identität. Gleichverteilte unabhängige Masken verbergen die Eingaben im vorgesehenen Körpermodell. Der öffentliche Term wird einmal in die Teilung eingebracht. Der Schluss setzt frisches Vorverarbeitungsmaterial und die gewählten Teilungs- und Korruptionsannahmen voraus.
+
+### Aktive Sicherheit verlangt Konsistenz
+
+Im passiven Modell folgen die Beteiligten den Schritten. Bei aktiven Abweichungen können inkonsistente Werte eingehen. SPDZ nutzt authentisierte Teilwerte, um Öffnungen unter seinem Bedrohungsmodell zu prüfen. Auch muss feststehen, wann das Protokoll abbrechen kann. Protokollbeweise verwenden die reale und ideale Ausführung der [komponierbaren Kryptographie](cs-universally-composable-cryptography). Die Vorverarbeitung kann Verfahren aus der [homomorphen Verschlüsselung](cs-fully-homomorphic-encryption) nutzen. Geteilte Geheimnisse verbinden das Thema mit [Schwellenwertkryptographie](cs-threshold-cryptography).
+
+## threshold-cryptography|Schwellenwertkryptographie|shamir-secret,frost,dkg
+Schwellenwertkryptographie verteilt die Kontrolle über einen Schlüssel. Interpolation erklärt die Algebra, verteilte Erzeugung und Signaturprotokolle setzen die Zugriffsschwelle um.
+
+### Genügend Teilwerte bestimmen das Geheimnis
+
+Eine Shamir-Teilung zur Schwelle \(t\) verwendet ein Polynom vom Grad höchstens \(t-1\) mit dem Geheimnis als konstantem Term. Jede Partei erhält eine Auswertung an einer eigenen von null verschiedenen Stelle. Bei Schwelle zwei schreibe \(f(X)=s+aX\). Aus den Teilwerten bei eins und zwei liefert Interpolation
+
+\[
+2f(1)-f(2)=s.
+\]
+
+Ein einzelner Teilwert ist bei gleichverteilter Steigung und verschiedenen Auswertungsstellen gleichverteilt. Im Teilungsmodell ergibt sich so informationstheoretische Geheimhaltung für weniger Parteien als die Schwelle. Für aktive Sicherheit der nutzenden Protokolle braucht man weitere Beweise.
+
+### Erzeugung ohne zentralen Verteiler
+
+Bei verteilter Schlüsselerzeugung tragen die Beteiligten Teilwerte geheimer Polynome bei und kombinieren sie. Verifizierbare Teilung erlaubt Konsistenzprüfungen mit öffentlichen Commitments. Das Protokoll bestimmt auch, wie Beschwerden behandelt werden, welche Teilnehmer ausscheiden dürfen und welcher öffentliche Schlüssel zu den verbleibenden Teilwerten gehört. Diese Details entscheiden, ob ehrliche Parteien unter Störungen Teilwerte desselben Schlüssels erhalten.
+
+### Signieren mit verteiltem Schlüssel
+
+FROST ist ein Schwellenwertverfahren für Schnorr-Signaturen. Die Beiträge werden an Nachricht und Teilnehmermenge gebunden und lassen sich zu einer Signatur unter einem gemeinsamen öffentlichen Schlüssel kombinieren. Nonce-Erzeugung und Bindung an den Signaturkontext sind Protokollvoraussetzungen. Eine Rekonstruktion des Schlüssels in einem einzelnen Prozess würde die Vertrauensgrenze verschieben. Verwandte Modelle sind die [Mehrparteienberechnung](cs-secure-multi-party-computation), [Post-Quanten-Signaturen](cs-post-quantum-signatures) und [komponierbare Sicherheit](cs-universally-composable-cryptography).
+
+## private-information-retrieval|Private Informationsabfrage|pir,path-oram
+Private Informationsabfrage verbirgt, welchen Datenbankeintrag ein Client liest. Der Schutz hängt davon ab, welche Beobachtungen die Server zusammenführen können.
+
+### Zwei Anfragen verbergen die Auswahl
+
+Sei \(x\) eine replizierte Bitfolge auf zwei nicht zusammenarbeitenden Servern. Für Index \(i\) zieht der Client den gleichverteilten Bitvektor \(q\). Er sendet ihn an den ersten Server und den verschobenen Vektor \(q+e_i\) an den zweiten, mit Addition modulo zwei. Jeder Server antwortet mit dem Skalarprodukt mit der Datenbank. Addition liefert
+
+\[
+\langle q,x\rangle+\langle q+e_i,x\rangle=x_i
+\quad\text{in }\mathbb F_2.
+\]
+
+Jede einzelne Anfrage ist gleichverteilt und aus Sicht eines Servers unabhängig vom Index. Beide gemeinsam zeigen, welcher Einheitsvektor addiert wurde. Das erklärt die Nichtkollusionsannahme. Im Beispiel ist die Anfrage linear lang. Es belegt die Privatsphäre und dient noch nicht als effizientes Verfahren.
+
+### Rechnerische Annahmen bei einem Server
+
+Effizientere Konstruktionen können die Auswahl durch verschlüsselte algebraische Daten kodieren. Rechnerisch sicheres PIR mit einem Server setzt voraus, dass die Anfragekodierungen unter den gewählten Annahmen ununterscheidbar sind. Antwortgröße, Anfragelänge und Rechenaufwand des Servers sind eigene Kosten. Auch der Schutz der Datenbankinhalte kann weitere Regeln verlangen. Für die Korrektheit einer nicht vertrauenswürdigen Antwort braucht man einen gesonderten Nachweis.
+
+### ORAM schützt Folgen von Speicherzugriffen
+
+Oblivious RAM zielt darauf, physische Zugriffsmuster für logische Folgen derselben erlaubten Länge ununterscheidbar zu machen. Ein Baumverfahren kann jeweils einen ganzen Pfad lesen und Positionen für künftige Zugriffe neu zuordnen. Dabei zählen Clientspeicher und Bandbreite mit. Was etwa über Zeitverhalten sichtbar bleibt, hängt vom Systemmodell ab. Weitere Bausteine behandeln [homomorphe Verschlüsselung](cs-fully-homomorphic-encryption), [Mehrparteienberechnung](cs-secure-multi-party-computation) und Speichergrenzen im [disaggregierten Rechnen](cs-disaggregated-distributed-computing).
+
+## anonymous-credentials|Anonyme Berechtigungsnachweise|cl-credentials,bbs
+Anonyme Berechtigungsnachweise beweisen eine Eigenschaft signierter Merkmale mit begrenzter Offenlegung. Der Schutz hängt vom Beweistranskript und vom Anwendungskontext ab.
+
+### Was die Vorlage belegt
+
+Ein Aussteller signiert die Merkmale eines Inhabers. Bei der Vorlage kann dieser den Besitz einer gültigen Signatur beweisen, ausgewählte Merkmale zeigen oder ein Prädikat darüber belegen. Öffentliche Eingaben sind etwa Ausstellerschlüssel und Regel. Die abstrakte Aussage lautet
+
+\[
+\exists \sigma,m:
+\operatorname{Verify}(pk,m,\sigma)=1
+\ \land\ \operatorname{Policy}(m).
+\]
+
+Verlangt die Regel Gruppenmitgliedschaft und ein noch gültiges Datum, kann der Nachweis beides belegen und andere Angaben zurückhalten. Die prüfende Stelle muss weiterhin dem Aussteller und der Bedeutung der signierten Merkmale vertrauen.
+
+### Unverkettbarkeit betrifft eine definierte Sicht
+
+Dieselbe wiederholt vorgezeigte Signatur wäre ein stabiler Identifikator. Ein Berechtigungsverfahren kann stattdessen randomisierte Besitzbeweise verwenden, deren Transkripte nur die vorgesehene Information preisgeben. Auch die Auswahl offengelegter Merkmale zählt. Eine seltene Kombination, ein öffentliches Konto oder Netzwerkmetadaten können Vorlagen miteinander verknüpfen. Ein Unverkettbarkeitsspiel legt daher die Beobachtungen der prüfenden Stelle und mögliche Zusammenarbeit mit anderen Stellen fest.
+
+### Regeln für Ausgabe und Gültigkeit
+
+Bei der Ausgabe prüft der Aussteller die zugrunde liegenden Nachweise. Eine Vorlage kann an eine Herausforderung oder Domäne gebunden werden, um Wiederholung zu verhindern. Diese Bindung gehört auch in die Datenschutzanalyse. Ablauf und Widerruf führen zusätzliche Daten ein, die Inhaber unterscheiden können. Ein Sicherheitsmodell muss ihren Prüfprozess und die sichtbaren Informationen angeben. Verwandte Grundlagen sind [Zero-Knowledge-SNARKs](cs-zero-knowledge-snarks), [komponierbare Kryptographie](cs-universally-composable-cryptography) und formale Datenschutzgarantien in [Differential Privacy](cs-differential-privacy).
+
+## post-quantum-signatures|Post-Quanten-Signaturen|fips204,fips205
+Post-Quanten-Signaturen verwenden Annahmen gegen Quantenangreifer. Modulverband- und hashbasierte Standards verteilen den Aufwand für die Authentisierung unterschiedlich.
+
+### Zwei mathematische Grundlagen
+
+ML-DSA ist ein Signaturverfahren auf Modulgittern. Öffentliche Daten setzen kurze Geheimnisse zu einer öffentlichen modularen linearen Abbildung in Beziehung. Die Prüfung verbindet eine kodierte Antwort, die nachrichtenabhängige Herausforderung und öffentliche Daten. Rundung und Normschranken folgen dem Standard. Eine Sicherheitsreduktion sagt, welches Such- oder Unterscheidungsproblem sich mithilfe eines Fälschers lösen ließe. Parameter, Verteilungen und Darstellung der Herausforderung gehören zur Aussage.
+
+### Ein Hashbaum authentisiert kleinere Schlüssel
+
+Ein Merkle-Baum kann viele untergeordnete Prüfschlüssel binden. Ist \(h_i\) der Hashwert auf einer Ebene und \(s_i\) sein rechter Nachbar, berechnet sich der Elternwert als
+
+\[
+h_{i+1}=H(h_i\parallel s_i).
+\]
+
+Bei einem linken Nachbarn kehrt sich die Reihenfolge um. Wiederholung bindet den untergeordneten Schlüssel an die öffentliche Wurzel. SLH-DSA kombiniert mehrere hashbasierte Ebenen mit einer zustandslosen Auswahl unter einem festgelegten Parametersatz. Die Wurzel bleibt kurz. Die Signatur trägt das Authentisierungsmaterial für die berührten Ebenen.
+
+### Reduktionen setzen ein Angreifermodell voraus
+
+Die Sicherheitseigenschaft legt erlaubte Signaturanfragen und den Begriff einer neuen Fälschung fest. Bei Quantenanfragen an ein modelliertes Hashorakel kann ein klassischer Reduktionsbeweis zusätzliche Argumente benötigen. Konformitätsprüfungen, Zufallserzeugung und sichere Implementierung kommen zur mathematischen Reduktion hinzu. Verwandte Fragen behandeln [Gitterkryptographie](cs-lattice-based-cryptography), Schlüsselkontrolle in der [Schwellenwertkryptographie](cs-threshold-cryptography) und [Quantenkomplexität](cs-quantum-complexity).
+
+## universally-composable-cryptography|Universell komponierbare Kryptographie|uc
+Universell komponierbare Sicherheit vergleicht ein reales Protokoll mit einer idealen Funktionalität in beliebigen zulässigen Umgebungen. Die Quantorenreihenfolge ist wesentlich.
+
+### Die ideale Funktionalität legt Sichtbarkeit fest
+
+Ein idealer Dienst erhält Eingaben und gibt nur die spezifizierten Ergebnisse und Nebeninformationen frei. Bei einem Commitment kann er einen Wert privat registrieren und bei der Öffnung freigeben, unter festgelegten Benachrichtigungs- und Abbruchregeln. Das reale Protokoll verwendet Nachrichten. Ein Simulator muss die sichtbare Ausführung mit dem Zugriff nachbilden, den das ideale Modell erlaubt. Zusätzliche Information in der realen Ausführung muss von der Spezifikation gedeckt sein.
+
+### Die Umgebung kann Interaktionen verbinden
+
+Schematisch lautet die Garantie
+
+\[
+\forall\mathcal A\ \exists\mathcal S\ \forall\mathcal Z:
+\quad \mathrm{Real}_{\mathcal A,\mathcal Z}
+ \approx_c \mathrm{Ideal}_{\mathcal S,\mathcal Z}.
+\]
+
+Zu einem realen Angreifer muss derselbe Simulator mit jeder zugelassenen Umgebung funktionieren. Vertauscht man die letzten Quantoren, könnte der Simulator von verborgenen Eigenschaften der Umgebung abhängen. Nebenläufigkeit ist wichtig, weil Ergebnisse einer Interaktion neue Eingaben für eine andere bilden können. Eine Simulation eines einzelnen Transkripts berücksichtigt diese Rückkopplung nicht automatisch.
+
+### Komposition ermöglicht modulare Beweise
+
+Unter den Bedingungen des Kompositionssatzes lässt sich eine ideale Unterroutine durch ein sie realisierendes Protokoll ersetzen. Das äußere Argument bleibt gültig. Korruptionsmodell, Sitzungsidentitäten und Startannahmen müssen dabei zusammenpassen. Erlaubte Abbrüche und sichtbare Nebeninformationen gehören weiterhin zur Garantie des Gesamtsystems. Anwendungen betreffen [sichere Mehrparteienberechnung](cs-secure-multi-party-computation), verteilte Schlüssel in der [Schwellenwertkryptographie](cs-threshold-cryptography) und selektive Offenlegung bei [anonymen Berechtigungsnachweisen](cs-anonymous-credentials).

@@ -1,0 +1,106 @@
+<h2>What an approximation error says about a number</h2>
+<p>A real number is algebraic if it is a root of a nonzero polynomial with rational
+coefficients. Otherwise it is transcendental. Diophantine approximation studies the
+error when a real number \(\alpha\) is represented by an integer fraction \(a/q\) with
+\(q&gt;0\). The denominator measures the cost of the approximation. Bounding the error
+in terms of \(q\) leads to statements about the arithmetic nature of \(\alpha\).</p>
+<p>Dirichlet’s theorem gives a universal starting point. For a positive integer \(Q\),
+place the \(Q+1\) fractional parts of \(0,\alpha,\ldots,Q\alpha\) into \(Q\) half-open
+intervals of length \(1/Q\). Two lie in the same interval. Subtracting gives integers
+\(1\le q\le Q\) and \(a\) with
+\[
+ |q\alpha-a|&lt;1/Q,\qquad
+ \left|\alpha-\frac aq\right|&lt;\frac{1}{qQ}\le\frac{1}{q^2}.
+\]
+For irrational \(\alpha\) this yields infinitely many fractions. Any fixed finite
+set of fractions has a positive minimum distance from \(\alpha\), while the errors
+here tend to zero as \(Q\) grows. Reducing a fraction leaves the error unchanged and
+weakens the upper bound in terms of its denominator. Thus exponent two is attainable
+infinitely often for every irrational number.</p>
+
+<h2>From Liouville’s bound to Roth’s theorem</h2>
+<p>For \(\alpha=\sqrt2\), the algebraic equation gives a lower bound directly.
+When \(a/q\) is within distance one of \(\sqrt2\), one has
+\[
+ \left|\sqrt2-\frac aq\right|
+ =\frac{|2q^2-a^2|}{q^2|\sqrt2+a/q|}
+ \ge\frac{1}{(2\sqrt2+1)q^2}.
+\]
+The numerator is a nonzero integer. For an integral minimal polynomial \(P\) of degree \(d\),
+the analogous observation is \(|P(a/q)|\ge q^{-d}\) whenever the value is nonzero.
+Near a root \(\alpha\), the mean value theorem bounds \(P(a/q)-P(\alpha)\) by a constant
+times the approximation error. This yields Liouville’s lower bound \(c_\alpha q^{-d}\).
+For example, truncations of \(\sum_{n\ge1}10^{-n!}\) have denominators
+\(q_n=10^{n!}\) and nonzero error below \(2q_n^{-(n+1)}\). A fixed algebraic degree
+would make these errors impossible for sufficiently large \(n\), proving transcendence.</p>
+<p>Roth’s theorem replaces the degree-dependent exponent with a nearly quadratic bound.
+For an irrational real algebraic \(\alpha\) and every \(\epsilon&gt;0\), only finitely
+many reduced fractions satisfy
+\[
+ \left|\alpha-\frac aq\right|&lt;q^{-2-\epsilon}.
+\]
+Together with Dirichlet’s theorem, this gives irrationality exponent two. Roth’s proof
+uses an auxiliary polynomial whose size and vanishing order can be controlled at several
+exceptionally good approximations. Infinitely many such approximations would make the
+estimates incompatible. The resulting finiteness theorem generally leaves the largest
+exceptional denominator without an effective bound.
+<cite data-source-url="https://doi.org/10.1112/S0025579300000644" data-source-title="Klaus Friedrich Roth, Rational approximations to algebraic numbers (1955)"></cite></p>
+
+<h2>How closely can a fraction approach the square root of two?</h2>
+<p>Write \((1+\sqrt2)^n=a_n+b_n\sqrt2\) with positive integers \(a_n,b_n\) for \(n\ge1\).
+Since the norm of \(1+\sqrt2\) is \(-1\), these pairs solve the Pell equation
+\(a_n^2-2b_n^2=(-1)^n\). A common divisor of \(a_n,b_n\) has square dividing one,
+so the fractions are reduced. For \(n=2,3,4\) they are \(3/2,7/5,17/12\).
+The norm equation gives the exact identity
+\[
+ b_n^2\left|\sqrt2-\frac{a_n}{b_n}\right|
+   =\frac{1}{\sqrt2+a_n/b_n}.
+\]
+Because \(b_n\) grows and the right side is bounded, \(a_n/b_n\) converges to \(\sqrt2\).
+The scaled error approaches \(1/(2\sqrt2)\). Good fractions therefore attain the
+quadratic error scale, even though changing the constant can make an individual
+approximation much sharper.</p>
+
+<h2>Baker’s method of linear forms in logarithms</h2>
+<p>For fixed positive algebraic numbers \(\alpha_1,\ldots,\alpha_r\) and integer
+coefficients \(b_j\), consider
+\[
+ \Lambda=b_1\log\alpha_1+\cdots+b_r\log\alpha_r.
+\]
+Baker’s qualitative theorem implies that logarithms of algebraic numbers which are
+linearly independent over \(\mathbb Q\) are linearly independent over \(\overline{\mathbb Q}\).
+Quantitative versions give an effective lower bound for nonzero \(\Lambda\) of the form
+\(\log|\Lambda|&gt;-C\log B\), where \(B=\max(3,|b_1|,\ldots,|b_r|)\) and \(C\)
+can be calculated from the fixed algebraic numbers. When the numbers vary, the
+dependence on their heights and degrees becomes important.
+<cite data-source-url="https://doi.org/10.1112/S0025579300003971" data-source-title="Alan Baker, Linear forms in the logarithms of algebraic numbers I (1966)"></cite>
+<cite data-source-url="https://geodesic.mathdoc.fr/item/JRAM_1993__442_153550/" data-source-title="Alan Baker and Gisbert Wüstholz, Logarithmic forms and group varieties (1993)"></cite></p>
+<p>For positive integers \(m,n\) satisfying \(2^m-3^n=k\) with fixed nonzero integer \(k\),
+put \(\Lambda=m\log2-n\log3\). Unique factorization ensures \(\Lambda\ne0\).
+For sufficiently large \(n\) the equation gives
+\[
+ |\Lambda|=\left|\log(1+k\,3^{-n})\right|\le2|k|\,3^{-n}.
+\]
+Along large solutions, \(m/n\) tends to \(\log3/\log2\), so \(B\) is bounded by a constant
+times \(n\). Combining the exponential upper bound with Baker’s polynomial lower
+bound gives \(n\log3\le C\log B+\log(2|k|)\). This bounds \(n\) effectively.
+For each remaining \(n\) one can check whether \(3^n+k\) is a positive power
+of \(2\). The bound can be large, but it reduces the search to a computable finite one.</p>
+
+<h2>Periods and transcendence</h2>
+<p>A real period in the sense of Kontsevich and Zagier is an absolutely convergent
+integral of a rational function with rational coefficients over a domain
+defined by semialgebraic conditions over \(\mathbb Q\). For a complex period
+both its real and imaginary parts satisfy that definition. For instance,
+\[
+ \log2=\int_1^2\frac{dx}{x},\qquad
+ \pi=\int_{x^2+y^2\le1}dx\,dy.
+\]
+The first uses rational endpoints and a rational integrand. The second expresses
+the area of a disk defined by a polynomial inequality. Algebraic numbers
+are periods too. A positive real algebraic number can be realized as the length
+of an interval with an algebraic endpoint specified by a rational isolating interval.
+The period problem asks which arithmetic relations between such integrals are forced
+by geometric operations. This is a different scale of inquiry from an effective bound
+for a particular linear form in logarithms.
+<cite data-source-url="https://www.ihes.fr/~maxim/TEXTS/Periods.pdf" data-source-title="Maxim Kontsevich and Don Zagier, Periods (2001)"></cite></p>

@@ -1,0 +1,200 @@
+# Arithmetic and Algebraic Geometry|extreme|arithmetic
+
+## arithmetic-geometry|Arithmetic Geometry|arithmetic,elliptic
+Use schemes, reduction at primes, and Galois actions to compare rational points with the geometry of their fibers.
+
+### Points as maps over a base
+
+A rational point on a variety \(X/K\) is a section of its structural morphism to \(\operatorname{Spec}K\). Over a number field, choosing equations with integral coefficients away from finitely many primes produces a model over a localization of its ring of integers. Passing to a residue field is then a [base change](fiber-products). The same equations can define fibers with different geometry at different primes. A generic fiber alone does not specify an integral model or its bad fibers.
+
+\[X(K)=\operatorname{Hom}_{K}(\operatorname{Spec}K,X),\qquad
+ \mathcal X_{\mathfrak p}=\mathcal X\times_{\operatorname{Spec}\mathcal O_K}\operatorname{Spec}\kappa(\mathfrak p).\]
+
+### Counting a smooth fiber
+
+Take \(E:y^2=x^3-x\) with the point at infinity as origin. Its Weierstrass discriminant is \(64\), so an odd prime gives [good reduction](elliptic-good-reduction). At \(p=7\) the values of \(x^3-x\) in order from \(x=0\) to \(6\) are \(0,0,6,3,4,1,0\). Nonzero squares are \(1,2,4\). There are seven affine points and one at infinity, giving \(a_7=7+1-8=0\). The characteristic polynomial of [Frobenius on the Tate module](elliptic-frobenius) is \(T^2+7\). Squaring the two roots gives trace \(-14\), hence there are \(49+1+14=64\) points over \(\mathbb F_{49}\).
+
+### What reduction can certify
+
+For a proper model over a discrete valuation ring, the valuative criterion extends any generic-fiber point to a section. This gives reduction of \(K_v\)-points at the closed place. For elliptic curves of good reduction, prime-to-residue-characteristic torsion injects into the finite group on the special fiber. Such bounds at several primes constrain rational torsion. Finding rational points of infinite order uses other methods, including [Mordell–Weil descent](mordell-weil) and local conditions on [Selmer groups](elliptic-selmer). The relationship between local conditions and actual global rational points is developed in [Diophantine geometry](adv-diophantine-geometry).
+
+## diophantine-geometry|Diophantine Geometry|arithmetic,chabauty
+Genus, height, and local analytic constraints govern when number-field points are finite and how they can be found.
+
+### Genus changes the problem
+
+A smooth, projective, geometrically connected curve over a number field behaves differently in genus zero, one, and at least two. In genus zero a rational point gives a parametrization by \(\mathbb P^1\). In genus one a chosen point turns the curve into an elliptic curve, with rational points governed by [Mordell–Weil](mordell-weil). For genus \(g\ge2\), Faltings' theorem gives finiteness of \(C(K)\). Its finiteness statement does not supply a universal effective procedure for listing the points.
+
+\[g(C)\ge2 \quad\Longrightarrow\quad |C(K)|<\infty\qquad(K\text{ a number field}).\]
+
+### Heights bound the size of a search
+
+For a projective embedding, the [absolute height](absolute-heights) measures coordinate size independently of homogeneous scaling. [Northcott finiteness](northcott-theorem) makes points of bounded degree and height enumerable. Its use in solving an equation requires a height bound justified for that equation. A height cutoff chosen for computational convenience yields candidate points and no completeness proof.
+
+### One local equation for globally rational points
+
+Over \(\mathbb Q\), fix \(P_0\in C(\mathbb Q)\) and embed \(C\) in its Jacobian \(J\) by \(P\mapsto[P-P_0]\). At a good prime \(p\), the \(p\)-adic logarithm sends \(J(\mathbb Q_p)\) into its \(g\)-dimensional tangent space. If \(\operatorname{rank}J(\mathbb Q)<g\), the logarithms of the global points span a proper subspace. Choose a nonzero differential \(\omega\) annihilating that span. Its Coleman integral vanishes on the global points under the integration convention based at \(P_0\).
+
+\[\int_{P_0}^{P}\omega=0\qquad(P\in C(\mathbb Q)).\]
+
+Within a residue disk this integral is analytic, and its derivative is the local expression for \(\omega\). If that derivative at a known root is a unit and the linear term dominates on the disk in the chosen coordinate, there is only one root there by the [local simple-root argument](hensel-lemma). Disk by disk, such estimates and finite congruence constraints can certify a list of rational points. The rank condition belongs to this method. Faltings' theorem itself applies without it.
+
+## arakelov-geometry|Arakelov Geometry|arakelov,zhangheight
+Metrized line bundles at the infinite places complete arithmetic intersection theory and produce height pairings.
+
+### Finite points and complex fibers
+
+On an arithmetic surface, two divisors meeting on the fiber at a prime contribute a local intersection multiplicity weighted by the logarithm of its norm. One also has complex fibers at the archimedean embeddings. An arithmetic divisor \((D,g_D)\) includes a Green function there with prescribed logarithmic behavior along \(D\). Its current equation has the following form for a consistent choice of normalization.
+
+\[dd^c g_D+\delta_D=\omega_D.\]
+
+Here \(\delta_D\) is the current of integration along the complex divisor and \(\omega_D\) is smooth. If \(D=\operatorname{div}(s)\) for a meromorphic section of a Hermitian line bundle, this equation comes from the curvature of the metric and the logarithm of \(\|s\|\). Multiplying \(s\) by a rational function alters the finite divisor and the logarithmic term together.
+
+### The simplest arithmetic degree
+
+On \(\operatorname{Spec}\mathbb Z\), take the trivial Hermitian line with norm one on the unit section. Using the section \(s=6\) instead changes the sum of the finite contributions to \(\log 2+\log 3\) and the infinite contribution to \(-\log 6\). The arithmetic degree remains zero. Over a number field this cancellation is the [product formula](global-product-formula). On a positive-dimensional model arithmetic intersection theory extends the principle using local intersections and integrals on complex fibers.
+
+### Heights from pulling back metrics
+
+Pulling a metrized line bundle back along a rational point defines its height by arithmetic degree, with field extension factors handled by the chosen normalization. For \([a:b]\in\mathbb P^1(\mathbb Q)\) with coprime integer coordinates, the finite maximum norm is one at every prime. With the sup metric at infinity one recovers \(h([a:b])=\log\max(|a|,|b|)\). With a smooth Euclidean metric at infinity one instead gets \(\tfrac12\log(a^2+b^2)\). The difference lies between zero and \(\tfrac12\log2\). On a Jacobian the Faltings–Hriljac theorem relates the normalized admissible arithmetic intersection of degree-zero divisors to a Néron–Tate pairing. On an elliptic curve that pairing comes from polarizing the [canonical height](canonical-height-elliptic). See [divisors on curves](divisors-curves), [line bundles attached to divisors](line-bundles-divisors), and [Diophantine geometry](adv-diophantine-geometry) for the underlying constructions.
+
+## p-adic-hodge-theory|p-adic Hodge Theory|brinonconrad,bms
+Fontaine's period rings distinguish Hodge–Tate, de Rham, and crystalline representations and compare them with geometry.
+
+### Recovering invariants after scalar extension
+
+For a \(p\)-adic representation \(V\) of \(G_K\), with \(K/\mathbb Q_p\) finite, form \(\operatorname{D}_B(V)=(B\otimes_{\mathbb Q_p}V)^{G_K}\). The action is diagonal. For \(B_{\mathrm{dR}}\), the invariant of the ring is \(K\), and de Rham admissibility says the invariant vector space has dimension \(\dim_{\mathbb Q_p}V\). The filtration on \(B_{\mathrm{dR}}\) descends to it. For \(B_{\mathrm{cris}}\) the scalars are the maximal unramified subfield \(K_0\), and Frobenius makes the invariants into a semilinear Frobenius module.
+
+\[\operatorname D_{\mathrm{dR}}(V)=(B_{\mathrm{dR}}\otimes_{\mathbb Q_p}V)^{G_K},\qquad
+ \operatorname D_{\mathrm{cris}}(V)=(B_{\mathrm{cris}}\otimes_{\mathbb Q_p}V)^{G_K}.\]
+
+### The effect of a Tate twist
+
+Use \(V=\mathbb Q_p(1)\) with basis \(e\) and action through the [cyclotomic character](cyclotomic-character). Fontaine's \(t\) transforms by the same character, so \(t^{-1}\otimes e\) is invariant. Its filtration jump is \(-1\) because \(t\) has filtration degree one. Frobenius sends \(t\) to \(pt\), so the invariant basis vector has Frobenius factor \(p^{-1}\). This computes the sign in this Hodge–Tate convention. Indexing the Hodge–Tate weight of \(\mathbb Q_p(1)\) with the opposite sign is also used, so formulas need a convention.
+
+### Three comparisons carry different information
+
+For smooth proper \(X/K\), extension of [étale cohomology](adv-etale-cohomology) to \(\mathbb C_p\) gives the Hodge–Tate decomposition with summands \(H^{n-i}(X,\Omega_X^i)\otimes_K\mathbb C_p(-i)\). The de Rham comparison keeps the filtration. With smooth proper good reduction, the crystalline comparison identifies the Frobenius object with [crystalline cohomology](adv-crystalline-cohomology) of the special fiber after inverting \(p\). A semistable model can require a monodromy operator as well. The Tate curve is the sample semistable noncrystalline representation in [p-adic Langlands](adv-p-adic-langlands). Its distinction from the good-reduction case is also visible in the extension of [Tate modules](tate-modules).
+
+## perfectoid-geometry|Perfectoid Geometry|perfectoid,perfectoidsurvey
+Tilting exchanges mixed and positive characteristic while retaining the nonarchimedean space and its finite étale theory.
+
+### A field with enough roots
+
+One mixed-characteristic perfectoid field is the completion \(K=\widehat{\mathbb Q_p(p^{1/p^\infty})}\), after choosing compatible roots. The normalized additive valuation of \(p^{1/p^n}\) is \(p^{-n}\), so the valuation is nondiscrete. Frobenius on \(\mathcal O_K/p\) is surjective. Taking inverse limits of this quotient along Frobenius constructs the integers of the tilt.
+
+\[\mathcal O_{K^\flat}=\varprojlim_{x\mapsto x^p}\mathcal O_K/p.\]
+
+The compatible sequence from \(p,p^{1/p},p^{1/p^2},\ldots\), reduced coordinatewise modulo \(p\), defines a nonzero element of the limit with first coordinate zero. It corresponds to a parameter \(t\) in the characteristic-\(p\) field obtained by completing \(\bigcup_n\mathbb F_p((t^{1/p^n}))\). The multiplicative sharp map \(x\mapsto x^\sharp\) constructed by taking limits of lifts sends this parameter to \(p\). That map is multiplicative without being a ring isomorphism.
+
+### Geometry survives the change of characteristic
+
+For perfectoid affinoids, tilting gives an equivalence with corresponding perfectoid affinoids over the tilted field. Their underlying adic spaces are homeomorphic and the equivalence preserves finite étale algebras. The statement uses the analytic models of [nonarchimedean geometry](adv-non-archimedean-analytic-geometry). It does not imply that the structure sheaves or all algebraic equations transport by an additive sharp map.
+
+### Almost purity and a map back to characteristic zero
+
+Almost algebra allows modules annihilated by the maximal ideal of \(\mathcal O_K\) to count as zero. For a finite extension \(L/K\) of perfectoid fields, almost purity gives that \(\mathcal O_L\) is almost finite étale over \(\mathcal O_K\). The nondiscrete valuation supplies the arbitrarily small factors necessary for the estimates. Starting from the tilt, the [Witt vector ring](witt-vectors) \(A_{\mathrm{inf}}=W(\mathcal O_{K^\flat})\) maps onto \(\mathcal O_K\) by Fontaine's \(\theta\)-map, sending Teichmüller lifts \([x]\) to \(x^\sharp\). Its kernel gives the basic perfect example in [prismatic cohomology](adv-prismatic-cohomology). Compare the ordinary discrete examples in [local fields](local-fields).
+
+## prismatic-cohomology|Prismatic Cohomology|prisms,bms
+Prisms package a Frobenius lift and a Cartier divisor, so one integral cohomology object admits several arithmetic comparisons.
+
+### A Frobenius lift with a divided error
+
+A \(\delta\)-ring has an operation \(\delta\) with identities making \(\varphi(x)=x^p+p\delta(x)\) a ring endomorphism lifting Frobenius. When the ring is \(p\)-torsion free, a Frobenius lift determines \(\delta\) by division. In the presence of \(p\)-torsion one keeps the \(\delta\)-operation itself. A prism \((A,I)\) has \(I\) defining an effective Cartier divisor, derived \((p,I)\)-completeness and \(p\in I+\varphi(I)A\).
+
+\[\delta(xy)=x^p\delta(y)+y^p\delta(x)+p\delta(x)\delta(y).\]
+
+For \(A=W(k)\) with \(k\) perfect of characteristic \(p\), the Witt Frobenius fixes \(p\). Then \(\delta(p)=1-p^{p-1}\) is a unit. The ideal \((p)\) is generated by a nonzero divisor, and \(p\)-completeness of [Witt vectors](witt-vectors) gives the crystalline prism.
+
+### The site and its Hodge–Tate specialization
+
+Over a bounded prism and a smooth formal scheme \(X\) over \(A/I\), the relative prismatic site uses prisms \((B,J)\) over \((A,I)\) with maps from their reductions to \(X\). Its cohomology records the integral rings \(B\). Derived reduction of the cohomology modulo \(I\) yields the Hodge–Tate specialization. In the smooth affine case its cohomology sheaves are differential forms with the corresponding Breuil–Kisin twists.
+
+\[H^i\!\left(\overline\Delta_{R/A}\right)\simeq
+ \Omega^i_{R/(A/I)}\{-i\}.\]
+
+### Why the base prism matters
+
+Over the crystalline prism, the comparison recovers [crystalline cohomology](adv-crystalline-cohomology) with its Frobenius. Over a perfectoid base, the prism from \(A_{\mathrm{inf}}\) and \(\ker\theta\) relates to integral \(p\)-adic Hodge theory. An étale comparison uses a Frobenius-fixed construction after the specified localization and \(p\)-completion. Plain reduction modulo \(I\) and this étale specialization are different operations. The value of the theory lies in recovering several comparison objects from one cohomology complex before specializing. See [perfectoid tilting](adv-perfectoid-geometry), [derived fiber products](adv-derived-algebraic-geometry), and [p-adic Hodge theory](adv-p-adic-hodge-theory) for the mechanisms behind those comparisons.
+
+## etale-cohomology|Étale Cohomology|etale,deligneweil
+The étale site supplies cohomology on algebraic varieties and makes finite-field point counts accessible through Frobenius.
+
+### A topology built from maps
+
+An étale cover is a jointly surjective family of [étale morphisms](etale-morphisms) to \(X\). Its members can replace an algebra by a finite separable extension or split an equation locally in the étale sense. This is finer than working with Zariski open subsets. One can define sheaves and derive global sections on that site. For \(\ell\) invertible on \(X\), the Kummer sequence starts with the finite étale sheaf of \(\ell\)-th roots of unity.
+
+\[1\longrightarrow\mu_\ell\longrightarrow\mathbb G_m
+ \xrightarrow{x\mapsto x^\ell}\mathbb G_m\longrightarrow1.\]
+
+Surjectivity here is local in the étale topology. A unit acquires a root in the algebra given by \(T^\ell-u\), whose derivative is a unit at that root. The corresponding connecting map gives the [Kummer classes](continuous-galois-cohomology) for a field and relates units and the Picard group on a scheme.
+
+### A point count from three cohomology groups
+
+For a smooth proper curve \(C/\mathbb F_q\), the geometric Frobenius \(F\) acts on \(H^i(C_{\overline{\mathbb F}_q},\mathbb Q_\ell)\). The trace formula expresses \(\#C(\mathbb F_{q^r})\) as an alternating sum of traces of \(F^r\). For the projective line \(H^0=\mathbb Q_\ell\), \(H^1=0\), and \(H^2=\mathbb Q_\ell(-1)\). The two nonzero eigenvalues are \(1,q\), giving \(\#\mathbb P^1(\mathbb F_{q^r})=1+q^r\). Exponentiating the generating series gives
+
+\[Z_{\mathbb P^1}(T)=\exp\!\left(\sum_{r\ge1}(1+q^r)\frac{T^r}{r}\right)
+ =\frac{1}{(1-T)(1-qT)}.\]
+
+### Weights control the error
+
+For a smooth proper genus-\(g\) curve, the \(2g\) eigenvalues in degree one have complex absolute value \(\sqrt q\). This gives the error bound \(2gq^{r/2}\) relative to \(q^r+1\). For rank two this recovers the geometry behind [elliptic point counts](elliptic-frobenius). The full Weil conjectures place cohomological constraints in all degrees. When the desired prime equals the residue characteristic, [crystalline cohomology](adv-crystalline-cohomology) provides a different integral comparison.
+
+## crystalline-cohomology|Crystalline Cohomology|illusie,prisms
+Divided-power thickenings retain infinitesimal information in characteristic p, producing a cohomology theory with Frobenius over Witt vectors.
+
+### Why the infinitesimal neighborhoods use divided powers
+
+A smooth scheme \(X\) over a perfect field \(k\) of characteristic \(p\) may fail to lift globally to characteristic zero, but its infinitesimal embeddings can still be organized. The crystalline site uses thickenings \(U\hookrightarrow T\) with a divided-power structure on the ideal. Divided powers model expressions \(x^n/n!\) through algebraic identities even when \(n!\) is not invertible. For instance they obey the identity
+
+\[x^n=n!\,\gamma_n(x).\]
+
+Without divided powers an infinitesimal de Rham comparison in characteristic \(p\) has unwanted terms. On \(k[x]\), \(d(x^p)=0\) although \(x^p\) is nonconstant. In the divided-power de Rham complex the rule \(d\gamma_n(x)=\gamma_{n-1}(x)\,dx\) relates successive orders without needing division by \(n\) in the coefficient ring.
+
+### Comparing a smooth lift and a special fiber
+
+If \(X\) admits a suitable smooth lift over \(W(k)\), the crystalline complex agrees with the corresponding completed de Rham complex of the lift. More generally, for smooth \(X/k\) the de Rham–Witt complex computes crystalline cohomology under the usual derived inverse-limit interpretation. It links differential forms at all Witt lengths by restriction, Frobenius and Verschiebung. The ring of coefficients is \(W(k)\), unlike the coefficient field of [ℓ-adic étale cohomology](adv-etale-cohomology).
+
+### Frobenius in degree two
+
+Let \(X=\mathbb P^1_k\). Its degree-two crystalline cohomology is generated over \(W(k)\) by \(c_1(\mathcal O(1))\). Absolute Frobenius pulls \(\mathcal O(1)\) back to \(\mathcal O(p)\), hence multiplies this generator by \(p\). It also acts on coefficients by Witt Frobenius \(\sigma\), so the operator is \(p\sigma\) in this basis. When \(k=\mathbb F_q\), its \([\mathbb F_q:\mathbb F_p]\)-fold iterate has eigenvalue \(q\), agreeing with the top-degree contribution in the finite-field point count. For varieties in mixed characteristic with good reduction, [p-adic Hodge theory](adv-p-adic-hodge-theory) compares these Frobenius modules with [Galois representations](adv-galois-representations). The [crystalline prism](adv-prismatic-cohomology) puts the comparison in a larger integral framework.
+
+## anabelian-geometry|Anabelian Geometry|tamagawa,etale
+Arithmetic fundamental groups combine finite étale coverings with Galois action and can reconstruct certain hyperbolic curves.
+
+### Keeping the full extension
+
+Let \(X/K\) be geometrically connected and choose a geometric base point. The étale fundamental group classifies finite étale covers through their fibers. It is a [profinite group](profinite-groups). Over a characteristic-zero field there is a fundamental exact sequence.
+
+\[1\longrightarrow\pi_1^{\mathrm{et}}(X_{\overline K})
+ \longrightarrow\pi_1^{\mathrm{et}}(X)\longrightarrow G_K\longrightarrow1.\]
+
+A choice of lift of a Galois element acts on the geometric group by conjugation. Different lifts differ by a geometric element, so the resulting action is naturally outer. The extension carries information that is lost on passing just to the abelianized geometric group. For a complex curve, the profinite completion of the ordinary [fundamental group](fundamental-group) describes its finite étale covers.
+
+### A rational point yields a splitting
+
+A \(K\)-point \(x:\operatorname{Spec}K\to X\) induces a section of the displayed map, up to conjugation by the geometric fundamental group. Functoriality gives the splitting because the composition with the structural morphism is the identity. Over \(\mathbb Q\), take \(X=\mathbb P^1\setminus\{0,1,\infty\}\). A point such as \(2\) gives such a section. Its geometric group is a free profinite group on two generators. By contrast the underlying geometric group alone is identical for every thrice-punctured projective line in characteristic zero and does not remember a chosen arithmetic extension or rational point.
+
+### Reconstruction and the section problem
+
+Hyperbolicity for a genus-\(g\) curve with \(r\) punctures means \(2g-2+r>0\). Tamagawa's theorem reconstructs the isomorphism class of affine hyperbolic curves over fields finitely generated over \(\mathbb Q\) from their arithmetic fundamental groups. This is a statement about recovering a curve from groups. The section conjecture for smooth proper hyperbolic curves over number fields concerns whether every conjugacy class of sections comes from a rational point. Those are distinct questions, and reconstruction theorems do not imply the section claim. This distinction matters when relating [étale geometry](adv-etale-cohomology) to rational points in [Diophantine geometry](adv-diophantine-geometry).
+
+## theory-of-motives|Theory of Motives|motives,zhangheight
+Motives isolate cohomological pieces using algebraic correspondences and explain why different cohomology theories see related structures.
+
+### Turning a correspondence into a projector
+
+For smooth projective varieties, cycle correspondences act by pulling back, intersecting and pushing forward. The composition rule is expressed on a triple product. A Chow motive with rational coefficients is obtained by allowing the image of an idempotent correspondence and Tate twists. This procedure records a piece of the variety defined algebraically. Applying a realization such as [étale cohomology](adv-etale-cohomology) or [Hodge cohomology](adv-hodge-theory) sends that projector to a linear projector.
+
+\[\Gamma''=\operatorname{pr}_{13*}
+ \bigl(\operatorname{pr}_{12}^*\Gamma\cdot\operatorname{pr}_{23}^*\Gamma'\bigr).\]
+
+The relevant cycle dimensions and coefficient field determine the meaning of the composition. Passing from cycles to their numerical classes gives a different category from using rational equivalence.
+
+### Three pieces of a pointed curve
+
+For a smooth projective curve \(C\) with rational point \(P\), use the correspondences \(P\times C\), \(C\times P\), and their complement in \(\Delta_C\). With the convention acting by pushforward along the second projection, the first two project onto cohomological degrees zero and two respectively. The remaining projector cuts out degree one. The curve's Jacobian accounts for this middle realization. For \(\mathbb P^1\), the middle piece vanishes, and its motive splits into the unit and the Lefschetz motive. This is the common origin of the contributions \(1,q\) in its zeta function.
+
+### Motivic cohomology and conjectural comparisons
+
+Motivic cohomology extends the cycle groups by graded constructions. In weight one the group \(H^2(X,\mathbb Z(1))\) for smooth \(X\) identifies with \(\operatorname{Pic}(X)\), the group of [line bundles](picard-group). The standard conjectures address algebraicity of certain cohomological operators and relations among cycle equivalences. A formal projector defined in a realization need not come from an algebraic cycle without a theorem. For tensor categories of realizations, [Tannaka duality](adv-tannaka-duality-and-tensor-categories) explains how an appropriate fiber functor recovers a symmetry group. [Algebraic K-theory](adv-algebraic-k-theory) supplies related invariants organized by filtrations and cycle classes.

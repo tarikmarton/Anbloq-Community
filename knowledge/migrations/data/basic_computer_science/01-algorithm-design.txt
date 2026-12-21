@@ -1,0 +1,269 @@
+# Algorithm Design and Analysis|undergrad|erickson,mit6046
+
+## loop-invariants|Loop Invariants and Binary Search|erickson,mcs
+Prove a boundary-search algorithm by maintaining a half-open interval and separating correctness from termination.
+
+### Describe the remaining candidates
+
+Let \(a\) be a nondecreasing array of length \(n\). To find the first index with \(a_i\ge x\), maintain boundaries \(l,r\) so every index below \(l\) is too small and every index at or above \(r\), within the array, is large enough. The candidate boundary lies in the inclusive range \([l,r]\), even though the unclassified array elements occupy \([l,r)\). Start with \(l=0,r=n\). Both assertions then hold vacuously.
+
+### Check the two updates and the exit
+
+For midpoint \(m=l+\lfloor(r-l)/2\rfloor\), set \(l=m+1\) if \(a_m<x\). Monotonicity discards all earlier indices. Otherwise set \(r=m\), retaining the possibility that \(m\) is the first match. The width strictly decreases in either branch, as in [termination arguments](termination-measures). At equality the two excluded regions meet and determine the answer. For \(a=(1,4,4,7)\) and \(x=4\), the result is \(1\). The same reasoning works when the result is the past-the-end index \(n\). [Hoare triples](hoare-triples) express the invariant as a formal assertion.
+
+## termination-measures|Termination Measures and Well-Founded Orders|mcs
+Prove progress with a measure in a well-founded order, including a lexicographic example where one counter increases.
+
+### A quantity needs a lower bound
+
+An integer that strictly decreases can still run forever if negative values remain legal. A ranking function into the natural numbers must decrease on each iteration in which execution continues. This excludes an infinite run, since every finite decrease is at least one. Compare [loop invariants](loop-invariants), which describe facts preserved by the same transition. Together an invariant, a decrease argument and the exit condition establish total correctness.
+
+### One component can reset when another decreases
+
+Consider a scheduler with \(b\) additional batches and \(r\) remaining jobs in the current batch. A job step decreases \(r\). At zero, starting the next batch decreases \(b\) and can reset \(r\) to any finite batch size. Rank states by the pair \((b,r)\) in lexicographic order on \(\mathbb N^2\). An infinite descending sequence would require infinitely many decreases of \(b\), or eventually infinitely many decreases of \(r\) after \(b\) stabilizes. Neither is possible. This proof establishes termination without a common upper bound on batch size. Bounding total work separately requires the job counts or an [amortized analysis](amortized-aggregate-analysis).
+
+## asymptotic-input-models|Asymptotic Bounds and Input Models|mit6006,mcs
+Interpret running-time bounds with several input parameters and account for the encoding length of numeric inputs.
+
+### Keep parameters visible
+
+An adjacency-list traversal of a graph with \(n\) vertices and \(m\) edges takes \(O(n+m)\) work if each edge entry is scanned once. For a simple graph, the bound implies \(O(n^2)\), but that loses the linear behavior when \(m=O(n)\). For a multigraph, \(m\) can exceed \(n^2\). Specify which inputs vary and which constraints relate them. For example, [breadth-first search](breadth-first-search) can scan an adjacency matrix in \(O(n^2)\) regardless of the number of stored edges.
+
+### Count bits and machine operations separately
+
+A loop with \(W\) iterations is linear in the value \(W\). With \(W=2^b-1\), the input represents that value in \(b\) binary digits, so the loop is exponential in the encoding length. This distinction explains the name [pseudopolynomial time](pseudopolynomial-dynamic-programming). Also state which arithmetic operations the model treats as unit cost. Comparing algorithms that manipulate small indices is different from comparing methods whose intermediate integers grow to thousands of bits, as in [bit complexity](bit-complexity).
+
+## recursion-trees|Recursion Trees and Level Costs
+Expand a recurrence by level and account for both the per-level work and the number of leaves.
+
+### Group identical subproblems
+
+For merge sort with input size \(n=2^k\), each level \(j\) contains \(2^j\) nodes of size \(n/2^j\). If a merge at size \(s\) takes \(cs\) work, every internal level costs \(cn\). There are \(k\) such levels. A constant work cost \(d\) per leaf contributes another \(dn\), so
+
+\[
+T(n)=cn\log_2 n+dn .
+\]
+
+This calculation depends on balanced splitting. The same tree argument explains the equal-contribution case in the [master theorem](master-theorem).
+
+### Watch for leaves at different depths
+
+For a split into sizes \(n/3\) and \(2n/3\), total active mass at each level is at most \(n\). Some leaves appear much earlier than others. The longest path has logarithmic depth, giving a logarithmic-times-linear upper bound for linear work per node. To obtain the matching lower bound, use the first logarithmically many levels over which even the faster-shrinking path has no leaves. A [substitution proof](recurrence-substitution) gives another way to certify a bound when the tree is hard to sum.
+
+## master-theorem|The Master Theorem and Its Conditions
+Derive the level ratio for balanced divide and conquer, then see when an extra logarithm defeats the elementary three cases.
+
+### Compare the work across levels
+
+For \(T(n)=aT(n/b)+cn^d\) with \(a\ge1,b>1,c>0,d\ge0\), assume for this calculation that \(n\) is a power of \(b\). Level \(j\) costs
+
+\[
+cn^d(a/b^d)^j .
+\]
+
+If the ratio is below one, the sum is root-dominated. If it equals one, the logarithmic number of equal levels adds a factor of \(\log n\). If it is above one, the bottom levels and leaves have total order \(n^{\log_b a}\). This is the polynomial-toll version of the theorem, derived directly from [recursion trees](recursion-trees).
+
+### Check the toll before selecting a case
+
+For \(T(n)=2T(n/2)+n\log_2 n\), the toll carries an extra logarithm. With \(n=2^k\), the level costs are \(n(k-j)\). Their sum gives \(\Theta(nk^2)\), not the linear-toll bound. Unequal subproblem sizes similarly need a different argument. A direct [substitution proof](recurrence-substitution) lets the inductive slack reflect the actual costs and rounding.
+
+## potential-method|The Potential Method for Amortized Analysis|mit6046,mcs
+Choose a stored-work potential and use telescoping to bound the expense of a complete operation sequence.
+
+### Charge for a change in stored work
+
+For operation \(i\) with actual cost \(c_i\), define its amortized cost as
+
+\[
+\widehat c_i=c_i+\Phi_i-\Phi_{i-1}.
+\]
+
+If \(\Phi_0=0\) and \(\Phi_i\ge0\), summing cancels intermediate potentials and bounds total actual cost by total charges. This method is useful when the [aggregate cost](amortized-aggregate-analysis) is hard to count directly. The potential needs to reflect the state that makes a future operation expensive.
+
+### A binary counter can pay for its carries
+
+Let cost equal the number of changed bits in an unbounded binary increment. Choose \(\Phi\) as the number of ones. If the number ends in \(t\) ones, increment changes \(t+1\) bits and the potential changes by \(1-t\). The amortized cost is exactly \(2\). For example, \(0111\) becomes \(1000\), which costs four writes and lowers potential by two. The result permits a costly individual operation. A [dynamic array](dynamic-array-growth) similarly carries potential between resizes, while [worst-case scheduling](amortized-versus-latency) cares about when the work actually happens.
+
+## amortized-aggregate-analysis|Aggregate and Accounting Amortized Analysis|mit6046
+Bound a sequence of stack operations by counting how often costly work can happen, then interpret the bound as stored credit.
+
+### Count successful removals over the sequence
+
+A multipop removes up to \(k\) stack items, stopping at an empty stack. One call can cost proportional to the stack size. Starting empty, however, each removed item was previously pushed and can be removed only once. In a sequence of \(m\) calls that includes \(p\) pushes, at most \(p\) item removals occur. With constant per-call overhead, the cost is at most \(O(m+p)=O(m)\). The argument holds for adversarially chosen sequences.
+
+### Assign the same reasoning to individual operations
+
+Charge two item operations to each push under the unit-work model. Spend one immediately and attach one credit to the pushed item. A pop or multipop spends a credit for each item it removes. Credits never go negative and unused credits may remain at the end. This accounting view is closely related to the [potential method](potential-method), where total stored credit is the potential. A longest-prefix maximum or real-time constraint concerns individual stalls, as explained by [amortized versus per-operation latency](amortized-versus-latency).
+
+## comparison-decision-trees|Comparison Decision Trees and Sorting Lower Bounds|mit6046,mcs
+Count distinguishable input orders to obtain a sorting lower bound and identify the computational model that makes it apply.
+
+### Every order needs an outcome
+
+Consider a deterministic algorithm sorting \(n\) distinct records using only comparisons of their keys. Each branch checks which of two keys is smaller. The terminal leaf fixes the permutation used to output those records. A single leaf cannot serve two distinct input order types, because they require different output permutations. The comparison tree consequently has at least \(n!\) leaves, so its worst-case depth is at least
+
+\[
+\lceil\log_2(n!)\rceil=\Omega(n\log n).
+\]
+
+For the asymptotic lower bound, multiply just the largest \(\lfloor n/2\rfloor\) factors of the factorial.
+
+### Changing the query model changes the tree
+
+An algorithm exploiting bounded integer key representations can inspect digits or address buckets directly, as in [radix sorting](radix-and-counting-sort). These operations are outside the two-way comparison model. Likewise, [selection](median-of-medians) can identify a single requested rank with linear comparisons because it leaves most other ranks unresolved. The tree argument counts distinguishable outcomes under specified operations and does not say each sorted input takes the worst-case number of comparisons.
+
+## median-of-medians|Deterministic Selection by Median of Medians
+Prove a linear worst-case bound for selection by using a pivot with a guaranteed fraction of smaller and larger elements.
+
+### Use group medians to guarantee a split
+
+Partition the keys into groups of five, sort each small group and recursively select the median of their medians. For at least approximately half of the complete groups, the group median is at least the pivot. Each such group contributes three keys at least that large. The symmetric argument applies below. In a three-way partition into smaller, equal and larger keys, each strict side then has at most \(7n/10+O(1)\) keys. If the requested rank lands inside the equal bucket, selection is complete.
+
+### Bound the sum of recursive input sizes
+
+Grouping and partitioning take linear work. The pivot computation uses about \(n/5\) elements and the remaining selection problem uses at most \(7n/10+O(1)\). Their total is \(9n/10+O(1)\), leaving a constant fraction of \(n\) to absorb nonrecursive work in a [substitution proof](recurrence-substitution). Selecting a pivot this way does more setup than sampling one. It gives a deterministic bound that basic randomized quickselect expresses instead as an expectation. [Three-way partitioning](three-way-partition) provides the invariant that also handles repeated keys.
+
+## three-way-partition|Three-Way Partitioning and Duplicate Keys|mit6006
+Maintain four regions around a pivot and explain why the element swapped in from the right still needs inspection.
+
+### Give every part of the array a meaning
+
+Keep intervals \([0,l)\) strictly below the pivot, \([l,i)\) equal, \([i,r)\) unknown, and \([r,n)\) strictly above. Initially \(l=i=0,r=n\). If the unknown leftmost element is small, swap it with index \(l\) and advance both \(l\) and \(i\). If it is equal, advance \(i\). For a large element, decrement \(r\), swap with that new boundary and leave \(i\) unchanged. The incoming element was previously unknown.
+
+### Shrinking the unknown region proves completion
+
+Each operation reduces \(r-i\) by one, so the pass ends after \(n\) classifications. On keys \((4,2,4,7,4)\) with pivot \(4\), only one key in each strict bucket needs further sorting. A quicksort that recurses only on the strict buckets terminates after one partition on an all-equal input. These [loop invariants](loop-invariants) also let [median-of-medians selection](median-of-medians) return immediately when the requested rank falls in the equal bucket.
+
+## greedy-exchange|Greedy Algorithms and Exchange Proofs
+Prove earliest-finish interval scheduling by transforming an optimal schedule, then identify the assumption that fails with weights.
+
+### Replace the first choice safely
+
+For half-open intervals, pick one ending as early as possible and discard intervals that overlap it. To prove correctness, take an optimal schedule whose first interval is \(j\), and call the greedy choice \(i\). The finish of \(i\) is at most the finish of \(j\). Replacing \(j\) by \(i\) preserves feasibility of every later interval and preserves the count. The remaining problem begins at the finish of \(i\). Induction on the remaining intervals completes the proof.
+
+### The replacement must preserve the objective
+
+Suppose \([0,1)\) and \([1,2)\) have value one each, while \([0,2)\) has value five. Earliest finish still returns two intervals, but replacing the long interval by the earliest ending one can decrease total value. [Weighted interval scheduling](weighted-interval-scheduling) compares alternatives rather than making that exchange. For another exchange proof, the [minimum-spanning-tree cut property](minimum-spanning-tree-cuts) replaces an edge while preserving connectivity.
+
+## dynamic-programming-states|Designing Sufficient Dynamic Programming States
+Design a state that preserves the information needed by future choices and derive a recurrence from the last decision.
+
+### Merge histories with the same feasible futures
+
+Two partial solutions can share a dynamic programming state if all their relevant future choices and incremental costs depend only on that state. Keep the better accumulated value. For a grid path whose cost is the sum of visited cell costs and whose moves are right or down, the cell alone suffices. In a problem with a charge for turning, paths ending at the same cell may have different future costs. Include the last direction.
+
+### Derive transitions before choosing a loop order
+
+For the ordinary grid with weights \(w_{ij}\), every interior path enters through one of two neighbors, so
+
+\[
+D_{ij}=w_{ij}+\min(D_{i-1,j},D_{i,j-1}).
+\]
+
+Initialize the first cell and treat missing predecessors as unreachable. The dependency graph is acyclic even with negative weights since each step increases \(i+j\). [Shortest paths in a DAG](dag-shortest-paths) use the same evaluation principle. For one-dimensional reuse, [pseudopolynomial dynamic programming](pseudopolynomial-dynamic-programming) shows why traversal direction can accidentally change which histories are represented.
+
+## pseudopolynomial-dynamic-programming|Pseudopolynomial Dynamic Programming
+Work through the 0–1 subset sum recurrence and see how a loop direction can turn a bounded item into an unlimited one.
+
+### Decide reachability for each numeric total
+
+For nonnegative integer weights and target \(W\), maintain a Boolean array \(D\) on \(0,\ldots,W\), initially true only at zero. An item of weight \(a>0\) yields
+
+\[
+D_{\mathrm{new}}[s]=D[s]\lor D[s-a],
+\]
+
+with a negative index treated as false. The two cases correspond to excluding or including the current item. An in-place update visits \(s\) in descending order so the source \(s-a\) still describes the old prefix. With only the weight \(3\) and target \(6\), an ascending update first sets \(D[3]\), then uses the same item again to set \(D[6]\).
+
+### State the encoding assumption
+
+The running time is \(O(nW)\) and space is \(O(W)\). Since the binary representation of \(W\) can be logarithmic in its value, this is pseudopolynomial under [bit complexity](bit-complexity). [Word-parallel subset sum](bitset-dynamic-programming) changes the per-item update cost but keeps the dependence on the numeric target. [Parameterized complexity](adv-parameterized-complexity) formalizes the benefit of limiting a secondary parameter.
+
+## bitset-dynamic-programming|Word-Parallel Dynamic Programming with Bitsets
+Pack subset reachability into words, explain why shifting moves many states at once, and account for boundaries in the representation.
+
+### Turn a recurrence into set operations
+
+Use bit \(s\) of a bitset \(B\) for reachability of sum \(s\). Including one item of positive weight \(a\) shifts the old set of reachable indices by \(a\). The update is
+
+\[
+B_{\mathrm{new}}=B\lor(B\ll a).
+\]
+
+Truncate indices above the target \(W\). Starting from bit zero and using weights \(3,5\), the successive reachable sets are \(\{0,3\}\) and \(\{0,3,5,8\}\). This computes [subset sum](pseudopolynomial-dynamic-programming) with unchanged semantics because the shift refers to the old state.
+
+### A word boundary still needs work
+
+For words of \(w\) bits, a non-word-aligned shift combines adjacent source words. The quotient and remainder of \(a\) by \(w\) specify the source word displacement and within-word shift. The all-word pass costs \(O(\lceil(W+1)/w\rceil)\) under the [word-RAM model](word-ram-model). Read the shifted sources before overwriting them. Padding bits in the final word should be masked so a later population count or witness scan cannot mistake them for legal states.
+
+## meet-in-the-middle|Meet-in-the-Middle Search
+Split an exponential search into two independently enumerable halves and turn pair enumeration into a lookup.
+
+### Factor the condition across a partition
+
+In exact subset sum with \(n\) items, split them into two halves. Construct the subset-sum lists \(L\) and \(R\). There is a solution with total \(W\) exactly when \(s\in L\) and \(W-s\in R\). After sorting one list, test complements by binary search. For weights \((3,11,8,6)\) split at the middle, the lists contain \(11\) and \(6\), witnessing \(17\). Store each generating subset mask if the witness itself is required.
+
+### Trade auxiliary storage for a lower exponent
+
+Each equal half has roughly \(2^{n/2}\) subsets. Enumeration and sorting cost \(O(n2^{n/2})\) under unit-cost operations on sums, with \(O(2^{n/2})\) stored entries. Large integers add [bit complexity](bit-complexity). This helps when \(W\) is huge and [pseudopolynomial DP](pseudopolynomial-dynamic-programming) has too many states. The separable condition is essential. If many cross-half constraints must remain visible, complementary sums alone cannot represent compatibility. Exponent changes matter explicitly in [fine-grained complexity](adv-fine-grained-complexity).
+
+## reduction-correctness|Designing and Verifying Reductions
+Write reductions as algorithms on instances, prove both directions, and inspect how output size affects transferred guarantees.
+
+### Point the reduction in the intended direction
+
+A many-one reduction from problem \(A\) to \(B\) computes an instance \(f(x)\) so \(x\in A\) exactly when \(f(x)\in B\). Composing \(f\) with a solver for \(B\) solves \(A\). As an example, reduce independent set of size at least \(k\) to clique of size at least \(k\) by complementing a simple graph. Two distinct vertices have no edge in the original exactly when they are adjacent in the complement, establishing both directions for every candidate vertex set.
+
+### Account for the representation change
+
+Writing the complement can take quadratic size even for an input with few edges. A polynomial-time reduction is enough for [NP-completeness](certificates-and-np). A claim about a near-linear algorithm also needs the reduction cost and the target size. [Fine-grained complexity](adv-fine-grained-complexity) transfers exponents by tracking these quantities. [Approximation ratios](approximation-guarantees) additionally need control of solution values and reconstruction of approximate witnesses.
+
+## certificates-and-np|Certificates, Verification, and NP-Completeness|mcs,mit6045
+Distinguish short verifiable witnesses from search costs and prove a simple reduction to a dual graph property.
+
+### The verifier reads an explicit certificate
+
+A language is in NP if yes-instances have certificates of polynomial length that a deterministic verifier can check in polynomial time, with no accepted certificate for a no-instance. For a graph and \(k\), a certificate for a size-\(k\) vertex cover lists at most \(k\) vertices. Mark them, then scan the edges and reject a missing endpoint at both ends. The verifier does not need to discover this set.
+
+### Show hardness independently of membership
+
+If \(S\) is independent, then \(V\setminus S\) covers every edge. Conversely, if the complement is a cover, no edge can lie entirely in \(S\). The size condition \(|S|\ge k\) therefore corresponds to a cover of size at most \(|V|-k\). This is a [reduction](reduction-correctness) from independent set, so hardness transfers once independent set is known hard. Verifying a witness in polynomial time coexists with exponential general search. [Proof complexity](adv-proof-complexity) studies the lengths of certificates in specific proof systems for claims such as unsatisfiability.
+
+## radix-and-counting-sort|Counting Sort, Stability, and Radix Passes|mit6006
+Derive the destination intervals of a stable counting sort and use stability to justify multi-digit ordering.
+
+### A histogram determines output ranges
+
+For keys in \(\{0,\ldots,K-1\}\), count occurrences \(c_j\) and compute start positions \(p_j=\sum_{i<j}c_i\). Key \(j\) occupies the consecutive slots beginning at \(p_j\) and ending immediately before \(p_j+c_j\). Traverse records in input order and advance that key’s slot pointer after each write. Equal keys retain their original relative order. This stable scatter costs \(O(n+K)\) work and uses buffers for the counts and output.
+
+### A later digit pass preserves earlier refinements
+
+Sort \(d\) fixed-width digits in base \(K\) from least to most significant. After each stable pass, values are ordered by the digits processed so far. On \(29,11,21,13\), sorting by ones gives \(11,21,13,29\). Sorting stably by tens gives \(11,13,21,29\). Total work \(O(d(n+K))\) reflects the digit representation and cache footprint of the counts. This explains how digit access escapes the [comparison lower bound](comparison-decision-trees). The [word-RAM model](word-ram-model) spells out when a digit can be extracted in constant time.
+
+## recurrence-substitution|Substitution Proofs for Recurrence Bounds
+Choose an inductive bound with enough slack to absorb additive work and handle uneven recursion without an exact closed form.
+
+### Leave slack in the hypothesis
+
+For \(T(n)=T(\lfloor n/2\rfloor)+T(\lceil n/2\rceil)+1\) and \(T(1)=1\), the natural bound \(T(n)\le 2n\) has no slack: substitution yields \(2n+1\). Strengthen it to \(T(n)\le2n-1\). Applying the stronger bound to both smaller arguments gives
+
+\[
+2\lfloor n/2\rfloor-1+2\lceil n/2\rceil-1+1=2n-1.
+\]
+
+The base case holds with equality. In fact the recurrence has this exact solution. The small correction accounts for the overhead at each branching node.
+
+### Identify the quantity absorbing the toll
+
+In [deterministic selection](median-of-medians), the recursive sizes add to at most \(0.9n+O(1)\). A large linear coefficient absorbs linear partitioning work after a fixed threshold. Include all smaller sizes as base cases. When the sizes sum to \(n\) and every level costs linear work, a linear hypothesis has no analogous slack. [Recursion trees](recursion-trees) show how the logarithmic number of active levels enters the bound.
+
+## bit-complexity|Bit Complexity and Arithmetic Cost|mcs,mit6046
+Track the size of intermediate integers and compare arithmetic operation counts with the cost of actually representing their results.
+
+### An intermediate value needs storage
+
+An arithmetic-operation count may charge one unit for each multiplication. On binary integers, multiplying two \(b\)-bit inputs by the schoolbook method takes \(O(b^2)\) bit operations. Repeated squaring illustrates the difference sharply. Starting from \(2\), after \(k\) squarings the result is \(2^{2^k}\), whose binary encoding has \(2^k+1\) digits. Merely writing the exact answer already requires exponential space in \(k\).
+
+### Bound growth before choosing the cost model
+
+With modular arithmetic modulo a positive \(m\), reducing after multiplication keeps residue sizes bounded by the bit length of \(m\). [Modular exponentiation](modular-exponentiation) trades a large exact output for a compact residue. In a [word-RAM analysis](word-ram-model), operations on one machine word can be constant time under a fixed instruction set, while a multiword product needs more work. This same distinction makes an algorithm polynomial in a numeric capacity but [pseudopolynomial](pseudopolynomial-dynamic-programming) in its encoded input.

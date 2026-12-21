@@ -1,0 +1,18 @@
+{% load i18n %}<div class="image-picker image-picker--{{ widget.kind }}" data-image-picker>
+  <div class="image-picker__preview">
+    <img src="{{ widget.preview_src }}" alt="" data-image-picker-preview{% if not widget.preview_src %} hidden{% endif %}>
+    <span class="image-picker__empty" data-image-picker-empty{% if widget.preview_src %} hidden{% endif %}>{% trans "No image" %}</span>
+  </div>
+  <div class="image-picker__controls">
+    <input class="image-picker__input" type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    <label class="button button--ghost image-picker__choose" for="{{ widget.attrs.id }}">
+      {% if widget.preview_src %}{% trans "Change image" %}{% else %}{% trans "Choose image" %}{% endif %}
+    </label>
+    {% if widget.is_initial and not widget.required %}
+      <label class="image-picker__remove">
+        <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}>
+        <span>{% trans "Remove image" %}</span>
+      </label>
+    {% endif %}
+  </div>
+</div>

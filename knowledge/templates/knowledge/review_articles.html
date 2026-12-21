@@ -1,0 +1,11 @@
+{% extends "discussions/base.html" %}
+{% load static i18n %}
+{% block title %}{% trans "Article review" %} · Anbloq{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'knowledge/css/articles.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="narrow-layout article-dashboard">
+  <header><a class="eyebrow" href="{% url 'knowledge' %}">← {% trans "Knowledge" %}</a><h1>{% trans "Article review" %}</h1><p class="muted">{% trans "Review submissions in the order received. Approval publishes this exact revision." %}</p></header>
+  {% for revision in revisions %}<article class="form-card article-dashboard__item"><div><h2>{{ revision.title }}</h2><p class="muted">{% if revision.author %}@{{ revision.author.username }}{% else %}{% trans "Deleted account" %}{% endif %} · {{ revision.language|upper }} · {% trans "Revision" %} {{ revision.number }} · {{ revision.submitted_at|date:"SHORT_DATETIME_FORMAT" }}</p><p>{{ revision.summary|truncatewords:35 }}</p></div><a class="button button--secondary" href="{% url 'review_article' revision.pk %}">{% trans "Review article" %}</a></article>{% empty %}<section class="empty-state"><h2>{% trans "No articles awaiting review" %}</h2><p>{% trans "Submitted knowledge articles will appear here." %}</p></section>{% endfor %}
+  {% if revisions.has_other_pages %}<nav class="comment-pagination" aria-label="{% trans 'Pages' %}">{% if revisions.has_previous %}<a href="?page={{ revisions.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}<span>{{ revisions.number }} / {{ revisions.paginator.num_pages }}</span>{% if revisions.has_next %}<a href="?page={{ revisions.next_page_number }}">{% trans "Next" %}</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

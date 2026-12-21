@@ -1,0 +1,22 @@
+{% load static i18n %}{% get_current_language as CURRENT_LANGUAGE_CODE %}<!doctype html>
+{% get_current_language_bidi as CURRENT_LANGUAGE_BIDI %}<html lang="{{ CURRENT_LANGUAGE_CODE|default:'en' }}" dir="{{ CURRENT_LANGUAGE_BIDI|yesno:'rtl,ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="{{ theme_color }}">
+  <meta name="robots" content="noindex">
+  <title>{% trans "Offline" %} · Anbloq</title>
+  <link rel="stylesheet" href="{% static 'discussions/css/site.css' %}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="offline-page">
+      <img src="{% static 'discussions/img/icon.png' %}" width="56" height="56" alt="">
+      <h1>{% trans "You are offline" %}</h1>
+      <p>{% trans "Anbloq cannot be reached right now. Check your connection and try again." %}</p>
+      <button class="button button--primary" type="button" onclick="location.reload()">{% trans "Try again" %}</button>
+    </section>
+  </main>
+</body>
+</html>

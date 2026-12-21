@@ -1,0 +1,165 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}
+  {% if library_owner %}
+    {% blocktrans with username=library_owner.username %}Sources by {{ username }}{% endblocktrans %} · Anbloq
+  {% else %}
+    {% trans "Source library" %} · Anbloq
+  {% endif %}
+{% endblock %}
+
+{% block meta_description %}{% if library_owner %}{% blocktrans with username=library_owner.username %}Public sources saved by @{{ username }} on Anbloq: links, notes, and references reused in blogs.{% endblocktrans %}{% else %}{% trans "Public link libraries on Anbloq: sources, notes, and references that members reuse in their blogs." %}{% endif %}{% endblock %}
+{% block robots_meta %}{% if selected_scope == "mine" %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+
+{% block content %}
+<div class="source-library-layout">
+  <header class="source-library-hero">
+    <div class="source-library-hero__copy">
+      <p class="eyebrow">{% trans "Link library" %}</p>
+      <h1>
+        {% if library_owner %}
+          {% blocktrans with username=library_owner.username %}Sources by @{{ username }}{% endblocktrans %}
+        {% else %}
+          {% trans "Source library" %}
+        {% endif %}
+      </h1>
+    </div>
+    {% if user.is_authenticated %}
+      <a class="button button--primary" href="{% url 'create_library_source' %}">{% icon "plus" %}<span>{% trans "Add source" %}</span></a>
+    {% endif %}
+  </header>
+
+  <dl class="source-stats" aria-label="{% trans 'Source library summary' %}">
+    <div>
+      <dt>{% trans "Visible sources" %}</dt>
+      <dd>{{ total_entries }}</dd>
+    </div>
+    <div>
+      <dt>{% trans "Websites" %}</dt>
+      <dd>{{ site_count }}</dd>
+    </div>
+    <div>
+      <dt>{% trans "Used in blogs" %}</dt>
+      <dd>{{ used_count }}</dd>
+    </div>
+  </dl>
+
+  <div class="source-toolbar">
+    {% if not library_owner %}
+      <nav class="source-scope" aria-label="{% trans 'Source library view' %}">
+        {% if user.is_authenticated %}
+          <a href="{% url 'source_library' %}" {% if selected_scope == "mine" %}aria-current="page"{% endif %}>{% icon "bookmark" %}<span>{% trans "My library" %}</span></a>
+        {% endif %}
+        <a href="{% url 'source_library' %}?scope=public" {% if selected_scope == "public" %}aria-current="page"{% endif %}>{% icon "users" %}<span>{% trans "Public libraries" %}</span></a>
+      </nav>
+    {% endif %}
+
+    <form class="source-filter" method="get">
+      {% if selected_scope == "public" %}
+        <input type="hidden" name="scope" value="public">
+      {% endif %}
+      <label class="source-filter__search" for="source-library-query">
+        <span class="sr-only">{% trans "Search links" %}</span>
+        {% icon "search" %}
+        <input
+          id="source-library-query"
+          type="search"
+          name="q"
+          value="{{ selected_query }}"
+          placeholder="{% trans 'Title, website, note, or account' %}"
+          enterkeyhint="search"
+        >
+      </label>
+      <label class="source-filter__sort" for="source-library-sort">
+        <span class="sr-only">{% trans "Sort by" %}</span>
+        <select id="source-library-sort" name="sort">
+          <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>{% trans "Newest first" %}</option>
+          <option value="updated" {% if selected_sort == "updated" %}selected{% endif %}>{% trans "Recently updated" %}</option>
+          <option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>{% trans "Oldest first" %}</option>
+          <option value="title" {% if selected_sort == "title" %}selected{% endif %}>{% trans "Title A–Z" %}</option>
+          <option value="site" {% if selected_sort == "site" %}selected{% endif %}>{% trans "Website A–Z" %}</option>
+        </select>
+      </label>
+      <button class="button button--secondary" type="submit">{% trans "Apply" %}</button>
+    </form>
+  </div>
+
+  {% if library_entries %}
+    <p class="source-results">
+      {% if selected_query %}
+        {% blocktrans with query=selected_query count counter=total_entries %}{{ counter }} source matches “{{ query }}”{% plural %}{{ counter }} sources match “{{ query }}”{% endblocktrans %}
+        <a href="?{% if selected_scope == 'public' %}scope=public&amp;{% endif %}sort={{ selected_sort }}">{% trans "Clear search" %}</a>
+      {% else %}
+        {% blocktrans count counter=total_entries %}{{ counter }} source{% plural %}{{ counter }} sources{% endblocktrans %}
+      {% endif %}
+    </p>
+  {% endif %}
+
+  <div class="source-library-list">
+    {% for entry in library_entries %}
+      <article class="source-row">
+        <span class="source-site-mark" aria-hidden="true">{{ entry.site_name|default:"W"|slice:":1"|upper }}</span>
+
+        <div class="source-row__body">
+          <p class="source-row__site">
+            <span>{% if entry.site_name %}{{ entry.site_name }}{% else %}{% trans "Web source" %}{% endif %}</span>
+            {% if user == entry.owner %}
+              <span class="source-visibility source-visibility--{{ entry.visibility }}">
+                {% if entry.visibility == "private" %}{% icon "lock-keyhole" %}{% else %}{% icon "globe-2" %}{% endif %}
+                {{ entry.get_visibility_display }}
+              </span>
+            {% endif %}
+          </p>
+          <h2><a href="{{ entry.url }}" target="_blank" rel="nofollow noopener noreferrer">{{ entry.title }}</a></h2>
+          <p class="source-row__url" title="{{ entry.url }}">{{ entry.url }}</p>
+
+          {% if entry.note %}
+            <p class="source-row__note">{{ entry.note|linebreaksbr }}</p>
+          {% endif %}
+
+          <div class="source-row__meta">
+            {% if selected_scope == "public" %}
+              <a href="{% url 'user_source_library' entry.owner.username %}">{% icon "user" %}<span>@{{ entry.owner.username }}</span></a>
+            {% endif %}
+            <time datetime="{{ entry.created_at|date:'c' }}">{% blocktrans with date=entry.created_at|date:"Y-m-d" %}Saved {{ date }}{% endblocktrans %}</time>
+            {% if entry.usage_count %}
+              <span>{% blocktrans count counter=entry.usage_count %}Used in {{ counter }} blog{% plural %}Used in {{ counter }} blogs{% endblocktrans %}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="source-row__actions">
+          <a class="source-action source-action--open" href="{{ entry.url }}" target="_blank" rel="nofollow noopener noreferrer" title="{% trans 'Open source' %}">{% icon "arrow-up-right" %}<span class="source-action__label">{% trans "Open source" %}</span></a>
+          {% if user == entry.owner %}
+            <a class="source-action" href="{% url 'edit_library_source' entry.pk %}" title="{% trans 'Edit' %}">{% icon "square-pen" %}<span class="source-action__label">{% trans "Edit" %}</span></a>
+            <form
+              method="post"
+              action="{% url 'delete_library_source' entry.pk %}"
+              data-confirm="{% trans 'Remove this source from your library? Blogs that already use it will keep their source link.' %}"
+            >
+              {% csrf_token %}
+              <button class="source-action source-action--danger" type="submit" title="{% trans 'Remove' %}">{% icon "trash-2" %}<span class="source-action__label">{% trans "Remove" %}</span></button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <section class="source-empty">
+        <span class="source-empty__icon">{% if selected_query %}{% icon "search" %}{% else %}{% icon "link" %}{% endif %}</span>
+        {% if selected_query %}
+          <h2>{% trans "No matching sources" %}</h2>
+          <p>{% trans "Try another title, website, or note." %}</p>
+        {% elif selected_scope == "mine" %}
+          <h2>{% trans "Your library is empty" %}</h2>
+          <p>{% trans "Add links you want to reuse in future blogs." %}</p>
+          <a class="button button--primary" href="{% url 'create_library_source' %}">{% icon "plus" %}<span>{% trans "Add your first source" %}</span></a>
+        {% else %}
+          <h2>{% trans "No public sources yet" %}</h2>
+          <p>{% trans "Public links from member libraries will appear here." %}</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

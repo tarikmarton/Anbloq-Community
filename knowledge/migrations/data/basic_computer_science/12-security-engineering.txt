@@ -1,0 +1,221 @@
+# Secure Systems and Networks|graduate|saltzer-schroeder,nist-ssdf
+
+## threat-model-boundaries|Threat Models and Trust Boundaries
+Define the assets, actors, and assumptions of a feature, then turn crossing a trust boundary into a testable requirement.
+
+### Describe a specific action and who may perform it
+
+For a shared document service, separate document contents, access grants and historical revision records. A collaborator who can edit a document need not be permitted to change all three. Across the request boundary, treat identity, resource identifier and requested action as separate inputs. State which code establishes the identity and which data owner supplies the rule for the resource.
+
+### Derive a property that can actually be checked
+
+One property is that an accepted grant change carries the document owner’s authorization at the time the change is committed. A test can create two independent documents, authorize a change on one and confirm that the same identity has no authority on the other. Next specify what counts as a trusted identity or datastore in this model. [Complete mediation](reference-monitors) explains where the check belongs. [Authentication and authorization](authentication-and-authorization) divide the identity and permission questions explicitly.
+
+## least-privilege-design|Designing with Least Privilege
+Decompose a workflow into permissions with narrow recipients, scopes, and lifetimes so intermediate components need only the authority they exercise.
+
+### Describe the operation rather than granting a broad role
+
+Consider a worker that reads one input object, creates a derived image and writes one output object. Its job does not require listing every object or deleting unrelated outputs. Express scope by resource identifiers and permitted actions, then enforce that scope independently of identifiers supplied by clients. Separate reading and writing authority where the data system supports it.
+
+### Treat a permission as part of a state transition
+
+A temporary grant has an issuer, recipient, allowed operation and end condition. Restart, retries and job cancellation need rules for reissuing or revoking it. A long-lived ambient credential can silently expand the worker’s duties beyond that workflow. Grant lifetime is distinct from logs proving how a grant was used. [Capabilities](capability-security-basics) package bounded rights as delegated references. [Confused deputies](confused-deputy-prevention) explain why using a service’s own broader rights can be unsafe even if its caller is authenticated.
+
+## reference-monitors|Reference Monitors and Complete Mediation
+Locate authorization at the access boundary and account for changes in resource ownership or policy after a cached decision.
+
+### Every access follows the same meaning of the rule
+
+A reference monitor mediates operations between a subject and protected resource. For a file service, opening a file and exporting its contents through a background job both create an access path. Both need the same authorization semantics. Keep the enforcement mechanism small enough to review and protect its policy and state from unauthorized alteration.
+
+### A cached permit needs an explicit validity condition
+
+A role decision made before an administrator revokes a grant may no longer apply. A valid cache key can include relevant policy and resource versions, or the system can explicitly define the lifetime of a granted handle. Which rule applies is a policy decision that should be consistent across interfaces. [Least privilege](least-privilege-design) constrains which rights exist in each path. [Session lifecycle](session-lifecycle) concerns the separate state establishing which subject makes the request.
+
+## lattice-access-control|Security Labels and Lattice Access Control
+Combine confidentiality levels with compartments and derive a data-flow decision at a join of protected inputs.
+
+### A label is ordered by permitted disclosure
+
+Consider labels with an ordered sensitivity level and a set of compartments. A label dominates another if its level is at least as high and its compartment set contains the other’s. A subject with sufficient clearance for one compartment may still lack clearance for another at the same sensitivity. The order is partial, so two labels can be incomparable.
+
+### Combining inputs may require a higher label
+
+The least upper bound uses the higher level and the union of compartments. If inputs are internal research and confidential operations, a result depending on both inherits confidential rank and both compartments in this model. Explicit declassification needs authority and a defined rule for what may be released. [Noninterference](information-flow-noninterference) gives a behavioral reading of the desired protection. [Reference monitors](reference-monitors) specify how a system enforces its chosen policy across accesses.
+
+## capability-security-basics|Capabilities, Delegation, and Attenuation
+Model authority as a reference carrying rights and derive a rule that keeps delegation within the authority originally held.
+
+### A capability combines designation with permission
+
+A capability names an object and grants specified operations through that reference. The system prevents creating a meaningful new capability just by guessing an object name. A capability to read a buffer can be forwarded or restricted according to the model. This makes the relationship between a piece of authority and its resource explicit.
+
+### Derived authority is bounded by the parent
+
+If a parent permits reading bytes \([0,100)\), a derived read capability for \([20,40)\) is an attenuation. One covering \([20,140)\) would exceed the original range. Lifetime and revocation may still need separately modeled policies. [Least privilege](least-privilege-design) motivates deriving the narrower capability. [Capability architectures](adv-capability-architectures) enforce bounds and permissions in machine-level representations.
+
+## confused-deputy-prevention|Authority Boundaries and Confused Deputies
+Show how a trusted service can accidentally substitute its authority for a caller’s and protect delegation by carrying the right resource reference.
+
+### Authentication answers only who requested the work
+
+An export service may have permission to read many files because it serves several teams. A user’s right to call the export endpoint does not automatically include every file the service can read. Begin with the operation the user was authorized to perform, the intended resource and the reason the service can access it. The authorization decision must be grounded in those relationships.
+
+### Require delegated authority for the requested action
+
+An export job can carry a narrow read grant for the selected file and a separate write grant for its result. The service verifies these grants before applying them rather than deciding solely from its ambient access. Avoid broad grants produced from untrusted identifiers without independent checks. [Capabilities](capability-security-basics) express the intended delegation. [Complete mediation](reference-monitors) ensures a queued request and an immediate request result in equivalent authorization.
+
+## authentication-and-authorization|Authentication, Authorization, and Policy Decisions
+Trace the separate evidence for a requester’s identity and their permission to act on one particular resource.
+
+### An authenticated principal identifies the actor
+
+A session or signed assertion can establish a principal within a stated trust domain. The system verifies issuer, audience and applicable lifetime as defined by its protocol. It can then pass a structured principal to the authorization decision. User-provided labels or display names do not by themselves carry identity authority.
+
+### Permission depends on the resource and operation
+
+A reviewer can have permission to comment on one document and no permission to publish it. Those decisions need the requested action, document and current policy, even when the principal is unchanged. For asynchronous operations, decide whether authority is snapshotted when accepted or checked again when applied. [Session lifecycle](session-lifecycle) tracks the authenticated state over time. [Least privilege](least-privilege-design) narrows each issued grant to its intended duties.
+
+## password-verifier-storage|Password Verifiers, Salts, and Work Factors|nist-authentication,boneh-shoup
+Store a derived password verifier with a per-record salt and plan for changing the derivation cost without storing the original secret.
+
+### A verifier defines a reproducible protected calculation
+
+Store the salt, chosen algorithm parameters and derived verification value. On authentication, use the submitted password with the same salt and parameters and compare the result under the library’s verification interface. A random per-record salt makes equal passwords yield independent verification inputs. The salt is stored because it must be reused for the check. A dedicated password derivation construction is designed to make each evaluation appropriately costly.
+
+### Upgrade only when the needed input is available
+
+When a supplied password has just verified successfully, derive a new verifier if its record uses obsolete parameters, and update it safely without retaining the input. System-wide resource estimates must account for legitimate concurrent verification. Recovery and [authenticator management](public-key-authenticators) remain separate account flows. [Cryptographic hash properties](cryptographic-hash-properties) explain why an ordinary fast digest serves a different purpose.
+
+## public-key-authenticators|Public-Key Authenticators and Origin Binding|web-authentication,nist-authentication
+Bind an authentication response to one fresh challenge and relying party, and define a recovery policy with comparable assurance.
+
+### A registered key answers a fresh challenge
+
+An authenticator creates a credential whose public key the service stores for the intended account. At authentication, the service issues an unpredictable challenge tied to that request. The authenticator signs protocol-defined data containing or committing to the challenge and context. The relying party verifies the response under the registered key and checks origin and relying-party identity according to the specification. An old signature cannot satisfy a fresh challenge under those rules.
+
+### User presence and account recovery carry different information
+
+A protocol may distinguish an interaction with a device from user verification by that device. Deployment decisions must choose the required conditions and validate flags accordingly. Adding or recovering authenticators also grants future ability to sign in, so require the appropriate account assurance. [Signature verification](digital-signature-verification) covers trusted keys and encoding. [Session lifecycle](session-lifecycle) handles the authenticated state established after this exchange.
+
+## session-lifecycle|Session Lifetime, Rotation, and Revocation|nist-authentication,saltzer-schroeder
+Model session identifiers as temporary credentials and choose how authentication changes affect both issued state and active requests.
+
+### A session needs a narrow validity contract
+
+A server-side session can store its principal, issued time, idle deadline and absolute deadline. A client presents a random identifier that refers to that state. It should be transmitted only through the intended protected channel and cookie scope. On a privilege change such as sign-in, issuing a new identifier lets the service tie the elevated session to the completed authentication event.
+
+### Revocation must reach the actual validator
+
+Deleting a local browser cookie and revoking a server-side session are distinct state changes. For an account-wide revocation, validators must reject old sessions according to a documented cutoff or version rule. Decide how concurrent requests and refreshes relate to that cutoff. [Authentication and authorization](authentication-and-authorization) explains why a valid session still needs a per-operation permission decision. [Replay protection](replay-protection-state) considers repeated authenticated requests independently of session lifetime.
+
+## certificate-chain-validation|Certificate Paths and Service Identity|pki-rfc,tls-service-id
+Check who authorized a public key and separately decide whether the validated identity matches the service being contacted.
+
+### A path relates statements to a trust anchor
+
+A certificate signs a binding between a subject and a public key, subject to fields constraining its use. Path validation starts from locally configured trust anchors, checks signatures and applicable validity intervals, and enforces constraints such as which certificates may issue other certificates. A chain that merely has linked names or valid-looking signatures can still fail the applicable policy. The root of trust is configured outside the received chain.
+
+### The leaf’s identity must answer the actual request
+
+For a named service, compare the reference identity selected by the client with the certified identities using the protocol’s matching rules. A certificate valid for one service name does not automatically validate another. Understand revocation and renewal as separate lifecycle concerns. [Signature verification](digital-signature-verification) supplies the underlying check, while [TLS transcript authentication](tls-transcript-authentication) binds the verified identity to this connection’s handshake.
+
+## tls-transcript-authentication|TLS Handshakes and Transcript Authentication|tls13-rfc,tls-service-id
+Connect key agreement to identity verification by tracking which handshake messages the parties authenticate.
+
+### Key agreement establishes a secret with a peer
+
+In TLS 1.3, the handshake negotiates parameters and typically combines key shares into an ephemeral secret. The key schedule derives distinct keys for roles and stages. An authenticated certificate-based handshake also proves possession of the associated private key by signing protocol-defined transcript input. The client validates the service identity through the configured policy. These actions bind a particular negotiation to the authenticated peer.
+
+### Finished messages verify shared handshake context
+
+A Finished message authenticates the transcript under derived handshake key material. If authenticated transcript views disagree, verification should fail rather than permit an application to treat both parties as sharing one context. Application records use their own traffic keys and sequence-dependent nonce construction as specified. [Diffie–Hellman](diffie-hellman-key-agreement) explains the algebra of a shared value. [Certificate path validation](certificate-chain-validation) and [authenticated encryption](authenticated-encryption) supply different layers of the connection contract.
+
+## replay-protection-state|Replay Protection and Idempotent Acceptance|saltzer-schroeder,aead-interface
+Prevent an already authenticated request from applying the same state change twice, including concurrent retries.
+
+### A valid message can be old
+
+Authentication can establish contents and origin even for a previously accepted record. An operation such as approving a workflow transition needs separate evidence of freshness or a stable identity with an acceptance record. A request token can be scoped to the authenticated principal and operation, with a defined lifetime. The system must know whether a repetition should fail or return the previous result.
+
+### Couple the duplicate check to the effect
+
+If a service checks a token and commits the effect in separate uncoordinated actions, two simultaneous requests can both see an unused token. A storage transaction can claim the token and apply the effect under one uniqueness rule, or a downstream service can enforce the same idempotent identity. [Idempotency keys](idempotency-keys) explain repeated application semantics. [Message authentication](message-authentication-basics) describes the distinct guarantee about the bytes being accepted.
+
+## canonical-message-parsing|Canonical Encodings and Schema Validation
+Make all components interpret the authenticated message in the same way by defining field boundaries, duplicates, and unsupported values.
+
+### Split syntactic validity from semantic authority
+
+A typed review request can specify a document identifier and a decision from a fixed set. Parsing establishes that the request encodes exactly those fields under the schema. It cannot establish that the caller may change the document. Use one interpretation for validation and execution so optional fields or duplicate representations do not acquire inconsistent meaning between components.
+
+### A serialization contract specifies what is signed
+
+When hashing or signing structured records, either protect the exact byte representation and parse it under one rule, or agree on an unambiguous canonical conversion. Participants must agree on number representation and ordering when these can vary. Unknown mandatory fields should follow a documented compatibility rule. [Message context binding](message-authentication-basics) explains why boundaries matter to authentication. [Schema evolution](schema-evolution) treats compatible changes across producers and readers.
+
+## information-flow-noninterference|Noninterference as a Confidentiality Property
+Compare low-observable behavior across runs that differ only in confidential inputs and identify what the model must observe.
+
+### Low-equivalent runs should produce equal low observations
+
+Fix public input \(l\), vary hidden input \(h\), and choose an observation function. A deterministic confidentiality condition can require \(O(l,h_1)=O(l,h_2)\) for every allowed pair. If a public output is a constant independent of a confidential flag, it satisfies that condition for a model observing only that output. If the observation also includes termination or a trace, those components need the same analysis.
+
+### Intentional releases need an explicit rule
+
+A service may intentionally publish a total derived from restricted inputs. A useful property then allows exactly agreed disclosures or applies another formal guarantee, such as [differential privacy](differential-privacy-basics). A policy label alone does not fix the observation model. [Lattice access control](lattice-access-control) gives a static way to track permitted flows. [Speculation security](adv-speculative-execution-security) explains why architectural and implementation-level observations may differ.
+
+## attestation-for-workloads|Attestation Evidence and Workload Policy|rats-rfc
+Separate evidence about a workload and platform from the relying party’s decision about whether to entrust it with data.
+
+### An evidence statement must be evaluated in context
+
+A platform can report measured components and associated state through protected evidence. The verifier checks authenticity, endorsements and a freshness mechanism, then applies an appraisal policy to the evidence. A measurement value by itself is simply an identifier for the measured content. Which versions and platform states are acceptable is a policy choice made outside the measurement.
+
+### Bind a separate session key to the evaluated workload
+
+If a party will send data over an authenticated channel, it needs evidence relating the channel key to the instance it approved. Otherwise an approval and a connection could refer to different executions. The protocol can bind a fresh challenge and key in the evidence it verifies. [Signature verification](digital-signature-verification) covers authenticity of the statement. [Confidential computing](adv-confidential-computing) examines additional state and platform assumptions.
+
+## append-only-audit-logs|Append-Only Logs and Consistency Proofs|merkle-rfc
+Verify that a later authenticated tree commits to the previous sequence as an unchanged prefix, alongside checking individual entries.
+
+### Inclusion answers a question about one tree version
+
+A root and [inclusion proof](merkle-tree-inclusion) can establish that a given record occurs at a specified leaf under a tree size and ordering. It does not certify what relationship that root has with an earlier published root. Two unrelated sequences each have their own valid inclusion proofs.
+
+### Consistency compares two authenticated checkpoints
+
+An append-only consistency proof supplies hashes from the tree structure sufficient to check that all leaves of the smaller tree occur as the prefix of the larger tree. A monitor needs the earlier trusted root and correct tree sizes to perform that check. Consistency between two checkpoints also differs from showing that different readers received the same checkpoints. Authenticated distribution and monitoring are parts of the log’s design. [Hash properties](cryptographic-hash-properties) explain why recomputing both commitments is meaningful.
+
+## software-supply-chain-provenance|Build Provenance and Artifact Verification|slsa-provenance,nist-ssdf
+Check that an artifact digest is bound to an authorized build claim and distinguish provenance from reproducibility.
+
+### A statement describes inputs and a produced artifact
+
+A provenance record can identify a builder, source revision, relevant inputs and the output digest. Verification should tie the record to a trusted builder identity and compare the digest with the actual artifact. A signed claim from an unexpected builder or for an older digest does not satisfy an allowlisted policy. Check statement schema and which metadata components the signature covers.
+
+### Independent rebuilds answer a different question
+
+A reproducible build can yield identical bytes from declared sources and inputs under a specified environment. Provenance instead describes what an identified builder claims occurred. A build can emit useful provenance even if it includes a timestamp that prevents exact reproduction. [Digital signature verification](digital-signature-verification) binds the statement to a key. [Canonical encodings](canonical-message-parsing) define how its fields survive serialization.
+
+## sandbox-isolation-design|Process Isolation and Least-Authority Sandboxing
+Treat isolation as a combination of resource views, process privileges, and mediated communications.
+
+### Specify what the worker must see or change
+
+A document renderer can be given a readable input and writable output region, with other storage outside its expected view. Its access to process creation, network requests and shared credentials can be restricted according to the task. Isolation works through enforced boundaries and interfaces, so a new helper service communicating with the worker also needs a declared contract.
+
+### Compose containment with the trust in the host
+
+A process boundary can restrict routine application behavior and enforce capabilities through the host. The kernel and isolation configuration are part of that security model. Resource limits separately bound memory or CPU consumption. Permissions are easier to inspect when documented as concrete operations. [Least privilege](least-privilege-design) provides that selection principle. [Virtual memory and page permissions](virtual-memory-translation) show part of the enforcement mechanism.
+
+## memory-safety-contracts|Memory Safety as Bounds and Lifetime Contracts
+Check a slice against its allocation using an overflow-safe range relation and distinguish valid indices from still-live storage.
+
+### The requested range must fit
+
+For nonnegative byte offset \(o\), requested length \(k\), and allocation size \(n\), bounds can be checked as \(o\le n\) and \(k\le n-o\), in that order. This avoids computing a potentially overflowing end offset before validation. An empty slice can be valid at the end while an actual read requires positive safe extent. The object’s interpretation may additionally require alignment and a valid value representation.
+
+### The allocation must still belong to the operation
+
+Correct numeric bounds do not establish that a reference remains usable after release or that a concurrent mutation is allowed. Ownership, borrowing and reclamation establish those conditions under their models. [Ownership and borrowing](ownership-and-borrowing) discusses static lifetime responsibilities. [Capability architectures](adv-capability-architectures) enforce a portion of the range and permission rules with protected hardware metadata.

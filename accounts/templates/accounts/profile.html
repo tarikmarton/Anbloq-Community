@@ -1,0 +1,261 @@
+{% extends "discussions/base.html" %}
+{% load static i18n lucide responsive_images %}
+
+{% block title %}{{ profile_user.profile }} · Anbloq{% endblock %}
+{% block robots_meta %}{% if not total_posts and not total_comments %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block meta_description %}{% if profile_user.profile.bio %}{{ profile_user.profile.bio }}{% else %}{% blocktrans with username=profile_user.username %}Profile of @{{ username }} on Anbloq: blogs, stories, comments, and account history.{% endblocktrans %}{% endif %}{% endblock %}
+{% block feed_links %}
+  {{ block.super }}
+  <link rel="alternate" type="application/rss+xml" title="@{{ profile_user.username }} · Anbloq" href="{% url 'feed_member' profile_user.username %}">
+  <link rel="alternate" type="application/atom+xml" title="@{{ profile_user.username }} · Anbloq" href="{% url 'feed_member_atom' profile_user.username %}">
+{% endblock %}
+{% block og_type %}profile{% endblock %}
+{% block twitter_card %}{% if profile_user.profile.profile_image_src %}summary{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}
+  {% with src=profile_user.profile.profile_image_src %}
+    {% if src %}
+      <meta property="og:image" content="{% if src|slice:':4' == 'http' %}{{ src }}{% else %}{{ site_url }}{{ src }}{% endif %}">
+    {% else %}
+      {{ block.super }}
+    {% endif %}
+  {% endwith %}
+{% endblock %}
+
+{% block structured_data %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "{{ site_url }}{% url 'profile' profile_user.username %}",
+      "dateCreated": "{{ profile_user.date_joined|date:'c' }}",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "{{ profile_user.profile|escapejs }}",
+        "alternateName": "@{{ profile_user.username|escapejs }}",
+        "identifier": "{{ profile_user.username|escapejs }}",
+        {% if profile_user.profile.bio %}"description": "{{ profile_user.profile.bio|striptags|truncatechars:300|escapejs }}",{% endif %}
+        {% with src=profile_user.profile.profile_image_src %}{% if src %}"image": "{% if src|slice:':4' == 'http' %}{{ src|escapejs }}{% else %}{{ site_url }}{{ src|escapejs }}{% endif %}",{% endif %}{% endwith %}
+        "url": "{{ site_url }}{% url 'profile' profile_user.username %}"
+      }
+    }
+  </script>
+{% endblock %}
+
+{% block extra_head %}
+  {% if profile_trace_groups %}
+    <script src="{% static 'discussions/js/trace-stories.js' %}?v=20261221" defer></script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="narrow-layout profile-page" style="--profile-accent: {{ profile_user.profile.accent_color }}">
+  <header class="profile-header">
+    <div class="profile-cover">
+      {% if profile_user.profile.banner_image_src %}
+        <img
+          class="profile-cover__image"
+          src="{{ profile_user.profile.banner_image_src }}"
+          alt=""
+          width="1600"
+          height="400"
+          fetchpriority="high"
+          decoding="async"
+        >
+      {% else %}
+        <div class="profile-cover__placeholder" aria-hidden="true"></div>
+      {% endif %}
+      {% if user == profile_user %}
+        <a class="profile-cover__edit" href="{% url 'edit_profile' %}">
+          {% icon "image" %}<span>{% trans "Edit banner" %}</span>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="profile-header__content">
+      <div class="profile-header__identity">
+        <div class="profile-avatar{% if profile_trace_groups %} profile-avatar--live{% endif %}">
+          {% if profile_trace_groups %}
+            <button
+              class="profile-avatar__trace-trigger"
+              type="button"
+              data-story-trigger
+              data-story-group-index="0"
+              aria-label="{% blocktrans with username=profile_user.username %}Open {{ username }}'s story{% endblocktrans %}"
+            >
+          {% endif %}
+          {% if profile_user.profile.profile_image_src %}
+            <img
+              class="avatar avatar--profile"
+              src="{{ profile_user.profile.profile_image_src|image_width:128 }}" srcset="{{ profile_user.profile.profile_image_src|image_width:128 }} 1x, {{ profile_user.profile.profile_image_src|image_width:256 }} 2x"
+              alt=""
+              width="112"
+              height="112"
+              decoding="async"
+            >
+          {% else %}
+            <span class="avatar avatar--profile avatar--initials" aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>
+          {% endif %}
+          {% if profile_trace_groups %}
+            </button>
+          {% endif %}
+          {% if user == profile_user %}
+            <a
+              class="profile-avatar__trace-action"
+              href="{% url 'create_trace' %}"
+              aria-label="{% trans 'New story' %}"
+              title="{% trans 'New story' %}"
+            >
+              {% icon "plus" %}
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="profile-header__copy">
+          <h1>{% include "discussions/components/member_name.html" with member=profile_user %}</h1>
+          <p class="profile-handle">
+            <span>@{{ profile_user.username }}</span>
+          </p>
+        </div>
+
+        <div class="profile-actions">
+          {% if user == profile_user %}
+            <a class="button button--secondary" href="{% url 'edit_profile' %}">{% icon "settings" %}<span>{% trans "Edit profile" %}</span></a>
+          {% elif user.is_staff %}
+            <a class="button button--danger" href="{% url 'moderate_user' profile_user.username %}">{% icon "scale" %}<span>{% trans "Moderate" %}</span></a>
+          {% elif user.is_authenticated %}
+            <form method="post" action="{% url 'toggle_follow' profile_user.username %}">
+              {% csrf_token %}
+              <button class="button button--secondary" type="submit">
+                {% icon "user-plus" %}<span>{% if is_following %}{% trans "Following" %}{% else %}{% trans "Follow" %}{% endif %}</span>
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if profile_user.profile.bio %}
+        <div class="profile-bio">
+          <p>{{ profile_user.profile.bio|linebreaksbr }}</p>
+        </div>
+      {% elif user == profile_user %}
+        <a class="profile-bio profile-bio--empty" href="{% url 'edit_profile' %}">
+          {% icon "square-pen" %}
+          <span>{% trans "Add a bio so people know what you write about." %}</span>
+        </a>
+      {% endif %}
+
+      <dl class="profile-details">
+        {% if profile_user.profile.location %}
+          <div><dt>{% icon "map-pin" %}<span class="sr-only">{% trans "Location" %}</span></dt><dd>{{ profile_user.profile.location }}</dd></div>
+        {% endif %}
+        {% if profile_user.profile.website %}
+          <div><dt>{% icon "link" %}<span class="sr-only">{% trans "Website" %}</span></dt><dd><a href="{{ profile_user.profile.website }}" target="_blank" rel="noopener noreferrer">{{ profile_user.profile.website }}</a></dd></div>
+        {% endif %}
+        <div><dt>{% icon "calendar-days" %}<span class="sr-only">{% trans "Joined" %}</span></dt><dd>{% trans "Joined" %} <time datetime="{{ profile_user.date_joined|date:'c' }}">{{ profile_user.date_joined|date:"DATE_FORMAT" }}</time></dd></div>
+      </dl>
+
+      <dl class="profile-stats" aria-label="{% trans 'Profile activity' %}">
+        <div><dt>{% trans "Blogs" %}</dt><dd>{{ total_posts }}</dd></div>
+        <div><dt>{% trans "Comments" %}</dt><dd>{{ total_comments }}</dd></div>
+        <div><dt>{% trans "Followers" %}</dt><dd>{{ followers_count }}</dd></div>
+        <div><dt>{% trans "Following" %}</dt><dd>{{ following_count }}</dd></div>
+      </dl>
+
+      {% if most_active_category or oldest_post or oldest_comment %}
+        <section class="profile-traces" aria-labelledby="profile-traces-title">
+          <h2 id="profile-traces-title">{% icon "history" %}<span>{% trans "Archive traces" %}</span></h2>
+          <dl>
+            {% if most_active_category %}
+              <div>
+                <dt>{% icon "activity" %}<span>{% trans "Most active forum" %}</span></dt>
+                <dd><a href="{{ most_active_category.get_absolute_url }}">{{ most_active_category.localized_name }}</a></dd>
+              </div>
+            {% endif %}
+            {% if oldest_post %}
+              <div>
+                <dt>{% icon "file-text" %}<span>{% trans "Oldest blog" %}</span></dt>
+                <dd><a href="{{ oldest_post.get_absolute_url }}">{{ oldest_post.title }}</a></dd>
+              </div>
+            {% endif %}
+            {% if oldest_comment %}
+              <div>
+                <dt>{% icon "message-square" %}<span>{% trans "Oldest comment" %}</span></dt>
+                <dd><a href="{{ oldest_comment.post.get_absolute_url }}"><time datetime="{{ oldest_comment.created_at|date:'c' }}">{{ oldest_comment.created_at|date:"DATE_FORMAT" }}</time></a></dd>
+              </div>
+            {% endif %}
+          </dl>
+        </section>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="profile-posts" id="profile-content" aria-labelledby="profile-posts-title">
+    <header class="profile-posts__header">
+      {% if show_sources_tab %}
+        <h2 class="sr-only" id="profile-posts-title">{% if profile_tab == "sources" %}{% trans "Sources" %}{% else %}{% trans "Blogs" %}{% endif %}</h2>
+        <nav class="profile-tabs" aria-label="{% trans 'Public history' %}">
+          {% url 'profile' profile_user.username as profile_url %}
+          <a class="profile-tab" href="{{ profile_url }}#profile-content"{% if profile_tab == "blogs" %} aria-current="page"{% endif %}>
+            {% icon "square-pen" %}<span>{% trans "Blogs" %}</span><span class="profile-posts__count">{{ total_posts }}</span>
+          </a>
+          <a class="profile-tab" href="{{ profile_url }}?tab=sources#profile-content"{% if profile_tab == "sources" %} aria-current="page"{% endif %}>
+            {% icon "library" %}<span>{% trans "Sources" %}</span><span class="profile-posts__count">{{ profile_source_count }}</span>
+          </a>
+        </nav>
+      {% else %}
+        <div class="profile-tabs">
+          <h2 class="profile-tab profile-tab--current" id="profile-posts-title">{% icon "square-pen" %}<span>{% trans "Blogs" %}</span><span class="profile-posts__count">{{ total_posts }}</span></h2>
+        </div>
+      {% endif %}
+      {% if profile_tab == "sources" %}
+        <div class="profile-posts__actions">
+          <a class="button button--secondary" href="{% url 'user_source_library' profile_user.username %}">
+            {% icon "arrow-up-right" %}
+            <span>{% if user == profile_user %}{% trans "Manage library" %}{% else %}{% trans "View library" %}{% endif %}</span>
+          </a>
+        </div>
+      {% elif user == profile_user %}
+        <div class="profile-posts__actions">
+          <a class="button button--secondary" href="{% url 'create_trace' %}">{% icon "image-plus" %}<span>{% trans "New story" %}</span></a>
+          <a class="button button--secondary" href="{% url 'create_post' %}">{% icon "square-pen" %}<span>{% trans "New blog" %}</span></a>
+        </div>
+      {% endif %}
+    </header>
+
+    {% if profile_tab == "sources" %}
+      {% if profile_sources %}
+        <div class="profile-source-grid">
+          {% for entry in profile_sources %}
+            <a class="profile-source-link" href="{{ entry.url }}" target="_blank" rel="nofollow noopener noreferrer">
+              <span class="profile-source-link__site">{% if entry.site_name %}{{ entry.site_name }}{% else %}{% trans "Web source" %}{% endif %}</span>
+              <strong>{{ entry.title }}</strong>
+              {% if user == entry.owner and entry.visibility == "private" %}
+                <small>{% icon "lock" %}{% trans "Private" %}</small>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="source-picker__empty">
+          <p>{% trans "Keep links here to reuse them when you publish a blog." %}</p>
+          <a href="{% url 'create_library_source' %}">{% trans "Add your first source" %}</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="post-list">
+        {% for post in posts %}
+          {% include "discussions/components/post_card.html" with post=post %}
+        {% empty %}
+          <section class="empty-state">
+            <h2>{% trans "No blogs yet" %}</h2>
+          </section>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+{% if profile_trace_groups %}
+  {% include "discussions/components/trace_viewer.html" with viewer_trace_groups=profile_trace_groups %}
+{% endif %}
+{% endblock %}

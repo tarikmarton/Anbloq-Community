@@ -1,0 +1,496 @@
+## web-route-matches-a-request
+
+### Trace a request through method, path and handler
+
+A catalogue request for `GET /items/42` can match a detail route that binds identifier 42. A separate route for `GET /items` can query a collection. The query string may supply filters after path matching, depending on the routing framework. See [path parameters](web-parameter-from-a-path).
+
+```text
+Request 1: GET /items/42 → detail handler, ID 42
+Request 2: GET /items?tag=rail → collection handler, filter rail
+A different method can use its own handler
+```
+
+### Check routing failure separately from a missing record
+
+A syntactically valid detail URL can match successfully when no item has that identifier. A malformed path can fail earlier during routing. Test both and observe which handler actually runs.
+
+## web-parameter-from-a-path
+
+### Convert a path segment once at the appropriate boundary
+
+In a route `/items/{id}`, the segment `0042` may become numeric ID 42 or remain textual ID 0042. Those choices lead to different lookups when leading zeros have meaning. Use the chosen converter and define invalid segment behavior. See [lexical and numerical order](lexicographic-and-numeric-order).
+
+```text
+/items/42 → numeric 42 under a numeric scheme
+/items/0042 → also 42 under that scheme, distinct under an exact-text scheme
+/items/west → invalid for a numeric route
+```
+
+### Keep the canonical link stable after conversion
+
+If multiple spellings intentionally identify one public resource, publish links to its canonical spelling. Test valid, missing and syntactically invalid targets. Include a known object whose public identifier differs from its display label.
+
+## web-filters-in-query-parameters
+
+### Let the URL represent a reproducible view
+
+A reader selects region west and order newest. Encoding both in a collection URL lets another reader open that view, subject to public data and access. An omitted parameter can choose a default, while an explicit empty value needs a documented meaning. See [shareable search URLs](web-get-form-for-search).
+
+```text
+/reports?region=west&sort=new → filtered view
+/reports → default view
+/reports?region= → define explicit empty behavior
+```
+
+### Validate both allowed keys and values
+
+Repeated names can mean several selected regions or invalid input. Treat sorting as a restricted set of operations predicted by the interface. Test omitted, repeated and invalid values through the actual route.
+
+## web-resource-representation
+
+### Preserve one resource identity across display formats
+
+A catalogue item can appear as a human-readable HTML page or as a JSON representation. Both contain ID seven and describe the same item under a documented format selection rule. Rendering bytes and resource identity answer different questions. See [HTTP content type](network-http-content-type).
+
+```text
+Resource: item 7
+HTML: title and details for people
+JSON: structured fields for a consumer
+Each representation declares the appropriate media type
+```
+
+### Verify cache and variant behavior
+
+If the server selects representation based on Accept, caches may need the matching variant rules. Test a request for each advertised format and confirm both identify the same current item without mixing fields.
+
+## web-browser-form-input-pairs
+
+### Inspect what successful controls actually submit
+
+A form can provide a named search input and two checkboxes sharing the name `tag`. If both are selected, the request can carry two tag values. Unchecked checkboxes and disabled controls typically do not submit their values. See [repeated names in web inputs](web-multiple-values-for-one-field).
+
+```text
+q=rail
+tag=history
+tag=maps
+An unselected checkbox need not appear as tag=false
+```
+
+### Test important missing and empty distinctions
+
+An editable text field may submit an empty value while an omitted control contributes no pair. The server must interpret those cases intentionally. Include keyboard submission and inspect the actual resulting parameter data.
+
+## web-get-form-for-search
+
+### Reopen the resulting URL in an independent session
+
+A search for a phrase containing spaces should yield a URL whose query preserves that phrase under the form's encoding. A copied URL can reproduce the public request outside the original tab. Use GET when submitting the form only requests a view. See [URL components](network-url-host-path-and-query).
+
+```text
+Search value: "rail maps"
+Browser encodes a query parameter
+Opening that URL recreates the same query input
+User-specific access may still affect returned records
+```
+
+### Check defaults and clearing behavior
+
+Empty search and missing search can both lead to the unfiltered view if the application defines that. Record only filters intended to travel in the URL and test repeated submissions without creating any persisted change.
+
+## web-post-and-redirect-after-save
+
+### Observe the two distinct requests after completion
+
+A note form sends POST. After successfully saving, the server can respond with 303 and a location for the saved note. The browser then retrieves that location with GET. Refreshing the detail view usually repeats retrieval instead of the original form submission. See [HTTP method intent](network-http-method-intent).
+
+```text
+POST /notes → validated save
+303 See Other, Location: /notes/7
+GET /notes/7 → detail page
+```
+
+### Test commit and duplicate submission behavior separately
+
+A redirect cannot by itself prevent duplicate posts when users resubmit before a reply arrives. A failed validation should preserve relevant inputs and explain the errors. Verify durable state before reporting success.
+
+## web-server-validation-of-form-fields
+
+### Check domain rules even when a browser already checks input
+
+A reservation form can ask the browser to require two dates. A direct request can still supply a malformed date or an end date earlier than the start. The server must validate type, bounds and cross-field rules before it creates a reservation. See [structural and domain validation](structural-versus-domain-validation).
+
+```text
+Missing date → required-field failure
+"tomorrowish" → parse failure
+End before start → relationship failure
+Valid pair → proceed with permission and persistence checks
+```
+
+### Return errors in a form the user can act on
+
+Associate each error with the affected field or the whole form where relevant. Preserve valid entries as appropriate. Test a submission that bypasses client-side assistance and observe the saved state.
+
+## web-labeling-field-errors
+
+### Let a reader locate the field from the error text
+
+A form can report that the end date must follow the start date. Connect the inline message to the affected control and provide a summary when several errors prevent submission. A visual border alone gives too little information to identify or understand the problem. See [server-side field validation](web-server-validation-of-form-fields).
+
+```text
+Summary links to end-date control
+Control has a consistent visible label
+Message describes the relationship and is associated with the control
+```
+
+### Test with keyboard and an accessible inspection tool
+
+Verify focus moves predictably following a failed submission, if the interface implements focus handling. Check that a person can locate the field without relying on color and that an unrelated field does not inherit the wrong message.
+
+## web-loading-results-with-page-offset
+
+### Trace how one insertion shifts the second page
+
+At page size three, sorted records A through F produce first page A,B,C and second page D,E,F. If X is inserted before A before the second request, offset three now returns C,D,E. One record repeats and F moves to another page. See [cursor pagination](web-cursor-at-the-last-seen-item).
+
+```text
+Start: A B C
+D E F
+After insert: X A B
+C D E
+F
+Existing second-page offset still begins at index 3
+```
+
+### Keep a deterministic order and describe consistency limits
+
+Stable tie-breaking is needed even without concurrent changes. A snapshot can keep results steady, while a live view can shift. Test a page boundary with tied sort values and an inserted record.
+
+## web-cursor-at-the-last-seen-item
+
+### Carry every field needed to resume the order
+
+Suppose rows are ordered by ascending day and ascending ID. The last row shown has day June 3 and ID seven. A following row on June 3 with ID nine is eligible because the tie field is larger. A later day is eligible regardless of ID. See [composite SQL cursors](sql-page-cursor-for-two-ordered-columns).
+
+```text
+Last pair: (June 3,7)
+(June 3,6) → earlier
+(June 3,9) → later
+(June 4,1) → later
+```
+
+### Keep cursor scope tied to filters and direction
+
+A token for one filter or descending order may be invalid for a different view. Check how the interface handles expired or malformed cursors. Test matching and differing filter settings across pages.
+
+## web-readable-list-and-detail-links
+
+### Use the same stable identity to generate and resolve links
+
+A list can show a display title and link to a detail URL derived from a persistent public ID. Renaming a title should preserve working references if the slug policy guarantees it. Test the link produced by the listing instead of rebuilding its path by hand. See [stable identifiers](stable-identifiers-for-collections).
+
+```text
+Display title: North Bridge
+Link uses durable public identifier
+Rename to Main Bridge → existing link still addresses item under the chosen policy
+```
+
+### Test linked and unavailable details through navigation
+
+A service may hide unpublished or inaccessible records. The list and detail rules should agree for the same public context. Verify keyboard navigation and direct retrieval of a visible example.
+
+## web-empty-list-and-not-found
+
+### Keep collection existence separate from matching results
+
+GET on a valid catalogue with a filter can succeed and return zero items. GET on a specific item that does not exist can return 404 under the service contract. Empty results mean the query completed and selected none. See [HTTP status codes](network-http-status-families).
+
+```text
+/items?color=unrepresented → successful empty collection
+/items/987 → missing-resource response when 987 is unknown
+Both outcomes need clear browser or client handling
+```
+
+### Distinguish unavailable data from a known empty set
+
+A catalogue failing to query its storage cannot conclude zero items exist. Give dependency failures an explicit outcome and test an ordinary empty result, a missing item and a service error independently.
+
+## web-multiple-values-for-one-field
+
+### Read repeated parameters as a sequence when the interface allows it
+
+A search URL can have `tag=rail&tag=maps`. Reading only one value might silently discard a selected filter. A multivalue parser can expose both and then apply the documented any-match or all-match rule. See [form submission pairs](web-browser-form-input-pairs).
+
+```text
+Received tag values: ["rail", "maps"]
+any-match: rail or maps suffices
+all-match: both required
+Single-value fields can reject duplication explicitly
+```
+
+### Keep deduplication and input order deliberate
+
+Repeated identical values may be equivalent for a set-like filter. An ordered choice field can care about order instead. Test zero, one and two distinct values and verify the effective filter reflected in the response.
+
+## web-method-specific-route-handlers
+
+### Check the same path with both supported roles
+
+A route at `/notes/new` can render a form on GET and validate a creation request on POST. Matching the path alone does not determine which action should happen. An unsupported method generally has its own status and may advertise allowed methods. See [HTTP method intent](network-http-method-intent).
+
+```text
+GET /notes/new → display form
+POST /notes/new with valid input → attempt creation
+An unsupported method → method error under the documented contract
+```
+
+### Assert persistent effects and redirects in separate cases
+
+Reading the form should leave record count unchanged under its read semantics. Successful submission should create the expected item and return the documented result. Test invalid submissions while confirming no unwanted item was stored.
+
+## web-maintaining-return-location
+
+### Preserve the list's filter state in the navigation contract
+
+A reader opens item 42 from a list sorted newest and filtered to rails. After saving an edit, a return path can recover those selections if they are represented in the URL or stored intentionally. Use an approved internal destination policy when accepting return targets. See [query filters](web-filters-in-query-parameters).
+
+```text
+Start: /items?tag=rails&sort=new
+Open detail for 42
+Edit and return
+Restored list retains both tag and sort
+```
+
+### Test direct entry and stale list state
+
+A reader can enter a detail page with no originating list. Choose a clear fallback. An updated item may no longer match its original filter, so returning correctly need not display that item.
+
+## web-request-render-and-response-cycle
+
+### Identify the first point where HTML can contain the requested data
+
+A server receives a public item URL, validates its identifier, loads the item and builds template context. Rendering turns that context into HTML. The response then sends status, headers and bytes to the browser. See [reading an HTTP response](network-reading-http-response).
+
+```text
+Route binds ID 17
+Load visible record for ID 17
+Render title and details into HTML
+Send response with status and content type
+```
+
+### Observe result and error paths through the same public endpoint
+
+A missing record may yield a different template and status. A template failure can interrupt the normal response even after a successful lookup. Test both an available and missing item with a real HTTP client.
+
+## web-data-errors-with-problem-details
+
+### Preserve stable machine fields while giving humans context
+
+A structured API error can describe an invalid date range using the problem details format. The response can supply a problem type identifier and a readable explanation. A client can branch on the documented stable type while displaying contextual detail. See [error results and exceptions](error-results-and-exceptions).
+
+```text
+Status: 400 under this endpoint's contract
+Media type: application/problem+json
+Type identifies invalid date range
+Detail explains which values conflict
+```
+
+### Verify extensions and status against the published interface
+
+Fields extending problem details can identify input locations if documented. Avoid exposing unrelated internal exception text or private data. Test two distinct failures that share the same HTTP status.
+
+## web-session-state-and-request-data
+
+### Trace which facts survive the end of one request
+
+A request submits a search query and includes a session identifier. The query can apply to that request alone. A display preference stored in the session can apply to later requests from the same session if the application defines it. See [overrides and settings](overriding-settings-with-maps).
+
+```text
+Request input: current filter
+Session state: chosen display preference
+New session: follows defined defaults
+Explicit filter remains part of the URL if encoded there
+```
+
+### Test session and request scopes independently
+
+Include two independent sessions to ensure state does not leak between them. Check that session-dependent responses follow the caching policy. Persist only state the application actually needs.
+
+## web-form-choices-and-defaults
+
+### Check the difference between an initial suggestion and validation
+
+A create form can initially suggest medium priority. If a user selects low and another field fails, rerender the submitted low choice so the correction does not reset it. The displayed default does not permit arbitrary submitted values. See [default arguments and domain policy](default-arguments-and-policy).
+
+```text
+Initial form: medium selected
+Submit low with incomplete title
+Redisplay low plus title error
+Reject an unsupported priority explicitly
+```
+
+### Handle absence in update forms according to the operation
+
+An omitted value can mean preserve existing state or require a new selection. Test creation and editing separately. A persisted option removed from current choices may need a deliberate display and validation rule.
+
+## web-conditional-response-with-a-validator
+
+### Compare a saved validator with an updated representation
+
+A client stores a representation and its entity tag. A later conditional GET can send that tag. If the current representation matches under the HTTP comparison rules, the response can be 304 and the client uses stored content. When it changes, the server can send the new representation. See [HTTP request metadata](network-headers-as-request-metadata).
+
+```text
+First GET → 200 and tag v1
+Next conditional GET while unchanged → 304
+Update resource → later conditional GET with v1 returns new body and validator
+```
+
+### Verify variant, status and body separately
+
+A 304 is tied to the selected representation and should not be interpreted as a new empty resource. Test both matching and nonmatching conditions with a response-body check.
+
+## web-public-and-personal-response-caching
+
+### Determine whether two readers may receive the same stored bytes
+
+A public catalogue page may have a representation suitable for shared caching. A view showing a reader's saved items requires a policy that prevents reuse across people. Mark responses according to their storage and reuse requirements. See [HTTP response caching](network-caching-a-response).
+
+```text
+Public item view → may be eligible for shared reuse
+Account list → personalized representation
+Test separate independent clients with different saved items
+```
+
+### Account for freshness and variation independently
+
+Public responses can still vary by language or format request. Personalized data can also be sensitive enough to prohibit storage under the relevant policy. Use response directives and verify the actual cache behavior.
+
+## web-form-file-and-text-inputs
+
+### Associate file and field values with one submitted form
+
+A form can submit a label plus a data file using a multipart request. The server receives separate parts, each with its own form field identity. A client-supplied filename is metadata and does not establish the file's format or safe storage location. See [validating file types by structure](validating-file-type-by-structure).
+
+```text
+Part label: "June sample"
+Part document: example.csv bytes
+Validate label and file independently, then their combination
+```
+
+### Test limits and missing values before publishing
+
+Include a file part with no content, an absent part and a file beyond the configured size. If one part fails, decide whether any other form input is preserved for correction.
+
+## web-preview-versus-publish-state
+
+### Test public and editorial readers during an edit
+
+An editor can save a draft of version two while version one remains the public article. Preview uses permission and a draft identifier. Publishing advances the public reference after the required checks. Existing inbound links can continue addressing the public article. See [stable public addresses across revisions](sql-recording-version-and-public-address).
+
+```text
+Public visitor sees v1
+Editor previews v2
+After publication, public visitor sees v2 at the same permalink
+```
+
+### Check discoverability from the public perspective
+
+A preview should be governed by its access rules and omitted from public discovery when the product keeps drafts private. Test an unauthorized request and verify the new public content after publication.
+
+## web-canonical-address-for-one-page
+
+### Pick a preferred URL for genuinely equivalent views
+
+A public item may be reachable at its stable path and at the same path with a tracking parameter. A canonical link can name the stable version and internal links and the sitemap can use that same address. A distinct filtered collection can answer a different question and needs its own assessment. See [discovering public pages through HTML and sitemaps](web-html-links-and-sitemaps).
+
+```text
+Preferred item URL: /items/42
+Tracking variant: /items/42?channel=example
+Both equivalent representations can declare the preferred address
+```
+
+### Verify the preferred address returns usable content
+
+Inspect status, final URL and canonical declaration with an ordinary public request. Keep canonical selection consistent across navigation and sitemap entries. An external search engine decides how to use these signals.
+
+## web-html-links-and-sitemaps
+
+### Follow both discovery paths to the same public article
+
+A subject page can link to an article using a normal HTML anchor. The article sitemap can list its absolute canonical URL as a second discovery path. A crawler reaching either should receive a usable public representation under the same URL. See [canonical addresses](web-canonical-address-for-one-page).
+
+```text
+Subject index → HTML link to /items/42
+Sitemap → absolute public URL for item 42
+Anonymous request → successful response with the article and its chosen canonical
+```
+
+### Audit eligibility and avoid treating a sitemap as an indexing result
+
+Verify accessible canonical URLs in the XML and follow representative links from navigation. Exclude drafts and addresses meant for another audience. Search engines decide whether to crawl and index a submitted page.
+
+## web-distinguishing-a-slow-service-from-an-empty-list
+
+### Preserve two outcomes a reader can act on differently
+
+A report list can query successfully and find no matching rows. A slow upstream service can exceed its deadline before returning a result. Showing both as “no reports” implies a successful observation when none occurred. See [connection and response timeouts](network-connection-timeout-versus-response-timeout).
+
+```text
+Completed lookup returns [] → show known empty result
+Deadline expires → present temporarily unavailable result
+Previously cached content can be labeled with its freshness if shown
+```
+
+### Test loading, successful absence and failure separately
+
+Use fixtures to hold the request open, return an empty result and fail it. Confirm each produces its own expected state. A retry can be an appropriate action when the dependency is temporarily unavailable.
+
+## web-view-selects-a-stable-sort-order
+
+### Make ties predictable at a page boundary
+
+Suppose several items share the same displayed timestamp. Ordering by timestamp alone can give different relative positions for tied rows. Add a durable unique key as a second criterion if repeatability matters. Use the same order when encoding a cursor. See [query ordering with two fields](sql-order-by-two-fields).
+
+```text
+Newest timestamp first
+Rows A and B tie on timestamp
+Choose ascending IDs as second order
+A and B then occupy predictable positions in a static snapshot
+```
+
+### Separate deterministic sorting from snapshot consistency
+
+Live insertions, deletions or edits can still alter later pages. Choose and document the consistency users receive. Test tied rows on either side of a page boundary.
+
+## web-input-to-template-boundaries
+
+### Preserve the intended interpretation of stored text
+
+A search label may include characters that have meaning in HTML. The template should emit it as text in its output context through the supported encoding mechanism. Input validation can enforce domain rules, while rendering keeps data distinct from markup. See [escaping versus character encoding](escaping-versus-encoding).
+
+```text
+Input contains ordinary text with a less-than symbol
+Application keeps parsed string for data
+Template inserts it as a text node under its escaping rules
+Browser displays the character
+```
+
+### Test the context that actually renders the value
+
+HTML text, attributes and script data have different requirements. Use framework-supported rendering primitives for the specific context. Verify stored and immediately reflected data using harmless characters in a local test.
+
+## web-checking-a-form-end-to-end
+
+### Observe a complete submission through the public entry point
+
+Start with a labelled form. Submit a missing required field to see the failure and preserved input. Correct it and submit again. Verify navigation to the saved record and check the durable state through its detail page. See [redirecting after a successful submission](web-post-and-redirect-after-save).
+
+```text
+Load form as intended reader
+Submit invalid data → visible actionable error
+Submit valid data → committed record and expected destination
+Open destination directly
+```
+
+### Include an assertion that prevents a false pass
+
+A redirect to a list could look successful without storing anything. Check an attribute unique to the created record. Test permissions and alternate input shapes where the form is intended to support them.

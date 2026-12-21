@@ -1,0 +1,87 @@
+<h2>Was die p-adische Topologie sichtbar macht</h2>
+<p>Sei \(p\) eine Primzahl und \(L/\mathbb Q_p\) eine endliche Erweiterung. Eine \(p\)-adische Galois-Darstellung ist
+ein endlichdimensionaler \(L\)-Vektorraum \(V\) mit stetiger linearer Wirkung von
+\(G_{\mathbb Q_p}=\operatorname{Gal}(\overline{\mathbb Q}_p/\mathbb Q_p)\).
+Die Topologie erlaubt unendliche, immer feinere Kongruenzen. Bei der klassischen lokalen Langlands-Korrespondenz auf der
+automorphen Seite arbeitet man mit glatten komplexen Darstellungen. Glatt heißt, dass jeder Vektor durch eine offene
+Untergruppe fixiert wird. Eine stetige Wirkung auf einem \(p\)-adischen Banachraum hat eine andere Regularität.
+Sie kann die ganze Folge von Kongruenzen über einem stabilen Gitter abbilden. Diese Information ist wichtig, wenn sich
+Galois-Darstellungen in \(p\)-adischen Familien ändern.</p>
+<p>Ein elementares Beispiel ist der zyklotomische Charakter \(\chi_p:G_{\mathbb Q_p}\to\mathbb Z_p^\times\).
+Für eine kompatible Folge von Einheitswurzeln der Ordnungen \(p^n\) bestimmt die Galois-Wirkung kompatible Exponenten modulo \(p^n\).
+Diese ergeben \(\chi_p(g)\) im inversen Limes. Die Charaktere \(1\) und \(\chi_p^{\,p-1}\) haben dieselbe Reduktion modulo \(p\),
+weil jede Einheit modulo \(p\) die Ordnung \(p-1\) teilt. Ihre \(p\)-adischen Darstellungen unterscheiden sich: Der zweite
+Charakter hat auf der höheren zyklotomischen Erweiterung unendliches Bild. Eine mod-\(p\)-Darstellung lässt daher mehrere
+verschiedene Arten von Liftings zu.</p>
+
+<h2>Fontaines Periodenringe</h2>
+<p>Fontaine erweitert den Koeffizientenring, damit Galois-invariante Kombinationen von Vektoren und Perioden entstehen.
+Für die de-Rham-Bedingung setzt man
+\[
+ D_{\mathrm{dR}}(V)=(B_{\mathrm{dR}}\otimes_{\mathbb Q_p}V)^{G_{\mathbb Q_p}}.
+\]
+Der Ring \(B_{\mathrm{dR}}\) trägt eine Filtration, die auf dem Invariantenraum eine Hodge-Filtration erzeugt.
+Die Darstellung heißt de Rham, wenn \(\dim_L D_{\mathrm{dR}}(V)=\dim_L V\).
+Für kristalline Darstellungen übernimmt \(B_{\mathrm{cris}}\) die Rolle des Vergleichsrings und liefert zusätzlich
+einen Frobenius \(\varphi\). Für semistabile Darstellungen liefert \(B_{\mathrm{st}}\) außerdem einen
+Monodromieoperator \(N\) mit \(N\varphi=p\varphi N\). Die Dimensionsbedingung stellt in jedem Fall sicher,
+dass der Vergleichsraum die volle Dimension der Darstellung erfasst. Kristalline Darstellungen sind semistabil,
+und semistabile Darstellungen sind de Rham. Im kristallinen Vergleich ist die Monodromie null.
+<cite data-source-url="https://arxiv.org/abs/math/0210184" data-source-title="Laurent Berger, An introduction to the theory of p-adic representations (2004)"></cite></p>
+<p>Für \(V=L(1)\) mit Basis \(e\) und \(g(e)=\chi_p(g)e\) besitzt der Periodenring ein Element \(t\), auf dem
+\(g(t)=\chi_p(g)t\) und \(\varphi(t)=pt\) gelten. Dann ist \(t^{-1}\otimes e\) invariant. Diese Basis erzeugt
+\(D_{\mathrm{cris}}(L(1))\), und die Frobeniuswirkung darauf ist Multiplikation mit \(p^{-1}\).
+In \(D_{\mathrm{dR}}\) liegt der Erzeuger in Filtrationsstufe \(-1\) und außerhalb von Stufe \(0\).
+In der Konvention, in der \(L(1)\) das Hodge–Tate-Gewicht \(-1\) hat, lässt sich das Gewicht an diesem Sprung ablesen.
+Die Rechnung zeigt, wie die Galois-Wirkung im Invariantenraum in Filtration und Frobenius umgeschrieben wird.</p>
+
+<h2>Monodromie am Beispiel der Tate-Kurve</h2>
+<p>Für \(q\in\mathbb Q_p^\times\) mit \(v_p(q)&gt;0\) liefert die Tate-Kurve \(E_q\) ein Beispiel für
+semistabile, nichtkristalline Darstellungen. Ihre Punkte über dem algebraischen Abschluss lassen sich
+multiplikativ durch den Quotienten \(\overline{\mathbb Q}_p^\times/q^{\mathbb Z}\) beschreiben.
+Eine \(p^n\)-Torsionsklasse ist dort durch ein Element vertreten, dessen \(p^n\)-te Potenz
+in \(q^{\mathbb Z}\) liegt. Einheitswurzeln bilden den Kern, und die Klasse einer
+\(p^n\)-ten Wurzel von \(q\) erzeugt den zyklischen Quotienten. Im inversen Limes entsteht nach
+Tensorieren mit \(\mathbb Q_p\) die exakte Sequenz
+\[
+ 0\to\mathbb Q_p(1)\to V_p(E_q)\to\mathbb Q_p\to0.
+\]
+Die Erweiterungsklasse ist die Kummer-Klasse von \(q\).
+Ihr Bewertungsanteil ist \(v_p(q)\) und erzeugt im semistabilen Vergleich nichttriviale Monodromie.
+Die beiden eindimensionalen Stücke sind jeweils kristallin. Die Monodromie entdeckt eine
+Eigenschaft der Erweiterung, die beim Übergang zur direkten Summe der Stücke verloren ginge.</p>
+
+<h2>Étale (φ, Γ)-Moduln</h2>
+<p>Für den zyklotomischen Turm wählt man
+\(H=\operatorname{Gal}(\overline{\mathbb Q}_p/\mathbb Q_p(\mu_{p^\infty}))\) und
+\(\Gamma=G_{\mathbb Q_p}/H\). Nach Bildung der \(H\)-Invarianten in einem geeigneten
+Periodenring erhält man einen Modul \(D(V)\) über einem \(p\)-adisch vollständigen Koeffizientenkörper in
+einer Variablen \(T\). Auf diesem Modul wirken \(\varphi\) und \(\Gamma\) kommutierend und semilinear.
+Auf der Ringvariablen haben sie die Gestalt
+\[
+ \varphi(1+T)=(1+T)^p,\qquad
+ \gamma(1+T)=(1+T)^{\chi_p(\gamma)} .
+\]
+Die Wirkungen kommutieren, weil die Exponenten \(p\) und \(\chi_p(\gamma)\) miteinander multipliziert werden.
+Die Étale-Bedingung besagt, dass es ein geeignetes ganzes Gitter gibt, auf dem der linearisierte Frobenius ein Isomorphismus ist.
+Fontaines Äquivalenz erlaubt die Rekonstruktion von \(V\) aus dem étalen \((\varphi,\Gamma)\)-Modul.
+Sie steht für alle \(p\)-adischen Darstellungen zur Verfügung. Die zuvor besprochenen de-Rham- und kristallinen
+Eigenschaften sind zusätzliche Bedingungen, die man an passenden Vergleichsräumen prüft.</p>
+
+<h2>Die Korrespondenz für GL₂ über den p-adischen Zahlen</h2>
+<p>Für \(\mathrm{GL}_2(\mathbb Q_p)\) verbinden die Arbeiten von Colmez und von Colmez, Dospinescu und Paškūnas
+zweidimensionale \(p\)-adische Galois-Darstellungen mit unitären admissiblen Banach-Darstellungen.
+Bei einer absolut irreduziblen zweidimensionalen Darstellung liefert die Konstruktion eine zugeordnete Banach-Darstellung
+\(\Pi(V)\). Der Montréal-Funktor geht in der umgekehrten Richtung und gewinnt mit kompatiblen
+Konventionen \(V\) aus \(\Pi(V)\) zurück. Hinter der Konstruktion steht die Möglichkeit, Daten des
+\((\varphi,\Gamma)\)-Moduls auf der projektiven Geraden zu verkleben. Die Möbius-Wirkung von
+\(\mathrm{GL}_2(\mathbb Q_p)\) auf dieser Geraden liefert die für die Banach-Darstellung nötigen Symmetrien.
+Die Ausarbeitung erfordert unter anderem Kontrolle stabiler Gitter und des Zentralcharakters.
+<cite data-source-url="https://arxiv.org/abs/1310.2235" data-source-title="Pierre Colmez, Gabriel Dospinescu und Vytautas Paškūnas, The p-adic local Langlands correspondence for GL₂(Qₚ) (2014)"></cite></p>
+<p>In geeigneten potenziell semistabilen Fällen mit verschiedenen Hodge–Tate-Gewichten treten in \(\Pi(V)\)
+lokal algebraische Vektoren auf. Die glatte Darstellung, die vom Weil–Deligne-Parameter kommt, und die algebraische
+Darstellung aus den Gewichten lassen sich dort gemeinsam wiederfinden. Die Banach-Darstellung ermöglicht zugleich
+den Vergleich von Gitterreduktionen und von Liftings. Für allgemeine lokale Körper und Gruppen bleibt die
+Konstruktion vergleichbarer \(p\)-adischer Korrespondenzen ein eigenes Forschungsprogramm.
+Bei einer Aussage über \(p\)-adische Langlands sollte daher immer klar sein, über welchem lokalen Körper sie gilt,
+welche Darstellungen zugelassen sind und ob die Aussage glatte, lokal algebraische oder Banach-Darstellungen betrifft.</p>

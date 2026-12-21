@@ -1,0 +1,331 @@
+# Data Preparation and Model Evaluation|undergrad|isl,sklearn-evaluation
+
+## eval-holding-out-whole-groups|Holding Out Whole Groups for Evaluation
+A group split keeps related observations on the same side of a training and evaluation boundary when future predictions concern new groups.
+
+### Trace repeated measurements
+
+Ten readings from the same device can share device-specific characteristics. Splitting individual rows can place close relatives in both subsets. [Row identity and repetitions](data-row-identifiers-and-duplicate-observations) describe why they are related.
+
+### Choose the evaluation goal
+
+If deployment scores unseen devices, hold out complete devices. If the task predicts later readings for known devices, a time-based split may better represent use. See [training and test roles](train-validation-test).
+
+## eval-time-order-before-test|Evaluating Predictions in Time Order
+For a future prediction task, training data and preprocessing should be limited to information available before each tested prediction time.
+
+### Trace a weekly history
+
+Use January observations to predict outcomes in February under the declared horizon. Training on March records would give the model information unavailable to a February user. See [timestamps and durations](relative-and-absolute-timestamps-in-data).
+
+### Check feature arrival
+
+A row timestamp can precede the time its label or another feature becomes available. Use the availability semantics when building splits. [Data leakage](evaluation-data-leakage) explains the resulting risk.
+
+## eval-learning-a-preprocessing-rule-from-training-data|Fitting Preprocessing on Training Data
+Any transformation that estimates parameters from examples needs a fitting boundary. Reuse those fitted parameters when transforming held-out inputs.
+
+### Trace a scale change
+
+Training values 2 and 6 have mean four. A held-out value of ten can be centered to six by subtracting that mean. Recomputing the mean from all three would change both features and evaluation. See [feature standardization](learning-standardizing-with-a-training-mean).
+
+### Test the full pipeline
+
+Verify that the same trained transformation is loaded for actual predictions. [Pipeline stage types](functional-pipeline-and-intermediate-types) help check dimensions as well as values.
+
+## eval-missing-feature-flag-and-substitution|Substitution and Flags for Missing Features
+A missing feature can be represented by a chosen replacement and a separate indication of absence where the model and domain support it.
+
+### Trace two ages of data
+
+If an unavailable reading is replaced with zero, an actual zero reading can then have the same numeric value. A separate missing flag preserves a difference for the model. See [missing data propagation](missing-data-propagation).
+
+### Choose the replacement from training information
+
+A mean or median replacement learned from examples should carry its fitted value into evaluation. [Fitting preprocessing](eval-learning-a-preprocessing-rule-from-training-data) sets that boundary.
+
+## eval-rare-class-count-with-a-split|Checking Rare Class Counts After a Split
+A split can leave too few examples of an important class to evaluate it reliably. Record counts and choose a method aligning with intended use.
+
+### Trace six special cases
+
+A data set may include only six positive examples. A random holdout can receive just one or none. [Sampling without replacement](probability-without-replacement) describes why the outcome varies.
+
+### Respect group and time boundaries
+
+Maintaining class proportions can help a suitable random split, while group or future-time separation may matter more. Report class counts in the chosen split. [Whole-group holdouts](eval-holding-out-whole-groups) give an example.
+
+## eval-confusion-matrix-from-four-counts|A Confusion Matrix from Four Counts
+A binary confusion matrix compares predictions with known labels by counting true positives, false positives, false negatives, and true negatives.
+
+### Trace a test set
+
+If ten items are truly positive and six are predicted positive correctly, four are false negatives. If two of the negative items are marked positive, those are false positives. [Classification targets](learning-classification-and-regression) define which label is positive.
+
+### Label rows and columns
+
+Matrix displays can put actual labels on different axes. Include explicit axis titles. [Table context](table-headers-and-cell-context) ensures the numbers keep their meaning in another view.
+
+## eval-accuracy-from-class-counts|Accuracy from Class Counts
+Accuracy divides the number of correct predictions by the number of evaluated predictions for a classification task.
+
+### Trace a small matrix
+
+Six true positives and twelve true negatives among twenty examples yield \(18/20=0.9\). This combines the two correct entries from a [confusion matrix](eval-confusion-matrix-from-four-counts).
+
+### Check class balance
+
+A classifier predicting the majority class can have high accuracy when that class dominates. Report per-class evidence when rare outcomes matter. [Majority baselines](learning-baseline-with-majority-class) provide a useful comparison.
+
+## eval-precision-among-predicted-positives|Precision Among Predicted Positives
+Positive-class precision is the fraction of predicted positives that are actually positive under the evaluation labels.
+
+### Trace a small count
+
+Of eight flagged records, six truly satisfy the positive rule. Precision is \(6/8=0.75\), and two are false positives. The [confusion matrix](eval-confusion-matrix-from-four-counts) supplies those entries.
+
+### Document zero predicted positives
+
+The ratio has zero denominator if the model flags nothing. A reporting convention can mark it undefined or use a documented value. See [counts alongside rates](data-showing-rates-and-their-counts).
+
+## eval-recall-among-actual-positives|Recall Among Actual Positives
+Positive-class recall is the fraction of actual positives detected by the model under its current decision rule.
+
+### Trace a small count
+
+If ten records are positive and the model finds six, recall is 0.6 regardless of how many negative records were mistakenly flagged. [Positive precision](eval-precision-among-predicted-positives) uses a different denominator.
+
+### Keep the target meaningful
+
+If positive labels are incomplete, recall estimates may describe only the judged set. [Defining features and targets](learning-examples-features-and-targets) establishes which observed outcomes can be used.
+
+## eval-specificity-and-negative-cases|Specificity and Correctly Rejected Negatives
+Specificity is the fraction of actual negative cases correctly classified as negative. Its complement is the false positive rate when the same denominator is used.
+
+### Trace a report
+
+With eighteen true negatives and two false positives, specificity is 0.9 and false positive rate is 0.1. [Confusion counts](eval-confusion-matrix-from-four-counts) give the independent entries.
+
+### Compare with recall
+
+Recall measures correctly detected positives rather than negatives. A threshold can affect both, so [evaluate several thresholds](eval-changing-a-classification-threshold) when choosing an operating point.
+
+## eval-f1-from-two-rates|Calculating F1 from Precision and Recall
+F1 is the harmonic mean of positive precision and recall under the specified convention, so a low value of either lowers the score.
+
+### Trace two rates
+
+If precision is 0.75 and recall 0.60, \(2(0.75)(0.60)/(0.75+0.60)=2/3\). Here the harmonic mean lies between 0.60 and 0.75. This combines [precision](eval-precision-among-predicted-positives) and [recall](eval-recall-among-actual-positives).
+
+### Keep original counts
+
+Several confusion matrices can have the same F1. Report their component counts when decision costs differ or when comparing groups. Define how cases of zero denominators are represented.
+
+## eval-changing-a-classification-threshold|Changing the Threshold of a Fixed Classifier
+A threshold changes which scores count as a positive prediction. It leaves the underlying scores the same.
+
+### Trace three records
+
+For scores 0.2, 0.6, and 0.8, threshold 0.7 selects only the last. A threshold of 0.5 also selects the middle. [Probability and action rules](learning-class-probability-and-decision) distinguish those two layers.
+
+### Compare with known labels
+
+The additional selection improves recall if genuinely positive. A negative can reduce precision when any true positives were already selected. [Confusion matrices](eval-confusion-matrix-from-four-counts) describe the observed tradeoff.
+
+## eval-macro-versus-micro-averaging|Macro and Micro Averaging Across Classes
+A macro average computes a metric per class and then averages those metrics. A micro average pools underlying counts before computing the metric.
+
+### Trace class recalls
+
+If one class has recall nine of ten and another one of two, macro recall is \((0.9+0.5)/2=0.7\). Pooled recall across those class counts is \(10/12\). See [weighted summaries](data-unweighted-means-and-weighted-means).
+
+### Choose the intended weighting
+
+Equal class influence and equal observation influence answer different questions. Report which was used, including when a class has no evaluable cases. [Group rate denominators](group-rates-and-overall-rates) explain why.
+
+## eval-mean-and-root-mean-square-error|RMSE and MAE in the Target's Units
+Taking the square root of mean squared error gives a quantity with the target's unit. Its emphasis on larger errors differs from mean absolute error.
+
+### Trace two residuals
+
+Absolute errors 0 and 4 give MAE two and RMSE \(\sqrt{8}\). Both summarize the same examples with different operations. See [absolute and squared prediction loss](learning-mae-and-mse-by-hand).
+
+### Decide which errors matter
+
+A task may need to report both typical absolute deviation and rare large deviations. [Residual plots](learning-residual-plot-and-systematic-errors) show where larger errors occur.
+
+## eval-error-relative-to-a-near-zero-target|Relative Prediction Error Near a Zero Target
+Dividing a prediction error by the reference magnitude can become unstable or undefined near zero. Choose an evaluation metric suited to the observed values.
+
+### Trace one comparison
+
+An error of one on targets 100 and 0.01 yields relative errors 0.01 and 100. A zero target gives no finite ratio under that definition. See [absolute and relative error](numerics-absolute-and-relative-error).
+
+### Report the choice and affected rows
+
+Dropping all zero values can change which population the score describes. [Documenting chart scope](data-chart-axis-unit-and-scope) gives a general reporting principle.
+
+## eval-score-is-not-a-calibrated-probability|Interpreting Scores as Probabilities
+A numerical classification score can order examples usefully. Interpreting it as a probability requires evidence about observed proportions across scores.
+
+### Trace a score band
+
+If predictions near 0.8 occur on twenty judged examples and only ten are positive, the observed fraction is 0.5 in that sample. See [calibration curves](probability-calibration).
+
+### Keep sample variation visible
+
+A small group gives limited evidence about its true rate. Include counts and the rule defining each band. [Sampling proportions](frequency-estimates-from-samples) explain why.
+
+## eval-binning-predictions-for-calibration|Binning Scores for a Calibration Check
+A calibration display can group predicted probabilities into intervals and compare the mean predicted probability with the observed positive fraction in each.
+
+### Trace one bin
+
+Scores 0.7 and 0.9 average 0.8. If one outcome is positive, its observed rate is 0.5. This tiny bin gives weak evidence by itself. See [bin boundaries](data-histogram-bin-boundaries).
+
+### Choose bins with readable counts
+
+Changing bin size can reveal or hide variation. Publish numbers of examples and an appropriate held-out sample. [Rates and counts](data-showing-rates-and-their-counts) describes why.
+
+## eval-finding-duplicate-examples-across-splits|Checking for Duplicate Examples Across Splits
+Repeated copies of one example can make held-out performance look stronger than use on genuinely new inputs.
+
+### Trace one import
+
+A redundant copy of the same labelled record can enter both training and test when rows are split independently. Detect shared source identity before computing scores. See [duplicate observations](data-row-identifiers-and-duplicate-observations).
+
+### Choose groups when exact keys are insufficient
+
+Closely related observations can require a grouped split even if text differs. [Holding out groups](eval-holding-out-whole-groups) connects the policy to the intended prediction task.
+
+## eval-prevalence-shift-and-precision|Why Class Prevalence Affects Precision
+With fixed true-positive and false-positive rates, changing how common positives are can change the fraction of positive predictions that are correct.
+
+### Trace a small rate table
+
+At sensitivity 0.8 and false-positive rate 0.1, 100 positives and 900 negatives contribute about 80 true positives and 90 false positives in expectation. [Bayes from counts](bayes-rule-with-a-table) gives precision near 0.47 from those expected counts.
+
+### Compare a different prevalence
+
+With equal class sizes the same rates give a higher precision. Keep population and operating threshold in the report. See [precision and recall](precision-recall-and-roc).
+
+## eval-when-a-feature-was-available|Checking When a Feature Became Available
+Prediction features should be available at the promised scoring time. Historical tables can hide that distinction when facts were added later.
+
+### Trace a delivery example
+
+A final delivery note can exist beside earlier order data in a completed record. It cannot be used when estimating the delivery time at order creation. [Feature and target roles](learning-examples-features-and-targets) set that boundary.
+
+### Verify the source timeline
+
+Record observation time and availability time where they differ. [Effective and recorded time](sql-recording-valid-time-and-observation-time) give a storage model for the two facts.
+
+## eval-model-results-for-different-groups|Reporting Model Results by Relevant Groups
+A model can have different error patterns across meaningful groups. Compare group counts and metrics under a consistent label and measurement rule.
+
+### Trace a two-device example
+
+One device group may have twenty observations and another two hundred. Equal reported errors can have different uncertainty, and the larger group dominates a pooled metric. See [aggregate subgroup effects](data-an-aggregate-can-hide-subgroups).
+
+### Keep unspecified groups visible
+
+Describe how missing group labels are handled. Use [counts and rates](data-showing-rates-and-their-counts) to retain denominators alongside scores.
+
+## eval-paired-comparison-on-the-same-inputs|Comparing Models on the Same Examples
+A paired comparison evaluates candidate models on identical labelled inputs, making it possible to see which cases changed.
+
+### Trace three rows
+
+Two models can both classify two of three correctly while making errors on different rows. Compare per-example indicators when that difference matters. [Indicator variables](indicator-variables-for-counts) supply a way to record each outcome.
+
+### Control the setup
+
+Use the same preprocessing contract and independent expected targets where appropriate. [Paired measurement conditions](perf-paired-tests-under-similar-conditions) illustrate how to isolate the changed component.
+
+## eval-uncertainty-and-small-sample-counts|Small Evaluation Sets and Metric Resolution
+When a test set has few important examples, one changed outcome can move a reported rate substantially.
+
+### Trace four positives
+
+For four positive examples, detecting three gives recall 0.75. Detecting two gives 0.5. The smallest step from one changed detection is one quarter. See [recall's denominator](eval-recall-among-actual-positives).
+
+### Report what supports the claim
+
+Include the count and split rule instead of just a rounded score. [Random sample sizes](frequency-estimates-from-samples) explain why precision of reporting depends on the evidence.
+
+## eval-cross-validation-roles-on-small-samples|What Rotating Validation Folds Measure
+Cross-validation repeats training and evaluation on several partitions so different examples serve as validation under the chosen split rule.
+
+### Trace three folds
+
+Fit on folds 2 and 3 to evaluate fold 1, then rotate through the other choices. Each validation prediction comes from a fit excluding that fold. See [cross-validation and selection](cross-validation).
+
+### Keep later decisions separate
+
+Selecting settings using fold scores uses those examples for model selection. A final independent test can assess the chosen process. [Training and test boundaries](train-validation-test) state the distinct roles.
+
+## eval-checking-the-same-preprocessing-at-serving-time|Using the Same Feature Transformation at Serving Time
+A deployed scoring path should apply preprocessing compatible with training, including the stored statistics and field order.
+
+### Trace an input with two features
+
+If training uses temperature then humidity, reversing the positions at serving time gives the model different values even when both are numbers. [Named record fields](record-fixed-fields) help preserve roles.
+
+### Verify a known transformed vector
+
+Share one synthetic raw example across training and serving and compare resulting features. [Fitted preprocessing](eval-learning-a-preprocessing-rule-from-training-data) supplies the stored scale and vocabulary.
+
+## eval-baseline-vs-model-on-an-unchanged-fixture|Keep a Baseline on an Unchanged Evaluation Set
+A baseline helps explain what a more complex model adds. It needs the same target definition and observed inputs as the candidate.
+
+### Trace one constant reference
+
+Compare a fitted time estimate with a constant training median on the same held-out durations. That identifies whether gains exceed a simple prediction rule. See [the median baseline](learning-median-as-absolute-loss-baseline).
+
+### Record the selection boundary
+
+Do not update a baseline using held-out answers if the candidate could not use them. [Unseen example loss](learning-loss-on-worked-training-data) distinguishes those roles.
+
+## eval-threshold-tuning-and-final-test-separation|Tuning a Threshold Before the Final Test
+A threshold selected to optimize a metric on one set has been tuned to that set. Evaluate the chosen rule on independent data when possible.
+
+### Trace a grid of options
+
+Thresholds 0.3, 0.5, and 0.7 produce different error balances. Select among them on validation examples under the intended cost. [Changing thresholds](eval-changing-a-classification-threshold) explains the predicted-set change.
+
+### Freeze the chosen rule
+
+Report final performance with the predetermined threshold and show relevant counts. [Fitted models and settings](learning-hyperparameters-and-fitted-coefficients) describe why a threshold can be a setting.
+
+## eval-drift-in-input-distributions|Changes in Feature Distributions After Deployment
+The distribution of an incoming feature may change over time. Comparing distributions can reveal a shift worth investigating.
+
+### Trace a measurement range
+
+A model trained with most values between 10 and 30 may receive many inputs above 50 later. Use comparable bins and units before quantifying the difference. See [histogram boundaries](data-histogram-bin-boundaries).
+
+### Separate change from measured error
+
+A feature shift can occur without known labels. Collect reliable outcomes before claiming how prediction quality changed. [Chart scope](data-chart-axis-unit-and-scope) clarifies which population was observed.
+
+## eval-keeping-model-and-data-versions-together|Recording Model and Evaluation Data Versions
+A score refers to a particular model, data set, split, and evaluation procedure. Preserve those identifiers together.
+
+### Trace one rerun
+
+The same model can yield a different score if the benchmark gains new rows or a preprocessing default changes. [Reproducible runs](reproducible-program-runs) describe the full input context.
+
+### Keep source identity stable
+
+Record artifact version and the known configuration used for metrics. [Source branches and release artifacts](build-branches-and-release-artifacts) provide the analogous build provenance.
+
+## eval-reporting-a-metric-with-its-definition|Reporting a Metric with Its Definition
+A metric report should identify numerator, denominator, population, weighting, and the behavior for missing or inapplicable cases where relevant.
+
+### Trace one published number
+
+A score of 0.9 could mean nine of ten detected positives or nine correct classifications out of ten total examples. [Accuracy](eval-accuracy-from-class-counts) and [recall](eval-recall-among-actual-positives) ask different questions.
+
+### Keep denominators visible
+
+Include relevant counts or link to a small table of outcomes. Recompute a worked example to verify that readers can reproduce the score.

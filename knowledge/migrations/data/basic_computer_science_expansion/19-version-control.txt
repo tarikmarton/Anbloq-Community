@@ -1,0 +1,331 @@
+# Version Control and Collaboration|undergrad|pro-git
+
+## git-working-tree-index-and-commit|Git Working Tree, Index, and Commit
+Git can distinguish the files you are editing, the contents chosen for the next commit, and the last recorded snapshot.
+
+### Trace one file
+
+Edit a note and stage its contents. Editing it again leaves the later changes in the working tree while the earlier version remains staged. A commit includes the staged snapshot under normal commit usage. See [choosing a staged change](git-staging-selected-hunks).
+
+### Inspect both differences
+
+Review the working-tree difference separately from the staged difference before recording work. [Reading a diff](git-reading-a-small-diff) helps identify which edits each comparison displays from those separate layers.
+
+## git-reading-a-small-diff|Reading a Small Git Diff
+A line diff shows how one selected version of a file changes into another, with nearby unchanged lines for context.
+
+### Find the compared versions
+
+An ordinary working-tree diff compares unstaged tracked changes to the index. A staged diff compares the selected next contents to the last commit by default. The [working tree and index](git-working-tree-index-and-commit) explain why these comparisons can show different edits.
+
+### Follow removed and added lines
+
+Changing a limit from 10 to 12 appears as a removal and an addition even though the same setting remains. Read the surrounding unchanged lines to identify its rule, and verify that a [boundary test](boundary-test-cases) exercises the new limit.
+
+## git-staging-selected-hunks|Staging Selected Changes for a Commit
+The index lets one commit record a coherent change even when a file also contains other edits that belong elsewhere.
+
+### Choose a verifiable unit
+
+Suppose one part fixes a count and another renames an unrelated method. If staged as separate hunks, the count fix can be committed and tested on its own. Review the [staged diff](git-reading-a-small-diff) before recording it.
+
+### Watch dependencies between hunks
+
+If a chosen hunk calls a new helper from an unstaged hunk, the commit may fail even though the current working tree runs. Check the actual [snapshot](git-working-tree-index-and-commit) intended for the commit.
+
+## git-commit-as-snapshot|A Git Commit as a Snapshot with Parents
+A commit identifies project contents, ancestry, and metadata. The difference a reader sees is obtained by comparing that snapshot with another one.
+
+### Compare two related snapshots
+
+A commit adding a paragraph has a tree containing the entire recorded file. The display of one added paragraph arises from comparing it with its parent tree. [Reading a diff](git-reading-a-small-diff) explains that comparison.
+
+### Follow more than one parent
+
+A merge commit can connect two earlier lines of development. The visual change differs depending on which parent the viewer compares. See [merge commits](git-merge-commit-parents) for how those parent links identify the history.
+
+## git-branch-as-moving-reference|A Git Branch as a Moving Reference
+A local branch names a commit at the tip of a line of work. New commits on the active branch normally advance that reference.
+
+### Trace branches from one point
+
+Start branches docs and tests at commit A. A commit B made on docs moves only docs to B, with A as B's parent. The tests branch still names A. A [commit snapshot](git-commit-as-snapshot) gives those tips their content and ancestry.
+
+### Keep branch identity distinct from contents
+
+Two branches can temporarily point to the same commit and later diverge. Compare their ancestry to determine which changes each includes. [Fast-forward updates](git-fast-forward-by-graph) depend on that ancestry relation.
+
+## git-head-and-detached-checkout|HEAD and a Detached Checkout
+HEAD normally identifies the active branch. A detached checkout can make it point directly to a commit for inspection.
+
+### Trace two checkouts
+
+Opening a named branch lets new commits advance that branch. Opening a particular commit directly can leave HEAD detached. Either can show the same files initially. [Branches as references](git-branch-as-moving-reference) explain which name would move afterward.
+
+### Name work you intend to keep
+
+A detached commit can exist without advancing a named branch. If work made there must be retained, attach it to a branch before switching away. [Commit parent links](git-commit-as-snapshot) still record the commit's ancestry.
+
+## git-fast-forward-by-graph|Recognizing a Fast-Forward Update
+A branch can fast-forward when its existing tip is an ancestor of the requested new tip, so updating the reference does not discard its ancestry.
+
+### Draw two tips
+
+If main is at A and a topic tip B has parent A, moving main to B preserves A in its history. If main independently advances to C from A, moving it straight to B would drop C from that branch history. See [branch references](git-branch-as-moving-reference).
+
+### Choose by graph structure
+
+A fast-forward does not require a new merge commit. A divergence can require a merge or another chosen integration strategy. [Merge commit parents](git-merge-commit-parents) explain how one new commit can retain both histories.
+
+## git-merge-commit-parents|How a Git Merge Commit Connects Histories
+A two-parent merge commit records a result reached by integrating two lines of development and preserves both tips as parents.
+
+### Trace a divergence
+
+A common commit A is followed by B on one branch and C on another. A merge result M can have parents B and C. Its snapshot may contain edits from both. A [commit as snapshot](git-commit-as-snapshot) explains what result is recorded.
+
+### Read a history view carefully
+
+The first parent commonly follows the branch receiving the merge. Comparing M with that parent shows the result brought into that line. A [fast-forward](git-fast-forward-by-graph) is the simpler case where histories already form one ancestry line.
+
+## git-merge-conflict-choosing-result|Resolving a Git Merge Conflict by Behavior
+A conflict indicates that Git could not automatically choose a combined result for part of the history. The resolution should express current intent.
+
+### Read the shared base
+
+If one branch changes a limit from 10 to 12 and another from 10 to 15, either value alone may ignore a policy decision. Compare the base and both edited versions using [small diffs](git-reading-a-small-diff).
+
+### Verify the chosen dependency
+
+Other code can depend on the new limit differently on the two sides. Update or confirm those callers, then run focused and [integration tests](unit-test-versus-integration) on the combined snapshot.
+
+## git-fetch-and-local-references|Git Fetch and Local Knowledge of a Remote
+Fetch obtains objects and updates configured remote-tracking references. It can show what changed on a server without integrating those changes into the active branch.
+
+### Trace two stored names
+
+If the remote moves from A to B, a fetch can update the remote-tracking reference to B while the local work branch still points at A. [Branch references](git-branch-as-moving-reference) help separate those names.
+
+### Choose integration deliberately
+
+Inspect the commit ancestry and local edits before merging or rebasing. A [fast-forward](git-fast-forward-by-graph) is possible if the local tip is already an ancestor of the remote tip.
+
+## git-pull-integration-model|Git Pull as Fetch Plus Integration
+Pull obtains remote changes and then integrates according to the invocation and configuration. The two phases can have different outcomes.
+
+### Trace a divergence
+
+Suppose the local tip and fetched tip share an earlier parent and have independent commits. Fetch can succeed even if integration stops for conflicts or a fast-forward-only rule. See [fetch and references](git-fetch-and-local-references).
+
+### Inspect the result before acting again
+
+Review which tip was fetched and whether the current branch has changed. Use the [commit graph](git-merge-commit-parents) to establish whether a merge occurred or integration still needs attention.
+
+## git-push-and-remote-branch|Git Push and the Remote Branch Tip
+A push sends needed objects and requests reference updates on the remote. Succeeding on one branch does not advance another branch.
+
+### Trace a published topic
+
+Pushing an experiment branch can make its commits available on the server while the main branch still points to its prior commit. A deployment using main will then see the earlier source. See [branches as references](git-branch-as-moving-reference).
+
+### Check the mechanism consuming the tip
+
+A deployment result also depends on a build and release process. Verify the exact deployed commit when a remote update is successful but pages are unchanged. A [commit snapshot](git-commit-as-snapshot) gives a precise identity to compare.
+
+## git-rebase-changes-ancestry|Rebase Changes Commit Ancestry
+Rebase reapplies changes from one line of work on another base. The resulting commits have new ancestry and may have different contents after conflicts.
+
+### Trace one reapplied change
+
+If D originally follows A and the new base is B, the reapplied result D prime has parent B. A commit ID includes the parents, so the old and new commit identities differ. See [commit snapshots](git-commit-as-snapshot).
+
+### Review the combined behavior
+
+A patch that applied cleanly can still interact with a rule introduced in B. Check the resulting diff and run tests from the new tip. If others build on the published old tips, consider their shared [branch history](git-branch-as-moving-reference) when coordinating.
+
+## git-revert-for-shared-history|Reverting a Change in Shared History
+A revert can record an inverse change as a new commit while preserving the original change in ancestry.
+
+### Trace a simple correction
+
+A commit increases a display limit from 10 to 12. Reverting it can record a new snapshot with 10, while both commits remain in the shared history. The [commit snapshot](git-commit-as-snapshot) separates current content from earlier state.
+
+### Check later assumptions
+
+If a subsequent edit expects 12, blindly reversing the earlier change can cause misbehavior or a conflict. Review the surrounding [diff](git-reading-a-small-diff) and verify the intended current contract after the revert.
+
+## git-cherry-picking-a-change|Applying One Earlier Change on Another Branch
+Cherry-picking applies the changes introduced by a chosen commit to the current line, ordinarily creating a new commit with a new parent.
+
+### Trace the dependency
+
+A documentation fix may apply by itself to a maintenance branch. A bug fix that calls a helper added in an earlier commit needs that helper or an adaptation. Check the [change diff](git-reading-a-small-diff) before copying it.
+
+### Review ancestry and behavior
+
+The new commit can differ from the original in both ID and content when conflicts required adapting it. A test on the maintenance branch verifies the behavior promised by the [new snapshot](git-commit-as-snapshot).
+
+## git-tags-and-release-identities|Tags and Release Names in Git
+A tag gives a stable conventional name to a release point. An annotated tag is a separate object carrying metadata and possibly a signature.
+
+### Trace two release points
+
+A project can tag one commit as v1 and a later commit as v2 while its active branch continues to move. Checking which snapshot a tag names helps reproduce a release. See [a branch as a moving reference](git-branch-as-moving-reference).
+
+### Keep build inputs identified too
+
+A source tag identifies the source snapshot, but dependency and build settings also affect binaries. Capture them as part of [reproducing a program run](reproducible-program-runs) or release process.
+
+## git-ignore-and-tracked-files|Ignored Paths and Already Tracked Files
+Ignore rules primarily affect which untracked paths are considered for ordinary addition. A tracked file stays in history when a matching rule is added.
+
+### Trace a generated export
+
+If a report is already tracked, adding its name to an ignore file does not prevent modifications from appearing in the working tree comparison. The [index and commit distinction](git-working-tree-index-and-commit) explains its recorded status.
+
+### Separate private inputs from examples
+
+Store a synthetic example where a local configuration file contains machine-specific values. Verify which paths are actually tracked before sharing history. See [synthetic test data](test-data-and-privacy) for an analogous boundary.
+
+## git-history-by-path|Reading Commit History for One Path
+A path-limited history can show commits affecting a selected file or directory under the chosen history and simplification options.
+
+### Start with a focused question
+
+If a file's final newline changed, inspect commits touching that path and compare the relevant versions. [Diff context](git-reading-a-small-diff) can show whether it was a deliberate format change.
+
+### Account for renames
+
+A file may appear at a different pathname earlier. Rename detection commonly infers similarity from snapshots rather than reading a universal persistent file identity. See [stable identifiers](stable-identifiers-for-collections) for what a deliberately persistent identity would supply.
+
+## git-bisect-with-a-stable-check|Finding the First Failing Commit with Bisect
+A bisect narrows a known good-to-bad history using repeated classifications of intermediate commits.
+
+### Choose a property you can rerun
+
+If a known older report includes a final row and a newer one drops it, reuse the same fixture and check at sampled commits. Build a [small reproducible input](minimal-failing-input) whose outcome separates the two states.
+
+### Check the assumptions
+
+An unreliable test can misclassify a commit and point to the wrong region. A test that cannot build at one commit also needs a skip or another classification strategy. [Monotone boundary searches](monotone-boundary-search) explain the underlying division of the candidate range.
+
+## git-blame-as-history-evidence|Reading Line Attribution as History Evidence
+Line attribution can show which recorded change last touched a line in a selected history. It supplies a starting point for understanding a decision.
+
+### Follow a formatting change
+
+A reindentation can touch many lines without changing their behavior. Inspect the attributed commit and adjacent older changes before assuming it introduced the rule. [Path-limited history](git-history-by-path) supplies another view.
+
+### Seek the rationale separately
+
+A changed number may have its domain explanation in a review or earlier test. Use the [difference and its context](git-reading-a-small-diff) to find nearby behavior, rather than treating attribution as a conclusion about why it exists.
+
+## git-stashing-a-local-experiment|Temporarily Shelving an Uncommitted Experiment
+Git can save certain working-tree and index changes for later use while another task uses the same checkout.
+
+### Decide what must be captured
+
+A tracked edit and an untracked scratch file may need different stash options. Check which files the shelving operation included before assuming a clean working area. The [working tree and index](git-working-tree-index-and-commit) describe the separate states.
+
+### Expect changes after restoration
+
+If the base changed while the experiment was shelved, restoring may conflict or require adaptation. Compare the resulting [diff](git-reading-a-small-diff) and rerun the relevant behavior before resuming work.
+
+## git-status-short-explained|Understanding Short Git Status
+Short status separates changes selected in the index from working-tree changes. The two positions can tell different stories about one path.
+
+### Trace a modified file twice
+
+After staging a modification and then editing the file again, a tracked path can show a change on both sides. A new untracked file has its own marker. See [Git's working tree, index, and commit](git-working-tree-index-and-commit).
+
+### Confirm before summarizing a commit
+
+Status lists affected paths and kinds of changes. A [staged diff](git-reading-a-small-diff) still reveals whether the selected content includes the intended fix and test.
+
+## git-commit-messages-and-rationale|Writing Commit Messages That Preserve Decisions
+A useful commit message identifies the observable change and records important reasoning that a later reader cannot infer from the diff alone.
+
+### Tie it to a specific outcome
+
+A message saying an import now keeps the final unterminated row names the behavior. Its body can explain which input exposed the issue. See [ordinary bug reproduction](reproducing-an-ordinary-bug) for the evidence worth retaining.
+
+### Keep one coherent change
+
+If a commit also renames unrelated methods, the summary becomes harder to apply or review later. [Selective staging](git-staging-selected-hunks) lets authors keep independent decisions separate when their dependencies permit it.
+
+## git-reviewing-a-series-of-commits|Reviewing a Change Commit by Commit
+A series of commits can show the internal steps behind an overall change. Compare each relevant snapshot as well as the final integrated result.
+
+### Trace a test and fix
+
+One commit may add a regression case showing the current failure and the next may implement the behavior. The combined result should satisfy the tests. See [regression testing](regression-test-fixed-behavior) for why proving the old failure is useful.
+
+### Watch what independent use requires
+
+If the branch expects each commit to build, a change depending on a later helper is misplaced. [Commit snapshots and parents](git-commit-as-snapshot) provide exact candidate states to verify.
+
+## git-tracked-binary-files|Reviewing a Tracked Binary Artifact
+A binary artifact often cannot be reviewed through a line diff. Inspect its producer, expected use, and independently observable properties.
+
+### Check a rebuilt result
+
+A new image or serialized fixture can have changed bytes because of metadata alone. Compare its decoded dimensions or logical records when those are the promised contents. [Lossless record round trips](lossless-round-trip-for-records) distinguish the equality choices.
+
+### Keep provenance visible
+
+A review can include the relevant inputs and command that generated the binary. If byte equality is expected, record repeatability in a test. See [stable output against a reference](golden-file-tests).
+
+## git-line-ending-policy|Keeping Line Endings Consistent Across Git Checkouts
+Git can normalize line endings on check-in and choose line endings in a working tree through configured attributes and settings.
+
+### Trace a quiet edit
+
+A converter changing every LF to CRLF may produce a noisy diff or be normalized during storage depending on the path's rules. [Physical line endings](line-ending-representations) explain which bytes differ.
+
+### Protect byte-sensitive fixtures
+
+A reference file may need a specific terminator to test an importer. Choose attributes or fixture generation that preserve it, then check the exact bytes. See [reference-file tests](golden-file-tests) where bytes are part of the interface.
+
+## git-untracked-generated-artifacts|Keeping Generated Artifacts Out of Unrelated Commits
+A build can leave untracked output or modify tracked generated files. Review each artifact against the change's intended public result.
+
+### Trace two outputs
+
+A temporary log and a checked-in generated fixture may both appear after testing. The log is usually local evidence, while a revised fixture may document a deliberate changed format. See [ignored and tracked paths](git-ignore-and-tracked-files).
+
+### Verify the selected snapshot
+
+Inspect status plus the staged diff so the commit includes needed source and expected outputs under project policy. [Staging coherent changes](git-staging-selected-hunks) helps keep unrelated execution data out.
+
+## git-reviewing-config-changes|Reviewing a Configuration Change in Version Control
+A configuration edit deserves the same attention to defaults, precedence, and compatibility as a code edit.
+
+### Trace a default
+
+Changing a timeout from 500 to 1500 may change milliseconds or seconds depending on the caller. Read the loader and name the unit in the review. [Unit-aware values](values-with-units) make that question testable.
+
+### Check environments and older files
+
+If an optional value becomes required, an existing saved configuration may fail. Test an old example and a conflicting override. See [reading configuration](loading-a-small-config-file) and its declared fallback.
+
+## git-identifying-the-deployed-version|Connecting a Deployment to a Git Commit
+A deployment should be traceable to the source commit that was built, which may differ from the latest commit visible on a hosting service.
+
+### Compare three observations
+
+A pushed main tip, a completed build, and the currently served version identify different points. If a build failed, the service can still serve the preceding result. [Remote branch updates](git-push-and-remote-branch) cover the Git-side event.
+
+### Verify an actual changed behavior
+
+Check the build's commit identity and confirm one intended route or output in the live service after replacement. [Integration tests](unit-test-versus-integration) offer an analogous check at an interface.
+
+## git-saving-work-before-a-context-switch|Checking Local Work Before Switching Branches
+Before changing a checkout, identify staged, unstaged, and untracked work and decide how each part should be retained.
+
+### Read the current state
+
+A file may contain a staged fix and separately edited diagnostics. Another artifact may be untracked. [Short status](git-status-short-explained) identifies those states, and a diff records the actual contents.
+
+### Choose a reversible path
+
+A coherent local commit can preserve work on an appropriate branch. A stash can temporarily retain selected changes. [Shelving an experiment](git-stashing-a-local-experiment) describes why checking which files were saved is part of that choice.

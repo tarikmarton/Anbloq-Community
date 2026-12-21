@@ -1,0 +1,42 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}#{{ tag.name }} · Anbloq{% endblock %}
+{% block feed_links %}
+  {{ block.super }}
+  <link rel="alternate" type="application/rss+xml" title="#{{ tag.name }} · Anbloq" href="{% url 'feed_tag' tag.slug %}">
+  <link rel="alternate" type="application/atom+xml" title="#{{ tag.name }} · Anbloq" href="{% url 'feed_tag_atom' tag.slug %}">
+{% endblock %}
+{% block robots_meta %}{% if posts|length < 2 %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block meta_description %}{% blocktrans with tag=tag.name %}Blogs tagged #{{ tag }} on Anbloq, sorted transparently and kept as a durable public archive.{% endblocktrans %}{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Tag" %}</p>
+    <h1>{% icon "hash" %}<span>{{ tag.name }}</span></h1>
+    <p><a class="feed-link" href="{% url 'feed_tag' tag.slug %}">{% icon "rss" %}<span>{% trans "Follow this tag via RSS" %}</span></a></p>
+  </header>
+
+  <form class="filter-bar filter-bar--compact" method="get" data-auto-submit-filters>
+    <label>
+      <span>{% trans "Sort" %}</span>
+      <select name="sort">
+        {% for value, label in sort_choices %}
+          <option value="{{ value }}" {% if selected_sort == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  <div class="post-list">
+    {% for post in posts %}
+      {% include "discussions/components/post_card.html" with post=post %}
+    {% empty %}
+      <section class="empty-state">
+        <h2>{% trans "No blogs with this tag yet" %}</h2>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

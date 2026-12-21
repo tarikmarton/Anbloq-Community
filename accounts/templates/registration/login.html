@@ -1,0 +1,26 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+{% get_current_language as CURRENT_LANGUAGE_CODE %}
+
+{% block extra_head %}
+{% endblock %}
+
+{% block title %}{% trans "Log in" %} · Anbloq{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <header class="section-header">
+    <p class="eyebrow">{% trans "Welcome back" %}</p>
+    <h1>{% trans "Log in" %}</h1>
+  </header>
+
+  <form class="form-card" method="post">
+    {% csrf_token %}
+    {% include "discussions/components/form_fields.html" with form=form %}
+    <button class="button button--primary" type="submit">{% icon "log-in" %}<span>{% trans "Log in" %}</span></button>
+  </form>
+  <p class="auth-switch"><a href="{% url 'password_reset' %}">{% trans "Forgot your password?" %}</a></p>
+  {% include "accounts/components/google_signin.html" %}
+  <p class="auth-switch">{% trans "New to Anbloq?" %} <a href="{% url 'register' %}">{% trans "Create an account" %}</a></p>
+</div>
+{% endblock %}

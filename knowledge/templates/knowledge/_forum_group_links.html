@@ -1,0 +1,5 @@
+<ul class="knowledge-directory__links" role="list" lang="{{ content_language }}" dir="auto">
+  {% for group in groups %}
+    <li><a href="#{{ group.slug }}">{{ group.display_title }}</a></li>
+  {% endfor %}
+</ul>

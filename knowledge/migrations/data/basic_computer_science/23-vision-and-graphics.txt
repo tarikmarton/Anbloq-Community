@@ -1,0 +1,221 @@
+# Computer Vision and Computer Graphics|graduate|szeliski,pbrt
+
+## image-sampling-and-aliasing|Image Sampling, Aliasing, and Prefiltering
+Explain why downsampling can turn fine detail into a different low-frequency pattern and choose a filter before decimation.
+
+### Different signals can agree at the sampled positions
+
+An alternating sequence \(0,1,0,1,\ldots\) sampled every second position becomes all zeros or all ones depending on the starting point. The lower-rate samples conceal the original alternation. In images, repeated patterns above the new sampling limit can likewise appear as artificial bands or textures. Selecting fewer pixels does not by itself compute an appropriate lower-resolution image.
+
+### Remove high frequencies before reducing the sample rate
+
+A low-pass filter combines nearby values before the smaller grid samples them. Averaging aligned pairs in the toy sequence gives one-half throughout. Real kernels choose a compromise between suppression, blur and edge behavior. Upsampling later cannot determine which of several original signals produced aliased data. [Gaussian scale space](gaussian-scale-space) provides a principled smoothing family. [Strided convolution](convolution-and-equivariance) also changes which spatial samples a model sees.
+
+## gaussian-scale-space|Gaussian Scale Space and Smoothing Composition
+Track how scale grows through repeated Gaussian smoothing and distinguish physical scale from discrete pixel stride.
+
+### Gaussian variances add under convolution
+
+For normalized continuous Gaussians, convolving kernels with standard deviations \(s_1,s_2\) gives standard deviation \(\sqrt{s_1^2+s_2^2}\). For scales three and four, the composed scale is five. The units are those of the underlying image coordinates. In a discrete implementation, finite support, boundary rules and sample spacing make the identity approximate.
+
+### Coarser scales trade localization for stability
+
+A fine-scale derivative can respond strongly to noise, while smoothing removes some high-frequency fluctuations before differentiation. Excessive smoothing can also join nearby features and displace a detected pattern. A pyramid can combine smoothing with subsampling to represent multiple scales efficiently. [Image aliasing](image-sampling-and-aliasing) explains why the order matters. [Image gradients](image-gradients-and-filtering) show how a derivative is estimated after a scale is chosen.
+
+## image-gradients-and-filtering|Image Gradients and Discrete Derivatives
+Approximate spatial derivatives from samples and interpret the gradient’s direction relative to local level lines.
+
+### Differences approximate a derivative at a known spacing
+
+For horizontal samples separated by \(h\), use \((I(x+h)-I(x-h))/(2h)\) for a central difference. On a linear ramp this gives its exact slope away from boundaries. On a noisy image, differencing can amplify rapid changes that are not stable edges. Smoothing first changes which spatial scales contribute. Units matter if horizontal and vertical sample spacing differ.
+
+### The gradient points across an intensity contour
+
+In a differentiable model, moving tangent to a constant-intensity curve gives zero directional derivative, so the gradient is perpendicular to that tangent where nonzero. Its norm describes local contrast per unit distance. Thresholds should reflect scale and noise. [Edge suppression](edges-and-nonmaximum-suppression) uses the gradient direction to thin a response. [Corner detection](harris-corners) summarizes gradients in more than one direction over a patch.
+
+## edges-and-nonmaximum-suppression|Edge Localization by Nonmaximum Suppression
+Thin a broad gradient response along its normal direction and use hysteresis to preserve weak segments connected to strong evidence.
+
+### Compare neighbors along the direction of strongest change
+
+An edge after smoothing can give a ridge of large gradient magnitudes several pixels wide. To localize it, keep a response when it is locally maximal along the gradient direction. That direction may lie between pixel axes, requiring interpolation or a discrete approximation. Comparing along the edge tangent would instead suppress isolated details based on the wrong axis.
+
+### Weak responses can continue an accepted contour
+
+A high threshold identifies strong candidates and a lower one admits additional candidates connected to strong ones under the chosen neighborhood. A weak isolated response then disappears while a weak portion between strong portions can remain. Connectivity and smoothing scale influence the output. [Image gradients](image-gradients-and-filtering) supply magnitude and direction. [Gaussian scale space](gaussian-scale-space) explains how noise and localization change with smoothing.
+
+## harris-corners|Corner Detection from the Structure Tensor|harris-original,szeliski
+Predict how a small patch displacement changes appearance and use the two gradient eigenvalues to distinguish several local structures.
+
+### Small shifts give a quadratic change model
+
+Approximate intensity change under displacement \(d\) by the gradient dot product with \(d\). Squaring and summing over a weighted patch gives \(d^\top M d\), with \(M=\sum_i w_i\nabla I_i\nabla I_i^\top\). If all gradients point in one direction, the tensor has one large response and little change along the perpendicular direction. A corner-like patch has substantial responses in both directions.
+
+### The response should be large in two independent directions
+
+The Harris expression \(\det M-k(\operatorname{tr}M)^2\) combines the eigenvalue product and sum. A strong edge can have large trace but nearly zero determinant, while two substantial eigenvalues can give a positive corner response. Scale and response threshold affect which points survive. [Image derivatives](image-gradients-and-filtering) supply the patch data. [Feature tracking](feature-tracking) needs patches whose motion is constrained in more than one direction.
+
+## image-patch-matching|Patch Matching and Photometric Similarity
+Compare pixel residuals over a window and separate a unique geometric match from repeated texture or lighting variation.
+
+### The metric states which differences are considered small
+
+Sum of squared differences compares aligned patch values directly. If two corresponding patches differ by a constant brightness offset, it can report a large error even when their structure agrees. Centering patches subtracts their means, and normalized correlation also rescales nonconstant patches. A constant patch needs separate handling because its variance is zero.
+
+### A best score can still have several plausible neighbors
+
+Repeated stripes can yield several sharp local matches. A unique displacement requires enough texture or geometric restrictions. Larger windows can disambiguate some patterns while crossing a boundary where the motion differs. [Corner detection](harris-corners) selects patches with informative local gradients. [RANSAC](ransac-basics) uses agreement among several correspondences to fit a common model when some individual matches are wrong.
+
+## ransac-basics|RANSAC and Consensus Fitting|ransac-original,szeliski
+Calculate how sample size and inlier fraction affect consensus search and distinguish a fitted hypothesis from its final refit.
+
+### An all-inlier sample has a predictable chance under a model
+
+If each independently chosen sample element is an inlier with probability \(w\), a sample of size \(s\) is all inliers with probability \(w^s\). With \(N\) independent samples, the chance none is all inliers is \((1-w^s)^N\). For \(w=1/2,s=2\), each draw succeeds with probability one quarter and 17 draws make failure less than one percent under those assumptions. Nondegenerate samples and inlier detection still matter.
+
+### Evaluate each hypothesis against more than its generating points
+
+Estimate the model from a small sample, count other observations within a meaningful error threshold, and refit using accepted inliers when suitable. Coincident solutions or biased correspondences can make count alone insufficient. [Patch matching](image-patch-matching) supplies candidate correspondences. [Homographies](planar-homographies) give an example where a minimal sample can be geometrically degenerate.
+
+## planar-homographies|Planar Homographies and Degenerate Correspondences
+Map points through a projective matrix and identify why a single homography cannot explain all translated views of a general scene.
+
+### Homogeneous coordinates omit a common scale
+
+A planar homography relates homogeneous coordinates by \(x'\sim Hx\), where a nonzero scalar multiple represents the same image point. A nonsingular \(3\)-by-\(3\) matrix up to scale has eight free parameters. Each reliable point correspondence supplies two independent constraints in the generic setup. Four well-placed correspondences can determine it. Four collinear points cannot fix its action elsewhere.
+
+### Matching a plane is a geometrical assumption
+
+A translated camera seeing several depths generally gives different apparent movement for near and far objects. A single planar map can align one plane without explaining those other motions. Pure camera rotation is a separate case where a homography can describe the image relation under the camera model. [Pinhole projection](pinhole-projection) shows where depth enters. [Robust consensus fitting](ransac-basics) can isolate correspondences consistent with a candidate plane.
+
+## pinhole-projection|Pinhole Projection and Homogeneous Coordinates
+Project a three-dimensional camera-space point into pixels and determine which information disappears during perspective division.
+
+### Image position depends on coordinate ratios
+
+For camera-space coordinates \((X,Y,Z)\) with \(Z>0\), normalized image coordinates are \(X/Z,Y/Z\). Intrinsics then scale and offset them to pixel coordinates. With focal length 800 pixels and centered coordinates \((X,Z)=(1,4)\), the horizontal displacement is 200 pixels. The point \((2,8)\) gives the same horizontal ratio. One image ray therefore carries direction without a unique depth.
+
+### External pose determines which coordinates enter the model
+
+A rigid transformation brings world coordinates into the camera frame before projection. Axis sign, transform direction and unit conventions must be consistent. Distortion parameters can modify a simple pinhole relation rather than being absorbed by a single focal length. [Camera calibration](camera-calibration) estimates these parameters. [Stereo disparity](stereo-disparity) uses two views to infer depth under additional geometric assumptions.
+
+## camera-calibration|Camera Calibration by Reprojection Error|zhang-calibration,szeliski
+Fit camera parameters from known geometric observations and understand why diverse views constrain different parameters.
+
+### Predict where known points should appear
+
+A calibration procedure uses target points of known layout and their detected image positions. Given intrinsics, distortion and each view’s pose, project the target points and compare predicted pixels with detections. Optimize the sum of squared reprojection residuals or a robust variant. An error measured in pixels should use a consistent projection and image coordinate convention.
+
+### A small residual on redundant views can hide ambiguity
+
+Observing a flat board at almost the same orientation repeatedly provides less information than seeing it across varied poses and image regions. Distortion can remain weakly constrained if detections occupy only the center. Evaluate on held-out views and inspect residual patterns. [Pinhole projection](pinhole-projection) defines the prediction. [Least-squares conditioning](condition-numbers) explains why some parameter combinations can vary substantially under small changes to measurements.
+
+## stereo-disparity|Stereo Disparity and Depth Sensitivity
+Derive depth from horizontal disparity in rectified stereo and show why small disparity errors hurt more at long range.
+
+### Alignment turns correspondence into a row search
+
+For calibrated rectified cameras with baseline \(B\) and focal length \(f\) in pixels, corresponding points ideally share a row. Their horizontal difference is \(d=fB/Z\) under the conventional sign and aligned principal points. Thus \(Z=fB/d\). With \(f=800\), baseline \(0.12\) meters and disparity 24 pixels, depth is four meters. At 12 pixels it is eight meters.
+
+### Inverting small disparity amplifies uncertainty
+
+The magnitude of the depth derivative with respect to disparity is \(fB/d^2\). The same pixel uncertainty can therefore imply much larger depth uncertainty at distance. Occlusions may leave a point visible in only one image. [Patch matching](image-patch-matching) describes one correspondence model. [Two-view triangulation](two-view-triangulation) generalizes beyond rectified cameras and convenient horizontal displacement.
+
+## two-view-triangulation|Two-View Triangulation and Viewing Rays
+Use known camera poses to relate image coordinates to viewing rays and identify why nearly parallel rays make depth unstable.
+
+### The ideal point lies on both rays
+
+Each calibrated pixel determines a ray from its camera center. With known camera poses, transform both rays into one coordinate frame. In a noiseless nondegenerate case the corresponding rays meet at the scene point. A point behind either viewing direction is inconsistent with positive-depth assumptions even if extensions of the lines intersect.
+
+### Noisy rays need a best-fit criterion
+
+Pixel error can make the lines skew rather than intersect. One initializer finds closest points along the lines. A later fit can minimize reprojection error in both image planes, which weighs a different quantity. Nearly parallel rays admit large changes along depth for small angular perturbations. [Stereo disparity](stereo-disparity) calculates the sensitivity in a special geometry. [Advanced multiple-view geometry](adv-multiple-view-geometry) derives epipolar constraints when camera relations also need estimation.
+
+## optical-flow|Optical Flow and the Aperture Problem
+Derive the brightness-constancy constraint and show why a straight edge reveals only one component of its apparent motion.
+
+### Follow a moving image point over a short time
+
+Assume its brightness stays approximately constant. Differentiating along motion \((u,v)\) gives \(I_xu+I_yv+I_t=0\). A horizontal gradient with \(I_y=0\) constrains \(u\) but leaves \(v\) undetermined. Thus a small view of a straight edge hides motion parallel to the edge. Brightness changes and large motion can violate the local linear assumption.
+
+### Use neighboring constraints when they share motion
+
+A window-based fit can solve for both components if its gradients point in sufficiently independent directions and the motion is roughly constant over that window. Near object boundaries a larger window may mix distinct velocities. [Gradient estimation](image-gradients-and-filtering) supplies the derivatives. [Structure tensors](harris-corners) indicate when the local least-squares system has information in both directions.
+
+## feature-tracking|Feature Tracking and Forward–Backward Checks
+Track a well-conditioned patch across frames and use disagreement after a round trip to identify uncertain correspondences.
+
+### Good local features constrain two-dimensional displacement
+
+Start with a point where patch gradients span both directions. Fit a nearby displacement using the local intensity model, optionally expanding from a coarser scale when frame-to-frame movement is too large for one linearization. At an occlusion or boundary, the original patch may no longer describe a single visible surface. Record a fit error and keep uncertainty available to later estimation.
+
+### A reverse track provides a consistency check
+
+After tracking from frame one to frame two, track the result back. If the returned position differs substantially from the original, the match is unreliable under the chosen tolerance. An accidental symmetric match can still pass, so check residuals and broader geometry too. [Optical flow](optical-flow) gives the local motion equation. [RANSAC](ransac-basics) can test several tracks for support of one shared geometric model.
+
+## camera-pose-pnp|Camera Pose from 3D–2D Correspondences
+Estimate a camera’s rigid pose from known scene points and interpret residuals in the image plane.
+
+### Pose changes the projection before it reaches the sensor
+
+Given known world points and camera intrinsics, seek a rotation and translation that place each point on its observed ray after applying the camera model. Several correspondences constrain the six local pose degrees of freedom. Minimal methods can yield several candidate poses. Choose admissible solutions using other measurements and positive-depth conditions rather than treating the first algebraic result as determined.
+
+### Refit using all reliable correspondences
+
+A hypothesis from a small subset can be scored by the pixel distance between projected points and observations. Use a fit appropriate for outliers and refine a retained pose over all selected points. Repeated or unfavorably arranged points can leave directions weakly constrained. [Pinhole projection](pinhole-projection) describes the forward prediction. [Simultaneous localization and mapping](adv-simultaneous-localization-and-mapping) estimates poses while scene geometry is itself being built.
+
+## ray-intersections|Ray Intersections and Hit Intervals|pbrt
+Solve a ray–sphere intersection and maintain an allowed parameter interval when several roots or objects lie along one ray.
+
+### Substitute the ray into the surface equation
+
+For ray \(o+td\) and sphere with center \(c\) and radius \(r\), solve \(\|o+td-c\|^2=r^2\). Expanding yields a quadratic in \(t\). A ray from \((0,0,0)\) along the positive \(z\)-axis meets a sphere centered at \(z=5\) of radius one at parameters four and six. The smaller permitted root is the entry hit. A root behind the ray origin is outside a forward-ray interval.
+
+### Bounds keep comparisons consistent
+
+A renderer can shorten the current parameter upper bound after finding a candidate, so later tests need only look for a closer valid hit. Near tangency or very large coordinates, numeric error can perturb the discriminant or root values. [Stable formulas](cancellation-and-stable-formulas) explain why algebraic forms matter there. [Differentiable rendering](adv-differentiable-rendering) studies changes to visibility where the selected hit can switch.
+
+## depth-buffer|Depth Buffers and Rasterization Order|pbrt,szeliski
+Keep the nearest fragment at each sample and distinguish correct ordering from finite-precision depth representation.
+
+### A depth test maintains the closest accepted sample
+
+Rasterizing a triangle produces candidate fragments at covered sample positions. Under an ordinary convention where smaller depth is closer, keep a fragment only when it beats the stored depth, and update both stored depth and associated output. Initializing to the farthest allowed value permits the first visible fragment. With exact values and a consistent tie rule, opaque rendering can select the nearest surface independently of traversal order.
+
+### Perspective and precision affect which values can be distinguished
+
+The stored depth may be a nonlinear function of distance. Nearly coincident surfaces can round to indistinguishable depths, leading to unstable visual ordering. Transparent surfaces also need compositing rules beyond selecting one opaque sample. [Perspective interpolation](perspective-interpolation) handles attributes across projected triangles. [Alpha compositing](alpha-compositing) describes color contributions from multiple layers.
+
+## perspective-interpolation|Perspective-Correct Attribute Interpolation|pbrt,szeliski
+Use reciprocal homogeneous depth when interpolating a surface attribute across a projected triangle.
+
+### Screen-space weights reflect the projected triangle
+
+Suppose two projected endpoints have homogeneous divisors \(w_0=1,w_1=2\) and scalar attributes zero and one. A screen midpoint has weights \((1/2,1/2)\). Interpolate attribute over \(w\) and reciprocal \(w\), then divide. The numerator is \(1/4\) and denominator \(3/4\), giving \(1/3\) instead of the simple screen average \(1/2\). A triangle uses the same ratio with three screen-space barycentric weights.
+
+### A projection is linear before its final division
+
+Pre-division attribute relationships therefore need correction after positions have been divided. Attributes meant to vary linearly in screen space use a separate convention. Camera-plane crossings require clipping under the renderer’s coordinate contract. [Barycentric coordinates](barycentric-coordinates) supply ordinary affine weights. [Pinhole projection](pinhole-projection) gives the depth-dependent division producing the change.
+
+## alpha-compositing|Front-to-Back Alpha Compositing|pbrt
+Allocate color contributions by remaining transmittance and calculate how two partially opaque layers share one pixel.
+
+### An early layer limits what can be seen behind it
+
+A front layer with opacity \(\alpha_1\) supplies color weight \(\alpha_1\). A rear layer with opacity \(\alpha_2\) supplies weight \((1-\alpha_1)\alpha_2\), because only the unblocked fraction reaches it. With opacities \(0.3\) and \(0.5\), weights are \(0.3\) and \(0.35\). The background receives \(0.35\). Swapping the layers generally changes pixel color because those weights are assigned to different colors.
+
+### Track color and total opacity in a consistent representation
+
+Premultiplied color stores the opacity-weighted contribution and lets a compositor combine it with remaining transmittance. Mixing premultiplied and unassociated channels changes results where opacity is low. Color space also matters when interpolating light intensity. [Depth testing](depth-buffer) handles opaque selection. [Neural 3D reconstruction](adv-neural-3d-reconstruction) uses related accumulation for opacity along many ray samples.
+
+## level-sets-and-signed-distance|Level Sets, Occupancy, and Signed Distance
+Represent a surface as a level set and distinguish binary inside–outside information from distance and gradient information.
+
+### A scalar field can define a boundary without a mesh
+
+For a circle centered at zero with radius \(r\), \(f(x)=\|x\|-r\) is negative inside, zero on the boundary and positive outside. Its magnitude is distance to the circle, and the gradient points outward where differentiable and nonzero. The indicator of being inside also identifies different sides but gives no distance to the boundary.
+
+### Several fields can share the same surface
+
+Multiplying \(f\) by a positive constant preserves its zero set and signs, but scales gradient and distance values. A grid can extract an approximate zero contour by finding sign changes between samples. Thin features or multiple crossings between samples can be missed. [Sampling and aliasing](image-sampling-and-aliasing) explain that resolution dependence. [Neural implicit geometry](adv-neural-implicit-geometry) examines learned versions of these representations.

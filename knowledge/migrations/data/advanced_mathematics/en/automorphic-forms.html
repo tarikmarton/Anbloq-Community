@@ -1,0 +1,105 @@
+<h2>Symmetry on the upper half-plane</h2>
+<p>Automorphic forms satisfy a specified transformation law under a discrete group. The classical
+example lives on the upper half-plane \(\mathfrak H\). The group \(\mathrm{SL}_2(\mathbb Z)\) acts by
+fractional linear transformations \(\gamma z=(az+b)/(cz+d)\) for
+\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\). At level \(N\) one can take the subgroup
+\(\Gamma_0(N)\) with \(N\mid c\). A holomorphic modular form of weight \(k\) and Dirichlet character
+\(\chi\) satisfies
+\[
+ f(\gamma z)=\chi(d)(cz+d)^k f(z)
+ \qquad(\gamma\in\Gamma_0(N)).
+\]
+It must also be holomorphic at the cusps, the boundary points added to compactify the modular curve.
+At the cusp \(\infty\), the translation \(z\mapsto z+1\) gives an expansion in \(q=e^{2\pi iz}\).
+Holomorphy there rules out negative powers of \(q\). A cusp form vanishes at every cusp,
+so its expansion at \(\infty\) begins with positive powers.</p>
+
+<h2>How Hecke eigenforms produce Euler products</h2>
+<p>Hecke operators sum over finite correspondences on the modular curve. The families used
+for the eigenvalue decomposition commute. If \(f(z)=\sum_{n\ge1}a_nq^n\) is a simultaneous eigenform
+normalized by \(a_1=1\), then for \(p\nmid N\) the eigenvalue of \(T_p\) is \(a_p\). This follows
+by comparing the first coefficient in
+\[
+ T_p f=\sum_{n\ge1}
+ \bigl(a_{pn}+\chi(p)p^{k-1}a_{n/p}\bigr)q^n,
+\]
+where \(a_{n/p}=0\) when \(p\nmid n\). Comparing the coefficient at \(n=p^r\) for \(r\ge1\) gives
+\(a_{p^{r+1}}=a_pa_{p^r}-\chi(p)p^{k-1}a_{p^{r-1}}\). Multiplying
+\(\sum_{r\ge0}a_{p^r}X^r\) by \(1-a_pX+\chi(p)p^{k-1}X^2\) cancels every nonconstant
+coefficient by this recurrence. The relation \(a_{mn}=a_ma_n\) for coprime \(m,n\)
+assembles the local series into an Euler product.</p>
+<p>A level-one example is the discriminant form
+\[
+ \Delta(z)=q\prod_{n\ge1}(1-q^n)^{24}
+          =q-24q^2+252q^3-1472q^4+\cdots.
+\]
+The space of cusp forms of weight \(12\) and level one is one-dimensional, so each Hecke
+operator acts by a scalar. The product gives \(a_2=-24\). Independently of further
+expansion, the recurrence yields \(a_4=(-24)^2-2^{11}=-1472\). The local factor at \(2\)
+of the classically normalized series is \((1+24\cdot2^{-s}+2^{11-2s})^{-1}\).
+At primes dividing the level, the local formulas account for ramification.</p>
+
+<h2>Maass forms and the Laplace spectrum</h2>
+<p>Hyperbolic geometry gives another way to impose a condition on the same upper half-plane.
+A weight-zero Maass cusp form is a smooth, square-integrable automorphic function that is an
+eigenfunction of the hyperbolic Laplacian and has vanishing constant terms at the cusps.
+For \(z=x+iy\) the eigenvalue equation is
+\[
+ \mathcal D u=-y^2(\partial_x^2+\partial_y^2)u
+             =\bigl(\tfrac14+r^2\bigr)u.
+\]
+Periodicity in \(x\) gives Fourier modes. Inserting \(b_n(y)e^{2\pi inx}\) for \(n\ne0\)
+leads to a modified Bessel equation. Square integrability at the cusp selects the decaying
+solution \(\sqrt y\,K_{ir}(2\pi|n|y)\). The scalar multiplying each solution is the Fourier
+coefficient. For a Hecke eigenform these coefficients can be normalized to be multiplicative.
+The infinite place contributes different gamma factors than it does for a holomorphic form.
+On a noncompact modular surface Eisenstein series account for the continuous spectrum.
+Decomposing a general function involves that spectrum as well as the cusp forms.
+<cite data-source-url="https://link.springer.com/book/10.1007/BFb0058988" data-source-title="Hervé Jacquet and Robert Langlands, Automorphic Forms on GL(2) (1970)"></cite></p>
+
+<h2>Adelic representations and local factors</h2>
+<p>The adelic formulation studies right translation on functions on
+\(\mathrm{GL}_2(\mathbb Q)\backslash\mathrm{GL}_2(\mathbb A_{\mathbb Q})\). An irreducible cuspidal
+representation \(\pi\) has local components \(\pi_v\), including a component at \(v=\infty\).
+At unramified finite places the spherical component is specified by two Satake parameters.
+If \(\alpha_p,\beta_p\) are the roots of \(X^2-a_pX+\chi(p)p^{k-1}\), the unitarily
+normalized parameters are \(\alpha_p p^{-(k-1)/2}\) and \(\beta_p p^{-(k-1)/2}\).
+This explains the change of variable from the classical \(L\)-series to the representation-theoretic
+convention with symmetry center \(s=1/2\). Specifying the weight normalization or the center of
+the functional equation makes it possible to compare local factors across conventions.</p>
+
+<h2>Why the functional equation appears</h2>
+<p>For a level-one cusp form and initially large \(\operatorname{Re}s\), Mellin transformation
+along the imaginary axis gives
+\[
+ \int_0^\infty f(iy)y^{s-1}\,dy
+ = (2\pi)^{-s}\Gamma(s)\sum_{n\ge1}\frac{a_n}{n^s}
+ = \Lambda(s,f).
+\]
+In each summand the substitution \(u=2\pi ny\) gives the gamma integral. Split the integral at
+\(y=1\), then transform its lower part using \(y\mapsto1/y\). The modular transformation
+\(f(i/y)=(iy)^k f(iy)\) gives \(\Lambda(s,f)=i^k\Lambda(k-s,f)\). The rapid decay of \(f(iy)\)
+at large \(y\) makes both transformed integrals entire in \(s\). For \(\Delta\) the root number
+is \(i^{12}=1\). At general level the Fricke transformation gives the corresponding relation
+and introduces a conductor factor and a root number in the completed function.</p>
+<p>Godement and Jacquet extended the method to \(\mathrm{GL}_n\) using adelic zeta integrals. Local
+integrals yield finite-place factors and archimedean gamma factors. Global Fourier analysis
+provides analytic continuation and the functional equation.
+<cite data-source-url="https://link.springer.com/book/10.1007/BFb0070263" data-source-title="Roger Godement and Hervé Jacquet, Zeta Functions of Simple Algebras (1972)"></cite></p>
+
+<h2>Rankin–Selberg and the size of the coefficients</h2>
+<p>Let \(I(s)\) be the integral of \(y^k|f(z)|^2E(z,s)\) over a level-one modular surface
+with hyperbolic measure \(dx\,dy/y^2\), where \(E(z,s)\) is the nonholomorphic Eisenstein
+series. The weight factor makes \(y^k|f(z)|^2\) invariant. The defining sum of \(E(z,s)\)
+runs over cosets of the stabilizer of the cusp. Unfolding the integral along these cosets
+leaves the strip \(0\le x&lt;1\), \(y&gt;0\). Fourier orthogonality in \(x\) eliminates the
+mixed terms. Integration in \(y\) gives
+\[
+ I(s)=\frac{\Gamma(s+k-1)}{(4\pi)^{s+k-1}}
+       \sum_{n\ge1}\frac{|a_n|^2}{n^{s+k-1}}.
+\]
+The simple pole of \(E(z,s)\) at \(s=1\), with constant residue, links the pole of \(I(s)\)
+to the Petersson norm of \(f\). Replacing \(|f|^2\) with \(f\overline g\) for a second form
+of weight \(k\) connects the coefficients of two forms. The Rankin–Selberg construction
+explains how a pair of automorphic representations gives a new \(L\)-function.
+<cite data-source-url="https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/contributions-to-the-theory-of-ramanujans-function-n-and-similar-arithmetical-functions/889C98A56757531D5B2E4CD59CF1D606" data-source-title="Robert Rankin, The order of the Fourier coefficients of integral modular forms (1939)"></cite></p>

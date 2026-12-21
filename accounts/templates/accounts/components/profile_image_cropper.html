@@ -1,0 +1,70 @@
+{% load i18n lucide %}
+<dialog
+  class="profile-cropper"
+  data-profile-image-cropper
+  data-avatar-title="{% trans 'Crop profile picture' %}"
+  data-banner-title="{% trans 'Crop profile banner' %}"
+  data-ready-message="{% trans 'Crop ready. Save your profile to apply it.' %}"
+  data-gif-ready-message="{% trans 'Animated GIF ready. The complete frame and animation will be kept.' %}"
+  data-gif-premium-message="{% trans 'Choose a still image for this account.' %}"
+  data-error-message="{% trans 'This image could not be cropped. Choose another image.' %}"
+  closedby="closerequest"
+  aria-labelledby="profile-cropper-title"
+  aria-describedby="profile-cropper-help"
+>
+  <div class="profile-cropper__surface">
+    <header class="profile-cropper__header">
+      <div>
+        <p class="eyebrow">{% trans "Image editor" %}</p>
+        <h2 id="profile-cropper-title" data-crop-title>{% trans "Crop image" %}</h2>
+      </div>
+      <button class="button button--secondary profile-cropper__close" type="button" data-crop-cancel aria-label="{% trans 'Close image editor' %}"></button>
+    </header>
+
+    <div
+      class="profile-cropper__viewport"
+      data-crop-viewport
+      tabindex="0"
+      aria-label="{% trans 'Crop area. Drag the image or use the direction buttons to position it.' %}"
+    >
+      <img data-crop-image alt="" draggable="false">
+      <span class="profile-cropper__grid" aria-hidden="true"></span>
+    </div>
+
+    <p class="profile-cropper__help" id="profile-cropper-help">
+      {% trans "Move the image to frame it. Use zoom for a closer crop." %}
+    </p>
+
+    <label class="profile-cropper__zoom">
+      <span>{% trans "Zoom" %}</span>
+      <input type="range" min="1" max="3" step="0.01" value="1" data-crop-zoom>
+    </label>
+
+    <fieldset class="profile-cropper__position">
+      <legend>{% trans "Position" %}</legend>
+      <div>
+        <button class="button button--secondary" type="button" data-crop-move="left">
+          {% icon "arrow-left" %}<span>{% trans "Left" %}</span>
+        </button>
+        <button class="button button--secondary" type="button" data-crop-move="up">
+          {% icon "arrow-up" %}<span>{% trans "Up" %}</span>
+        </button>
+        <button class="button button--secondary" type="button" data-crop-move="down">
+          {% icon "arrow-down" %}<span>{% trans "Down" %}</span>
+        </button>
+        <button class="button button--secondary" type="button" data-crop-move="right">
+          {% icon "arrow-right" %}<span>{% trans "Right" %}</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <p class="profile-cropper__status" data-crop-status role="status" aria-live="polite"></p>
+
+    <div class="profile-cropper__actions">
+      <button class="button button--secondary" type="button" data-crop-cancel>{% trans "Cancel" %}</button>
+      <button class="button button--primary" type="button" data-crop-apply>
+        {% icon "crop" %}<span>{% trans "Use crop" %}</span>
+      </button>
+    </div>
+  </div>
+</dialog>

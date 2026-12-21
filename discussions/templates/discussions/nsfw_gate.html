@@ -1,0 +1,29 @@
+{% extends "discussions/base.html" %}
+{% load i18n lucide %}
+
+{% block title %}{% trans "18+ content" %} · Anbloq{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, follow">
+<meta name="rating" content="adult">{% endblock %}
+
+{% block content %}
+<div class="narrow-layout">
+  <header class="section-header">
+    <p class="eyebrow">{{ post.display_category.localized_name }}</p>
+    <h1>{% trans "18+ content" %}</h1>
+  </header>
+
+  <section class="adult-gate" role="note">
+    {% icon "lock-keyhole" %}
+    <div>
+      <strong>{% trans "This blog is marked NSFW" %}</strong>
+      {% if user.is_authenticated %}
+        <p>{% trans "Confirm that you are 18 or older by enabling NSFW posts in your settings to read it." %}</p>
+        <a class="button button--secondary" href="{% url 'settings' %}#safety">{% icon "settings" %}<span>{% trans "Open content settings" %}</span></a>
+      {% else %}
+        <p>{% trans "Confirm that you are 18 or older to read this blog. No account is needed." %}</p>
+        <a class="button button--secondary" href="{% url 'guest_content_settings' %}?next={{ request.get_full_path|urlencode }}">{% trans "Show NSFW posts" %}</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

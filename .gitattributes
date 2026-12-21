@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.mo binary
+*.png binary
+*.webp binary
+*.ttf binary
+*.woff2 binary
+
+# Bundled Markdown code uses significant spaces inside template literals.
+knowledge/static/knowledge/js/article-editor.js linguist-generated whitespace=-blank-at-eol
+discussions/static/discussions/js/post-visual-editor.js linguist-generated

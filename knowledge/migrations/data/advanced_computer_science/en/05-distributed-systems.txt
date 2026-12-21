@@ -1,0 +1,220 @@
+# Distributed Systems and Consensus|extreme|paxos-commit,snapshot-isolation
+
+## distributed-consensus|Distributed Consensus Theory|paxos,raft
+A replicated state machine needs each committed command to occupy the same log position at every replica. Quorum intersection supports that guarantee only together with rules for adopting earlier decisions.
+
+### Quorums preserve evidence across leaders
+
+With \(n=2f+1\) crash-stop replicas, use majority quorums of size \(q=f+1\). Two majorities intersect because
+
+\[
+|Q_1\cap Q_2|\ge 2q-n=1.
+\]
+
+The overlapping replica can carry evidence from one round into a later one. Intersection alone is insufficient. In Paxos, an acceptor promises to ignore lower-numbered proposals and reports what it previously accepted. A new proposer that sees accepted values in its prepare quorum adopts the value at the highest reported accepted proposal number. An induction on proposal numbers uses intersection and that adoption rule to preserve any already chosen value.
+
+### A replicated log needs an additional ordering invariant
+
+A state-machine log turns agreement on entries into agreement on command order. In Raft, log matching connects entries with the same index and term to matching prefixes. Elections compare the candidate’s log, and replication checks its predecessor before appending entries. The leader’s commitment rule uses majority replication of an entry from its own term. Earlier entries become committed through the prefix. Merely counting replicas for an old-term entry is not the same rule.
+
+### Progress depends on the environment
+
+Safety concerns agreement and must survive temporary delays. Liveness needs a period in which replicas can elect a stable leader and complete the needed exchanges. A failed request can leave the client uncertain whether a command committed. State-machine specifications may therefore include deduplication of retried requests. A local read also needs an argument that it observes an appropriate committed state. Compare [distributed impossibility](cs-distributed-impossibility), [Byzantine fault tolerance](cs-byzantine-fault-tolerance), and [linearizability testing](cs-linearizability-testing).
+
+
+## byzantine-fault-tolerance|Byzantine Fault Tolerance|pbft,hotstuff
+Byzantine agreement must tolerate replicas that report conflicting states. Quorum certificates establish overlap, while locks keep that overlap meaningful across views.
+
+### A quorum needs honest overlap
+
+Suppose there are \(n=3f+1\) replicas and at most \(f\) may behave arbitrarily. A certificate contains votes from a quorum of size \(q=2f+1\). For any two such quorums,
+
+\[
+|Q_1\cap Q_2|\ge 2(2f+1)-(3f+1)=f+1.
+\]
+
+Therefore their intersection includes at least one honest replica. If honest replicas sign at most one value in a given phase and view, conflicting certificates for that combination are impossible. Authentication gives each vote a stable identity. It does not stop a faulty replica from sending inconsistent messages.
+
+### A view change must carry the right evidence
+
+A replica could vote once in each of two views. The single-view counting argument therefore needs a cross-view invariant. PBFT uses evidence about prepared requests when changing primaries. HotStuff uses quorum certificates and locking rules relating a new proposal to certified history. A replica checks that a proposal either respects its lock or carries proof that the relevant state has advanced in a permitted way. The commitment rule determines when certificates imply a decision and which evidence subsequent views must retain.
+
+### The bandwidth and liveness arguments are separate
+
+A certificate might carry a set of signatures or use aggregation under a compatible cryptographic assumption. Aggregation changes the cost of representing the certificate. The required honest intersection is a property of the signers. Progress still depends on the timing model and obtaining a view with adequate communication. An honest certificate does not by itself ensure that everyone is online or agrees on the current leader. Compare [crash-only consensus](cs-distributed-consensus), the timing models in [distributed impossibility](cs-distributed-impossibility), and the distinction between aggregation and joint signing in [threshold cryptography](cs-threshold-cryptography).
+
+
+## distributed-impossibility|Impossibility Results in Distributed Systems|flp,partial-synchrony,failure-detectors
+Distributed impossibility theorems identify combinations of guarantees a model cannot provide. FLP isolates the role of unbounded delay, deterministic decisions and even one possible crash.
+
+### What the asynchronous model permits
+
+In the FLP setting, a message to a correct process is eventually delivered, but there is no known finite bound on delivery or on process speed. A slow process can therefore be indistinguishable from a crashed one for any finite prefix. A consensus protocol needs agreement, validity and eventual decision for every admissible execution. FLP shows that deterministic consensus cannot meet all of these requirements in that model with one possible crash.
+
+### Bivalence measures the decisions still possible
+
+Call a configuration bivalent if continuations can decide either value. With binary consensus, validity provides initial configurations that force zero and others that force one. Adjacent initial configurations can differ at just one process. If that process takes no steps, the remaining processes see the same run, an ingredient in obtaining an initial bivalent configuration. The central lemma then ensures that a prescribed pending step can be scheduled while retaining bivalence by choosing an appropriate preceding schedule. The argument uses commuting independent steps. An admissible schedule can keep the protocol undecided indefinitely.
+
+### Changing the progress premise
+
+Partial synchrony can assume bounds hold after an unknown stabilization time \(\mathrm{GST}\). A schematic delivery property is
+
+\[
+t\ge \mathrm{GST}\quad\Longrightarrow\quad
+t_{\mathrm{delivery}}-t\le\Delta.
+\]
+
+Timeout mechanisms can eventually become long enough to support leader progress. Failure detectors express timing information abstractly. The eventual-leader detector \(\Omega\) eventually names the same correct leader at every correct process. Randomized consensus changes the progress argument in another way, with the adversary’s scheduling powers included in the claim. The distinction governs [crash consensus](cs-distributed-consensus), [Byzantine consensus](cs-byzantine-fault-tolerance), and the role of clocks in [distributed logical time](cs-distributed-logical-time).
+
+
+## conflict-free-replicated-data-types|Conflict-Free Replicated Data Types|crdt-study
+Conflict-free replicated data types obtain convergence from algebraic laws. A counter shows why componentwise maximum can tolerate duplicate messages without losing increments.
+
+### Merge as a least upper bound
+
+For a state-based CRDT, order states by the information they contain. Local updates should be inflationary, and merging takes the join. Commutativity allows different delivery orders, associativity allows regrouping, and idempotence handles repeated delivery. Once two replicas incorporate the same updates, they have the same abstract state under the strong convergence condition. Eventual delivery and the update discipline are still assumptions.
+
+### The counter must remember where increments originate
+
+Give each replica its own component, incremented only by that replica. Merge \(x\) and \(y\) by
+
+\[
+(x\sqcup y)_i=\max(x_i,y_i),\qquad
+\operatorname{value}(x)=\sum_i x_i.
+\]
+
+For example, states \((3,1)\) and \((2,4)\) merge to \((3,4)\), representing seven increments. Taking the maximum of the two total values instead would miss increments. Adding both totals would double-count increments already received by both replicas. The component structure is what makes the merge safe.
+
+### Remove is a semantic decision
+
+A set that supports removal must distinguish an addition already seen by a remover from a concurrent unseen addition. An observed-remove design associates additions with unique identifiers and records which ones were removed. Collecting metadata safely can require knowledge about replica progress. Operation-based CRDTs may impose causal delivery and ask commuting behavior only of concurrent operations. See [causal storage](cs-causal-distributed-storage), [logical clocks](cs-distributed-logical-time), and [gossip protocols](cs-gossip-and-epidemic-protocols) for mechanisms supporting these assumptions.
+
+
+## causal-distributed-storage|Causally Consistent Distributed Storage|cops,lamport-time
+Causal storage ensures that seeing an update also entails visibility of its dependencies. Version vectors summarize which prefix of each replica’s history is known.
+
+### Causality relates client actions and messages
+
+If a client reads one update and then writes another, the first can be a dependency of the second. Local program order and read-from edges generate a causal relation by transitivity. A causally consistent reader can see the new write only with a view containing the required earlier writes. Two independent writers can issue concurrent updates whose relative order is not determined by causality. A storage system still needs a rule for representing or resolving their values.
+
+### A version vector tests a visibility condition
+
+Assume each component records a contiguous prefix of one writer’s updates. If an incoming update requires dependency vector \(D\) and the replica has applied prefix vector \(V\), a sufficient visibility condition is
+
+\[
+D\le V \quad\Longleftrightarrow\quad
+\forall i,\ D_i\le V_i .
+\]
+
+For example, a note referring to an uploaded attachment must not be visible at a replica that has the note but lacks the attachment version it references. Delaying visibility until the attachment arrives preserves the causal relation. A counter with gaps would not justify the same comparison, which is why prefix semantics matters.
+
+### Causality, conflict handling and availability
+
+A dependency check may delay reads at one replica even while a writer returns locally. Protocols such as COPS separate data transfer from the check that dependent versions exist. Garbage collection must respect clients and replicas that may still refer to older versions. If a replica partition prevents access to dependencies, the service’s session guarantee determines what can be returned. See [version and hybrid clocks](cs-distributed-logical-time), convergence of [replicated data types](cs-conflict-free-replicated-data-types), and the stronger real-time condition in [linearizability testing](cs-linearizability-testing).
+
+## distributed-transactions|Distributed Transaction Protocols|paxos-commit,snapshot-isolation
+Distributed transaction protocols must coordinate a common commit decision and a valid execution order. Durable preparation solves a different problem from timestamped visibility.
+
+### A prepared participant has made a promise
+
+In two-phase commit a coordinator asks each participant to prepare. A yes vote means it has durably recorded the resources and proposed writes needed to commit later. A commit decision requires every participant to have voted yes.
+
+\[
+\mathrm{Commit}\ \Longrightarrow\
+\bigwedge_i(v_i=\mathrm{yes}).
+\]
+
+A final decision must also be durably recorded and communicated. After voting yes, a participant that has heard no final decision cannot safely abort on its own. The coordinator may already have recorded a commit and delivered it elsewhere.
+
+### A crash tests the recovery rule
+
+If a coordinator fails after durable commit but before notifying one participant, recovering the decision must lead the last participant to commit. An execution in which the coordinator never committed may look identical to that participant until it learns more. This uncertainty is why a basic two-phase protocol can block. Replicating decision records through a consensus protocol changes the failure assumptions. It still requires the transaction’s preparation conditions to hold.
+
+### Atomic commitment and isolation are independent obligations
+
+Distributed MVCC can assign read timestamps and make each shard serve a compatible version. Snapshot visibility gives a stable set of reads, but a consistency proof must also rule out invalid patterns of concurrent reads and writes if serializability is promised. Two transactions updating different keys can each rely on an old observation of the other key. Coordinating one atomic outcome per transaction does not prevent that dependency cycle. See [snapshot isolation and SSI](cs-multiversion-concurrency-control), [consensus](cs-distributed-consensus), and the real-time specification in [linearizability testing](cs-linearizability-testing).
+
+## linearizability-testing|Linearizability Testing|linearizability,porcupine
+Linearizability asks whether concurrent operations admit a legal sequential explanation that respects real time. A history checker searches for that explanation and can identify a finite counterexample.
+
+### Real time restricts the candidate serializations
+
+An operation occupies the interval from invocation \(i_A\) to response \(r_A\). Two operations that do not overlap obey the order
+
+\[
+r_A<i_B \quad\Longrightarrow\quad A<_H B.
+\]
+
+Any linearization must extend this partial order and produce the observed results under the sequential specification. Overlapping operations may be ordered either way if the object’s semantics permits it. Pending operations require a specified completion rule before judging an incomplete history.
+
+### The same read result can be legal or illegal
+
+Take a register initially zero. If a write of one completes before a read starts, a subsequent zero result is impossible without another intervening write. If those operations overlap, a zero read may linearize before the write and is legal. The timestamps alone do not answer the question. They determine the order constraints, while the register transition system determines whether the recorded outputs are possible.
+
+### Searching efficiently still needs a good history
+
+A checker can choose a ready operation, apply it to the model state, compare its result and backtrack on failure. Memoizing repeated combinations of remaining operations and model state avoids repeated work. Independent keys can be checked separately only when the specification supports decomposition. Fault-injection testing such as Jepsen-style experiments can generate diverse histories, but passing finite tests is evidence about those histories rather than a universal protocol proof. Compare [distributed consensus](cs-distributed-consensus), [transaction isolation](cs-multiversion-concurrency-control), and specifications in [concurrent separation logic](cs-concurrent-separation-logic).
+
+## distributed-logical-time|Distributed Logical Time|lamport-time,fidge,hlc
+Logical clocks encode dependencies rather than elapsed time. Vector clocks detect concurrency under their model, while hybrid clocks attach an approximate physical component.
+
+### The causal order is generated by events
+
+Within each process, event order contributes edges. Sending a message precedes its receipt. Transitive closure gives happens-before. A Lamport clock increments locally and advances beyond a received timestamp. It guarantees
+
+\[
+a\to b\quad\Longrightarrow\quad L(a)<L(b).
+\]
+
+The reverse implication need not hold. Two independent processes can use different counter values without communicating. Breaking ties by process identifiers can provide a total order extending causality, while adding comparisons that are not causal dependencies.
+
+### A vector can distinguish concurrently generated histories
+
+Start two processes at zero. After one event each, their vector timestamps are \((1,0)\) and \((0,1)\). Neither is componentwise below the other, revealing concurrency. If the second process then receives the first event’s timestamp, it takes a componentwise maximum and increments its own component, obtaining \((1,2)\). The message makes the first event a predecessor. Exact vector-clock reasoning assumes specified participant identities and update rules, with a component cost that grows with membership.
+
+### Hybrid clocks combine causality with approximate physical time
+
+A hybrid logical clock associates a physical-like component with a logical tie-breaker. It avoids stepping backward by comparing local physical time, the last local timestamp and an incoming timestamp, increasing the logical component when the largest time repeats. Its pair can preserve causal order even while physical clocks disagree. Uncertainty bounds still matter when a protocol relates timestamps to real time. Compare [causal storage](cs-causal-distributed-storage), timing in [consensus](cs-distributed-impossibility), and ordering requirements of [distributed transactions](cs-distributed-transactions).
+
+## gossip-and-epidemic-protocols|Gossip and Epidemic Protocols|epidemic,swim
+Gossip protocols spread information through randomized local exchanges. Their performance depends on the sampling model, and eventual repair needs an explicit merge rule.
+
+### Count one idealized push round
+
+Suppose \(N\) members are reachable and \(m\) currently know an update. Each informed member randomly chooses one destination independently, allowing self-selection. A fixed uninformed member is missed with probability \((1-1/N)^m\). By linearity of expectation, the number informed after one round satisfies
+
+\[
+\mathbb E[I_{t+1}\mid I_t=m]
+ =m+(N-m)\bigl[1-(1-1/N)^m\bigr].
+\]
+
+No independence between the membership indicators is needed for the expectation. Early rounds grow approximately multiplicatively, while finding the last uninformed members takes further exchanges because many choices hit members already informed.
+
+### Anti-entropy exchanges repair omissions
+
+Real replicas can compare digests or version summaries and transfer data they are missing. A digest must identify what equality of summaries guarantees. If messages are duplicated or reordered, an idempotent and order-independent merge can preserve correctness. If membership is stale or a partition blocks some paths, the uniform-choice model may no longer fit. Progress assumptions must mention communication across the actual topology and periods of reachability.
+
+### Dissemination and failure detection serve different purposes
+
+SWIM-style membership uses probing and indirect checks with dissemination of membership changes. A timeout can indicate suspicion, while the timing model determines whether it is reliable as a failure decision. Gossip can disseminate the same update many times without coordinating an agreement decision. That works well with [conflict-free replicated types](cs-conflict-free-replicated-data-types). For order or causality, see [logical clocks](cs-distributed-logical-time) and [causal storage](cs-causal-distributed-storage). Distributed timing limits remain relevant to [failure detection](cs-distributed-impossibility).
+
+## disaggregated-distributed-computing|Disaggregated Distributed Computing|legoos,farm
+Disaggregation pools memory or other resources across machines. Separating capacity from compute introduces remote-latency, ownership, and recovery obligations.
+
+### A link latency can dominate a fast interface
+
+For a remote transfer of size \(S\), a simple lower-bound model is
+
+\[
+T\gtrsim L+\frac{S}{B},
+\]
+
+where \(L\) is traversal and protocol latency and \(B\) usable bandwidth. A pointer chase with four dependent remote reads incurs four latency intervals even when every read transfers only a few bytes. Independent reads can have several requests outstanding. Placement, batching and prefetching therefore matter when deciding whether a resource should be remote, independently of the link’s peak rate.
+
+### Remote access needs an ownership model
+
+RDMA can make authorized accesses avoid a processor on the remote data path. The software still registers memory and establishes who can access it, how long that authorization lasts, and how buffers remain valid while operations are in flight. Disaggregated designs may put allocation and protection in a separate memory service or use replicated metadata. Removing a hop does not remove synchronization between writers and readers.
+
+### Failure is part of the memory interface
+
+A failed compute endpoint can leave remote allocations, while loss of a memory endpoint may remove application state. Reclaiming memory requires an argument that old operations cannot still affect it. Recovery may involve replication, logged ownership or reconstructing data from a durable copy. Systems such as LegoOS and FaRM explore different resource and runtime boundaries. This connects to [persistent memory](cs-persistent-memory), [kernel-bypass networking](cs-kernel-bypass-networking), and [distributed transactions](cs-distributed-transactions) when remote changes must be synchronized.

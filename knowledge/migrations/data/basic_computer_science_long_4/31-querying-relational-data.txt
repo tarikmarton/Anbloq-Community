@@ -1,0 +1,491 @@
+## sql-select-explicit-columns
+
+### Name the round-trip output fields precisely
+
+A table of catalogue items can contain ID, title and an internal note. A public listing selects ID and title explicitly. A client decoding two named columns has a more stable interface when someone adds an unrelated database column later. See [rows and columns](sql-table-row-and-column).
+
+```sql
+WITH items(id, title, note) AS (VALUES (7, 'Bridge', 'draft source'))
+SELECT id, title AS display_title FROM items;
+-- Expected columns: id, display_title. Row: 7, Bridge.
+```
+
+### Confirm contents, aliases and grain
+
+Selecting fewer fields does not change which source rows qualify. Renaming a result alias can still affect a consumer. Test an extra source column and use the returned field names in the check.
+
+## sql-filtering-rows-by-a-predicate
+
+### Explain why null falls outside an ordinary threshold
+
+For quantities four, five, seven and null, the filter `qty >= 5` includes five and seven. Four yields false and null yields unknown. A WHERE clause keeps rows whose condition is true. See [inclusive comparison boundaries](inclusive-and-exclusive-tests).
+
+```sql
+WITH samples(id, qty) AS (VALUES (1,4), (2,5), (3,7), (4,NULL))
+SELECT id, qty FROM samples WHERE qty >= 5 ORDER BY id;
+-- Expected IDs: 2, 3.
+```
+
+### Include absence deliberately if the report requires it
+
+To show unmeasured rows as well, a predicate can have an explicit null branch. Do not convert null to zero unless the domain permits it. Test exact threshold, just below and missing.
+
+## sql-order-by-two-fields
+
+### Use a tie dataset whose order exposes the second key
+
+A report sorts newer days first and IDs ascending within a day. IDs seven and four share the newer day, so four appears before seven. A row on an older day follows both despite a smaller ID. See [key-based sorting](sorting-using-key-functions).
+
+```sql
+WITH docs(id, day_number) AS (VALUES (7, 3), (4, 3), (2, 2))
+SELECT id FROM docs ORDER BY day_number DESC, id ASC;
+-- Expected IDs: 4, 7, 2.
+```
+
+### Write directions for each key when composing cursors
+
+Descending day and ascending ID require different comparisons at a continuation boundary. If the second field is unique, it breaks every tie. Test same-day and different-day comparisons.
+
+## sql-limit-needs-order
+
+### Ask for a particular subset using both order and limit
+
+A query that limits a report to two rows can return any two permitted by execution when no relevant ordering is defined. Sorting by descending score and then ascending ID gives a precise answer even when two rows tie. See [stable online result ordering](web-view-selects-a-stable-sort-order).
+
+```sql
+WITH jobs(id, score) AS (VALUES (5, 9), (1, 8), (2, 9))
+SELECT id FROM jobs ORDER BY score DESC, id ASC LIMIT 2;
+-- Expected IDs: 2, 5.
+```
+
+### Test a tie crossing the cutoff
+
+With three equal scores, the second sort field decides which two appear. A stable order within a snapshot does not guarantee identical pages during live writes. Verify the list policy separately.
+
+## sql-count-rows-or-present-values
+
+### Compute coverage and submitted average together
+
+Of readings zero, null and nine, all three rows were recorded but only two have numeric values. Counting the expression yields two and the arithmetic mean of present readings is 4.5. See [null and zero](sql-null-versus-zero-and-empty).
+
+```sql
+WITH readings(value) AS (VALUES (0), (NULL), (9))
+SELECT COUNT(*), COUNT(value), AVG(value) FROM readings;
+-- Expected: 3 rows, 2 present values, average 4.5.
+```
+
+### Test an all-null group and an empty source
+
+One has recorded rows while the other has none. Averaging present values produces a null result in both cases under ordinary SQL behavior. Carry a separate count if the distinction matters.
+
+## sql-sum-with-no-matches
+
+### Distinguish a vanishing total from a missing observation
+
+Values seven and minus seven sum to zero. A filter matching no rows instead produces null for SUM in PostgreSQL. A source of rows whose values are all null also gives a null sum but still has a nonzero row count. See [row counts versus value counts](sql-count-rows-or-present-values).
+
+```sql
+WITH readings(value) AS (VALUES (7), (-7))
+SELECT SUM(value) AS observed_total, SUM(value) FILTER (WHERE value > 10) AS no_match
+FROM readings;
+-- Expected: 0, null.
+```
+
+### Constrain where a default is meaningful
+
+A ledger report may define an empty day's total as zero. An instrument report may need the absence to stay visible. Test an exact cancellation and empty selection together.
+
+## sql-grouping-by-one-column
+
+### Calculate one result row per selected group
+
+Suppose two readings from east have counts four and eight, and one from west has count five. Grouping by region yields east total twelve and west total five. A count or sum across all rows would instead yield one result. See [grouping records with maps](grouped-records-with-maps).
+
+```sql
+WITH readings(region, amount) AS (VALUES ('east',4), ('west',5), ('east',8))
+SELECT region, SUM(amount) FROM readings GROUP BY region ORDER BY region;
+-- Expected rows: east 12, west 5.
+```
+
+### Account for groups missing from input
+
+An expected region with no source row does not appear just because other regions were grouped. Start from a reference list when a report must display empty groups. Test that case explicitly.
+
+## sql-having-versus-where
+
+### Trace which rows exist when groups are evaluated
+
+In a group A with readings two and nine, a row predicate of at least five removes two before aggregation. Group B with value six survives that filter but can fail a group requirement of total at least eight. See [grouping by one column](sql-grouping-by-one-column).
+
+```sql
+WITH measurements(group_id, amount) AS (VALUES ('A',2), ('A',9), ('B',6))
+SELECT group_id, SUM(amount) FROM measurements WHERE amount >= 5
+GROUP BY group_id HAVING SUM(amount) >= 8;
+-- Expected: group A with sum 9.
+```
+
+### Build a fixture where the order changes the answer
+
+A report wanting full group totals for groups that have any qualifying row must retain the other rows. Compare it with the filtered-input report to confirm which definition is required.
+
+## sql-counting-grouped-related-records
+
+### Count a child field after preserving parents
+
+A left join retains a parent with no child by producing one row containing null child fields. Counting joined rows gives that parent one. Counting a non-null child identifier gives zero and matches the number of actual children. See [left joins and unmatched rows](sql-left-join-unmatched-row).
+
+```sql
+WITH parents(id) AS (VALUES (1), (2)), children(id, parent_id) AS (VALUES (9,1), (10,1))
+SELECT p.id, COUNT(*) AS rows, COUNT(c.id) AS children
+FROM parents p LEFT JOIN children c ON c.parent_id = p.id GROUP BY p.id ORDER BY p.id;
+-- Expected: (1,2,2), (2,1,0).
+```
+
+### Check multiplicity when joining additional tables
+
+Adding a second one-to-many join can multiply child rows. Compare known counts before and after that change. Use a distinct identifier or preaggregation where the query grain requires it.
+
+## sql-inner-join-as-matching-pairs
+
+### Count all matching combinations instead of unique keys
+
+In group east, two orders and three events can match on region alone. The join creates six pairs if every order matches every event. Adding an order ID criterion may narrow the result to the intended associations. See [in-memory joins](maps-and-sets-for-joins).
+
+```text
+Left: (east,L1), (east,L2), (west,L3)
+Right: (east,R1), (east,R2), (east,R3)
+Region equality → six rows with east, none with west
+```
+
+### Establish the key before making a count assertion
+
+Joining on nonunique human labels can multiply rows unexpectedly. Test a duplicate on both sides and an unmatched item. Identify whether output represents a pair, a left entity or an aggregated group.
+
+## sql-left-join-unmatched-row
+
+### Preserve a parent row where no match exists
+
+Two branches have IDs one and two. Only branch one has an office record. A left join from branches keeps both, with office fields null on the unmatched row. This affects filters and counting. See [counting related records](sql-counting-grouped-related-records).
+
+```sql
+WITH branches(id) AS (VALUES (1), (2)), offices(branch_id, code) AS (VALUES (1,'A'))
+SELECT b.id, o.code FROM branches b LEFT JOIN offices o ON o.branch_id = b.id ORDER BY b.id;
+-- Expected: (1,A), (2,null).
+```
+
+### Distinguish absence of a child from a nullable child attribute
+
+A matching office could itself have null code under another schema. Inspect a non-null child identity to detect whether a real match exists. Test both kinds of null.
+
+## sql-left-join-condition-and-where
+
+### Compare condition placement on a parent with an inactive child
+
+Branch one has an active office and branch two an inactive one. Putting active status in the join condition preserves branch two as unmatched. Putting it in WHERE after joining removes branch two from the result. See [row filtering](sql-filtering-rows-by-a-predicate).
+
+```text
+Filter in ON: branch 1 with office, branch 2 with null office
+Filter in WHERE: only branch 1
+A branch with no office at all also needs an explicit test
+```
+
+### Tie the query to the report's question
+
+For all branches and their qualifying offices, require preservation of every branch. For only branches with an active office, an inner join or existence check may state the intent more directly.
+
+## sql-exists-for-a-related-record
+
+### Return parent rows without adding multiplicities
+
+A catalogue report asks which folders contain any image. Folder one has two images. An existence predicate qualifies folder one once, since it tests whether at least one matching row exists. See [existential tests](universal-and-existential-tests).
+
+```sql
+WITH folders(id) AS (VALUES (1),(2)), files(folder_id, kind) AS (VALUES (1,'image'),(1,'image'),(2,'text'))
+SELECT f.id FROM folders f WHERE EXISTS (
+  SELECT 1 FROM files x WHERE x.folder_id = f.id AND x.kind = 'image'
+);
+-- Expected: folder 1 once.
+```
+
+### Verify the inner query is connected to the parent
+
+Omitting the matching folder ID would allow one image anywhere to qualify every folder. Include one folder with no qualifying image to catch that defect. Test the related filter itself separately.
+
+## sql-not-exists-for-missing-related-rows
+
+### Define which absent match qualifies a parent
+
+A branch counts as missing a weekly report if no report with that branch ID and requested week exists. A report for a different week does not satisfy the condition. See [negating quantified conditions](negating-quantified-conditions).
+
+```text
+Branches 1 and 2
+Reports: branch 1 week 10, branch 2 week 9
+Query for missing week 10 → branch 2 only
+```
+
+### Check a fixture with no reports and one with duplicates
+
+Duplicating a match still disqualifies its parent once under an absence predicate. An empty related table qualifies every parent for that condition. Keep the correlation and filter in the subquery.
+
+## sql-distinct-on-shown-columns
+
+### Predict what disappears when one column is removed
+
+Rows `(north, 7)` and `(north, 9)` differ by identifier. Selecting distinct region returns north once. Selecting distinct region and ID preserves both rows. The selected tuple defines duplicate equality in the result. See [sets and duplicates](set-membership-and-duplicates).
+
+```text
+Input: (north,7), (north,9), (west,12)
+Distinct region: north, west
+Distinct region and id: all three pairs
+```
+
+### Decide whether duplicate removal hides a join defect
+
+A distinct query can be intentional for unique labels. If a join is unexpectedly many-to-many, suppressing duplicate display values may disguise multiplicity that still affects totals. Test the intended grain with associated IDs.
+
+## sql-union-and-union-all
+
+### Show how equal rows lose multiplicity
+
+Two data sources contribute labels A, B and B, C. UNION ALL returns four rows including both occurrences of B. UNION returns the set of three projected labels. If source history matters, add a source attribute or retain repeated events. See [sets versus sequences](sets-and-sequences-distinct).
+
+```text
+Source one: A,B
+Source two: B,C
+UNION ALL count: 4
+UNION count: 3
+```
+
+### Specify a final order independently
+
+A set operation does not promise that one source's rows appear first. Apply a final ordering if the caller needs it. Test a duplicate within one input and across both.
+
+## sql-count-distinct-versus-grouping
+
+### Decide whether to return one count or a breakdown
+
+For labels A, A, B and null, a distinct count on the expression finds two non-null labels. Grouping by label can return groups A, B and a group for null. The reports serve different questions. See [counting rows and present values](sql-count-rows-or-present-values).
+
+```text
+Input labels: A,A,B,null
+COUNT(DISTINCT label) → 2
+GROUP BY label with COUNT(*) → A:2, B:1, null:1
+```
+
+### Keep normalization and scope visible
+
+Distinctness applies under the selected comparison rules and within the current filter. A model storing several spellings may require a normalized key. Test empty and duplicate-heavy inputs.
+
+## sql-case-for-derived-labels
+
+### Place overlapping conditions in priority order
+
+A case expression can label scores of at least ninety top and scores of at least seventy pass. Ninety-two satisfies both comparisons, so the top branch needs to be earlier if that is the label intended. See [conditional chains](exclusive-conditional-chains).
+
+```sql
+WITH scores(score) AS (VALUES (65),(75),(92))
+SELECT score, CASE WHEN score >= 90 THEN 'top' WHEN score >= 70 THEN 'pass' ELSE 'low' END
+FROM scores ORDER BY score;
+-- Expected: low, pass, top in score order.
+```
+
+### Check exact thresholds and unknown inputs
+
+Add scores seventy and ninety to test boundary inclusion. A null input may reach the fallback because neither comparison is true. Define a separate label if missing scores need to remain visible.
+
+## sql-coalesce-with-domain-meaning
+
+### Substitute only when the fallback is justified
+
+An expense report can display null sums for missing measurements, or zero for days known to have no bills. `COALESCE` picks the first non-null expression. A stored zero is already present and survives. See [missing, empty and zero values](unset-empty-zero).
+
+```text
+COALESCE(NULL, 5) → 5
+COALESCE(0, 5) → 0
+COALESCE(NULL, NULL, 7) → 7
+```
+
+### Preserve evidence when absence has a separate meaning
+
+Replacing null in every query can hide incomplete data. A report can carry an accompanying count of present observations. Test a genuinely observed zero and a missing value side by side.
+
+## sql-window-keeps-detail-rows
+
+### Attach a group summary to every qualifying detail row
+
+Two readings in group north have values three and seven. A window sum partitioned by group can append total ten to both rows, retaining their IDs. Grouping with a plain aggregate returns one north row. See [grouping by one column](sql-grouping-by-one-column).
+
+```sql
+WITH reads(id, region, value) AS (VALUES (1,'north',3),(2,'north',7),(3,'west',5))
+SELECT id, value, SUM(value) OVER (PARTITION BY region) AS region_total FROM reads ORDER BY id;
+-- Expected: (1,3,10), (2,7,10), (3,5,5).
+```
+
+### Inspect how pre-window filters change the result
+
+A WHERE predicate can remove detail rows before window aggregates see them. If a display filter should leave a group total based on full original data, use a suitable outer query. Test a group of two and a singleton.
+
+## sql-row-number-per-group
+
+### Break ties while producing per-group positions
+
+To rank work in two queues, partition by queue ID and order by descending priority and ascending stable task ID. The highest priority in each queue gets row number one. Equal priority within a queue uses its task ID. See [two-column ordering](sql-order-by-two-fields).
+
+```text
+Queue A: ID 7 priority 9 → position 1
+Queue A: ID 8 priority 9 → position 2
+Queue B: ID 9 priority 8 → position 1
+```
+
+### Use an outer filter to select based on computed rank
+
+A query can compute row numbers in a subquery and select position one outside it. Decide whether ties get distinct positions or a shared rank. Test two equal keys in the same partition.
+
+## sql-running-total-with-window-order
+
+### Make peer rows and the window frame explicit
+
+Entries with amounts three, four and negative two produce running totals three, seven and five in ID order. If timestamps tie, ordering by timestamp alone may give peers the same total under a default range frame. Use a deterministic tie-break and an explicit rows frame for a record-by-record total. See [prefix totals](prefix-total-scan).
+
+```sql
+WITH entries(id, amount) AS (VALUES (1,3), (2,4), (3,-2))
+SELECT id, SUM(amount) OVER (ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+FROM entries ORDER BY id;
+-- Expected totals: 3, 7, 5.
+```
+
+### Test both ties and resets between partitions
+
+An accounting group can restart the total by partitioning on account. Test a negative adjustment, tied timestamps and a second account.
+
+## sql-example-with-a-cte
+
+### Give an intermediate result a useful row grain
+
+A report can compute one total per region in a common table expression and then select high totals. Naming the intermediate result makes its grouping visible without creating a permanent table. See [grouping by region](sql-grouping-by-one-column).
+
+```sql
+WITH reads(region, amount) AS (VALUES ('east',3), ('east',8), ('west',2)),
+totals AS (SELECT region, SUM(amount) AS amount FROM reads GROUP BY region)
+SELECT region, amount FROM totals WHERE amount > 10;
+-- Expected: east, 11.
+```
+
+### Check optimizer behavior when performance matters
+
+Some uses of common table expressions can be inlined, while others can be evaluated separately according to engine and query rules. Use a query plan to test performance, independently of confirming the output.
+
+## sql-using-a-join-after-aggregation
+
+### Avoid multiplication across independent child lists
+
+An order has two lines and three shipment events. Joining both child tables directly on order ID produces six combinations. Summing line amounts there repeats each line three times. Aggregate each child relation at order grain before combining summaries. See [row granularity](sql-row-granularity-in-design).
+
+```text
+Lines: 4 and 6 → total 10
+Events: 3 → event count 3
+Expanded join sums line amounts to 30
+Join the separate order-level summaries to retain 10 and 3
+```
+
+### Decide how childless orders should appear
+
+A grouped child query alone does not create a zero-child summary. A left join from orders can preserve the parent. Apply zero or missing defaults according to the meaning of the aggregate.
+
+## sql-filtering-text-and-numeric-columns
+
+### Compare visibly different orderings on concrete rows
+
+Text labels seven and twelve can sort as `"12"` before `"7"` under simple lexical ordering. Numeric values sort seven first. A where filter should use the comparison appropriate to the stored type and domain. See [text versus numeric ordering](lexicographic-and-numeric-order).
+
+```text
+Text labels "12","7" → lexical order 12,7
+Integer values 12,7 → numeric order 7,12
+If "007" is an identifier, parsing it as a number loses leading zeros
+```
+
+### Validate before converting legacy values
+
+One malformed text value can cause a numeric conversion query to fail. Plan cleaning and indexing appropriate to the database you use. Test leading zeros and nonnumeric text.
+
+## sql-calculating-a-rate-from-counts
+
+### Make the numerator, denominator and division type visible
+
+If three of eight records qualify, a numeric rate is 0.375. Integer division in some databases can truncate this to zero for integer operands. Decide what an empty denominator means and handle it explicitly. See [combining unequal group rates](group-rates-and-overall-rates).
+
+```sql
+WITH stats(successes, observations) AS (VALUES (3,8), (0,0))
+SELECT successes * 1.0/NULLIF(observations,0) AS rate FROM stats ORDER BY observations DESC;
+-- Expected: 0.375, null.
+```
+
+### Preserve the counts needed to recompute summaries
+
+Rounding a percentage for display should not replace its underlying counts. Test no observations, zero successes with observations, and a noninteger result.
+
+## sql-counting-by-day-in-a-time-zone
+
+### Convert an instant before extracting a calendar date
+
+A record stored at 23:30 UTC on Monday belongs to Tuesday in a location whose offset is plus two hours at that instant. A report grouping by local calendar day should convert to the selected zone while preserving the underlying instant. See [instant and local date](sql-instant-versus-local-date).
+
+```text
+UTC observed day: Monday
+Local time under +02:00: Tuesday 01:30
+Group choice changes the bucket
+```
+
+### Test daylight rules and boundary crossing
+
+An offset for one instant need not apply throughout the year in a named zone. Use the database's supported zone conversion and include two records separated by a local midnight.
+
+## sql-page-cursor-for-two-ordered-columns
+
+### Compare against the cursor using the actual sort directions
+
+With newest day first and ID ascending within a day, rows after day five and ID twenty include older days or the same day with a larger ID. A tuple comparison using the same direction for both columns does not express that mixed order. See [cursor pagination](web-cursor-at-the-last-seen-item).
+
+```text
+Cursor (day=5, id=20)
+Eligible: (5,22), (4,3)
+Ineligible: (5,18), (6,1)
+Predicate: day < 5 OR (day = 5 AND id > 20)
+```
+
+### Verify transitions within ties as well as across days
+
+Query and displayed order must agree. If sort fields can be null, define their order explicitly and adjust the continuation. Test several pages from a fixed fixture before testing concurrent updates.
+
+## sql-using-queries-to-verify-a-data-migration
+
+### Check identities and representative values as well as total counts
+
+A migration converts durations from seconds to milliseconds. Equal row counts before and after cannot expose a uniform factor error. Check old and new values by stable identity and inspect exceptions such as absent durations. See [units in database columns](sql-storing-units-in-a-table).
+
+```text
+Row A: 2 seconds → 2000 milliseconds
+Row B: 0 seconds → 0 milliseconds
+Row C: missing → stays missing under chosen policy
+Aggregate counts by migration state and investigate differences
+```
+
+### Test with older rows and normal application readers
+
+A query-level check can confirm the transformed data. A page or export reading it verifies the consumer uses the right unit. Include a dry run and compare identity preservation.
+
+## sql-reading-results-from-a-known-fixture
+
+### Build a tiny fixture that makes a join defect visible
+
+For a book report, choose one author with two books and one author with none. Write the expected two counts by hand. A query returning only rows for the first author exposed an inner-join mistake if every author should appear. See [left-join preservation](sql-left-join-unmatched-row).
+
+```text
+Author A → books 7 and 9 → count 2
+Author B → no books → count 0
+Expected output includes both authors
+```
+
+### Use local fixture data the query cannot reinterpret by accident
+
+Distinct names and unequal numeric values help show swapped roles. Include a filter boundary and verify exact rows and order if order is part of the contract.

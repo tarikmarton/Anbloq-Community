@@ -1,0 +1,12 @@
+{% load i18n %}
+<div
+  data-notification-preview
+  data-count="{% if unread_notification_count > 99 %}99+{% elif unread_notification_count %}{{ unread_notification_count }}{% endif %}"
+  data-label="{% trans 'Notifications' %}{% if unread_notification_count %}: {{ unread_notification_count }} {% trans 'Unread' %}{% endif %}"
+>
+  {% if notifications %}
+    {% include "accounts/components/notification_items.html" with compact=True %}
+  {% else %}
+    <p class="notification-popover__status">{% trans "No notifications" %}</p>
+  {% endif %}
+</div>

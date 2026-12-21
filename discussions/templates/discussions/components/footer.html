@@ -1,0 +1,11 @@
+{% load i18n %}
+<footer class="site-footer" aria-label="{% trans 'Information' %}">
+  <nav>
+    <a href="{% url 'about' %}">{% trans "About" %}</a>
+    {% include "discussions/components/legal_links.html" %}
+    {% if source_url %}<a href="{{ source_url }}" rel="external">{% trans "Source" %}</a>{% endif %}
+    {% if not user.is_authenticated %}
+      <a href="{% url 'guest_content_settings' %}?next={{ request.get_full_path|urlencode }}">{% trans "NSFW content" %}</a>
+    {% endif %}
+  </nav>
+</footer>
