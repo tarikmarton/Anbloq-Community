@@ -9,7 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from ..forms import PostForm, SearchForm, TraceForm
+from ..forms import PostForm, TraceForm
 from ..models import Category, Post, Prediction
 
 
@@ -32,11 +32,10 @@ class RetiredPredictionTests(TestCase):
             self.assertEqual(self.client.get(path).status_code, 404)
             self.assertEqual(self.client.post(path, {"verdict": "correct"}).status_code, 404)
 
-    def test_creation_search_profile_and_post_have_no_prediction_controls(self):
+    def test_creation_profile_and_post_have_no_prediction_controls(self):
         for form in (PostForm(user=self.author), TraceForm(user=self.author)):
             self.assertNotIn("prediction_claim", form.fields)
             self.assertNotIn("prediction_resolves_on", form.fields)
-        self.assertNotIn("prediction", dict(SearchForm().fields["type"].choices))
         self.assertNotContains(self.client.get(self.post.get_absolute_url()), 'id="prediction"')
         self.assertNotContains(self.client.get(reverse("profile", args=[self.author.username])), "Prediction record")
 

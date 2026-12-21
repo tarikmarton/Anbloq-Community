@@ -20,12 +20,7 @@
           "@type": "WebSite",
           "name": "Anbloq",
           "url": "{{ site_url }}{% url 'home' %}",
-          "description": "{% filter escapejs %}{% trans 'Anbloq is a durable archive-first discussion platform for politics, technology, gaming, movies and television, internet culture, and music.' %}{% endfilter %}",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "{{ site_url }}{% url 'search' %}?q={search_term_string}",
-            "query-input": "required name=search_term_string"
-          }
+          "description": "{% filter escapejs %}{% trans 'Anbloq is a durable archive-first discussion platform for politics, technology, gaming, movies and television, internet culture, and music.' %}{% endfilter %}"
         },
         {
           "@type": "Organization",

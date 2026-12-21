@@ -20,7 +20,6 @@ from ..models import (
 )
 from .common import (
     active_trace_groups,
-    archive_presets,
     get_platform_stats,
     post_queryset,
     sorted_posts,
@@ -142,7 +141,6 @@ def home(request):
         .filter(post_count__gt=0)
         .order_by("-post_count", "name")[:12],
         "stats": get_platform_stats(),
-        "archive_presets": archive_presets(),
     }
     return render(request, "discussions/home.html", context)
 

@@ -7,26 +7,6 @@ from discussions.feeds import ForumFeed, LatestBlogsFeed, MemberFeed, TagFeed, a
 urlpatterns = [
     path("", views.home, name="home"),
     path("content-settings/", views.guest_content_settings, name="guest_content_settings"),
-    path("archive/", views.archive, name="archive"),
-    path("archive/traces/", views.archive, {"preset": "traces"}, name="archive_traces"),
-    path(
-        "archive/on-this-day/",
-        views.archive,
-        {"preset": "on_this_day"},
-        name="archive_on_this_day",
-    ),
-    path("archive/oldest/", views.archive, {"preset": "oldest"}, name="archive_oldest"),
-    path(
-        "archive/revived/", views.archive, {"preset": "revived"}, name="archive_revived"
-    ),
-    path(
-        "archive/controversial/",
-        views.archive,
-        {"preset": "controversial"},
-        name="archive_controversial",
-    ),
-    path("archive/ruins/", views.archive, {"preset": "ruins"}, name="archive_ruins"),
-    path("search/", views.search, name="search"),
     path("blogs/new/", views.create_post, name="create_post"),
     path("blogs/editor/preview/", preview_post, name="preview_post"),
     path("blogs/editor/media-config/", editor_media_config, name="editor_media_config"),

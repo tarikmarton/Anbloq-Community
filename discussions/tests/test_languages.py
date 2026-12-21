@@ -87,9 +87,9 @@ class LanguageIntegrationTests(TestCase):
                     self.assertContains(response, f'<option value="{code}" lang="{code}"')
 
     def test_changing_language_removes_the_old_explicit_query_language(self):
-        response = self.client.get(reverse("search"), {"lang": "ar", "q": "archive", "page": "2"})
+        response = self.client.get(reverse("knowledge"), {"lang": "ar", "q": "archive", "page": "2"})
         next_url = response.context["language_switch_next"]
-        self.assertEqual(next_url, reverse("search") + "?q=archive&page=2")
+        self.assertEqual(next_url, reverse("knowledge") + "?q=archive&page=2")
         result = self.client.post(reverse("set_language"), {"language": "fr", "next": next_url}, follow=True)
         self.assertEqual(self.client.cookies[settings.LANGUAGE_COOKIE_NAME].value, "fr")
         self.assertEqual(result["Content-Language"], "fr")

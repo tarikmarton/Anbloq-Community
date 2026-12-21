@@ -15,7 +15,6 @@ from .common import (
     validate_hex_color,
     validate_spam_text,
 )
-from .discovery import ArchiveFilterForm, SearchForm
 from .posts import CommentForm, PostForm, TraceForm
 
 _MOVED_FORMS = {
@@ -49,7 +48,6 @@ def __getattr__(name):
 __all__ = [
     "AccountSettingsForm",
     "AppearanceSettingsForm",
-    "ArchiveFilterForm",
     "BanUserForm",
     "CommentForm",
     "ExternalThreadForm",
@@ -73,7 +71,6 @@ __all__ = [
     "SORT_CHOICES",
     "SpamTrapMixin",
     "SafetySettingsForm",
-    "SearchForm",
     "SitePolicyForm",
     "validate_hex_color",
     "validate_spam_text",

@@ -21,7 +21,7 @@
       <a class="post-actions__item" href="{% url 'report_post' post.slug %}">{% icon "scale" %}<span>{% trans "Report" %}</span></a>
     {% endif %}
     {% if user == post.author or can_manage_posts %}
-      {% trans "Delete this blog? It will leave an archive placeholder." as delete_confirm %}
+      {% trans "Delete this blog?" as delete_confirm %}
       <form method="post" action="{% url 'delete_post' post.slug %}" data-confirm="{{ delete_confirm }}">
         {% csrf_token %}
         <button class="post-actions__item post-actions__item--danger" type="submit">{% icon "trash-2" %}<span>{% trans "Delete" %}</span></button>

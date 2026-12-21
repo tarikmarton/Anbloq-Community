@@ -98,8 +98,8 @@ msgstr "पुष्टि करने के लिए अपना यूज�
 msgid "Also delete my blogs, comments, and reviews"
 msgstr "मेरे ब्लॉग, टिप्पणियाँ और समीक्षाएँ भी हटा दें"
 
-msgid "If you leave this off, your public posts stay in the archive under an anonymous placeholder name."
-msgstr "यदि आप इसे नहीं चुनते हैं, तो आपकी सार्वजनिक पोस्ट एक अज्ञात नाम (एनोनिमस प्लेसहोल्डर) के तहत आर्काइव में बनी रहेंगी।"
+msgid "If you leave this off, your public posts remain visible under an anonymous placeholder name."
+msgstr "यह विकल्प बंद रखने पर आपकी सार्वजनिक पोस्ट किसी अनाम नाम से दिखाई देती रहेंगी।"
 
 msgid "I understand that this cannot be undone"
 msgstr "मैं समझता हूँ कि इसे वापस पहले जैसा नहीं किया जा सकता"
@@ -3161,8 +3161,8 @@ msgstr "पोस्ट मैनेज करें"
 msgid "Edit"
 msgstr "एडिट करें"
 
-msgid "Delete this blog? It will leave an archive placeholder."
-msgstr "क्या इस ब्लॉग को डिलीट करना चाहते हैं? यह आर्काइव में एक प्लेसहोल्डर छोड़ देगा।"
+msgid "Delete this blog?"
+msgstr "यह पोस्ट हटाएँ?"
 
 msgid "PDF"
 msgstr "PDF"
@@ -3513,8 +3513,8 @@ msgstr "चर्चा का इतिहास बनाए रखते ह�
 msgid "Save changes"
 msgstr "बदलाव सेव करें"
 
-msgid "Blog deleted. A placeholder remains in the archive."
-msgstr "ब्लॉग हटा दिया गया है। आर्काइव में एक प्लेसहोल्डर मौजूद है।"
+msgid "Blog deleted."
+msgstr "पोस्ट हटा दी गई है।"
 
 msgid "A forum must exist before you can publish a story."
 msgstr "कोई स्टोरी पब्लिश करने से पहले एक फोरम का होना ज़रूरी है।"
@@ -4380,8 +4380,8 @@ msgstr "अटैचमेंट हटाएं"
 msgid "Lock discussion"
 msgstr "चर्चा को लॉक करें"
 
-msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden from feeds and search."
-msgstr "इसे चालू करने का मतलब है कि आपकी उम्र 18 साल या उससे ज़्यादा है। अगर यह बंद है, तो NSFW पोस्ट और +18 फ़ोरम फ़ीड और सर्च में नहीं दिखेंगे।"
+msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden."
+msgstr "इस विकल्प को चालू करके आप पुष्टि करते हैं कि आपकी उम्र कम से कम 18 वर्ष है। इसे बंद रखने पर NSFW पोस्ट और +18 फ़ोरम छिपे रहेंगे।"
 
 msgid "Ban account"
 msgstr "अकाउंट को बैन करें"
@@ -4521,8 +4521,8 @@ msgid "Anbloq: decision on your report"
 msgstr "Anbloq: आपकी रिपोर्ट पर निर्णय"
 
 #, python-format
-msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden and an archive placeholder with the reason stays visible. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
-msgstr "Anbloq पर आपकी %(kind)s को हटा दिया गया है। \n\nकंटेंट: %(url)s\nकारण: %(reason)s\nनिर्णय: समीक्षा के बाद एक मॉडरेटर द्वारा लिया गया। \n\nकंटेंट को छिपा दिया गया है और कारण के साथ एक आर्काइव प्लेसहोल्डर दिखाई देता रहेगा। यदि आपको लगता है कि यह निर्णय गलत है, तो इस ईमेल का उत्तर दें या 'इंप्रिंट' (imprint) में दिए गए पते के माध्यम से हमसे संपर्क करें। आप विवाद समाधान के लिए किसी बाहरी संस्था या अदालत का भी सहारा ले सकते हैं।"
+msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
+msgstr "Anbloq पर आपकी %(kind)s को हटा दिया गया है। \n\nकंटेंट: %(url)s\nकारण: %(reason)s\nनिर्णय: समीक्षा के बाद एक मॉडरेटर द्वारा लिया गया। \n\nकंटेंट छिपा दिया गया है। यदि आपको लगता है कि यह निर्णय गलत है, तो इस ईमेल का उत्तर दें या 'इंप्रिंट' (imprint) में दिए गए पते के माध्यम से हमसे संपर्क करें। आप विवाद समाधान के लिए किसी बाहरी संस्था या अदालत का भी सहारा ले सकते हैं।"
 
 msgid "Anbloq: your content was removed"
 msgstr "Anbloq: आपका कंटेंट हटा दिया गया है"

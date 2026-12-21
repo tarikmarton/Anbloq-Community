@@ -98,8 +98,8 @@ msgstr "Escribe tu nombre de usuario para confirmar"
 msgid "Also delete my blogs, comments, and reviews"
 msgstr "Eliminar también mis blogs, comentarios y reseñas"
 
-msgid "If you leave this off, your public posts stay in the archive under an anonymous placeholder name."
-msgstr "Si no marcas esta opción, tus publicaciones públicas permanecerán en el archivo bajo un nombre genérico anónimo."
+msgid "If you leave this off, your public posts remain visible under an anonymous placeholder name."
+msgstr "Si dejas esta opción desactivada, tus publicaciones públicas seguirán visibles con un nombre anónimo."
 
 msgid "I understand that this cannot be undone"
 msgstr "Entiendo que esta acción no se puede deshacer"
@@ -3161,8 +3161,8 @@ msgstr "Gestionar publicación"
 msgid "Edit"
 msgstr "Editar"
 
-msgid "Delete this blog? It will leave an archive placeholder."
-msgstr "¿Eliminar este blog? Se mantendrá un marcador de posición en el archivo."
+msgid "Delete this blog?"
+msgstr "¿Eliminar esta publicación?"
 
 msgid "PDF"
 msgstr "PDF"
@@ -3513,8 +3513,8 @@ msgstr "Actualiza el título, el foro, las etiquetas o el contenido, manteniendo
 msgid "Save changes"
 msgstr "Guardar cambios"
 
-msgid "Blog deleted. A placeholder remains in the archive."
-msgstr "Blog eliminado. En el archivo permanece un marcador de posición."
+msgid "Blog deleted."
+msgstr "Publicación eliminada."
 
 msgid "A forum must exist before you can publish a story."
 msgstr "Debe existir un foro antes de poder publicar una historia."
@@ -4380,8 +4380,8 @@ msgstr "Eliminar archivos adjuntos"
 msgid "Lock discussion"
 msgstr "Bloquear debate"
 
-msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden from feeds and search."
-msgstr "Al activar esta opción, confirmas que tienes 18 años o más. Si está desactivada, las publicaciones NSFW y el foro +18 permanecerán ocultos en los feeds y en las búsquedas."
+msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden."
+msgstr "Al activar esta opción, confirmas que tienes al menos 18 años. Si la dejas desactivada, las publicaciones NSFW y el foro +18 permanecen ocultos."
 
 msgid "Ban account"
 msgstr "Vetar cuenta"
@@ -4521,8 +4521,8 @@ msgid "Anbloq: decision on your report"
 msgstr "Anbloq: decisión sobre tu denuncia"
 
 #, python-format
-msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden and an archive placeholder with the reason stays visible. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
-msgstr "Tu %(kind)s en Anbloq ha sido eliminado.\n\nContenido: %(url)s\nMotivo: %(reason)s\nDecisión: tomada por un moderador tras una revisión.\n\nEl contenido permanece oculto, pero se muestra un aviso en el archivo que indica el motivo de la eliminación. Si consideras que esta decisión es incorrecta, responde a este correo electrónico o ponte en contacto con nosotros a través de la dirección que aparece en el aviso legal. También puedes recurrir a un organismo de resolución extrajudicial de conflictos o a los tribunales."
+msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
+msgstr "Tu %(kind)s en Anbloq ha sido eliminado.\n\nContenido: %(url)s\nMotivo: %(reason)s\nDecisión: tomada por un moderador tras una revisión.\n\nEl contenido permanece oculto. Si consideras que esta decisión es incorrecta, responde a este correo electrónico o ponte en contacto con nosotros a través de la dirección que aparece en el aviso legal. También puedes recurrir a un organismo de resolución extrajudicial de conflictos o a los tribunales."
 
 msgid "Anbloq: your content was removed"
 msgstr "Anbloq: tu contenido ha sido eliminado"

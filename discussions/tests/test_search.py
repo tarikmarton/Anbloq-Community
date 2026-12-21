@@ -1,15 +1,18 @@
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
-from django.urls import reverse
 
 from ..models import Category, Comment, Post, Tag
 from ..models.taxonomy import ADULT_FORUM_SLUG
-from ..search import PostFilters, parse_query, search_posts
+from ..search import (
+    PostFilters, parse_query, search_comments, search_forums, search_people,
+    search_posts, search_tags, suggest_correction,
+)
 
 
-def blog_titles(response):
-    return [post.title for post in response.context["posts"]]
+def blog_titles(results):
+    posts = Post.objects.in_bulk(hit.pk for hit in results.hits)
+    return [posts[hit.pk].title for hit in results.hits]
 
 
 class SearchQueryParsingTests(TestCase):
@@ -55,8 +58,8 @@ class SearchRelevanceTests(TestCase):
             title=title, content=content, author=self.author, category=category, **extra
         )
 
-    def search(self, query, **params):
-        return self.client.get(reverse("search"), {"q": query, "tab": "blogs", **params})
+    def search(self, query):
+        return search_posts(parse_query(query), PostFilters(), include_nsfw=False)
 
     def test_words_match_whole_words_and_word_starts_only(self):
         self.post("Warning signs in parliament", "A warning about procedure.")
@@ -127,52 +130,41 @@ class SearchRelevanceTests(TestCase):
 
         self.assertEqual(blog_titles(self.search("festival")), [])
 
-    def test_results_explain_why_they_matched_and_escape_markup(self):
-        self.post("<script>alert(1)</script> Minecraft", "Minecraft history.", category=self.gaming)
+    def test_results_explain_title_matches(self):
+        self.post("Minecraft timeline", "Minecraft history.", category=self.gaming)
+        hit = self.search("minecraft").hits[0]
+        self.assertEqual(hit.relevance, 100)
+        self.assertIn("title: minecraft", hit.reasons)
+        self.assertIn(("Minecraft", True), hit.title)
 
-        response = self.search("minecraft")
-
-        self.assertContains(response, "Relevance 100 %")
-        self.assertContains(response, "title: minecraft")
-        self.assertContains(response, "&lt;script&gt;")
-        self.assertNotContains(response, "<script>alert(1)</script>")
-
-    def test_comments_tab_links_to_the_comment(self):
+    def test_comment_matches(self):
         post = self.post("Archive policy", "How long should threads stay?")
         comment = Comment.objects.create(
             post=post, author=self.author, content="Preservation matters more than tidiness."
         )
-
-        response = self.client.get(reverse("search"), {"q": "preservation", "tab": "comments"})
-
-        self.assertContains(response, f"#comment-{comment.pk}")
-        self.assertEqual(response.context["counts"]["comments"], 1)
+        results = search_comments(parse_query("preservation"), PostFilters(), include_nsfw=False)
+        self.assertEqual([hit.pk for hit in results.hits], [comment.pk])
 
     def test_misspelled_word_is_corrected_when_nothing_matches(self):
         self.post("Minecraft server history", "Old worlds.", category=self.gaming)
-
-        response = self.client.get(reverse("search"), {"q": "minecarft"})
-
-        self.assertEqual(response.context["corrected_from"], "minecarft")
-        self.assertEqual(blog_titles(response), ["Minecraft server history"])
-
-        exact = self.client.get(reverse("search"), {"q": "minecarft", "exact": "1"})
-        self.assertEqual(exact.context["counts"]["all"], 0)
+        parsed = parse_query("minecarft")
+        results = search_posts(parsed, PostFilters(), include_nsfw=False)
+        self.assertEqual(results.count, 0)
+        self.assertEqual(suggest_correction(parsed, results.term_counts), "minecraft")
 
     def test_exact_username_is_a_direct_hit(self):
-        response = self.client.get(reverse("search"), {"q": "archivist"})
+        people = search_people(parse_query("archivist"))
+        self.assertEqual(people[0], self.author)
+        self.assertIn("exact username", people[0].search_reasons)
 
-        self.assertEqual(response.context["direct_hits"][0][0], "person")
-        self.assertContains(response, "exact username")
-
-
-class SearchNavigationTests(TestCase):
-    def test_search_has_its_own_header_tab(self):
-        response = self.client.get(reverse("search"))
-
-        self.assertContains(response, "Search syntax")
-        self.assertContains(
-            response,
-            f'<a href="{reverse("search")}" aria-current="page">',
-        )
-        self.assertContains(response, '<meta name="robots" content="noindex, follow">')
+    def test_hidden_categories_are_filtered_before_ranking(self):
+        post = self.post("Filtered writing", "Hidden content", category=self.gaming)
+        post.tags.add(Tag.objects.create(name="FilteredWriting"))
+        Comment.objects.create(post=post, author=self.author, content="Filtered writing response")
+        hidden = (self.gaming.slug,)
+        filters = PostFilters(hidden_category_slugs=hidden)
+        parsed = parse_query("Filtered writing")
+        for lookup in (search_posts, search_comments):
+            self.assertEqual(lookup(parsed, filters, include_nsfw=True, show_all=True).count, 0)
+        for lookup, query in ((search_tags, "FilteredWriting"), (search_forums, "Gaming")):
+            self.assertEqual(lookup(parse_query(query), include_nsfw=True, hidden_category_slugs=hidden), [])

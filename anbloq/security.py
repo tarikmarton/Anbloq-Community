@@ -87,7 +87,7 @@ class AbuseProtectionMiddleware(MiddlewareMixin):
                 scope = "library_download" if name in {"stream", "download", "shared_stream", "shared_download"} else "library_read"
             elif name in {"post_pdf", "post_share_image", "download_premium_upload"}:
                 scope = "export"
-            elif name in {"search", "knowledge_search"}:
+            elif name == "knowledge_search":
                 scope = "search"
         if match.namespace == "library" and not name.startswith("shared"):
             if not request.user.is_authenticated:

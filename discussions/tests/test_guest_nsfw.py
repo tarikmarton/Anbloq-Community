@@ -76,11 +76,9 @@ class GuestNsfwTests(TestCase):
         urls = [
             (reverse("home"), {}),
             (reverse("home"), {"feed_fragment": "1"}),
-            (reverse("archive"), {}),
             (self.category.get_absolute_url(), {}),
             (self.tag.get_absolute_url(), {}),
             (reverse("profile", args=[self.author.username]), {}),
-            (reverse("search"), {"q": "marked", "tab": "blogs"}),
             (self.post.get_absolute_url(), {}),
         ]
         for url, params in urls:

@@ -18,7 +18,7 @@ from billing.models import BillingCustomer, Subscription
 from knowledge.wikipedia import IMPORT_VERSION, _article_sections, _wikimedia_image
 from sources.importer import SourceCandidate, import_sources_for_rule
 
-from ..forms import ArchiveFilterForm, PostForm
+from ..forms import PostForm
 from ..models import (
     Category,
     Comment,
@@ -169,7 +169,7 @@ class MvpFlowTests(TestCase):
         self.assertContains(final_page, "data-feed-end")
         self.assertNotContains(final_page, "data-feed-next")
 
-    def test_feed_omits_filters_and_archive_avoids_redundant_filters(self):
+    def test_feed_omits_redundant_filters(self):
         home_response = self.client.get(reverse("home"))
         self.assertNotContains(home_response, "Refine feed")
         self.assertNotContains(home_response, 'filter-bar--feed')
@@ -189,13 +189,6 @@ class MvpFlowTests(TestCase):
         )
         self.assertTrue(filtered_response.context["has_active_feed_filters"])
         self.assertNotContains(filtered_response, "Clear filters")
-
-        archive_response = self.client.get(reverse("archive"))
-        self.assertNotContains(archive_response, "filter-bar archive-filter")
-        self.assertNotContains(archive_response, "Adjust the archive filters")
-
-        empty_archive_response = self.client.get(reverse("archive_revived"))
-        self.assertContains(empty_archive_response, "No archived blogs match this view")
 
     def test_active_feed_orders_by_latest_visible_activity(self):
         older_active_post = Post.objects.create(
@@ -309,7 +302,7 @@ class MvpFlowTests(TestCase):
         feed_response = self.client.get(reverse("home"))
         detail_response = self.client.get(self.post.get_absolute_url())
         profile_response = self.client.get(reverse("profile", args=[self.user.username]))
-        search_response = self.client.get(reverse("search"), {"q": self.user.username})
+        forum_response = self.client.get(self.category.get_absolute_url())
         self.client.force_login(self.user)
         report_response = self.client.get(reverse("report_comment", args=[comment.pk]))
 
@@ -317,7 +310,7 @@ class MvpFlowTests(TestCase):
             feed_response,
             detail_response,
             profile_response,
-            search_response,
+            forum_response,
             report_response,
         ):
             self.assertContains(response, "premium-verification-badge")
@@ -454,9 +447,7 @@ class MvpFlowTests(TestCase):
         home_response = self.client.get(reverse("home"))
         self.assertNotContains(home_response, self.post.title)
 
-        ruins_response = self.client.get(reverse("archive_ruins"))
-        self.assertContains(ruins_response, self.post.title)
-        self.assertContains(ruins_response, "[removed: deleted]")
+        self.assertEqual(self.client.get(self.post.get_absolute_url()).status_code, 404)
 
     def test_user_can_upvote_and_downvote_post(self):
         self.client.login(username="analyst", password="test-pass-123")
@@ -1133,75 +1124,6 @@ class MvpFlowTests(TestCase):
         self.assertContains(premium_response, "image/gif")
         self.assertContains(premium_response, "GIFs use the full frame.")
 
-    def test_archive_page_loads_with_sorting(self):
-        response = self.client.get(reverse("archive"), {"sort": "discussed"})
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.post.title)
-        self.assertContains(response, "Most discussed")
-
-    def test_archive_uses_one_navigation_filters_and_standard_post_list(self):
-        response = self.client.get(reverse("archive"))
-        self.assertContains(response, 'class="archive-layout"', count=1)
-        self.assertContains(response, 'class="side-panel forum-panel"', count=1)
-        self.assertContains(response, 'class="side-panel insight-panel"', count=1)
-        self.assertContains(response, 'class="archive-navigation"', count=1)
-        self.assertContains(response, 'class="archive-filters"', count=1)
-        self.assertContains(response, reverse("archive_ruins"))
-        self.assertNotContains(response, reverse("user_graveyard"))
-        self.assertNotContains(response, "/predictions/")
-        self.assertNotContains(response, 'class="archive-timeline"')
-        self.assertContains(response, self.post.title)
-
-    def test_archive_ranked_sort_is_selected_in_filter(self):
-        response = self.client.get(reverse("archive_controversial"))
-        self.assertEqual(response.context["form"]["sort"].value(), "controversial")
-        self.assertContains(response, 'value="controversial" selected')
-        self.assertContains(response, self.post.title)
-
-    def test_archive_view_switch_preserves_subject_and_uses_its_default_order(self):
-        tag = Tag.objects.create(name="Democracy")
-        self.post.tags.add(tag)
-        response = self.client.get(reverse("archive"), {
-            "q": "election", "category": self.category.pk, "tag": "Democracy",
-            "sort": "popular", "page": "2", "lang": "en",
-        })
-        view_query = response.context["archive_view_query"]
-        self.assertNotIn("sort=", view_query)
-        self.assertNotIn("page=", view_query)
-        selected = self.client.get(reverse("archive_oldest") + "?" + view_query)
-        self.assertEqual(selected.context["selected_sort"], "oldest")
-        self.assertContains(selected, self.post.title)
-        self.assertEqual(selected.context["form"]["category"].value(), str(self.category.pk))
-        self.assertEqual(selected.context["form"]["tag"].value(), "Democracy")
-        self.assertEqual(selected.context["query"], "election")
-        self.assertIn("lang=en", selected.context["archive_reset_url"])
-
-    def test_archive_preset_pages_load(self):
-        self.post.locked = True
-        self.post.save(update_fields=["locked"])
-
-        for url_name, title in [
-            ("archive_on_this_day", "On This Day"),
-            ("archive_oldest", "Oldest Threads"),
-            ("archive_revived", "Recently Revived"),
-            ("archive_controversial", "Most Controversial"),
-            ("archive_ruins", "Hall of Ruins"),
-            ("user_graveyard", "User Graveyard"),
-        ]:
-            response = self.client.get(reverse(url_name))
-            self.assertEqual(response.status_code, 200)
-            self.assertContains(response, title)
-
-    def test_hall_of_ruins_shows_removed_thread_placeholder(self):
-        self.post.deleted = True
-        self.post.removed_reason = RemovalReason.SPAM
-        self.post.save(update_fields=["deleted", "removed_reason"])
-
-        response = self.client.get(reverse("archive_ruins"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.post.title)
-        self.assertContains(response, "[removed: Spam]")
-
     def test_tag_page_loads(self):
         tag = Tag.objects.create(name="Democracy")
         self.post.tags.add(tag)
@@ -1528,7 +1450,7 @@ class MvpFlowTests(TestCase):
         self.assertNotContains(response, "/pages/java/")
 
     def test_social_navigation_keeps_sources_and_excludes_library(self):
-        response = self.client.get(reverse("archive"))
+        response = self.client.get(self.post.get_absolute_url())
 
         self.assertContains(
             response,
@@ -1975,15 +1897,9 @@ class MvpFlowTests(TestCase):
         self.assertNotIn("business", navigation_slugs)
         self.assertNotIn("artificial-intelligence", navigation_slugs)
 
-    def test_new_post_and_archive_filters_exclude_retired_categories(self):
+    def test_new_post_excludes_retired_categories(self):
         post_forum_slugs = set(
             PostForm().fields["category"].queryset.values_list("slug", flat=True)
-        )
-        archive_forum_slugs = set(
-            ArchiveFilterForm().fields["category"].queryset.values_list(
-                "slug",
-                flat=True,
-            )
         )
 
         for active_slug in (
@@ -1996,10 +1912,8 @@ class MvpFlowTests(TestCase):
             "18-plus",
         ):
             self.assertIn(active_slug, post_forum_slugs)
-            self.assertIn(active_slug, archive_forum_slugs)
         for retired_slug in ("anime", "business", "artificial-intelligence", "horror"):
             self.assertNotIn(retired_slug, post_forum_slugs)
-            self.assertNotIn(retired_slug, archive_forum_slugs)
 
     def test_edit_form_keeps_a_retired_category_for_an_existing_post(self):
         business = Category.objects.get(slug="business")

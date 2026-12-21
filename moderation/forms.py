@@ -55,7 +55,7 @@ class SafetySettingsForm(forms.ModelForm):
         help_texts = {
             "show_nsfw": _(
                 "Turning this on confirms that you are 18 or older. When it is off, NSFW posts "
-                "and the +18 forum stay hidden from feeds and search."
+                "and the +18 forum stay hidden."
             ),
         }
 

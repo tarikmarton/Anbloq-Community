@@ -20,10 +20,7 @@ from discussions.models import (
     Comment,
     Post,
 )
-from discussions.views.common import (
-    archive_presets,
-    request_shows_nsfw,
-)
+from discussions.views.common import request_shows_nsfw
 
 from .forms import (
     BanUserForm,
@@ -170,16 +167,6 @@ def moderate_user(request, username):
             "form": form,
         },
     )
-
-
-def user_graveyard(request):
-    inactive_users = User.objects.filter(is_active=False).order_by("date_joined")[:50]
-    context = {
-        "inactive_users": inactive_users,
-        "inactive_count": User.objects.filter(is_active=False).count(),
-        "archive_presets": archive_presets(),
-    }
-    return render(request, "moderation/user_graveyard.html", context)
 
 
 def report_post(request, slug):

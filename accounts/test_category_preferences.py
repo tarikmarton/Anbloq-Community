@@ -90,7 +90,7 @@ class CategoryPreferenceTests(TestCase):
 
     def test_disabling_parent_hides_children_everywhere_and_only_for_that_user(self):
         self.save_filters([self.politics.slug])
-        for url in [reverse("home"), reverse("archive"), self.eu.get_absolute_url(), self.politics.get_absolute_url()]:
+        for url in [reverse("home"), self.eu.get_absolute_url(), self.politics.get_absolute_url()]:
             with self.subTest(url=url):
                 self.assertNotContains(self.client.get(url), self.normal.title)
         response = self.client.get(reverse("home"))
@@ -108,18 +108,8 @@ class CategoryPreferenceTests(TestCase):
         self.assertContains(response, sibling.title)
         self.assertNotIn(self.eu, response.context["child_categories"])
 
-    def test_search_filters_posts_comments_forums_tags_and_counts_before_ranking(self):
-        Comment.objects.create(post=self.hidden, author=self.author, content="Filtered writing archive response")
-        response = self.client.get(reverse("search"), {"q": "Filtered writing archive", "all": "1"})
-        self.assertEqual(response.context["counts"]["blogs"], 0)
-        self.assertEqual(response.context["counts"]["comments"], 0)
-        tags = self.client.get(reverse("search"), {"q": self.tag.name})
-        self.assertEqual(tags.context["tags"], [])
-        forums = self.client.get(reverse("search"), {"q": '"Erotic Writing & Art"'})
-        self.assertEqual(forums.context["forums"], [])
-
-    def test_archive_tag_profile_and_feed_fragments_respect_filters(self):
-        for url, params in [(reverse("archive"), {}), (self.tag.get_absolute_url(), {}),
+    def test_tag_profile_and_feed_fragments_respect_filters(self):
+        for url, params in [(self.tag.get_absolute_url(), {}),
                             (reverse("profile", args=[self.author.username]), {}),
                             (reverse("home"), {"feed_fragment": "1"}),
                             (reverse("home"), {"category": self.erotic.slug})]:

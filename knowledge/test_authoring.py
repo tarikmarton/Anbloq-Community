@@ -140,7 +140,7 @@ class ArticleWorkflowTests(TestCase):
             for url in [
                 reverse("knowledge"),
                 reverse("pages"),
-                reverse("search") + "?q=persistent",
+                reverse("knowledge") + "?q=persistent",
             ]:
                 self.assertNotContains(self.client.get(url), revision.title)
         self.assertNotIn(page, PageSitemap().items())

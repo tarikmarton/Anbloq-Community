@@ -71,8 +71,6 @@ class TraceAndQuoteTests(TestCase):
         self.assertContains(home, 'class="trace-tray"')
         self.assertContains(home, f'data-trace-id="{trace.pk}"')
 
-        archive = self.client.get(reverse("archive_traces"))
-        self.assertRedirects(archive, reverse("home"))
 
     def test_trace_content_is_capped_at_one_thousand_characters(self):
         data = QueryDict(mutable=True)

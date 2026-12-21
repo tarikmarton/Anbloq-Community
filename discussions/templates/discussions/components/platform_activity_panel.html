@@ -23,26 +23,14 @@
     </dl>
   </section>
 
-  {% if not stats_only %}
-    <section>
-      <h2>{% icon "tag" %}<span>{% trans "Active tags" %}</span></h2>
-      <div class="tag-list tag-list--stacked">
-        {% for tag in active_tags %}
-          <a class="tag" href="{% url 'tag_detail' tag.slug %}">{{ tag.name }}</a>
-        {% empty %}
-          <p class="muted">{% trans "Tags will appear after blogs are published." %}</p>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section>
-      <h2>{% icon "library" %}<span>{% trans "Archive" %}</span></h2>
-      <div class="archive-links">
-        {% for preset in archive_presets %}
-          {% url preset.url_name as preset_url %}
-          <a href="{{ preset_url }}">{% icon preset.icon %}<span>{{ preset.title }}</span></a>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
+  <section>
+    <h2>{% icon "tag" %}<span>{% trans "Active tags" %}</span></h2>
+    <div class="tag-list tag-list--stacked">
+      {% for tag in active_tags %}
+        <a class="tag" href="{% url 'tag_detail' tag.slug %}">{{ tag.name }}</a>
+      {% empty %}
+        <p class="muted">{% trans "Tags will appear after blogs are published." %}</p>
+      {% endfor %}
+    </div>
+  </section>
 </aside>

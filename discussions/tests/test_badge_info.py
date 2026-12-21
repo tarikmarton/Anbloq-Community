@@ -76,8 +76,8 @@ class BadgeInfoPageTests(TestCase):
     def test_post_badges_do_not_nest_inside_profile_links(self):
         self.assert_accessible_badges(self.client.get(self.post.get_absolute_url()))
 
-    def test_search_badges_do_not_nest_inside_profile_links(self):
-        self.assert_accessible_badges(self.client.get(reverse("search"), {"q": "badge"}))
+    def test_forum_badges_do_not_nest_inside_profile_links(self):
+        self.assert_accessible_badges(self.client.get(self.post.category.get_absolute_url()))
 
 
 @override_settings(FOUNDER_ERA_UNTIL=date(2000, 1, 1))
@@ -123,10 +123,10 @@ class MemberBadgeVisibilityTests(TestCase):
                         page = self.client.get(url)
                         for kind, name in (("verified", "Verified Badge"), ("admin", "Admin Badge")):
                             self.assertContains(page, f'data-badge-name="{name}"', count=count if kind in visible else 0)
-                search = self.client.get(reverse("search"), {"q": "badge"})
+                forum = self.client.get(self.post.category.get_absolute_url())
                 for kind, name in (("verified", "Verified Badge"), ("admin", "Admin Badge")):
                     assertion = self.assertContains if kind in visible else self.assertNotContains
-                    assertion(search, f'data-badge-name="{name}"')
+                    assertion(forum, f'data-badge-name="{name}"')
 
     def test_badge_preferences_belong_to_each_author(self):
         another_admin = User.objects.create_superuser(username="another-admin")

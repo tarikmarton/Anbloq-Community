@@ -98,8 +98,8 @@ msgstr "أدخل اسم المستخدم الخاص بك للتأكيد"
 msgid "Also delete my blogs, comments, and reviews"
 msgstr "احذف أيضاً مدوناتي وتعليقاتي ومراجعاتي"
 
-msgid "If you leave this off, your public posts stay in the archive under an anonymous placeholder name."
-msgstr "إذا لم تختر هذا الخيار، فستظل منشوراتك العامة في الأرشيف تحت اسم مستعار مجهول."
+msgid "If you leave this off, your public posts remain visible under an anonymous placeholder name."
+msgstr "إذا تركت هذا الخيار معطّلًا، فستظل منشوراتك العامة ظاهرة باسم مستعار لا يكشف هويتك."
 
 msgid "I understand that this cannot be undone"
 msgstr "أدرك أنه لا يمكن التراجع عن هذا الإجراء"
@@ -3221,8 +3221,8 @@ msgstr "إدارة المنشور"
 msgid "Edit"
 msgstr "تعديل"
 
-msgid "Delete this blog? It will leave an archive placeholder."
-msgstr "هل تريد حذف هذه المدونة؟ سيتم ترك عنصر نائب في الأرشيف بدلاً منها."
+msgid "Delete this blog?"
+msgstr "هل تريد حذف هذا المنشور؟"
 
 msgid "PDF"
 msgstr "ملف PDF"
@@ -3581,8 +3581,8 @@ msgstr "يمكنك تعديل العنوان، أو المنتدى، أو الو
 msgid "Save changes"
 msgstr "حفظ التغييرات"
 
-msgid "Blog deleted. A placeholder remains in the archive."
-msgstr "تم حذف المدونة. يبقى عنصر نائب في الأرشيف."
+msgid "Blog deleted."
+msgstr "تم حذف المنشور."
 
 msgid "A forum must exist before you can publish a story."
 msgstr "يجب أن يتوفر منتدى قبل أن تتمكن من نشر قصة."
@@ -4460,8 +4460,8 @@ msgstr "إزالة المرفقات"
 msgid "Lock discussion"
 msgstr "قفل المناقشة"
 
-msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden from feeds and search."
-msgstr "تفعيل هذا الخيار يعني تأكيدك بأن عمرك 18 عاماً أو أكثر. وفي حال إيقافه، ستظل المنشورات غير المناسبة (NSFW) ومنتديات البالغين (+18) مخفية من خلاصات العرض ونتائج البحث."
+msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden."
+msgstr "بتفعيل هذا الخيار، تؤكد أن عمرك لا يقل عن 18 عامًا. إذا تركته معطّلًا، فستظل منشورات NSFW ومنتدى +18 مخفية."
 
 msgid "Ban account"
 msgstr "حظر الحساب"
@@ -4601,8 +4601,8 @@ msgid "Anbloq: decision on your report"
 msgstr "Anbloq: قرار بشأن بلاغك"
 
 #, python-format
-msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden and an archive placeholder with the reason stays visible. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
-msgstr "تمت إزالة %(kind)s الخاص بك على Anbloq. المحتوى: %(url)s السبب: %(reason)s القرار: اتخذه أحد المشرفين بعد المراجعة. تم إخفاء المحتوى، مع بقاء عنصر نائب في الأرشيف يوضح سبب الإزالة. إذا كنت تعتقد أن هذا القرار خاطئ، يمكنك الرد على هذه الرسالة الإلكترونية أو التواصل معنا عبر العنوان المذكور في بيانات الموقع (imprint). كما يمكنك اللجوء إلى هيئة خارجية لتسوية النزاعات أو إلى القضاء."
+msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
+msgstr "تمت إزالة %(kind)s الخاص بك على Anbloq. المحتوى: %(url)s السبب: %(reason)s القرار: اتخذه أحد المشرفين بعد المراجعة. تم إخفاء المحتوى. إذا كنت تعتقد أن هذا القرار خاطئ، يمكنك الرد على هذه الرسالة الإلكترونية أو التواصل معنا عبر العنوان المذكور في بيانات الموقع (imprint). كما يمكنك اللجوء إلى هيئة خارجية لتسوية النزاعات أو إلى القضاء."
 
 msgid "Anbloq: your content was removed"
 msgstr "Anbloq: تمت إزالة المحتوى الخاص بك"

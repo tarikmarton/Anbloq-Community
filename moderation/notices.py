@@ -74,7 +74,7 @@ def send_removal_statement(content, kind):
         "Content: %(url)s\n"
         "Reason: %(reason)s\n"
         "Decided: by a moderator after review.\n\n"
-        "The content is hidden and an archive placeholder with the reason stays visible. "
+        "The content is hidden. "
         "If you think this decision is wrong, reply to this email or contact us through "
         "the address in the imprint. You can also turn to an out-of-court dispute settlement "
         "body or a court."

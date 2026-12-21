@@ -98,8 +98,8 @@ msgstr "Digite seu nome de usuário para confirmar"
 msgid "Also delete my blogs, comments, and reviews"
 msgstr "Excluir também meus blogs, comentários e avaliações"
 
-msgid "If you leave this off, your public posts stay in the archive under an anonymous placeholder name."
-msgstr "Se você não selecionar esta opção, suas publicações públicas permanecerão no arquivo sob um nome genérico anônimo."
+msgid "If you leave this off, your public posts remain visible under an anonymous placeholder name."
+msgstr "Se você deixar esta opção desativada, suas publicações públicas continuarão visíveis com um nome anônimo."
 
 msgid "I understand that this cannot be undone"
 msgstr "Entendo que esta ação não pode ser desfeita"
@@ -3161,8 +3161,8 @@ msgstr "Gerenciar publicação"
 msgid "Edit"
 msgstr "Editar"
 
-msgid "Delete this blog? It will leave an archive placeholder."
-msgstr "Excluir este blog? Um registro de arquivamento permanecerá no local."
+msgid "Delete this blog?"
+msgstr "Excluir esta publicação?"
 
 msgid "PDF"
 msgstr "PDF"
@@ -3513,8 +3513,8 @@ msgstr "Atualize o título, o fórum, as tags ou o conteúdo, mantendo o histór
 msgid "Save changes"
 msgstr "Salvar alterações"
 
-msgid "Blog deleted. A placeholder remains in the archive."
-msgstr "Blog excluído. Um espaço reservado permanece no arquivo."
+msgid "Blog deleted."
+msgstr "Publicação excluída."
 
 msgid "A forum must exist before you can publish a story."
 msgstr "É necessário que exista um fórum antes de publicar uma história."
@@ -4380,8 +4380,8 @@ msgstr "Remover anexos"
 msgid "Lock discussion"
 msgstr "Bloquear discussão"
 
-msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden from feeds and search."
-msgstr "Ao ativar esta opção, você confirma que tem 18 anos ou mais. Quando desativada, publicações NSFW e o fórum +18 permanecem ocultos nos feeds e na busca."
+msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden."
+msgstr "Ao ativar esta opção, você confirma que tem pelo menos 18 anos. Se ela estiver desativada, as publicações NSFW e o fórum +18 ficarão ocultos."
 
 msgid "Ban account"
 msgstr "Banir conta"
@@ -4521,8 +4521,8 @@ msgid "Anbloq: decision on your report"
 msgstr "Anbloq: decisão sobre sua denúncia"
 
 #, python-format
-msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden and an archive placeholder with the reason stays visible. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
-msgstr "Seu(sua) %(kind)s no Anbloq foi removido(a).\n\nConteúdo: %(url)s\nMotivo: %(reason)s\nDecisão: tomada por um moderador após análise.\n\nO conteúdo está oculto, permanecendo visível apenas um registro indicando o motivo da remoção. Se você acredita que esta decisão está incorreta, responda a este e-mail ou entre em contato conosco pelo endereço disponível nas informações legais. Você também pode recorrer a um órgão extrajudicial de resolução de disputas ou ao sistema judiciário."
+msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
+msgstr "Seu(sua) %(kind)s no Anbloq foi removido(a).\n\nConteúdo: %(url)s\nMotivo: %(reason)s\nDecisão: tomada por um moderador após análise.\n\nO conteúdo está oculto. Se você acredita que esta decisão está incorreta, responda a este e-mail ou entre em contato conosco pelo endereço disponível nas informações legais. Você também pode recorrer a um órgão extrajudicial de resolução de disputas ou ao sistema judiciário."
 
 msgid "Anbloq: your content was removed"
 msgstr "Anbloq: seu conteúdo foi removido"

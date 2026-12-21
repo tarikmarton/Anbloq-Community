@@ -1,10 +1,7 @@
 from importlib import import_module
 
-from .archive import archive
 from .common import (
     account_age_label,
-    archive_preset_config,
-    archive_presets,
     count_subquery,
     post_queryset,
     safe_post_redirect,
@@ -14,7 +11,6 @@ from .common import (
 )
 from .feed import category_detail, home, tag_detail
 from .preferences import guest_content_settings
-from .search import search
 from .posts import (
     create_post,
     create_trace,
@@ -50,7 +46,6 @@ _MOVED_VIEWS = {
     "moderate_user": ("moderation.views", "moderate_user"),
     "report_comment": ("moderation.views", "report_comment"),
     "report_post": ("moderation.views", "report_post"),
-    "user_graveyard": ("moderation.views", "user_graveyard"),
     "delete_premium_note": ("premium_tools.views", "delete_premium_note"),
     "delete_premium_upload": ("premium_tools.views", "delete_premium_upload"),
     "premium_library": ("premium_tools.views", "premium_library"),
@@ -78,9 +73,6 @@ def __getattr__(name):
 
 __all__ = [
     "account_age_label",
-    "archive",
-    "archive_preset_config",
-    "archive_presets",
     "category_detail",
     "count_subquery",
     "create_external_source",
@@ -122,7 +114,6 @@ __all__ = [
     "report_post",
     "safe_post_redirect",
     "saved_posts",
-    "search",
     "settings_view",
     "sorted_posts",
     "source_platform_from_url",
@@ -134,6 +125,5 @@ __all__ = [
     "toggle_comment_vote",
     "toggle_post_vote",
     "toggle_save",
-    "user_graveyard",
     "user_shows_nsfw",
 ]

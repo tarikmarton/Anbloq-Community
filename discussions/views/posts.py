@@ -40,7 +40,6 @@ from ..comment_threads import comment_page
 from ..share_image import render_share_image
 from ..view_counts import record_post_view
 from .common import (
-    archive_presets,
     post_queryset,
     safe_post_redirect,
     thread_history,
@@ -275,7 +274,7 @@ def delete_post(request, slug):
         post.save(update_fields=["deleted", "updated_at"])
         if is_manager:
             log_post_action(request.user, post, "Deleted post")
-    messages.success(request, _("Blog deleted. A placeholder remains in the archive."))
+    messages.success(request, _("Blog deleted."))
     if is_manager:
         return redirect("manage_posts")
     return redirect("home")

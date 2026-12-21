@@ -304,7 +304,7 @@ class AccountDeletionForm(forms.Form):
         label=_("Also delete my blogs, comments, and reviews"),
         required=False,
         help_text=_(
-            "If you leave this off, your public posts stay in the archive under an anonymous placeholder name."
+            "If you leave this off, your public posts remain visible under an anonymous placeholder name."
         ),
     )
     confirm = forms.BooleanField(

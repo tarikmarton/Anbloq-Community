@@ -5,7 +5,6 @@ from . import views
 urlpatterns = [
     path("moderation/posts/", views.manage_posts, name="manage_posts"),
     path("moderation/posts/<int:pk>/", views.moderate_post, name="moderate_post"),
-    path("archive/user-graveyard/", views.user_graveyard, name="user_graveyard"),
     path("about/", views.about_page, name="about"),
     path("impressum/", views.legal_page, {"key": "imprint"}, name="imprint"),
     path("rechtliches/", views.legal_documents_page, name="legal"),

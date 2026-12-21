@@ -14,13 +14,6 @@ class StaticSitemap(SiteUrlSitemap):
     def items(self):
         return (
             ("home", 1.0, "daily"),
-            ("archive", 0.8, "daily"),
-            ("archive_oldest", 0.5, "weekly"),
-            ("archive_revived", 0.5, "weekly"),
-            ("archive_controversial", 0.5, "weekly"),
-            ("archive_ruins", 0.4, "weekly"),
-            ("archive_on_this_day", 0.4, "weekly"),
-            ("user_graveyard", 0.3, "weekly"),
             ("knowledge", 0.7, "weekly"),
             ("pages", 0.6, "weekly"),
             ("source_library", 0.5, "weekly"),

@@ -28,7 +28,6 @@ Disallow: /profile/edit/
 Disallow: /blogs/new/
 Disallow: /traces/
 Disallow: /posts/
-Disallow: /search
 Disallow: /u/*/follow/
 Disallow: /u/*/moderate/
 Disallow: /comments/*/report/

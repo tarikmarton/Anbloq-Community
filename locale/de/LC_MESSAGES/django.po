@@ -3020,8 +3020,8 @@ msgid "Edit"
 msgstr "Bearbeiten"
 
 #: .\discussions\templates\discussions\post_detail.html:172
-msgid "Delete this blog? It will leave an archive placeholder."
-msgstr "Diesen Beitrag löschen? Ein Archiv-Platzhalter bleibt erhalten."
+msgid "Delete this blog?"
+msgstr "Diesen Beitrag löschen?"
 
 #: .\discussions\templates\discussions\post_detail.html:175
 #: .\premium_tools\templates\premium_tools\premium_library.html:56
@@ -3271,8 +3271,8 @@ msgid "Save changes"
 msgstr "Änderungen speichern"
 
 #: .\discussions\views\posts.py:168
-msgid "Blog deleted. A placeholder remains in the archive."
-msgstr "Beitrag gelöscht. Ein Platzhalter bleibt im Archiv erhalten."
+msgid "Blog deleted."
+msgstr "Beitrag gelöscht."
 
 #: .\discussions\views\posts.py:189
 msgid "Your trace is now part of the archive."
@@ -7822,8 +7822,8 @@ msgstr "Bestätige in deinen Einstellungen, dass du mindestens 18 bist, indem du
 msgid "Log in and enable NSFW posts in your settings to confirm that you are 18 or older."
 msgstr "Melde dich an und aktiviere NSFW-Beiträge in deinen Einstellungen, um zu bestätigen, dass du mindestens 18 bist."
 
-msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden from feeds and search."
-msgstr "Wenn du das aktivierst, bestätigst du, dass du mindestens 18 bist. Ist es aus, bleiben NSFW-Beiträge und das +18-Forum in Feeds und Suche ausgeblendet."
+msgid "Turning this on confirms that you are 18 or older. When it is off, NSFW posts and the +18 forum stay hidden."
+msgstr "Wenn du diese Option aktivierst, bestätigst du, dass du mindestens 18 Jahre alt bist. Andernfalls bleiben NSFW-Beiträge und das +18-Forum ausgeblendet."
 
 msgid "Privacy"
 msgstr "Datenschutz"
@@ -7847,8 +7847,8 @@ msgstr "Gib zur Bestätigung deinen Benutzernamen ein"
 msgid "Also delete my blogs, comments, and reviews"
 msgstr "Auch meine Beiträge, Kommentare und Bewertungen löschen"
 
-msgid "If you leave this off, your public posts stay in the archive under an anonymous placeholder name."
-msgstr "Lässt du das aus, bleiben deine öffentlichen Beiträge unter einem anonymen Platzhalternamen im Archiv."
+msgid "If you leave this off, your public posts remain visible under an anonymous placeholder name."
+msgstr "Wenn du diese Option nicht aktivierst, bleiben deine öffentlichen Beiträge unter einem anonymen Ersatznamen sichtbar."
 
 msgid "I understand that this cannot be undone"
 msgstr "Mir ist klar, dass sich das nicht rückgängig machen lässt"
@@ -8086,8 +8086,8 @@ msgid "Anbloq: decision on your report"
 msgstr "Anbloq: Entscheidung über deine Meldung"
 
 #, python-format
-msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden and an archive placeholder with the reason stays visible. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
-msgstr "Dein %(kind)s auf Anbloq wurde entfernt.\n\nInhalt: %(url)s\nGrund: %(reason)s\nEntscheidung: durch eine Moderatorin oder einen Moderator nach Prüfung.\n\nDer Inhalt ist ausgeblendet; ein Archiv-Platzhalter mit dem Grund bleibt sichtbar. Wenn du die Entscheidung für falsch hältst, antworte auf diese E-Mail oder schreib uns über die Adresse im Impressum. Du kannst dich auch an eine außergerichtliche Streitbeilegungsstelle oder ein Gericht wenden."
+msgid "Your %(kind)s on Anbloq was removed.\n\nContent: %(url)s\nReason: %(reason)s\nDecided: by a moderator after review.\n\nThe content is hidden. If you think this decision is wrong, reply to this email or contact us through the address in the imprint. You can also turn to an out-of-court dispute settlement body or a court."
+msgstr "Dein %(kind)s auf Anbloq wurde entfernt.\n\nInhalt: %(url)s\nGrund: %(reason)s\nEntscheidung: durch eine Moderatorin oder einen Moderator nach Prüfung.\n\nDer Inhalt ist ausgeblendet. Wenn du die Entscheidung für falsch hältst, antworte auf diese E-Mail oder schreib uns über die Adresse im Impressum. Du kannst dich auch an eine außergerichtliche Streitbeilegungsstelle oder ein Gericht wenden."
 
 msgid "blog"
 msgstr "Beitrag"
