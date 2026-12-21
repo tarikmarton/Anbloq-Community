@@ -82,7 +82,7 @@ def post_link_preview(request, slug):
     post = get_object_or_404(posts, slug=slug, deleted=False)
     if (not post.show_link_previews
             or (request.user.pk != post.author_id and (
-                post_category_hidden(post, request) or (post.is_nsfw and not request_shows_nsfw(request))))):
+                post_category_hidden(post, request) or (post.requires_adult_access and not request_shows_nsfw(request))))):
         raise Http404
     url = request.GET.get('url', '')
     if url in post.link_preview_exclusions or url not in content_links(post.content):

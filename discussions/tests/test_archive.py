@@ -49,6 +49,8 @@ class ArchiveBrowsingTests(TestCase):
             title="Removed thread", content="Hidden passage",
             author=self.author, category=self.category, deleted=True,
         )
+        tag = Tag.objects.create(name="RemovedTag")
+        removed.tags.add(tag)
         Post.objects.create(
             title="Locked thread", content="Hidden passage",
             author=self.author, category=self.category, locked=True,
@@ -58,3 +60,6 @@ class ArchiveBrowsingTests(TestCase):
         self.assertEqual([post.title for post in response.context["posts"]], ["Locked thread"])
         response = self.client.get(url, {"q": removed.title})
         self.assertEqual(list(response.context["posts"]), [removed])
+        self.assertNotContains(response, tag.name)
+        for field in ("q", "tag"):
+            self.assertFalse(self.client.get(url, {field: tag.name}).context["posts"])

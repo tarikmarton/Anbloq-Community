@@ -238,6 +238,6 @@ def handle_report(request, target_type, post=None, comment=None):
         "post": post,
         "comment": comment,
         "target_post": target_post,
-        "hide_preview": target_post.is_nsfw and not request_shows_nsfw(request),
+        "hide_preview": target_post.requires_adult_access and not request_shows_nsfw(request),
     }
     return render(request, "moderation/report_form.html", context)

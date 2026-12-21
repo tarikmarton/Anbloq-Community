@@ -16,7 +16,7 @@
       {% if post.locked %}
         <span class="state-pill state-pill--locked">{% trans "Locked" %}</span>
       {% endif %}
-      {% if post.is_nsfw %}
+      {% if post.requires_adult_access %}
         <span class="state-pill state-pill--nsfw">{% trans "NSFW" %}</span>
       {% endif %}
       {% if post.deleted %}
@@ -72,7 +72,7 @@
     {% endwith %}
   {% endif %}
 
-  {% if post.tags.all %}
+  {% if not post.deleted and post.tags.all %}
     <div class="tag-list" aria-label="{% trans 'Blog tags' %}">
       {% for tag in post.tags.all %}
         <a class="tag" href="{% url 'tag_detail' tag.slug %}">{{ tag.name }}</a>

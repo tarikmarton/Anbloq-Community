@@ -7,10 +7,10 @@
 {% block canonical_path %}{{ post.get_absolute_url }}{% endblock %}
 {% block meta_description %}{{ post.content|striptags|truncatechars:160 }}{% endblock %}
 {% block og_description %}{{ post.content|striptags|truncatechars:160 }}{% endblock %}
-{% block robots_meta %}{% if post.deleted or post.is_nsfw %}<meta name="robots" content="noindex, follow">{% endif %}{% if post.is_nsfw %}
+{% block robots_meta %}{% if post.deleted or post.requires_adult_access %}<meta name="robots" content="noindex, follow">{% endif %}{% if post.requires_adult_access %}
 <meta name="rating" content="adult">{% endif %}{% endblock %}
 {% block og_image %}
-  {% if post.is_nsfw or post.deleted %}
+  {% if post.requires_adult_access or post.deleted %}
     {{ block.super }}
   {% else %}
     <meta property="og:image" content="{{ site_url }}{% url 'post_share_image' post.slug %}?v={{ post.updated_at|date:'U' }}">
@@ -114,7 +114,7 @@
         {% if post.locked %}
           <span class="state-pill state-pill--locked">{% trans "Locked" %}</span>
         {% endif %}
-        {% if post.is_nsfw %}
+        {% if post.requires_adult_access %}
           <span class="state-pill state-pill--nsfw">{% trans "NSFW" %}</span>
         {% endif %}
       </div>
@@ -154,7 +154,7 @@
       </div>
     {% endif %}
 
-    {% if post.is_nsfw %}
+    {% if post.requires_adult_access %}
       <div class="locked-thread-banner locked-thread-banner--nsfw">
         <span>
           {% if post.nsfw_reason %}

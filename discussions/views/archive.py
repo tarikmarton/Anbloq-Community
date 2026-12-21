@@ -46,7 +46,7 @@ def archive(request, preset="archive"):
             posts = posts.filter(
                 Q(title__icontains=query)
                 | Q(deleted=False, content__icontains=query)
-                | Q(tags__name__icontains=query)
+                | Q(deleted=False, tags__name__icontains=query)
                 | Q(category__name__icontains=query)
                 | Q(subcategory__name__icontains=query)
             )
@@ -61,7 +61,8 @@ def archive(request, preset="archive"):
 
         if selected_tag:
             posts = posts.filter(
-                Q(tags__name__iexact=selected_tag) | Q(tags__slug__iexact=selected_tag)
+                Q(tags__name__iexact=selected_tag) | Q(tags__slug__iexact=selected_tag),
+                deleted=False,
             )
 
     if preset == "ruins":

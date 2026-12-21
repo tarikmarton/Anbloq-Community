@@ -17,7 +17,6 @@ from django.utils.text import Truncator
 from django.utils.translation import gettext as _
 
 from .models import Category, Post, Tag
-from .models.taxonomy import ADULT_FORUM_SLUG
 
 FEED_ITEM_LIMIT = 30
 
@@ -29,9 +28,7 @@ def _absolute(path):
 
 def public_blogs():
     return (
-        Post.objects.filter(deleted=False, is_nsfw=False)
-        .exclude(post_type=Post.PostType.TRACE)
-        .exclude(Q(category__slug=ADULT_FORUM_SLUG) | Q(category__parent__slug=ADULT_FORUM_SLUG))
+        Post.objects.public_blogs()
         .select_related("author", "category")
         .prefetch_related("tags")
         .order_by("-created_at", "-pk")
@@ -117,7 +114,8 @@ class ForumFeed(LatestBlogsFeed):
 
 class TagFeed(LatestBlogsFeed):
     def get_object(self, request, slug):
-        return get_object_or_404(Tag, slug=slug)
+        tags = Tag.objects.filter(posts__in=Post.objects.public_blogs()).distinct()
+        return get_object_or_404(tags, slug=slug)
 
     def title(self, obj):
         return _("Anbloq: #%(tag)s") % {"tag": obj.name}

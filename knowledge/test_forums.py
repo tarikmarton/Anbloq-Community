@@ -5,6 +5,9 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from discussions.models import Category, Post
+from sources.forms import ExternalThreadForm
+
 from .models import KnowledgeForum, Page
 
 
@@ -144,3 +147,58 @@ class KnowledgeForumTests(TestCase):
         self.client.force_login(User.objects.create_user(username="math-reader"))
         response = self.client.get(reverse("create_post"), {"forum": forum.slug})
         self.assertEqual(response.context["form"]["category"].value(), forum.discussion_category_id)
+        self.assertTrue(response.context["form"]["category"].is_hidden)
+        self.assertNotContains(response, 'id="id_subcategory"')
+        self.assertContains(response, forum.discussion_category.localized_name)
+
+
+@override_settings(ANBLOQ_REQUIRE_EMAIL_VERIFICATION=False)
+class DiscussionForumChoiceTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="forum-writer")
+        self.client.force_login(self.user)
+        self.knowledge = KnowledgeForum.objects.get(slug="advanced-mathematics").discussion_category
+        self.section = Category.objects.create(name="Knowledge section", parent=self.knowledge)
+        self.politics = Category.objects.get(slug="politics")
+        self.url = reverse("create_post")
+        self.data = {
+            "title": "A discussion about the article",
+            "content": "Which examples best illustrate the definitions in this article?",
+            "category": self.knowledge.pk,
+        }
+
+    def test_normal_composers_only_offer_general_forums_and_sections(self):
+        knowledge_ids = set(KnowledgeForum.objects.values_list("discussion_category_id", flat=True))
+        for form in (self.client.get(self.url).context["form"], ExternalThreadForm()):
+            choices = set(form.fields["category"].queryset.values_list("pk", flat=True))
+            self.assertFalse(choices & knowledge_ids)
+            self.assertIn(self.politics.pk, choices)
+            self.assertIn(Category.objects.get(slug="18-plus").pk, choices)
+            self.assertNotIn(self.section, form.fields["subcategory"].queryset)
+        response = self.client.get(self.url, {"forum": self.politics.slug})
+        self.assertEqual(response.context["form"]["category"].value(), self.politics.pk)
+        self.assertFalse(response.context["form"]["category"].is_hidden)
+
+    def test_normal_post_rejects_knowledge_ids(self):
+        response = self.client.post(self.url, self.data)
+        self.assertIn("category", response.context["form"].errors)
+        response = self.client.post(self.url, {
+            **self.data, "category": self.politics.pk, "subcategory": self.section.pk,
+        })
+        self.assertIn("subcategory", response.context["form"].errors)
+        self.assertFalse(Post.objects.filter(author=self.user).exists())
+
+    def test_knowledge_entry_is_specific_and_discussion_stays_editable(self):
+        url = reverse("create_post", query={"forum": self.knowledge.slug})
+        response = self.client.post(url, {**self.data, "category": self.politics.pk})
+        self.assertIn("category", response.context["form"].errors)
+        response = self.client.post(url, self.data)
+        self.assertEqual(response.status_code, 302)
+        post = Post.objects.get(author=self.user)
+        self.assertEqual(post.category, self.knowledge)
+        edit = reverse("edit_post", args=[post.slug])
+        response = self.client.post(edit, {**self.data, "title": "Revised article discussion"})
+        self.assertEqual(response.status_code, 302)
+        post.refresh_from_db()
+        self.assertEqual(post.category, self.knowledge)
+        self.assertEqual(post.title, "Revised article discussion")

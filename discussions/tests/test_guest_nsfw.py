@@ -2,6 +2,7 @@ import tempfile
 from pathlib import Path
 
 from django.contrib.auth.models import AnonymousUser, User
+from django.core.cache import cache
 from django.http import Http404
 from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
@@ -9,6 +10,7 @@ from django.utils import translation
 
 from anbloq.urls import serve_public_media
 from ..models import Category, Comment, CommentImage, Post, PostImage, Tag
+from ..search import _vocabulary
 from ..views.common import GUEST_NSFW_SESSION_KEY
 
 
@@ -143,6 +145,47 @@ class GuestNsfwTests(TestCase):
                 response = self.client.get(url)
                 self.assertNotContains(response, self.post.get_absolute_url())
                 self.assertNotContains(response, self.adult_post.get_absolute_url())
+
+    def test_adult_forum_protects_legacy_posts_missing_the_flag(self):
+        Post.objects.filter(pk=self.adult_post.pk).update(is_nsfw=False)
+        url = self.adult_post.get_absolute_url()
+        self.assertNotContains(self.client.get(reverse("home")), self.adult_post.title)
+        self.assertNotContains(self.client.get(reverse("sitemap")), url)
+        self.assertNotContains(self.client.get(url), self.adult_post.content)
+        self.assertRedirects(self.client.get(reverse("post_pdf", args=[self.adult_post.slug])), url)
+        self.assertEqual(self.client.get(reverse("post_share_image", args=[self.adult_post.slug])).status_code, 404)
+        self.choose()
+        self.assertContains(self.client.get(url), self.adult_post.content)
+
+    def test_hidden_tags_are_absent_from_public_indexes_and_feeds(self):
+        self.adult_post.tags.add(self.tag)
+        for path in (self.tag.get_absolute_url(), reverse("feed_tag", args=[self.tag.slug]),
+                     reverse("feed_tag_atom", args=[self.tag.slug])):
+            self.assertEqual(self.client.get(path).status_code, 404)
+        self.choose()
+        self.assertNotContains(self.client.get(reverse("sitemap")), self.tag.get_absolute_url())
+        response = self.client.get(self.tag.get_absolute_url())
+        self.assertContains(response, self.post.title)
+        self.assertNotContains(response, reverse("feed_tag", args=[self.tag.slug]))
+        self.public_post.tags.add(self.tag)
+        self.assertNotContains(self.client.get(reverse("sitemap")), self.tag.get_absolute_url())
+        feed = self.client.get(reverse("feed_tag", args=[self.tag.slug]))
+        self.assertContains(feed, self.public_post.title)
+        self.assertNotContains(feed, self.post.title)
+
+    def test_suggestions_use_only_public_blog_titles_and_tags(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.public_post.tags.add(Tag.objects.create(name="Publicsample"))
+        for title, flags in (("Obsoletesample", {"deleted": True}),
+                             ("Storysample", {"post_type": Post.PostType.TRACE})):
+            post = Post.objects.create(title=title, category=self.category, author=self.author, **flags)
+            post.tags.add(Tag.objects.create(name=title + "tag"))
+        vocabulary = set(_vocabulary())
+        self.assertIn("publicsample", vocabulary)
+        self.assertFalse(vocabulary & {
+            "guestaccess", "obsoletesample", "storysample", "obsoletesampletag", "storysampletag",
+        })
 
     def test_pdf_requires_confirmation_and_cannot_be_shared_by_caches(self):
         url = reverse("post_pdf", args=[self.post.slug])

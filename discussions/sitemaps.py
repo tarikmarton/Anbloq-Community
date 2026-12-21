@@ -45,8 +45,7 @@ class BlogSitemap(SiteUrlSitemap):
 
     def items(self):
         return (
-            Post.objects.filter(deleted=False, is_nsfw=False)
-            .exclude(post_type=Post.PostType.TRACE)
+            Post.objects.public_blogs()
             .order_by("-updated_at", "-pk")
         )
 
@@ -72,7 +71,7 @@ class TagSitemap(SiteUrlSitemap):
     priority = 0.5
 
     def items(self):
-        public_blogs = Q(posts__deleted=False) & ~Q(posts__post_type=Post.PostType.TRACE)
+        public_blogs = Q(posts__in=Post.objects.public_blogs())
         return (
             Tag.objects.annotate(public_blog_count=Count("posts", filter=public_blogs))
             .filter(public_blog_count__gte=MIN_TAG_BLOGS_FOR_INDEX)

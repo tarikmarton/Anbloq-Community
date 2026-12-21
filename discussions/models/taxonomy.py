@@ -116,7 +116,15 @@ CATEGORY_NAME_TRANSLATIONS = {
 }
 
 
+class CategoryQuerySet(models.QuerySet):
+    def general_forums(self):
+        """Exclude knowledge discussions and their subforums from general choices."""
+        return self.filter(knowledge_forum__isnull=True, parent__knowledge_forum__isnull=True)
+
+
 class Category(models.Model):
+    objects = CategoryQuerySet.as_manager()
+
     name = models.CharField(_("name"), max_length=80)
     slug = models.SlugField(_("slug"), max_length=100, unique=True, blank=True)
     description = models.TextField(_("description"), blank=True)

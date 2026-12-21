@@ -184,7 +184,7 @@ def post_queryset(include_deleted=False, include_nsfw=True, include_traces=False
     if not include_deleted:
         queryset = queryset.filter(deleted=False)
     if not include_nsfw:
-        queryset = queryset.filter(is_nsfw=False)
+        queryset = queryset.general_audience()
     if not include_traces:
         queryset = queryset.exclude(post_type=Post.PostType.TRACE)
 

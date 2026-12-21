@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from sources.metadata import source_platform_from_url as source_platform_from_url
 from ..editor_media import MEDIA_MARKUP, media_kind
+from ..models import Category
 
 SORT_CHOICES = (
     ("newest", _("Newest first")),
@@ -39,6 +40,21 @@ SCOPE_CHOICES = (
     ("all", _("All blogs")),
     ("following", _("Followed users")),
 )
+
+
+def configure_forum_choices(form):
+    active = Category.objects.general_forums().filter(is_active=True)
+    forums = active.filter(parent__isnull=True)
+    sections = active.filter(parent__is_active=True)
+
+    # Keep an existing assignment editable, including retired and knowledge forums.
+    if form.instance.pk:
+        forums |= Category.objects.filter(pk=form.instance.category_id)
+        if form.instance.subcategory_id:
+            sections |= Category.objects.filter(pk=form.instance.subcategory_id)
+
+    form.fields["category"].queryset = forums
+    form.fields["subcategory"].queryset = sections
 
 
 def validate_hex_color(color):

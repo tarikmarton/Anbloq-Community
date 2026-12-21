@@ -1,9 +1,8 @@
 from django import forms
-from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from discussions.forms.common import PREMIUM_POST_LIMIT
-from discussions.models import Category, Post, PostImage
+from discussions.forms.common import PREMIUM_POST_LIMIT, configure_forum_choices
+from discussions.models import Post, PostImage
 from .models import Report, SafetyStatus, SitePolicy
 
 
@@ -30,13 +29,7 @@ class ModeratePostForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["category"].queryset = Category.objects.filter(
-            Q(parent__isnull=True, is_active=True) | Q(pk=self.instance.category_id)
-        )
-        self.fields["subcategory"].queryset = Category.objects.filter(
-            Q(parent__isnull=False, is_active=True, parent__is_active=True)
-            | Q(pk=self.instance.subcategory_id)
-        )
+        configure_forum_choices(self)
         self.fields["content"].required = self.instance.post_type != Post.PostType.TRACE
         self.fields["remove_images"].queryset = self.instance.images.all()
 

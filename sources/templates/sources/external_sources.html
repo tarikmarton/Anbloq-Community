@@ -44,7 +44,7 @@
               <p>{{ quick_existing_external.platform }} · {{ quick_existing_external.get_status_display }}</p>
               <div class="source-command-actions">
                 <a class="button button--secondary" href="{{ quick_existing_external.source_url }}" rel="nofollow noopener" target="_blank">{% icon "arrow-up-right" %}<span>{% trans "Original source" %}</span></a>
-                {% if quick_existing_external.discussion_post %}
+                {% if quick_existing_external.discussion_post and not quick_existing_external.discussion_post.deleted %}
                   <a class="button button--primary" href="{{ quick_existing_external.discussion_post.get_absolute_url }}">{% icon "message-square" %}<span>{% trans "Open discussion" %}</span></a>
                 {% endif %}
               </div>
@@ -183,9 +183,9 @@
 
         <footer class="external-source-card__actions">
           <a class="button button--secondary" href="{{ thread.source_url }}" rel="nofollow noopener" target="_blank">{% icon "arrow-up-right" %}<span>{% trans "Original source" %}</span></a>
-          {% if thread.discussion_post %}
+          {% if thread.discussion_post and not thread.discussion_post.deleted %}
             <a class="button button--primary" href="{{ thread.discussion_post.get_absolute_url }}">{% icon "message-square" %}<span>{% trans "Open Anbloq discussion" %}</span></a>
-          {% else %}
+          {% elif not thread.discussion_post and thread.review_status == "approved" %}
             <form method="post" action="{% url 'start_external_discussion' thread.pk %}">
               {% csrf_token %}
               <button class="button button--primary" type="submit">{% icon "message-square" %}<span>{% trans "Start Anbloq discussion" %}</span></button>

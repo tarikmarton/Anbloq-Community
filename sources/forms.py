@@ -2,10 +2,10 @@ import re
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from discussions.models import Category, Tag
+from discussions.forms.common import configure_forum_choices
+from discussions.models import Tag
 
 from .models import ExternalThread, SourceLibraryEntry
 
@@ -142,21 +142,7 @@ class ExternalThreadForm(forms.ModelForm):
         self.fields["source"].queryset = self.fields["source"].queryset.filter(
             active=True
         )
-        category_filter = Q(parent__isnull=True, is_active=True)
-        subcategory_filter = Q(
-            parent__isnull=False,
-            is_active=True,
-            parent__is_active=True,
-        )
-        if self.instance.pk:
-            if self.instance.category_id:
-                category_filter |= Q(pk=self.instance.category_id)
-            if self.instance.subcategory_id:
-                subcategory_filter |= Q(pk=self.instance.subcategory_id)
-        self.fields["category"].queryset = Category.objects.filter(category_filter)
-        self.fields["subcategory"].queryset = Category.objects.filter(
-            subcategory_filter
-        )
+        configure_forum_choices(self)
         self.fields["category"].required = False
         self.fields["subcategory"].required = False
         self.fields["subcategory"].empty_label = _("No subcategory")

@@ -31,6 +31,7 @@ from knowledge.models import Page
 from sources.models import SourceLibraryEntry
 
 from .models import Category, Comment, Post, PostImage, PostSource, Tag
+from .models.taxonomy import ADULT_FORUM_SLUG
 from accounts.category_preferences import hidden_post_q
 
 MAX_TERMS = 8
@@ -824,10 +825,9 @@ def sort_hits(hits, sort):
 
 
 def visible_posts(include_nsfw):
-    queryset = Post.objects.filter(deleted=False).exclude(post_type=Post.PostType.TRACE)
     if not include_nsfw:
-        queryset = queryset.filter(is_nsfw=False)
-    return queryset
+        return Post.objects.public_blogs()
+    return Post.objects.filter(deleted=False).exclude(post_type=Post.PostType.TRACE)
 
 
 def search_posts(parsed, filters, *, include_nsfw, sort="relevance", show_all=False):
@@ -1384,21 +1384,21 @@ def search_sources(parsed):
 
 
 def _vocabulary():
-    key = f"search:vocabulary:{get_language() or 'en'}"
+    key = f"search:public-vocabulary:{get_language() or 'en'}"
     words = cache.get(key)
     if words is not None:
         return words
     found = set()
-    for name in Tag.objects.values_list("name", flat=True)[:5000]:
+    blogs = Post.objects.public_blogs()
+    tags = Tag.objects.filter(posts__in=blogs).distinct()
+    for name in tags.values_list("name", flat=True)[:5000]:
         found.update(normalize_words(name))
-    for category in Category.objects.filter(is_active=True):
+    for category in Category.objects.filter(is_active=True).exclude(
+        Q(slug=ADULT_FORUM_SLUG) | Q(parent__slug=ADULT_FORUM_SLUG)
+    ):
         found.update(normalize_words(category.name))
         found.update(normalize_words(str(category.localized_name)))
-    for title in (
-        Post.objects.filter(deleted=False, is_nsfw=False)
-        .order_by("-created_at")
-        .values_list("title", flat=True)[:5000]
-    ):
+    for title in blogs.order_by("-created_at").values_list("title", flat=True)[:5000]:
         found.update(normalize_words(title))
     words = sorted(word for word in found if len(word) >= 3 and not word.isdigit())
     cache.set(key, words, VOCABULARY_CACHE_SECONDS)

@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from discussions.models import Category, Tag
 from discussions.models.common import unique_slug
+from discussions.models.taxonomy import ADULT_FORUM_SLUG
 
 
 class ExternalSource(models.Model):
@@ -199,7 +200,25 @@ class ExternalImportRun(models.Model):
         return f"{rule_name} - {self.status}"
 
 
+class ExternalThreadQuerySet(models.QuerySet):
+    def visible(self, *, include_nsfw=False):
+        threads = self.filter(review_status__in=[
+            ExternalThread.ReviewStatus.APPROVED,
+            ExternalThread.ReviewStatus.ARCHIVED_ONLY,
+        ])
+        if not include_nsfw:
+            threads = threads.exclude(
+                models.Q(category__slug=ADULT_FORUM_SLUG)
+                | models.Q(category__parent__slug=ADULT_FORUM_SLUG)
+                | models.Q(discussion_post__is_nsfw=True)
+                | models.Q(discussion_post__category__slug=ADULT_FORUM_SLUG)
+            )
+        return threads
+
+
 class ExternalThread(models.Model):
+    objects = ExternalThreadQuerySet.as_manager()
+
     class Status(models.TextChoices):
         AVAILABLE = "available", _("Available")
         DELETED = "deleted", _("Deleted")

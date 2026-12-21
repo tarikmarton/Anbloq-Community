@@ -95,9 +95,9 @@ def post_detail(request, slug):
     post = get_object_or_404(post_queryset(), slug=slug)
     if request.user != post.author and post_category_hidden(post, request):
         return render(request, "discussions/category_hidden.html")
-    if post.is_nsfw:
+    if post.requires_adult_access:
         mark_adult(request)
-    if post.is_nsfw and request.user != post.author and not request_shows_nsfw(request):
+    if post.requires_adult_access and request.user != post.author and not request_shows_nsfw(request):
         return render(request, "discussions/nsfw_gate.html", {"post": post})
     record_post_view(request, post)
     sources = list(post.sources.all())
@@ -197,19 +197,20 @@ def delete_comment(request, pk):
 @login_required
 @verified_email_required
 def create_post(request):
+    forum = None
+    if forum_slug := request.GET.get("forum", "")[:100]:
+        forum = Category.objects.select_related("knowledge_forum").filter(
+            slug=forum_slug, parent__isnull=True, is_active=True
+        ).first()
+    initial = {"category": forum} if forum else {}
     if request.method == "POST":
-        form = PostForm(request.POST, request.FILES, user=request.user)
+        form = PostForm(request.POST, request.FILES, user=request.user, initial=initial)
         if form.is_valid():
             with transaction.atomic():
                 post = form.save(author=request.user)
             messages.success(request, _("Your blog is live."))
             return redirect(post.get_absolute_url())
     else:
-        initial = {}
-        if forum_slug := request.GET.get("forum", "")[:100]:
-            initial["category"] = Category.objects.filter(
-                slug=forum_slug, parent__isnull=True, is_active=True
-            ).first()
         form = PostForm(user=request.user, initial=initial)
 
     return render(
@@ -219,7 +220,7 @@ def create_post(request):
             "form": form,
             "form_eyebrow": _("Create"),
             "form_title": _("New blog"),
-            "form_intro": _(
+            "form_intro": form.knowledge_category.localized_name if form.knowledge_category else _(
                 "Choose a forum, label the blog type, and give readers enough context to respond with structure."
             ),
             "submit_label": _("Publish blog"),
@@ -284,7 +285,7 @@ def post_pdf(request, slug):
     post = get_object_or_404(post_queryset(), slug=slug)
     if request.user != post.author and post_category_hidden(post, request):
         return redirect(post.get_absolute_url())
-    if post.is_nsfw and request.user != post.author and not request_shows_nsfw(request):
+    if post.requires_adult_access and request.user != post.author and not request_shows_nsfw(request):
         return redirect(post.get_absolute_url())
     pdf = build_post_pdf(
         post,
@@ -293,7 +294,7 @@ def post_pdf(request, slug):
     filename = f"{post.slug}.pdf"
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    if post.is_nsfw:
+    if post.requires_adult_access:
         response["Cache-Control"] = "private, no-store"
     return response
 
@@ -301,7 +302,7 @@ def post_pdf(request, slug):
 @login_required
 @verified_email_required
 def create_trace(request):
-    category = Category.objects.filter(parent__isnull=True, is_active=True).first()
+    category = Category.objects.general_forums().filter(parent__isnull=True, is_active=True).first()
     if category is None:
         messages.error(request, _("A forum must exist before you can publish a story."))
         return redirect("home")
@@ -409,7 +410,7 @@ def toggle_comment_vote(request, pk):
         post = comment.post
         if request.user.pk != post.author_id and (
             post_category_hidden(post, request)
-            or (post.is_nsfw and not request_shows_nsfw(request))
+            or (post.requires_adult_access and not request_shows_nsfw(request))
         ):
             raise Http404
         vote = toggle_vote(comment, request.user, vote_type)
@@ -458,7 +459,7 @@ SHARE_IMAGE_CACHE_SECONDS = 60 * 60 * 24
 def post_share_image(request, slug):
     """Link-preview image with title, forum, and activity; never for NSFW blogs."""
     post = get_object_or_404(post_queryset(), slug=slug)
-    if post.is_nsfw:
+    if post.requires_adult_access:
         raise Http404
     cache_key = ":".join(
         [

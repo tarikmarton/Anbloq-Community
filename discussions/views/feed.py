@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
 from anbloq.age_label import mark_adult
@@ -187,16 +188,22 @@ def tag_detail(request, slug):
     if selected_sort not in {value for value, _label in SORT_CHOICES}:
         selected_sort = "newest"
 
+    include_nsfw = request_shows_nsfw(request)
     posts = sorted_posts(
-        post_queryset(include_nsfw=request_shows_nsfw(request), request=request)
+        post_queryset(include_nsfw=include_nsfw, request=request)
         .filter(tags=tag)
         .distinct(),
         selected_sort,
-    )
+    )[:24]
+    if not posts and not tag.external_threads.visible(include_nsfw=include_nsfw).exists():
+        if post_queryset(include_nsfw=include_nsfw).filter(tags=tag).exists():
+            return render(request, "discussions/category_hidden.html")
+        raise Http404
     context = {
         "tag": tag,
+        "has_public_feed": Post.objects.public_blogs().filter(tags=tag).exists(),
         "selected_sort": selected_sort,
         "sort_choices": SORT_CHOICES,
-        "posts": posts[:24],
+        "posts": posts,
     }
     return render(request, "discussions/tag.html", context)

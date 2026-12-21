@@ -3,8 +3,6 @@ from urllib.parse import urlparse
 
 from django import forms
 from django.core.exceptions import ValidationError
-
-from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from billing.entitlements import user_has_premium
@@ -38,6 +36,7 @@ from .common import (
     MultipleFileField,
     MultipleFileInput,
     SpamTrapMixin,
+    configure_forum_choices,
     source_platform_from_url,
     validate_spam_text,
 )
@@ -160,23 +159,21 @@ class PostForm(SpamTrapMixin, forms.ModelForm):
         self.content_limit = (
             PREMIUM_POST_LIMIT if user_has_premium(self.user) else FREE_POST_LIMIT
         )
-        category_filter = Q(parent__isnull=True, is_active=True)
-        subcategory_filter = Q(
-            parent__isnull=False,
-            is_active=True,
-            parent__is_active=True,
+        forum = self.initial.get("category")
+        self.knowledge_category = (
+            forum if not self.instance.pk and isinstance(forum, Category) and hasattr(forum, "knowledge_forum")
+            else None
         )
-        if self.instance.pk:
-            category_filter |= Q(pk=self.instance.category_id)
-            if self.instance.subcategory_id:
-                subcategory_filter |= Q(pk=self.instance.subcategory_id)
-        self.fields["category"].queryset = Category.objects.filter(category_filter)
-        self.fields["subcategory"].queryset = Category.objects.filter(
-            subcategory_filter
-        )
-        self.fields["subcategory"].label_from_instance = lambda category: category.localized_name
-        self.fields["subcategory"].required = False
-        self.fields["subcategory"].empty_label = _("No subcategory")
+        if self.knowledge_category:
+            # A discussion started in Knowledge belongs to that specific forum.
+            self.fields["category"].queryset = Category.objects.filter(pk=forum.pk, is_active=True)
+            self.fields["category"].widget = forms.HiddenInput()
+            del self.fields["subcategory"]
+        else:
+            configure_forum_choices(self)
+            self.fields["subcategory"].label_from_instance = lambda category: category.localized_name
+            self.fields["subcategory"].required = False
+            self.fields["subcategory"].empty_label = _("No subcategory")
         if self.user and getattr(self.user, "is_authenticated", False):
             self.fields["library_sources"].queryset = (
                 SourceLibraryEntry.objects.filter(owner=self.user)

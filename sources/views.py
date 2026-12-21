@@ -15,6 +15,7 @@ from discussions.models import (
     Category,
     Post,
 )
+from discussions.views.common import request_shows_nsfw
 
 from .forms import (
     ExternalThreadForm,
@@ -175,7 +176,7 @@ def external_sources(request):
     selected_status = request.GET.get("status", "").strip()
     source_url = normalize_source_query(query)
     threads = (
-        ExternalThread.objects.select_related(
+        ExternalThread.objects.visible(include_nsfw=request_shows_nsfw(request)).select_related(
             "source",
             "category",
             "subcategory",
@@ -184,12 +185,6 @@ def external_sources(request):
             "import_rule",
         )
         .prefetch_related("tags")
-        .filter(
-            review_status__in=[
-                ExternalThread.ReviewStatus.APPROVED,
-                ExternalThread.ReviewStatus.ARCHIVED_ONLY,
-            ]
-        )
     )
 
     if query:
@@ -279,7 +274,8 @@ def quick_source_context(request, mode):
     }
     if mode == "external":
         context["quick_existing_external"] = (
-            ExternalThread.objects.filter(source_url=source_url).first()
+            ExternalThread.objects.visible(include_nsfw=request_shows_nsfw(request))
+            .filter(source_url=source_url).first()
             if source_url
             else None
         )
@@ -332,10 +328,12 @@ def create_external_source(request):
 @verified_email_required
 def start_external_discussion(request, pk):
     thread = get_object_or_404(
-        ExternalThread.objects.select_related(
-            "category", "subcategory", "discussion_post"
-        ).prefetch_related("tags"),
+        ExternalThread.objects.visible(include_nsfw=request_shows_nsfw(request))
+        .exclude(discussion_post__deleted=True)
+        .select_related("category", "subcategory", "discussion_post")
+        .prefetch_related("tags"),
         pk=pk,
+        review_status=ExternalThread.ReviewStatus.APPROVED,
     )
     if thread.discussion_post:
         return redirect(thread.discussion_post.get_absolute_url())
@@ -343,7 +341,7 @@ def start_external_discussion(request, pk):
     category = (
         thread.category
         if thread.category and thread.category.is_active
-        else Category.objects.filter(parent__isnull=True, is_active=True)
+        else Category.objects.general_forums().filter(parent__isnull=True, is_active=True)
         .order_by("sort_order", "name")
         .first()
     )
@@ -367,7 +365,7 @@ def start_external_discussion(request, pk):
         )
     if thread.license_note:
         source_lines.append(_("License note: %(note)s") % {"note": thread.license_note})
-    if thread.short_excerpt:
+    if thread.short_excerpt and thread.status == ExternalThread.Status.AVAILABLE:
         source_lines.extend(["", _("Short excerpt"), thread.short_excerpt])
     source_lines.extend(
         [

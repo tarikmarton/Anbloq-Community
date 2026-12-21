@@ -382,7 +382,7 @@ def build_post_pdf(post, canonical_url):
         states.append(_("Edited"))
     if post.locked:
         states.append(_("Locked"))
-    if post.is_nsfw:
+    if post.requires_adult_access:
         states.append(
             _("NSFW: %(reason)s") % {"reason": post.nsfw_reason}
             if post.nsfw_reason

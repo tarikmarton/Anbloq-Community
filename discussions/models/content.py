@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 REVIVAL_GAP = timedelta(days=30)
 from .common import comment_image_upload_path, post_image_thumbnail_path, post_image_upload_path, unique_slug
-from .taxonomy import Category, Tag
+from .taxonomy import ADULT_FORUM_SLUG, Category, Tag
 
 
 class RemovalReason(models.TextChoices):
@@ -22,7 +22,21 @@ class RemovalReason(models.TextChoices):
     PLATFORM_RISK = "platform_risk", _("Platform risk")
 
 
+class PostQuerySet(models.QuerySet):
+    def general_audience(self):
+        # Older imported discussions may lack the flag even in the adult forum.
+        return self.filter(is_nsfw=False).exclude(
+            models.Q(category__slug=ADULT_FORUM_SLUG)
+            | models.Q(category__parent__slug=ADULT_FORUM_SLUG)
+        )
+
+    def public_blogs(self):
+        return self.general_audience().filter(deleted=False).exclude(post_type=Post.PostType.TRACE)
+
+
 class Post(models.Model):
+    objects = PostQuerySet.as_manager()
+
     class PostType(models.TextChoices):
         DISCUSSION = "discussion", _("Discussion")
         QUESTION = "question", _("Question")
@@ -117,10 +131,22 @@ class Post(models.Model):
             self.slug = unique_slug(self, self.title)
         if self.subcategory and self.subcategory.parent:
             self.category = self.subcategory.parent
+        update_fields = kwargs.get("update_fields")
+        label_fields = {"category", "category_id", "subcategory", "subcategory_id", "is_nsfw"}
+        check_label = update_fields is None or not label_fields.isdisjoint(update_fields)
+        if check_label and not self.is_nsfw and self.category_id and self.category.is_adult:
+            self.is_nsfw = True
+            self.nsfw_reason = self.nsfw_reason or "18+"
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"is_nsfw", "nsfw_reason"}
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
         return reverse("post_detail", kwargs={"slug": self.slug})
+
+    @property
+    def requires_adult_access(self):
+        return self.is_nsfw or self.category.is_adult
 
     @property
     def display_category(self):

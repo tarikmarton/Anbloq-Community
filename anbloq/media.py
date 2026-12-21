@@ -47,14 +47,14 @@ def serve_public_media(request, path, document_root=None, show_indexes=False):
     post = None
     if first_segment == "comments":
         from discussions.models import CommentImage
-        attachment = CommentImage.objects.select_related("comment__post").filter(image=normalized).first()
+        attachment = CommentImage.objects.select_related("comment__post__category").filter(image=normalized).first()
         if attachment is None or attachment.comment.deleted or attachment.comment.post.deleted:
             raise Http404()
         post = attachment.comment.post
     if first_segment == "posts":
         from django.db.models import Q
         from discussions.models import PostImage
-        attachment = PostImage.objects.select_related("post").filter(
+        attachment = PostImage.objects.select_related("post__category").filter(
             Q(image=normalized) | Q(thumbnail=normalized)
         ).first()
         if attachment is None:
@@ -71,9 +71,9 @@ def serve_public_media(request, path, document_root=None, show_indexes=False):
         is_story = post.post_type == Post.PostType.TRACE
         if is_story and post.created_at < timezone.now() - TRACE_LIFETIME:
             raise Http404()
-        if post.is_nsfw and request.user.pk != post.author_id and not request_shows_nsfw(request):
+        if post.requires_adult_access and request.user.pk != post.author_id and not request_shows_nsfw(request):
             raise Http404()
-        private_media = private_media or is_story or post.is_nsfw or post.deleted
+        private_media = private_media or is_story or post.requires_adult_access or post.deleted
 
     variant = None
     if "w" in request.GET:

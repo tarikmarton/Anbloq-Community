@@ -1414,6 +1414,64 @@ class MvpFlowTests(TestCase):
         self.assertContains(response, "Visible approved source")
         self.assertNotContains(response, "Hidden pending source")
 
+    def test_unreviewed_sources_are_not_suggested_or_republished(self):
+        thread = ExternalThread.objects.create(
+            source=ExternalSource.objects.get(slug="hacker-news"),
+            source_url="https://example.org/reference",
+            title="Unpublished source title",
+            category=self.category,
+        )
+        submit = reverse("start_external_discussion", args=[thread.pk])
+        for status in (ExternalThread.ReviewStatus.PENDING_REVIEW, ExternalThread.ReviewStatus.REJECTED):
+            thread.review_status = status
+            thread.save()
+            self.client.logout()
+            response = self.client.get(reverse("external_sources"), {"q": thread.source_url})
+            self.assertNotContains(response, thread.title)
+            self.client.force_login(self.user)
+            self.assertEqual(self.client.post(submit).status_code, 404)
+        thread.review_status = ExternalThread.ReviewStatus.ARCHIVED_ONLY
+        thread.save()
+        response = self.client.get(reverse("external_sources"))
+        self.assertContains(response, thread.title)
+        self.assertNotContains(response, submit)
+        self.assertEqual(self.client.post(submit).status_code, 404)
+        self.assertFalse(Post.objects.filter(title=thread.title).exists())
+
+    def test_adult_sources_require_opt_in_and_keep_the_adult_label(self):
+        thread = ExternalThread.objects.create(
+            source=ExternalSource.objects.get(slug="mastodon"),
+            source_url="https://example.org/adult",
+            title="Adult forum reference",
+            category=Category.objects.get(slug="18-plus"),
+        )
+        response = self.client.get(reverse("external_sources"), {"q": thread.source_url})
+        self.assertNotContains(response, thread.title)
+        self.client.force_login(self.user)
+        submit = reverse("start_external_discussion", args=[thread.pk])
+        self.assertEqual(self.client.post(submit).status_code, 404)
+        self.user.safety_status.show_nsfw = True
+        self.user.safety_status.save()
+        self.assertContains(self.client.get(reverse("external_sources")), thread.title)
+        self.assertEqual(self.client.post(submit).status_code, 302)
+        thread.refresh_from_db()
+        self.assertTrue(thread.discussion_post.is_nsfw)
+        self.assertEqual(thread.discussion_post.nsfw_reason, "18+")
+
+    def test_hidden_source_excerpt_is_not_copied_into_a_discussion(self):
+        thread = ExternalThread.objects.create(
+            source=ExternalSource.objects.get(slug="mastodon"),
+            source_url="https://example.org/no-longer-public",
+            title="An archived source",
+            category=self.category,
+            status=ExternalThread.Status.PRIVATE,
+            short_excerpt="This excerpt is no longer public.",
+        )
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(reverse("start_external_discussion", args=[thread.pk])).status_code, 302)
+        thread.refresh_from_db()
+        self.assertNotIn(thread.short_excerpt, thread.discussion_post.content)
+
     def test_external_source_discussion_creates_native_post(self):
         source = ExternalSource.objects.get(slug="mastodon")
         thread = ExternalThread.objects.create(
