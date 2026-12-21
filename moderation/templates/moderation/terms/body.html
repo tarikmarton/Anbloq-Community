@@ -1,0 +1,18 @@
+{% load i18n %}
+{% get_current_language as language %}
+{% if language != "de" %}<p class="privacy__note">{% blocktranslate trimmed %}This translation is provided for convenience. If the versions differ, the German version prevails.{% endblocktranslate %}</p>{% endif %}
+<section class="privacy__section">
+  <h3>{% translate "Account" %}</h3>
+  <p>{% blocktranslate trimmed %}Anbloq is free for ages 16 and up. Use a pseudonym, protect your login and never impersonate others. You can delete your account in settings.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}You keep your rights. You grant us a non-exclusive, worldwide, royalty-free licence to store, display, index and archive public posts. After account deletion they may remain under a replacement name unless you remove them. Statutory erasure rights remain unaffected.{% endblocktranslate %}</p>
+</section>
+<section class="privacy__section">
+  <h3>{% translate "Rules" %}</h3>
+  <p>{% blocktranslate trimmed %}Only share content you have the right to publish. Illegal material, exposing private data, threats, incitement to violence, malware, spam and abusive automation are prohibited.{% endblocktranslate %} {% blocktranslate trimmed %}Mark adult content as NSFW. NSFW and +18 are for adults only. Pornography is prohibited everywhere.{% endblocktranslate %}</p>
+</section>
+<section class="privacy__section">
+  <h3>{% translate "Moderation" %}</h3>
+  <p>{% blocktranslate trimmed %}Anyone can report blogs and comments without an account. If we have your email, we send a receipt and the decision.{% endblocktranslate %} {% blocktranslate trimmed %}People review reports. New content is also checked automatically for typical spam patterns.{% endblocktranslate %} {% blocktranslate trimmed %}Possible measures are removing content (a placeholder with the reason stays visible), marking it NSFW, and suspending an account temporarily or permanently.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}To contest a decision, email the contact point in the imprint with the link and your reasons. A person will review it.{% endblocktranslate %} {% blocktranslate trimmed %}You can also turn to a certified out-of-court dispute settlement body (Art. 21 DSA) or a court.{% endblocktranslate %}</p>
+  <p class="privacy__note">{% blocktranslate trimmed %}We inform signed-in members of changes to these terms in good time beforehand.{% endblocktranslate %}</p>
+</section>

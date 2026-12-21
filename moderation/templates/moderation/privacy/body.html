@@ -1,0 +1,75 @@
+{% load i18n %}
+<section class="privacy__section">
+  <h3>{% translate "Contact" %}</h3>
+  <p>{{ provider_name }} · <a href="{% url 'imprint' %}">{% translate "Imprint" %}</a> · <a href="mailto:{{ provider_email }}">{{ provider_email }}</a></p>
+  <p>{% blocktranslate trimmed %}Anbloq uses no tracking, analytics, or advertising cookies and no ad networks.{% endblocktranslate %} {% blocktranslate trimmed %}Public posts, comments, traces, sources, reviews and profiles may be archived and found by search engines. Avoid including private information.{% endblocktranslate %}</p>
+</section>
+
+<div class="privacy-topics">
+  <details>
+    <summary>{% translate "Account" %} · {% translate "Storage" %}</summary>
+    <div class="privacy__section">
+      <p>{% blocktranslate trimmed %}We need your username and email for your account. We store passwords as hashes. Your profile and activity are public. Private files and notes stay private unless you share them. Account data is kept until deletion.{% endblocktranslate %} {% blocktranslate trimmed %}Your account also includes your settings (such as whether NSFW content is shown), follows, saved blogs, votes, the seen state of traces, and notifications.{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}We disable the account, replace the username, clear login and profile details and delete private files. You can also hide posts and comments and delete reviews. Text, quotes or copies may still identify you. To request erasure, email us the relevant links.{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}The legal basis is the performance of the terms of use (Art. 6(1)(b) GDPR) and our legitimate interest in a lasting, traceable discussion archive (Art. 6(1)(f) GDPR).{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}We keep correspondence, declarations and any earlier billing records only as needed to respond, document claims or meet legal retention duties (Art. 6(1)(b), (c), (f) GDPR).{% endblocktranslate %}</p>
+    </div>
+  </details>
+  <details>
+    <summary>{% blocktranslate trimmed %}Hosting and security{% endblocktranslate %}</summary>
+    <div class="privacy__section">
+      <p>{% blocktranslate trimmed %}Railway hosts Anbloq in the EU. For delivery, troubleshooting and security we process IP addresses, time, URL, response status, traffic volume, referrer and browser data. Log access depends on the hosting plan. We use keyed hashes to limit requests for up to one hour and uploads for 24 hours.{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}The legal basis is our legitimate interest in a secure and stable service (Art. 6(1)(f) GDPR).{% endblocktranslate %}</p>
+      <p>
+        <a href="https://railway.com/legal/privacy">Railway Corporation</a> ·
+        <a href="https://railway.com/legal/dpa">DPA</a> ·
+        <a href="https://docs.railway.com/observability/logs">Railway Logs</a>
+      </p>
+    </div>
+  </details>
+  <details>
+    <summary>{% translate "Moderation" %}</summary>
+    <div class="privacy__section">
+      <p>{% blocktranslate trimmed %}We store the reported item, reason, explanation, good-faith declaration, time, account or supplied contact details, and decision. With an email address we can send receipts, decisions and reasons for removal. Automatic spam checks assist human review.{% endblocktranslate %} {% blocktranslate trimmed %}Name and email are optional for reports of sexual abuse or exploitation of minors.{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}We keep reports and moderation decisions as long as they are needed for handling and evidence.{% endblocktranslate %} {% blocktranslate trimmed %}The legal basis is our legitimate interest in protecting the platform (Art. 6(1)(f) GDPR) and the duties under the Digital Services Act (Art. 6(1)(c) GDPR).{% endblocktranslate %}</p>
+    </div>
+  </details>
+  <details>
+    <summary>{% blocktranslate trimmed %}Cookies and local storage{% endblocktranslate %}</summary>
+    <div class="privacy__section">
+      <ul>
+        <li><code>sessionid</code> · {% blocktranslate trimmed %}Keeps you signed in for up to two weeks and stores guest content preferences for the browser session.{% endblocktranslate %}</li>
+        <li><code>messages</code> · {% blocktranslate trimmed %}Stores short status messages until the next page view.{% endblocktranslate %}</li>
+        <li>{% blocktranslate trimmed %}<code>csrftoken</code>: protects forms against forgery (cookie, one year).{% endblocktranslate %}</li>
+        <li>{% blocktranslate trimmed %}<code>django_language</code>: stores your language if you switch it manually (cookie, until you close the browser).{% endblocktranslate %}</li>
+        <li><code>anbloq-guest-auth-shown</code> · {% blocktranslate trimmed %}Remembers that you dismissed the sign-in prompt in this tab (session storage).{% endblocktranslate %}</li>
+        <li>{% blocktranslate trimmed %}<code>anbloq-post-scroll</code>: restores your scroll position in the feed (session storage).{% endblocktranslate %}</li>
+        <li>{% blocktranslate trimmed %}<code>anbloq-offline-…</code>: the service worker's offline cache with a notice page, the stylesheet, and the logo, so Anbloq shows an offline page without a connection and can be installed as an app. No personal content is stored there.{% endblocktranslate %}</li>
+      </ul>
+      <p>{% blocktranslate trimmed %}Strictly necessary storage for a service you request falls under section 25(2) no. 2 of the German TDDDG. You can clear browser data at any time.{% endblocktranslate %}</p>
+    </div>
+  </details>
+  <details>
+    <summary>{% blocktranslate trimmed %}External services and transfers{% endblocktranslate %}</summary>
+    <div class="privacy__section">
+      <p>{% blocktranslate trimmed %}System emails (email confirmation, password reset) are sent through Resend, Inc., USA (<a href="https://resend.com/legal/privacy-policy" rel="noopener noreferrer">privacy policy</a>). Your email address and the content of the message are transmitted to Resend. We do not send newsletters or marketing emails.{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}Where available, you can choose Google or GitHub to sign in. We link the provider’s account ID and email address to your account, plus your GitHub username if you use GitHub.{% endblocktranslate %} {% blocktranslate trimmed %}Google's sign-in script only loads after you click "Continue with Google". Only then are your IP address and technical browser data transmitted to Google.{% endblocktranslate %}</p>
+      <p><a href="https://policies.google.com/privacy">Google</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a></p>
+      <p>{% blocktranslate trimmed %}The legal basis is the performance of the terms of use (Art. 6(1)(b) GDPR).{% endblocktranslate %}</p>
+      <ul>
+        {% include "moderation/privacy/editor_media.html" %}
+        <li>{% blocktranslate trimmed %}<strong>Knowledge pages:</strong> our server downloads Wikipedia articles without transmitting any of your data. Images on these pages, however, load directly from servers of the Wikimedia Foundation, Inc. (USA). The Wikimedia Foundation receives your IP address. We serve the formula rendering (KaTeX) ourselves.{% endblocktranslate %}</li>
+        <li>{% blocktranslate trimmed %}<strong>Linked profile pictures:</strong> if someone sets a profile or banner image as an external address, your browser loads that image directly from the external server.{% endblocktranslate %}</li>
+      </ul>
+      <p>{% blocktranslate trimmed %}The legal basis is our legitimate interest in displaying this content (Art. 6(1)(f) GDPR).{% endblocktranslate %}</p>
+      <p>{% blocktranslate trimmed %}Providers including Railway, Resend, Google, GitHub and media services may process data in the US. The EU-US Data Privacy Framework applies to covered certified recipients (Art. 45 GDPR). Otherwise safeguards such as standard contractual clauses are required where applicable (Art. 46 GDPR). Contact us for details and copies.{% endblocktranslate %}</p>
+    </div>
+  </details>
+</div>
+
+<section class="privacy__section">
+  <h3>{% blocktranslate trimmed %}Your rights{% endblocktranslate %}</h3>
+  <p>{% blocktranslate trimmed %}You may request access, correction, erasure, restriction or portability of your data and complain to a data protection authority (Arts. 15–18, 20 and 77 GDPR).{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}Where processing relies on consent, you can withdraw it at any time for the future. This does not affect the lawfulness of processing before withdrawal.{% endblocktranslate %}</p>
+  <p><strong>{% blocktranslate trimmed %}You may object at any time on grounds relating to your situation to processing based on legitimate interests. Send your objection to the address in the imprint.{% endblocktranslate %}</strong></p>
+</section>

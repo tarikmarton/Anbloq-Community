@@ -10299,3 +10299,139 @@ msgstr "Anschrift wie oben"
 
 msgid "Anbloq is an archive for open discussion. Read our terms for the rules on safety and protecting minors."
 msgstr "Anbloq ist ein Archiv für offene Diskussionen. Die Regeln zu Sicherheit und Jugendschutz findest du in den Nutzungsbedingungen."
+
+# Legal documents
+msgid "Anbloq is free for ages 16 and up. Use a pseudonym, protect your login and never impersonate others. You can delete your account in settings."
+msgstr "Anbloq ist kostenlos und ab 16 Jahren nutzbar. Du kannst ein Pseudonym wählen. Schütze deine Zugangsdaten und gib dich nicht als jemand anderes aus. In den Einstellungen kannst du dein Konto löschen."
+
+msgid "Only share content you have the right to publish. Illegal material, exposing private data, threats, incitement to violence, malware, spam and abusive automation are prohibited."
+msgstr "Veröffentliche nur Inhalte, für die du die nötigen Rechte hast. Verboten sind rechtswidrige Inhalte, die Offenlegung fremder privater Daten, Drohungen, Gewaltaufrufe, Schadsoftware, Spam und automatisierter Missbrauch."
+
+msgid "Mark adult content as NSFW. NSFW and +18 are for adults only. Pornography is prohibited everywhere."
+msgstr "Kennzeichne Erwachseneninhalte als NSFW. NSFW und +18 sind nur für Volljährige. Pornografie ist überall verboten."
+
+msgid "Railway hosts Anbloq in the EU. For delivery, troubleshooting and security we process IP addresses, time, URL, response status, traffic volume, referrer and browser data. Log access depends on the hosting plan. We use keyed hashes to limit requests for up to one hour and uploads for 24 hours."
+msgstr "Railway hostet Anbloq in der EU. Für Auslieferung, Fehleranalyse und Sicherheit verarbeiten wir IP-Adresse, Zeitpunkt, URL, Status, Datenmenge, Referrer und Browserdaten. Der Tarif bestimmt, wie lange Logs abrufbar sind. Mit schlüsselbasierten Hashwerten begrenzen wir Anfragen für höchstens eine Stunde und Uploads für 24 Stunden."
+
+msgid "We keep correspondence, declarations and any earlier billing records only as needed to respond, document claims or meet legal retention duties (Art. 6(1)(b), (c), (f) GDPR)."
+msgstr "Anfragen, Erklärungen und etwaige frühere Abrechnungsdaten speichern wir nur, solange dies für die Bearbeitung, den Nachweis von Ansprüchen oder gesetzliche Aufbewahrungspflichten nötig ist (Art. 6 Abs. 1 lit. b, c und f DSGVO)."
+
+msgid "Hosting and security"
+msgstr "Hosting und Sicherheit"
+
+msgid "External services and transfers"
+msgstr "Externe Dienste und Datenübermittlung"
+
+msgid "Cookies and local storage"
+msgstr "Cookies und lokaler Speicher"
+
+msgid "Your rights"
+msgstr "Deine Rechte"
+
+msgid "We need your username and email for your account. We store passwords as hashes. Your profile and activity are public. Private files and notes stay private unless you share them. Account data is kept until deletion."
+msgstr "Für dein Konto benötigen wir Nutzername und E-Mail. Passwörter speichern wir als Hash. Profil und Aktivitäten sind öffentlich. Private Dateien und Notizen bleiben privat, bis du sie teilst. Kontodaten speichern wir bis zur Löschung."
+
+msgid "You may request access, correction, erasure, restriction or portability of your data and complain to a data protection authority (Arts. 15–18, 20 and 77 GDPR)."
+msgstr "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung oder Übertragung deiner Daten verlangen und dich bei einer Datenschutzaufsicht beschweren (Art. 15–18, 20 und 77 DSGVO)."
+
+msgid "You keep your rights. You grant us a non-exclusive, worldwide, royalty-free licence to store, display, index and archive public posts. After account deletion they may remain under a replacement name unless you remove them. Statutory erasure rights remain unaffected."
+msgstr "Du behältst deine Rechte. Du räumst uns das einfache, weltweite und unentgeltliche Recht ein, öffentliche Beiträge zu speichern, anzuzeigen, durchsuchbar zu machen und zu archivieren. Nach Kontolöschung können sie unter einem Ersatznamen sichtbar bleiben. Gesetzliche Löschansprüche bleiben bestehen."
+
+msgid "Anyone can report blogs and comments without an account. If we have your email, we send a receipt and the decision."
+msgstr "Du kannst Beiträge und Kommentare ohne Konto melden. Mit deiner E-Mail-Adresse erhältst du eine Bestätigung und unsere Entscheidung."
+
+msgid "People review reports. New content is also checked automatically for typical spam patterns."
+msgstr "Menschen prüfen Meldungen. Neue Inhalte prüfen wir zusätzlich automatisch auf Spam."
+
+msgid "Possible measures are removing content (a placeholder with the reason stays visible), marking it NSFW, and suspending an account temporarily or permanently."
+msgstr "Wir können Inhalte mit Begründung entfernen, als NSFW markieren oder Konten befristet oder dauerhaft sperren."
+
+msgid "To contest a decision, email the contact point in the imprint with the link and your reasons. A person will review it."
+msgstr "Für einen Widerspruch sende Link und Begründung an die Kontaktadresse im Impressum. Ein Mensch prüft die Entscheidung erneut."
+
+msgid "You can also turn to a certified out-of-court dispute settlement body (Art. 21 DSA) or a court."
+msgstr "Du kannst auch eine zertifizierte Streitbeilegungsstelle (Art. 21 DSA) oder ein Gericht anrufen."
+
+msgid "We inform signed-in members of changes to these terms in good time beforehand."
+msgstr "Über Änderungen der Nutzungsbedingungen informieren wir Mitglieder rechtzeitig im Voraus."
+
+msgid "Anbloq uses no tracking, analytics, or advertising cookies and no ad networks."
+msgstr "Wir verwenden keine Tracking-, Analyse- oder Werbe-Cookies und keine Werbenetzwerke."
+
+msgid "Public posts, comments, traces, sources, reviews and profiles may be archived and found by search engines. Avoid including private information."
+msgstr "Öffentliche Beiträge, Kommentare, Traces, Quellen, Bewertungen und Profile können im Archiv und in Suchmaschinen auffindbar bleiben. Veröffentliche keine privaten Daten."
+
+msgid "The legal basis is our legitimate interest in a secure and stable service (Art. 6(1)(f) GDPR)."
+msgstr "Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO)."
+
+msgid "Your account also includes your settings (such as whether NSFW content is shown), follows, saved blogs, votes, the seen state of traces, and notifications."
+msgstr "Zum Konto gehören auch Einstellungen, gefolgte Konten, gespeicherte Beiträge, Abstimmungen, angesehene Traces und Benachrichtigungen."
+
+msgid "The legal basis is the performance of the terms of use (Art. 6(1)(b) GDPR)."
+msgstr "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
+
+msgid "The legal basis is the performance of the terms of use (Art. 6(1)(b) GDPR) and our legitimate interest in a lasting, traceable discussion archive (Art. 6(1)(f) GDPR)."
+msgstr "Rechtsgrundlagen sind der Nutzungsvertrag und unser berechtigtes Interesse an einem nachvollziehbaren Archiv (Art. 6 Abs. 1 lit. b und f DSGVO)."
+
+msgid "Where available, you can choose Google or GitHub to sign in. We link the provider’s account ID and email address to your account, plus your GitHub username if you use GitHub."
+msgstr "Bei optionaler Anmeldung über Google oder GitHub verknüpfen wir deren Konto-ID und E-Mail-Adresse mit deinem Konto, bei GitHub auch den Nutzernamen."
+
+msgid "Google's sign-in script only loads after you click \"Continue with Google\". Only then are your IP address and technical browser data transmitted to Google."
+msgstr "Erst nach deinem Klick auf die Google-Anmeldung lädt das Skript und übermittelt deine IP-Adresse und Browserdaten an Google."
+
+msgid "System emails (email confirmation, password reset) are sent through Resend, Inc., USA (<a href=\"https://resend.com/legal/privacy-policy\" rel=\"noopener noreferrer\">privacy policy</a>). Your email address and the content of the message are transmitted to Resend. We do not send newsletters or marketing emails."
+msgstr "Für Bestätigung und Passwort-Reset erhält Resend, Inc. (USA) deine E-Mail-Adresse und den Nachrichteninhalt (<a href=\"https://resend.com/legal/privacy-policy\" rel=\"noopener noreferrer\">Datenschutz</a>). Wir versenden keine Werbung."
+
+msgid "We store the reported item, reason, explanation, good-faith declaration, time, account or supplied contact details, and decision. With an email address we can send receipts, decisions and reasons for removal. Automatic spam checks assist human review."
+msgstr "Wir speichern den gemeldeten Inhalt oder seinen Bezug, Grund, Erläuterung, Richtigkeitsbestätigung, Zeitpunkt, Konto oder Kontaktdaten und Entscheidung. Per E-Mail senden wir Bestätigungen, Entscheidungen und Begründungen. Automatische Spamprüfungen unterstützen die menschliche Prüfung."
+
+msgid "The legal basis is our legitimate interest in protecting the platform (Art. 6(1)(f) GDPR) and the duties under the Digital Services Act (Art. 6(1)(c) GDPR)."
+msgstr "Rechtsgrundlagen sind unsere Pflichten nach dem DSA und unser berechtigtes Interesse am Schutz der Plattform (Art. 6 Abs. 1 lit. c und f DSGVO)."
+
+msgid "Keeps you signed in for up to two weeks and stores guest content preferences for the browser session."
+msgstr "Anmeldung für bis zu zwei Wochen, Inhaltsauswahl von Gästen für die Browsersitzung."
+
+msgid "Stores short status messages until the next page view."
+msgstr "Statusmeldungen bis zum nächsten Seitenaufruf."
+
+msgid "<code>csrftoken</code>: protects forms against forgery (cookie, one year)."
+msgstr "<code>csrftoken</code> schützt Formulare vor Fälschung (ein Jahr)."
+
+msgid "<code>django_language</code>: stores your language if you switch it manually (cookie, until you close the browser)."
+msgstr "<code>django_language</code> merkt sich die Sprachwahl bis zum Schließen des Browsers."
+
+msgid "Remembers that you dismissed the sign-in prompt in this tab (session storage)."
+msgstr "Speichert für diesen Tab, dass du den Anmeldehinweis geschlossen hast."
+
+msgid "<code>anbloq-post-scroll</code>: restores your scroll position in the feed (session storage)."
+msgstr "<code>anbloq-post-scroll</code> stellt die Scrollposition im Feed wieder her (Sitzungsspeicher)."
+
+msgid "<code>anbloq-offline-…</code>: the service worker's offline cache with a notice page, the stylesheet, and the logo, so Anbloq shows an offline page without a connection and can be installed as an app. No personal content is stored there."
+msgstr "<code>anbloq-offline-…</code> speichert Offline-Hinweis, Stylesheet und Logo im App-Cache, ohne persönliche Inhalte."
+
+msgid "Strictly necessary storage for a service you request falls under section 25(2) no. 2 of the German TDDDG. You can clear browser data at any time."
+msgstr "Für unbedingt erforderlichen Speicher gilt § 25 Abs. 2 Nr. 2 TDDDG. Du kannst Browserdaten jederzeit löschen."
+
+msgid "<strong>Knowledge pages:</strong> our server downloads Wikipedia articles without transmitting any of your data. Images on these pages, however, load directly from servers of the Wikimedia Foundation, Inc. (USA). The Wikimedia Foundation receives your IP address. We serve the formula rendering (KaTeX) ourselves."
+msgstr "Wikipedia-Artikel ruft unser Server ab. Bei Bildern erhält die Wikimedia Foundation (USA) deine IP-Adresse. Formeln stellen wir lokal dar."
+
+msgid "<strong>Linked profile pictures:</strong> if someone sets a profile or banner image as an external address, your browser loads that image directly from the external server."
+msgstr "Verlinkte Profil- und Bannerbilder lädt dein Browser direkt von fremden Servern."
+
+msgid "The legal basis is our legitimate interest in displaying this content (Art. 6(1)(f) GDPR)."
+msgstr "Rechtsgrundlage ist unser berechtigtes Interesse an der Darstellung dieser Inhalte (Art. 6 Abs. 1 lit. f DSGVO)."
+
+msgid "Providers including Railway, Resend, Google, GitHub and media services may process data in the US. The EU-US Data Privacy Framework applies to covered certified recipients (Art. 45 GDPR). Otherwise safeguards such as standard contractual clauses are required where applicable (Art. 46 GDPR). Contact us for details and copies."
+msgstr "Railway, Resend, Google, GitHub und Mediendienste können Daten in den USA verarbeiten. Für erfasste zertifizierte Empfänger gilt das EU-US Data Privacy Framework (Art. 45 DSGVO). Andernfalls sind je nach Fall Garantien wie EU-Standardvertragsklauseln erforderlich (Art. 46 DSGVO). Auskünfte und Kopien erhältst du auf Anfrage."
+
+msgid "We disable the account, replace the username, clear login and profile details and delete private files. You can also hide posts and comments and delete reviews. Text, quotes or copies may still identify you. To request erasure, email us the relevant links."
+msgstr "Bei Kontolöschung deaktivieren wir dein Konto, ersetzen den Namen und entfernen Anmeldedaten, Profilangaben und private Dateien. Du kannst auch Beiträge und Kommentare ausblenden und Bewertungen löschen. Texte oder Zitate können dich erkennbar machen. Sende uns für Löschanfragen die betreffenden Links."
+
+msgid "We keep reports and moderation decisions as long as they are needed for handling and evidence."
+msgstr "Meldungen und Entscheidungen bleiben so lange gespeichert, wie es für Bearbeitung und Nachweis nötig ist."
+
+msgid "Where processing relies on consent, you can withdraw it at any time for the future. This does not affect the lawfulness of processing before withdrawal."
+msgstr "Du kannst eine Einwilligung jederzeit für die Zukunft widerrufen. Die bisherige Verarbeitung bleibt rechtmäßig."
+
+msgid "You may object at any time on grounds relating to your situation to processing based on legitimate interests. Send your objection to the address in the imprint."
+msgstr "Du kannst der Verarbeitung aufgrund berechtigter Interessen jederzeit aus Gründen deiner besonderen Situation widersprechen. Sende deinen Widerspruch an die Adresse im Impressum."

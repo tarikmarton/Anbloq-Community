@@ -10,7 +10,9 @@ opening an old plan link go to their account settings.
 
 Already-issued Stripe Checkout URLs and any independent payment links are
 outside this switch. Check them in Stripe and keep plan switching disabled.
-Before resuming sales, review the order button, consent and withdrawal flow,
+The public terms cover the free service. The old cancellation and withdrawal URLs
+remain available directly. Before resuming sales, restore the contract links in the
+footer and account menu, review the order button, consent and withdrawal flow,
 update the legal documents in every language and review sitemap and robots
 settings. The checkout instructions below apply only to a future reopening.
 See the [deployment checklist](README.md#deployment).

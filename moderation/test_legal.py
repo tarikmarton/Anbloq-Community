@@ -20,53 +20,47 @@ from .models import Report, SafetyStatus
 
 
 class LegalPagesTests(TestCase):
-    def test_terms_are_published_in_german_and_english_with_withdrawal_notice(self):
-        german = self.client.get(reverse("terms"), HTTP_ACCEPT_LANGUAGE="de", follow=True)
-        english = self.client.get(reverse("terms"), HTTP_ACCEPT_LANGUAGE="en", follow=True)
+    def test_free_terms_and_privacy_are_easy_to_reach(self):
+        for language, phrase in (("de", "Anbloq ist kostenlos"), ("en", "Anbloq is free")):
+            response = self.client.get(reverse("terms"), {"lang": language}, follow=True)
+            self.assertContains(response, phrase)
+            for anchor in ("terms", "privacy"):
+                self.assertContains(response, f'id="{anchor}"')
+                self.assertContains(response, f'href="#{anchor}"')
+            self.assertContains(response, "<summary>", count=5)
+            self.assertNotContains(response, 'id="withdrawal"')
+            self.assertNotContains(response, "Muster-Widerrufsformular")
+            self.assertNotContains(response, "Model withdrawal form")
 
-        self.assertContains(german, "Nutzungsbedingungen")
-        self.assertContains(german, "Widerrufsbelehrung")
-        self.assertContains(german, "Muster-Widerrufsformular")
-        self.assertContains(german, 'id="withdrawal"')
-        self.assertContains(english, "Terms of use")
-        self.assertContains(english, "Model withdrawal form")
-
-    def test_footer_links_combined_legal_page_and_cancellation_page_is_public(self):
-        footer = self.client.get(reverse("about")).content.decode().split('<footer class="site-footer"', 1)[1]
-
-        self.assertIn(f'href="{reverse("legal")}"', footer)
-        self.assertIn(f'href="{reverse("billing:cancel")}"', footer)
-        self.assertIn(f'href="{reverse("billing:withdraw")}"', footer)
-        self.assertIn(f'href="{reverse("legal")}#privacy"', footer)
-        self.assertNotIn("<details", footer)
-        combined = self.client.get(reverse("legal"))
-        self.assertContains(combined, 'id="terms"')
-        self.assertContains(combined, 'id="privacy"')
-        self.assertContains(combined, 'id="withdrawal"')
-        self.assertEqual(self.client.get(reverse("billing:cancel")).status_code, 200)
-
-    def test_all_languages_use_current_contact_and_contract_links(self):
+    def test_all_languages_use_current_contact_and_free_terms(self):
         for language, _ in settings.LANGUAGES:
             with self.subTest(language=language):
                 legal = self.client.get(reverse("legal"), {"lang": language})
-                self.assertContains(legal, 'href="mailto:contact@example.invalid"', count=2)
-                self.assertContains(legal, 'href="tel:+4900000000000"')
+                self.assertContains(legal, 'href="mailto:contact@example.invalid"', count=1)
                 self.assertNotContains(legal, "@gmail.com")
-                self.assertNotContains(legal, reverse("billing:premium"))
-                self.assertNotContains(legal, "€12")
-                self.assertNotContains(legal, "12 €")
-                self.assertContains(legal, reverse("billing:cancel"), count=2)
-                self.assertContains(legal, reverse("billing:withdraw"), count=2)
+                for route in ("billing:premium", "billing:cancel", "billing:withdraw"):
+                    self.assertNotContains(legal, reverse(route))
+                for fragment in ("Stripe", "€12", "12 €", "anbloq-seen-traces", "#withdrawal"):
+                    self.assertNotContains(legal, fragment)
                 self.assertContains(legal, "anbloq-guest-auth-shown")
-                self.assertNotContains(legal, "anbloq-seen-traces")
                 imprint = self.client.get(reverse("imprint"), {"lang": language})
                 self.assertContains(imprint, 'id="imprint-dsa"')
                 self.assertContains(imprint, "contact@example.invalid")
 
-    def test_feed_menu_keeps_legal_links_reachable_above_infinite_scroll(self):
-        menu = self.client.get(reverse("home")).content.decode().split('class="account-menu__legal"', 1)[1].split("</nav>", 1)[0]
-        for route in ("imprint", "legal", "billing:cancel", "billing:withdraw"):
-            self.assertIn(f'href="{reverse(route)}"', menu)
+    def test_public_navigation_omits_contract_links_for_guests_and_members(self):
+        for signed_in in (False, True):
+            if signed_in:
+                self.client.force_login(User.objects.create_user(username="regular_member"))
+            for language, _ in settings.LANGUAGES:
+                with self.subTest(signed_in=signed_in, language=language):
+                    html = self.client.get(reverse("home"), {"lang": language}).content.decode()
+                    for marker in ('class="account-menu__legal"', '<footer class="site-footer"'):
+                        nav = html.split(marker, 1)[1].split("</nav>", 1)[0]
+                        for route in ("imprint", "legal"):
+                            self.assertIn(f'href="{reverse(route)}"', nav)
+                        self.assertIn(f'href="{reverse("legal")}#privacy"', nav)
+                        self.assertNotIn(reverse("billing:cancel"), nav)
+                        self.assertNotIn(reverse("billing:withdraw"), nav)
 
     def test_google_script_is_not_loaded_before_a_click(self):
         with override_settings(GOOGLE_IDENTITY_CLIENT_ID="test-client.apps.googleusercontent.com"):

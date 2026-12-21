@@ -6448,3 +6448,40 @@ msgstr "Un nom d’utilisateur et un e-mail sont nécessaires pour créer un com
 
 msgid "Where processing relies on consent, you can withdraw it at any time for the future. This does not affect the lawfulness of processing before withdrawal."
 msgstr "Vous pouvez retirer votre consentement à tout moment pour l’avenir sans affecter la licéité du traitement antérieur fondé sur celui-ci."
+
+# Legal documents
+msgid "Anbloq is free for ages 16 and up. Use a pseudonym, protect your login and never impersonate others. You can delete your account in settings."
+msgstr "Anbloq est gratuit à partir de 16 ans. Tu peux utiliser un pseudonyme. Protège tes identifiants et respecte l’identité des autres. Tu peux supprimer ton compte dans les paramètres."
+
+msgid "Only share content you have the right to publish. Illegal material, exposing private data, threats, incitement to violence, malware, spam and abusive automation are prohibited."
+msgstr "Publie uniquement les contenus dont tu détiens les droits nécessaires. Les contenus illicites, la divulgation de données privées, les menaces, les appels à la violence, les logiciels malveillants, le spam et les abus automatisés sont interdits."
+
+msgid "Mark adult content as NSFW. NSFW and +18 are for adults only. Pornography is prohibited everywhere."
+msgstr "Signale les contenus pour adultes par NSFW. NSFW et +18 sont réservés aux adultes. La pornographie est interdite sur tout le site."
+
+msgid "Railway hosts Anbloq in the EU. For delivery, troubleshooting and security we process IP addresses, time, URL, response status, traffic volume, referrer and browser data. Log access depends on the hosting plan. We use keyed hashes to limit requests for up to one hour and uploads for 24 hours."
+msgstr "Railway héberge Anbloq dans l’UE. Pour le fonctionnement, le dépannage et la sécurité, nous traitons l’IP, l’heure, l’URL, le statut, le volume, la page d’origine et les données du navigateur. La durée d’accès aux journaux dépend du forfait. Des empreintes à clé limitent les requêtes pendant une heure au maximum et les envois pendant 24 heures."
+
+msgid "We keep correspondence, declarations and any earlier billing records only as needed to respond, document claims or meet legal retention duties (Art. 6(1)(b), (c), (f) GDPR)."
+msgstr "Nous gardons les échanges, déclarations et éventuelles factures antérieures le temps de répondre, de faire valoir des droits ou de respecter les délais légaux (art. 6.1 b, c et f RGPD)."
+
+msgid "Hosting and security"
+msgstr "Hébergement et sécurité"
+
+msgid "External services and transfers"
+msgstr "Services externes et transferts"
+
+msgid "Cookies and local storage"
+msgstr "Cookies et stockage local"
+
+msgid "Your rights"
+msgstr "Tes droits"
+
+msgid "We need your username and email for your account. We store passwords as hashes. Your profile and activity are public. Private files and notes stay private unless you share them. Account data is kept until deletion."
+msgstr "Pour ton compte, nous avons besoin de ton pseudonyme et de ton adresse e-mail. Les mots de passe sont hachés. Le profil et l’activité sont publics. Les fichiers et notes privés le restent sauf si tu les partages. Les données du compte sont conservées jusqu’à sa suppression."
+
+msgid "You may request access, correction, erasure, restriction or portability of your data and complain to a data protection authority (Arts. 15–18, 20 and 77 GDPR)."
+msgstr "Tu peux demander l’accès à tes données, leur rectification, leur effacement, la limitation du traitement ou la portabilité et saisir une autorité de protection des données (art. 15 à 18, 20 et 77 RGPD)."
+
+msgid "Providers including Railway, Resend, Google, GitHub and media services may process data in the US. The EU-US Data Privacy Framework applies to covered certified recipients (Art. 45 GDPR). Otherwise safeguards such as standard contractual clauses are required where applicable (Art. 46 GDPR). Contact us for details and copies."
+msgstr "Railway, Resend, Google, GitHub et les services médias peuvent traiter des données aux États-Unis. Le cadre UE–États-Unis couvre les destinataires certifiés concernés (art. 45 RGPD). Sinon, des garanties telles que les clauses types sont requises le cas échéant (art. 46). Contactez-nous pour les détails et copies."

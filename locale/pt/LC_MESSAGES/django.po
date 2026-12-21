@@ -6446,3 +6446,40 @@ msgstr "Para criar conta são necessários nome de utilizador e e-mail. O regist
 
 msgid "Where processing relies on consent, you can withdraw it at any time for the future. This does not affect the lawfulness of processing before withdrawal."
 msgstr "Quando o tratamento se baseia no consentimento, pode retirá-lo a qualquer momento sem afetar a licitude do tratamento anterior."
+
+# Legal documents
+msgid "Anbloq is free for ages 16 and up. Use a pseudonym, protect your login and never impersonate others. You can delete your account in settings."
+msgstr "O Anbloq é gratuito a partir dos 16 anos. Pode usar um pseudónimo. Proteja os seus dados de acesso e não se faça passar por outra pessoa. Pode eliminar a conta nas definições."
+
+msgid "Only share content you have the right to publish. Illegal material, exposing private data, threats, incitement to violence, malware, spam and abusive automation are prohibited."
+msgstr "Publique apenas conteúdos que tenha o direito de divulgar. São proibidos conteúdos ilegais, divulgação de dados privados alheios, ameaças, incitação à violência, software malicioso, spam e automação abusiva."
+
+msgid "Mark adult content as NSFW. NSFW and +18 are for adults only. Pornography is prohibited everywhere."
+msgstr "Marque os conteúdos para adultos como NSFW. NSFW e +18 são exclusivos para maiores de idade. A pornografia é proibida em todo o site."
+
+msgid "Railway hosts Anbloq in the EU. For delivery, troubleshooting and security we process IP addresses, time, URL, response status, traffic volume, referrer and browser data. Log access depends on the hosting plan. We use keyed hashes to limit requests for up to one hour and uploads for 24 hours."
+msgstr "A Railway aloja o Anbloq na UE. Para prestar o serviço, corrigir erros e garantir a segurança, tratamos IP, hora, URL, estado, volume, origem e dados do navegador. O acesso aos registos depende do plano. Usamos hashes com chave para limitar pedidos por até uma hora e envios por 24 horas."
+
+msgid "We keep correspondence, declarations and any earlier billing records only as needed to respond, document claims or meet legal retention duties (Art. 6(1)(b), (c), (f) GDPR)."
+msgstr "Conservamos comunicações, declarações e eventuais registos de faturação anteriores apenas para responder, comprovar direitos ou cumprir prazos legais (art. 6.º, n.º 1, b, c e f do RGPD)."
+
+msgid "Hosting and security"
+msgstr "Alojamento e segurança"
+
+msgid "External services and transfers"
+msgstr "Serviços externos e transferências"
+
+msgid "Cookies and local storage"
+msgstr "Cookies e armazenamento local"
+
+msgid "Your rights"
+msgstr "Os seus direitos"
+
+msgid "We need your username and email for your account. We store passwords as hashes. Your profile and activity are public. Private files and notes stay private unless you share them. Account data is kept until deletion."
+msgstr "Precisamos de nome de utilizador e email para a conta. Guardamos as senhas como hashes. O perfil e a atividade são públicos. Ficheiros e notas privados só são partilhados por si. Guardamos os dados da conta até à sua eliminação."
+
+msgid "You may request access, correction, erasure, restriction or portability of your data and complain to a data protection authority (Arts. 15–18, 20 and 77 GDPR)."
+msgstr "Pode pedir acesso, retificação, eliminação, limitação ou portabilidade dos dados e reclamar junto de uma autoridade de proteção de dados (arts. 15 a 18, 20 e 77 do RGPD)."
+
+msgid "Providers including Railway, Resend, Google, GitHub and media services may process data in the US. The EU-US Data Privacy Framework applies to covered certified recipients (Art. 45 GDPR). Otherwise safeguards such as standard contractual clauses are required where applicable (Art. 46 GDPR). Contact us for details and copies."
+msgstr "Railway, Resend, Google, GitHub e serviços de mídia podem tratar dados nos EUA. O quadro UE-EUA aplica-se aos destinatários certificados abrangidos (art. 45 RGPD). Caso contrário, exigem-se, quando aplicável, garantias como cláusulas-tipo (art. 46). Peça detalhes e cópias por e-mail."

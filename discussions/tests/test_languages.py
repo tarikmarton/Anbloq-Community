@@ -117,10 +117,10 @@ class LanguageIntegrationTests(TestCase):
                 privacy = self.client.get(reverse("legal"), {"lang": language})
                 self.assertEqual(terms.status_code, 200)
                 self.assertEqual(privacy.status_code, 200)
-                self.assertContains(terms, 'id="withdrawal"')
+                self.assertNotContains(terms, 'id="withdrawal"')
                 self.assertContains(terms, f'href="{reverse("imprint")}"')
-                self.assertNotContains(terms, "Reading, posting, commenting, and the archive are free.")
-                self.assertNotContains(privacy, "The controller for data processing on Anbloq is the provider")
+                self.assertNotContains(terms, "Anbloq is free for ages 16 and up.")
+                self.assertNotContains(privacy, "We need your username and email for your account.")
 
     def test_arabic_manifest_and_offline_page_declare_direction(self):
         manifest = self.client.get(reverse("webmanifest"), {"lang": "ar"})

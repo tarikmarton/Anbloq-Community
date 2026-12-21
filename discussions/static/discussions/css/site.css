@@ -4303,15 +4303,6 @@ a.post-meta-tag:focus-visible {
   text-underline-offset: .2em;
 }
 
-.privacy__section h4 {
-  margin: .5rem 0 0;
-  font-size: 1rem;
-}
-
-.terms__form {
-  list-style: "– ";
-}
-
 .premium-plan__current,
 .premium-unavailable {
   display: flex;
@@ -7785,9 +7776,7 @@ body:has(.guest-auth-dialog[open]) { overflow: hidden; }
   border-block-start: 1px solid var(--border);
 }
 
-.contract-form a,
-.account-menu__legal .contract-link,
-.site-footer .contract-link {
+.contract-form a {
   color: var(--text);
   font-weight: 650;
   text-decoration: underline;
@@ -8015,6 +8004,27 @@ body:has(.guest-auth-dialog[open]) { overflow: hidden; }
   gap: .65rem;
   border-block-start: 1px solid var(--border);
   padding-block-start: 1.25rem;
+}
+
+.privacy-topics details {
+  border-block-start: 1px solid var(--border);
+}
+
+.privacy-topics summary {
+  cursor: pointer;
+  padding-block: .85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.privacy-topics summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.privacy-topics .privacy__section {
+  border: 0;
+  padding: 0 0 1rem;
 }
 
 .privacy__section h3,

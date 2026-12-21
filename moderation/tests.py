@@ -124,7 +124,7 @@ class PrivacyPageTests(TestCase):
         self.assertContains(german, "Datenschutzerklärung")
         self.assertContains(german, "Cookies und lokaler Speicher")
         self.assertContains(german, "§ 25 Abs. 2 Nr. 2 TDDDG")
-        self.assertContains(german, "Stripe Payments Europe")
+        self.assertNotContains(german, "Stripe")
         self.assertNotContains(german, "Cookies and local storage")
 
         self.assertEqual(english.status_code, 200)
@@ -155,11 +155,11 @@ class LegalReleasePageTests(TestCase):
                     self.assertNotContains(response, "imprint__placeholder")
                     if page == "terms":
                         self.assertContains(response, "Example Operator")
-                        self.assertContains(response, "00000 Example City")
+                        self.assertContains(response, "Anbloq is free" if language == "en" else "Anbloq ist kostenlos")
                         self.assertContains(response, 'href="mailto:contact@example.invalid"')
                         self.assertNotContains(response, "@gmail.com")
-                        self.assertContains(response, reverse("billing:cancel"))
-                        self.assertContains(response, reverse("billing:withdraw"))
+                        self.assertNotContains(response, reverse("billing:cancel"))
+                        self.assertNotContains(response, reverse("billing:withdraw"))
                     else:
                         self.assertContains(response, "Railway Corporation")
                         self.assertContains(response, "https://railway.com/legal/dpa")
@@ -227,9 +227,11 @@ class ConfiguredOperatorTests(TestCase):
         for route in ("imprint", "legal"):
             page = self.client.get(reverse(route), secure=True)
             self.assertContains(page, "Example Association")
-            self.assertContains(page, "Main Street 1")
+            if route == "imprint":
+                self.assertContains(page, "Main Street 1")
             self.assertContains(page, "office@example.org")
-            self.assertContains(page, 'href="tel:+15550100"')
+            if route == "imprint":
+                self.assertContains(page, 'href="tel:+15550100"')
             self.assertNotContains(page, "contact@example.invalid")
 
     @override_settings(PROVIDER_EMAIL="", PROVIDER_ADDRESS=())

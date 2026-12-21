@@ -10,9 +10,8 @@
     <h1>{% trans "Legal" %}</h1>
   </header>
 
-  {% include "moderation/components/information_nav.html" %}
-
   <nav class="legal-nav" aria-label="{% trans 'Legal' %}">
+    <a href="{% url 'imprint' %}">{% translate "Imprint" %}</a>
     {% for document in documents %}
       <a href="#{{ document.key }}">{{ document.title }}</a>
     {% endfor %}

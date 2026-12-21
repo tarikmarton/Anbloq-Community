@@ -11,7 +11,6 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from anbloq.ratelimit import request_is_limited, too_many_requests
@@ -36,7 +35,7 @@ from .notices import send_report_receipt
 from .post_actions import log_post_action
 from .provider import provider_context
 
-# Last substantive change to the texts in templates/moderation/<key>/body_<language>.html.
+# Last substantive change to the texts in templates/moderation/<key>/body.html.
 LEGAL_DOCUMENT_UPDATED = {
     "imprint": date(2026, 12, 21),
     "privacy": date(2026, 12, 21),
@@ -85,14 +84,11 @@ def moderate_post(request, pk):
 
 
 def legal_documents_page(request):
-    language = (get_language() or "en").split("-")[0]
-    if language not in {"de", "en"}:
-        language = "i18n"
     documents = [
         {
             "key": key,
             "title": title,
-            "body_template": f"moderation/{key}/body_{language}.html",
+            "body_template": f"moderation/{key}/body.html",
             "updated": LEGAL_DOCUMENT_UPDATED[key],
         }
         for key, title in (("terms", _("Terms of use")), ("privacy", _("Privacy policy")))

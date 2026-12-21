@@ -6469,3 +6469,40 @@ msgstr "Без имени пользователя и почты создать 
 
 msgid "Where processing relies on consent, you can withdraw it at any time for the future. This does not affect the lawfulness of processing before withdrawal."
 msgstr "Если основание обработки — согласие, его можно отозвать в любое время. Это не повлияет на законность предыдущей обработки."
+
+# Legal documents
+msgid "Anbloq is free for ages 16 and up. Use a pseudonym, protect your login and never impersonate others. You can delete your account in settings."
+msgstr "Anbloq бесплатен и доступен с 16 лет. Можно использовать псевдоним. Берегите данные для входа и не выдавайте себя за других. Удалить аккаунт можно в настройках."
+
+msgid "Only share content you have the right to publish. Illegal material, exposing private data, threats, incitement to violence, malware, spam and abusive automation are prohibited."
+msgstr "Публикуйте только то, на что имеете права. Запрещены незаконные материалы, раскрытие чужих личных данных, угрозы, призывы к насилию, вредоносные программы, спам и злоупотребление автоматизацией."
+
+msgid "Mark adult content as NSFW. NSFW and +18 are for adults only. Pornography is prohibited everywhere."
+msgstr "Помечайте материалы для взрослых как NSFW. Раздел +18 и NSFW доступны только совершеннолетним. Порнография запрещена везде."
+
+msgid "Railway hosts Anbloq in the EU. For delivery, troubleshooting and security we process IP addresses, time, URL, response status, traffic volume, referrer and browser data. Log access depends on the hosting plan. We use keyed hashes to limit requests for up to one hour and uploads for 24 hours."
+msgstr "Railway размещает Anbloq в ЕС. Для работы сайта, устранения ошибок и защиты мы обрабатываем IP, время, URL, статус, объём данных, источник перехода и данные браузера. Доступность журналов зависит от тарифа. Хеши с ключом позволяют ограничивать запросы на срок до часа и загрузки на 24 часа."
+
+msgid "We keep correspondence, declarations and any earlier billing records only as needed to respond, document claims or meet legal retention duties (Art. 6(1)(b), (c), (f) GDPR)."
+msgstr "Мы храним переписку, заявления и сведения о прежних расчётах лишь для ответа, подтверждения требований или соблюдения обязательных сроков хранения (ст. 6(1) b, c, f GDPR)."
+
+msgid "Hosting and security"
+msgstr "Хостинг и безопасность"
+
+msgid "External services and transfers"
+msgstr "Внешние сервисы и передача данных"
+
+msgid "Cookies and local storage"
+msgstr "Файлы cookie и локальное хранилище"
+
+msgid "Your rights"
+msgstr "Ваши права"
+
+msgid "We need your username and email for your account. We store passwords as hashes. Your profile and activity are public. Private files and notes stay private unless you share them. Account data is kept until deletion."
+msgstr "Для аккаунта нужны имя пользователя и почта. Пароли хранятся в виде хешей. Профиль и активность общедоступны. Личные файлы и заметки доступны только вам, пока вы ими не поделитесь. Данные аккаунта хранятся до удаления."
+
+msgid "You may request access, correction, erasure, restriction or portability of your data and complain to a data protection authority (Arts. 15–18, 20 and 77 GDPR)."
+msgstr "Вы можете запросить доступ, исправление, удаление, ограничение обработки или перенос данных и подать жалобу в орган по защите данных (ст. 15–18, 20 и 77 GDPR)."
+
+msgid "Providers including Railway, Resend, Google, GitHub and media services may process data in the US. The EU-US Data Privacy Framework applies to covered certified recipients (Art. 45 GDPR). Otherwise safeguards such as standard contractual clauses are required where applicable (Art. 46 GDPR). Contact us for details and copies."
+msgstr "Railway, Resend, Google, GitHub и медиасервисы могут обрабатывать данные в США. Для охваченных сертифицированных получателей действует рамочное соглашение ЕС–США (ст. 45 GDPR). В иных случаях могут требоваться гарантии, например стандартные договорные условия (ст. 46). Запросите сведения и копии у нас."

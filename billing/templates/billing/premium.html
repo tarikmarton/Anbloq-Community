@@ -146,7 +146,7 @@
     </div>
 
     <div class="premium-plan-footer">
-      <p class="premium-plan__fine-print">{% icon "shield-check" %}<span>{% trans "All prices are monthly and include VAT. Renewal date and payment methods are shown in Stripe Checkout before you subscribe. You can cancel at any time." %} <a href="{% url 'terms' %}#withdrawal">{% trans "Right of withdrawal" %}</a></span></p>
+      <p class="premium-plan__fine-print">{% icon "shield-check" %}<span>{% trans "All prices are monthly and include VAT. Renewal date and payment methods are shown in Stripe Checkout before you subscribe. You can cancel at any time." %} <a href="{% url 'billing:withdraw' %}">{% trans "Right of withdrawal" %}</a></span></p>
       {% if customer and not subscription.blocks_new_checkout or customer and subscription.plan != "premium" %}
         <form action="{% url 'billing:portal' %}" method="post">
           {% csrf_token %}
